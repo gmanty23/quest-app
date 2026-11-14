@@ -1,0 +1,23 @@
+"""FastAPI entry point. Routes are added milestone by milestone."""
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .config import get_settings
+
+app = FastAPI(title="Quest Companion API", version="0.1.0")
+
+_s = get_settings()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in _s.cors_origins.split(",") if o.strip()],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+def health() -> dict:
+    s = get_settings()
+    return {"ok": True, "city": s.city, "llm_mock": s.llm_mock, "geo_mock": s.geo_mock}

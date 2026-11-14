@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Theme tokens copied from reference/lovable-poc/src/styles.css (light theme only, oklch). */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-note-lore: var(--primary);
+  --color-note-survival: var(--note-survival);
+  --color-note-hint: var(--note-hint);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.006 75);
+  --foreground: oklch(0.22 0.02 40);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 40);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.02 40);
+  --primary: oklch(0.56 0.16 40);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --note-survival: oklch(0.55 0.2 255);
+  --note-hint: oklch(0.56 0.13 85);
+  --secondary: oklch(0.968 0.007 70);
+  --secondary-foreground: oklch(0.25 0.03 40);
+  --muted: oklch(0.95 0.012 70);
+  --muted-foreground: oklch(0.52 0.025 50);
+  --accent: oklch(0.955 0.015 55);
+  --accent-foreground: oklch(0.25 0.03 40);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.91 0.015 65);
+  --input: oklch(0.91 0.015 65);
+  --ring: oklch(0.56 0.16 40 / 50%);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: "Manrope", system-ui, sans-serif;
+  }
+}
+
+@utility glass {
+  background: color-mix(in oklab, var(--color-card) 80%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+@utility shadow-soft {
+  box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--color-primary) 25%, transparent);
+}
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Social battery slider: terracotta track and thumb, driven by --dna-progress */
+.dna-slider {
+  -webkit-appearance: none; appearance: none; height: 8px; border-radius: 9999px;
+  background: linear-gradient(to right, var(--color-primary) var(--dna-progress, 0%), var(--color-border) var(--dna-progress, 0%));
+  outline: none; cursor: pointer;
+}
+.dna-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; height: 22px; width: 22px; border-radius: 9999px;
+  background: var(--color-primary); border: 3px solid var(--color-card);
+  box-shadow: 0 4px 12px -2px color-mix(in oklab, var(--color-primary) 55%, transparent);
+  transition: transform 0.15s ease;
+}
+.dna-slider:active::-webkit-slider-thumb { transform: scale(1.12); }
+.dna-slider::-moz-range-thumb {
+  height: 22px; width: 22px; border-radius: 9999px; background: var(--color-primary);
+  border: 3px solid var(--color-card);
+  box-shadow: 0 4px 12px -2px color-mix(in oklab, var(--color-primary) 55%, transparent);
+}
+.dna-slider:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 30%, transparent); }
+
+/* Leaflet map container */
+.quest-map { height: max(340px, calc(100dvh - 390px)); background: var(--color-muted); border-radius: var(--radius-3xl); overflow: hidden; }

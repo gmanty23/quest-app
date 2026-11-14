@@ -6,6 +6,18 @@ including the bandit and the simple baselines, is a plug-in built afterwards (TA
 The skeleton must run end to end locally, **in mock mode without an API key** (we do not have the OpenRouter
 key yet).
 
+> **Amendments (15 Nov 2026, see `DECISIONS.md`).** The text below is unchanged; these notes override it.
+> - §3 events: added CONSTRAINT_REMOVED, MISSION_ABANDONED, STAMP_PIN_CHANGE, BOARD_SHOWN, FIELD_NOTE_ANSWERED,
+>   TRIP_CREATED/TRIP_SWITCHED, UNDO; every event has `id`, `t`, `caused_by` (#34–#37, #45). Profile gets
+>   `display_name` and `constraint_library`; FieldNote gets `title`; FEEDBACK `kind` also has `abandon` (#28, #32, #34, #37).
+> - §3/§5 constraints are open-ended free text (known kinds → hard filters, other text → soft hints) (#32).
+> - §4 wildcard: allowed on every board, not only when < 2 bubbles have v ≤ 2.0 (#41).
+> - §5 Undo also removes the CONSTRAINT_ADDED / LEARNER_UPDATE it caused, implemented append-only (#38, #45).
+> - §9 adds a 6th call `bubble_suggest` (background); quest_batch gains `wildcard_tag` and field-note `title`;
+>   archetype refreshes only from its button (#41, #44).
+> - §10 adds `POST /missions/{id}/abandon`, `POST /stamps/{id}/pin|unpin`; complete has no `photo_ref` (#34, #35).
+> - City: Taipei is initial; Florence kept (#43).
+
 ## 1. Scope
 **In:** five tabs wired to a FastAPI backend; Trip DNA bubbles (stored with θ, v, d, status, but θ/v are
 never changed by feedback in the skeleton); LLM quest generation (8 candidates); two-stage verification;

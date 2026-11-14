@@ -50,7 +50,9 @@ README.md   feature list with status + how to run/test (always up to date)
 - Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload --port 8000`
 - Backend tests: `cd backend && pytest -q`
 - Frontend: `cd frontend && npm install && npm run dev`
+- Frontend tests / build: `cd frontend && npm test && npm run build`
 - Mock mode (default; no API key, no network): `LLM_MOCK=1` and `GEO_MOCK=1` in `backend/.env`
+- Python here is the conda env `quest`; if `python` is not on PATH use `~/miniconda3/envs/quest/bin/python -m pytest -q`
 
 ## Non-negotiable rules
 - **No OpenRouter key yet.** `OPENROUTER_API_KEY` is a placeholder. Everything must run with `LLM_MOCK=1`.
@@ -91,4 +93,4 @@ README.md   feature list with status + how to run/test (always up to date)
 - After each milestone: run tests, update README and the Commands section, summarise what changed.
 - Prefer small pure functions with unit tests.
 - When the spec is ambiguous, ask instead of guessing; then record the answer in `docs/DECISIONS.md`.
-- Python env: conda env `quest` (Python 3.11). Assume it is active; install with `pip install -r backend/requirements.txt`. Never use the system Python or create a venv.
+

@@ -1,0 +1,141 @@
+{
+ "city": "Florence",
+ "country": "Italy",
+ "label": "Florence",
+ "center": {
+  "lat": 43.7696,
+  "lng": 11.2558
+ },
+ "viewbox": {
+  "west": 11.19,
+  "south": 43.74,
+  "east": 11.32,
+  "north": 43.81
+ },
+ "note": "POC city, kept as a second config.",
+ "landmarks": [
+  {
+   "name": "Duomo di Firenze",
+   "lat": 43.7731,
+   "lng": 11.256,
+   "neighborhood": "Duomo",
+   "indoor": true,
+   "aliases": [
+    "santa maria del fiore",
+    "florence cathedral"
+   ]
+  },
+  {
+   "name": "Ponte Vecchio",
+   "lat": 43.768,
+   "lng": 11.2531,
+   "neighborhood": "Santa Croce",
+   "indoor": false,
+   "aliases": [
+    "old bridge"
+   ]
+  },
+  {
+   "name": "Uffizi Gallery",
+   "lat": 43.7678,
+   "lng": 11.2553,
+   "neighborhood": "Piazza della Signoria",
+   "indoor": true,
+   "aliases": [
+    "uffizi",
+    "galleria degli uffizi"
+   ]
+  },
+  {
+   "name": "Piazza della Signoria",
+   "lat": 43.7696,
+   "lng": 11.2558,
+   "neighborhood": "Piazza della Signoria",
+   "indoor": false,
+   "aliases": [
+    "signoria"
+   ]
+  },
+  {
+   "name": "Palazzo Vecchio",
+   "lat": 43.7693,
+   "lng": 11.2563,
+   "neighborhood": "Piazza della Signoria",
+   "indoor": true,
+   "aliases": []
+  },
+  {
+   "name": "Piazzale Michelangelo",
+   "lat": 43.7629,
+   "lng": 11.265,
+   "neighborhood": "Oltrarno",
+   "indoor": false,
+   "aliases": [
+    "michelangelo square"
+   ]
+  },
+  {
+   "name": "Mercato Centrale",
+   "lat": 43.7766,
+   "lng": 11.2531,
+   "neighborhood": "San Lorenzo",
+   "indoor": true,
+   "aliases": [
+    "central market",
+    "san lorenzo market"
+   ]
+  },
+  {
+   "name": "Basilica di Santo Spirito",
+   "lat": 43.7664,
+   "lng": 11.2468,
+   "neighborhood": "Oltrarno",
+   "indoor": true,
+   "aliases": [
+    "santo spirito",
+    "piazza santo spirito"
+   ]
+  },
+  {
+   "name": "Boboli Gardens",
+   "lat": 43.7625,
+   "lng": 11.248,
+   "neighborhood": "Oltrarno",
+   "indoor": false,
+   "aliases": [
+    "giardino di boboli"
+   ]
+  },
+  {
+   "name": "Santa Croce",
+   "lat": 43.7687,
+   "lng": 11.2625,
+   "neighborhood": "Santa Croce",
+   "indoor": true,
+   "aliases": [
+    "basilica di santa croce"
+   ]
+  },
+  {
+   "name": "Scuola del Cuoio",
+   "lat": 43.7688,
+   "lng": 11.2634,
+   "neighborhood": "Santa Croce",
+   "indoor": true,
+   "aliases": [
+    "leather school"
+   ]
+  },
+  {
+   "name": "Officina Profumo-Farmaceutica di Santa Maria Novella",
+   "lat": 43.7743,
+   "lng": 11.2491,
+   "neighborhood": "Santa Maria Novella",
+   "indoor": true,
+   "aliases": [
+    "santa maria novella pharmacy",
+    "oldest pharmacy"
+   ]
+  }
+ ]
+}

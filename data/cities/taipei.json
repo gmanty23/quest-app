@@ -1,0 +1,478 @@
+{
+ "city": "Taipei",
+ "country": "Taiwan",
+ "label": "Taipei",
+ "center": {
+  "lat": 25.0478,
+  "lng": 121.517
+ },
+ "viewbox": {
+  "west": 121.45,
+  "south": 24.95,
+  "east": 121.67,
+  "north": 25.21
+ },
+ "note": "Coordinates written from memory in S0; verify with backend/scripts/check_landmarks.py (needs network).",
+ "landmarks": [
+  {
+   "name": "Taipei 101",
+   "lat": 25.0339,
+   "lng": 121.5645,
+   "neighborhood": "Xinyi",
+   "indoor": true,
+   "aliases": [
+    "101",
+    "taipei 101 observatory",
+    "taipei 101 tower"
+   ]
+  },
+  {
+   "name": "Chiang Kai-shek Memorial Hall",
+   "lat": 25.0361,
+   "lng": 121.5199,
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "aliases": [
+    "cks memorial hall",
+    "liberty square"
+   ]
+  },
+  {
+   "name": "Longshan Temple",
+   "lat": 25.0372,
+   "lng": 121.4999,
+   "neighborhood": "Wanhua",
+   "indoor": false,
+   "aliases": [
+    "lungshan temple",
+    "mengjia longshan temple"
+   ]
+  },
+  {
+   "name": "National Palace Museum",
+   "lat": 25.1024,
+   "lng": 121.5485,
+   "neighborhood": "Shilin",
+   "indoor": true,
+   "aliases": [
+    "npm",
+    "palace museum"
+   ]
+  },
+  {
+   "name": "Shilin Night Market",
+   "lat": 25.0879,
+   "lng": 121.5243,
+   "neighborhood": "Shilin",
+   "indoor": false,
+   "aliases": [
+    "shilin market"
+   ]
+  },
+  {
+   "name": "Raohe Street Night Market",
+   "lat": 25.0505,
+   "lng": 121.5774,
+   "neighborhood": "Songshan",
+   "indoor": false,
+   "aliases": [
+    "raohe night market",
+    "raohe market"
+   ]
+  },
+  {
+   "name": "Ningxia Night Market",
+   "lat": 25.0566,
+   "lng": 121.5156,
+   "neighborhood": "Datong",
+   "indoor": false,
+   "aliases": [
+    "ningxia market"
+   ]
+  },
+  {
+   "name": "Huaxi Street Night Market",
+   "lat": 25.0378,
+   "lng": 121.4973,
+   "neighborhood": "Wanhua",
+   "indoor": false,
+   "aliases": [
+    "snake alley",
+    "huaxi night market",
+    "tourist night market"
+   ]
+  },
+  {
+   "name": "Tonghua Night Market",
+   "lat": 25.03,
+   "lng": 121.5547,
+   "neighborhood": "Daan",
+   "indoor": false,
+   "aliases": [
+    "linjiang street night market",
+    "tonghua street night market"
+   ]
+  },
+  {
+   "name": "Shida Night Market",
+   "lat": 25.0243,
+   "lng": 121.529,
+   "neighborhood": "Daan",
+   "indoor": false,
+   "aliases": [
+    "shida market",
+    "guting night market"
+   ]
+  },
+  {
+   "name": "Dihua Street",
+   "lat": 25.063,
+   "lng": 121.51,
+   "neighborhood": "Datong",
+   "indoor": false,
+   "aliases": [
+    "dihua old street",
+    "dihua street market"
+   ]
+  },
+  {
+   "name": "Xiahai City God Temple",
+   "lat": 25.0545,
+   "lng": 121.5103,
+   "neighborhood": "Datong",
+   "indoor": true,
+   "aliases": [
+    "city god temple",
+    "taipei xiahai city god temple"
+   ]
+  },
+  {
+   "name": "Dadaocheng Wharf",
+   "lat": 25.06,
+   "lng": 121.5075,
+   "neighborhood": "Datong",
+   "indoor": false,
+   "aliases": [
+    "dadaocheng pier",
+    "dadaocheng"
+   ]
+  },
+  {
+   "name": "Bopiliao Old Street",
+   "lat": 25.0357,
+   "lng": 121.5025,
+   "neighborhood": "Wanhua",
+   "indoor": false,
+   "aliases": [
+    "bopiliao historic block",
+    "bopiliao"
+   ]
+  },
+  {
+   "name": "Elephant Mountain Trailhead",
+   "lat": 25.0273,
+   "lng": 121.5707,
+   "neighborhood": "Xinyi",
+   "indoor": false,
+   "aliases": [
+    "xiangshan",
+    "elephant mountain",
+    "xiangshan trail"
+   ]
+  },
+  {
+   "name": "Huashan 1914 Creative Park",
+   "lat": 25.0441,
+   "lng": 121.5296,
+   "neighborhood": "Zhongzheng",
+   "indoor": true,
+   "aliases": [
+    "huashan creative park",
+    "huashan 1914"
+   ]
+  },
+  {
+   "name": "Songshan Cultural and Creative Park",
+   "lat": 25.0439,
+   "lng": 121.5605,
+   "neighborhood": "Xinyi",
+   "indoor": true,
+   "aliases": [
+    "songyan creative park",
+    "songshan creative park"
+   ]
+  },
+  {
+   "name": "Sun Yat-sen Memorial Hall",
+   "lat": 25.0402,
+   "lng": 121.56,
+   "neighborhood": "Xinyi",
+   "indoor": true,
+   "aliases": [
+    "sun yat sen memorial hall"
+   ]
+  },
+  {
+   "name": "228 Peace Memorial Park",
+   "lat": 25.0425,
+   "lng": 121.5155,
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "aliases": [
+    "228 peace park",
+    "peace memorial park"
+   ]
+  },
+  {
+   "name": "Presidential Office Building",
+   "lat": 25.04,
+   "lng": 121.512,
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "aliases": [
+    "presidential office"
+   ]
+  },
+  {
+   "name": "National Taiwan Museum",
+   "lat": 25.043,
+   "lng": 121.515,
+   "neighborhood": "Zhongzheng",
+   "indoor": true,
+   "aliases": [
+    "taiwan museum"
+   ]
+  },
+  {
+   "name": "Ximending",
+   "lat": 25.0421,
+   "lng": 121.5081,
+   "neighborhood": "Wanhua",
+   "indoor": false,
+   "aliases": [
+    "ximending pedestrian zone",
+    "ximen"
+   ]
+  },
+  {
+   "name": "Yongkang Street",
+   "lat": 25.0331,
+   "lng": 121.5298,
+   "neighborhood": "Daan",
+   "indoor": false,
+   "aliases": [
+    "yongkang jie",
+    "yongkang street food"
+   ]
+  },
+  {
+   "name": "Din Tai Fung Xinyi",
+   "lat": 25.0334,
+   "lng": 121.5298,
+   "neighborhood": "Daan",
+   "indoor": true,
+   "aliases": [
+    "din tai fung",
+    "din tai fung original store"
+   ]
+  },
+  {
+   "name": "Qingtian Street",
+   "lat": 25.0295,
+   "lng": 121.5276,
+   "neighborhood": "Daan",
+   "indoor": false,
+   "aliases": [
+    "qingtian jie",
+    "qingtian street japanese houses"
+   ]
+  },
+  {
+   "name": "Daan Forest Park",
+   "lat": 25.03,
+   "lng": 121.5359,
+   "neighborhood": "Daan",
+   "indoor": false,
+   "aliases": [
+    "da'an forest park",
+    "daan park"
+   ]
+  },
+  {
+   "name": "Treasure Hill Artist Village",
+   "lat": 25.0104,
+   "lng": 121.5326,
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "aliases": [
+    "treasure hill",
+    "gongguan treasure hill"
+   ]
+  },
+  {
+   "name": "National Taiwan University",
+   "lat": 25.0173,
+   "lng": 121.5398,
+   "neighborhood": "Daan",
+   "indoor": false,
+   "aliases": [
+    "ntu",
+    "ntu campus",
+    "national taiwan university campus"
+   ]
+  },
+  {
+   "name": "Maokong Gondola Terminal",
+   "lat": 24.9685,
+   "lng": 121.5875,
+   "neighborhood": "Wenshan",
+   "indoor": false,
+   "aliases": [
+    "maokong",
+    "maokong tea area",
+    "maokong gondola"
+   ]
+  },
+  {
+   "name": "Taipei Zoo",
+   "lat": 24.998,
+   "lng": 121.581,
+   "neighborhood": "Wenshan",
+   "indoor": false,
+   "aliases": [
+    "taipei zoo entrance"
+   ]
+  },
+  {
+   "name": "Beitou Hot Spring Museum",
+   "lat": 25.1366,
+   "lng": 121.5071,
+   "neighborhood": "Beitou",
+   "indoor": true,
+   "aliases": [
+    "beitou museum",
+    "hot spring museum"
+   ]
+  },
+  {
+   "name": "Thermal Valley",
+   "lat": 25.138,
+   "lng": 121.512,
+   "neighborhood": "Beitou",
+   "indoor": false,
+   "aliases": [
+    "hell valley",
+    "beitou thermal valley"
+   ]
+  },
+  {
+   "name": "Yangmingshan Flower Clock",
+   "lat": 25.1613,
+   "lng": 121.5442,
+   "neighborhood": "Beitou",
+   "indoor": false,
+   "aliases": [
+    "yangmingshan",
+    "flower clock"
+   ]
+  },
+  {
+   "name": "Taipei Confucius Temple",
+   "lat": 25.0731,
+   "lng": 121.5155,
+   "neighborhood": "Datong",
+   "indoor": true,
+   "aliases": [
+    "confucius temple"
+   ]
+  },
+  {
+   "name": "Bao-an Temple",
+   "lat": 25.0733,
+   "lng": 121.5144,
+   "neighborhood": "Datong",
+   "indoor": true,
+   "aliases": [
+    "baoan temple",
+    "dalongdong bao-an temple"
+   ]
+  },
+  {
+   "name": "Taipei Fine Arts Museum",
+   "lat": 25.0724,
+   "lng": 121.5249,
+   "neighborhood": "Zhongshan",
+   "indoor": true,
+   "aliases": [
+    "tfam",
+    "fine arts museum"
+   ]
+  },
+  {
+   "name": "Museum of Contemporary Art Taipei",
+   "lat": 25.0504,
+   "lng": 121.525,
+   "neighborhood": "Datong",
+   "indoor": true,
+   "aliases": [
+    "moca taipei",
+    "moca"
+   ]
+  },
+  {
+   "name": "Lin An Tai Historical House",
+   "lat": 25.0715,
+   "lng": 121.5343,
+   "neighborhood": "Zhongshan",
+   "indoor": false,
+   "aliases": [
+    "lin an tai house",
+    "linantai ancient house"
+   ]
+  },
+  {
+   "name": "Miramar Entertainment Park",
+   "lat": 25.0836,
+   "lng": 121.5575,
+   "neighborhood": "Zhongshan",
+   "indoor": true,
+   "aliases": [
+    "miramar ferris wheel",
+    "miramar"
+   ]
+  },
+  {
+   "name": "Eslite Spectrum Songyan",
+   "lat": 25.0447,
+   "lng": 121.5601,
+   "neighborhood": "Xinyi",
+   "indoor": true,
+   "aliases": [
+    "eslite bookstore",
+    "eslite spectrum"
+   ]
+  },
+  {
+   "name": "Taipei Main Station",
+   "lat": 25.0478,
+   "lng": 121.517,
+   "neighborhood": "Zhongzheng",
+   "indoor": true,
+   "aliases": [
+    "taipei station",
+    "taipei main station hall"
+   ]
+  },
+  {
+   "name": "Zhongshan Linear Park",
+   "lat": 25.0526,
+   "lng": 121.5206,
+   "neighborhood": "Zhongshan",
+   "indoor": false,
+   "aliases": [
+    "linear park",
+    "zhongshan station park"
+   ]
+  }
+ ]
+}

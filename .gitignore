@@ -7,8 +7,17 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+.vite/
+*.tsbuildinfo
+coverage/
+# runtime data (never commit personal state)
+data/user_state.json
 data/events*.jsonl
+data/llm_usage.jsonl
+data/geo_cache.json
 data/llm_cache/
-data/geocache.json
+data/photos/
+data/archive/
 eval/results/
 .DS_Store
+CLAUDE.local.md

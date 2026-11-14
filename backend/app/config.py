@@ -1,0 +1,90 @@
+"""Settings (from env / backend/.env) and the shared constants of SKELETON_SPEC §4."""
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = BACKEND_DIR.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=str(BACKEND_DIR / ".env"), extra="ignore")
+
+    openrouter_api_key: str = ""
+    llm_model: str = "openai/gpt-4o-mini"
+    llm_fallback_model: str = "anthropic/claude-haiku-5.5"
+    nominatim_user_agent: str = "quest-app-ntu-haico/0.1 (contact: your-team-email)"
+    city: str = "taipei"
+    default_learner: str = "passthrough"
+    llm_mock: bool = True
+    geo_mock: bool = True
+    data_dir: str = "../data"
+    seed: int = 42
+    bubble_suggest_every: int = Field(default=3, ge=1)
+    bubble_suggest_min_minutes: float = 10.0
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    @property
+    def data_path(self) -> Path:
+        p = Path(self.data_dir)
+        return p if p.is_absolute() else (BACKEND_DIR / p).resolve()
+
+    @property
+    def has_key(self) -> bool:
+        return bool(self.openrouter_api_key.strip())
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+def load_city(city: str, data_path: Path | None = None) -> dict:
+    """Load data/cities/<city>.json (viewbox, centre, landmarks)."""
+    base = data_path or get_settings().data_path
+    with open(base / "cities" / f"{city}.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def list_cities(data_path: Path | None = None) -> list[str]:
+    base = data_path or get_settings().data_path
+    return sorted(p.stem for p in (base / "cities").glob("*.json"))
+
+
+# ---- Skeleton constants (SKELETON_SPEC §4) -------------------------------------------------
+INIT_THETA_USER = 0.80
+INIT_THETA_AI = 0.00
+KEEP_FLOOR = 0.40
+RESTORE_THETA = 0.20
+RETYPED_FLOOR = 0.80
+K_FAV = 3
+K_PROBE = 2
+N_CANDIDATES = 8
+N_CANDIDATES_EXPLOIT = 5
+N_CANDIDATES_PROBE = 3
+BOARD_EXPLOIT = 3
+BOARD_PROBE = 2
+BOARD_SIZE = BOARD_EXPLOIT + BOARD_PROBE
+MAX_BOARD_RETRIES = 1
+TIRED_MAX_KM = 1.0
+MAX_SUGGESTED_BUBBLES = 8  # DECISIONS #41
+
+# ---- Learner constants (shared by plug-ins; NOT used by the skeleton) ----------------------
+ETA = {"rigid": 0.25, "balanced": 0.35, "flexible": 0.50}
+NU = {"rigid": 0.25, "balanced": 0.45, "flexible": 0.70}
+LAMBDA = 0.02
+THETA_CLIP = 2.0
+PROMOTE_AT = 0.15
+AVOID_THETA = -0.5
+AVOID_D = 2
+
+# ---- LLM price table (USD per 1M tokens: prompt, completion). Prices checked 9 Nov 2026 ---
+LLM_PRICES = {
+    "openai/gpt-4o-mini": (0.15, 0.60),
+    "anthropic/claude-haiku-5.5": (0.10, 0.50),
+}
