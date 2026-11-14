@@ -5,8 +5,8 @@ Tick a milestone as `[x]` with date and commit hash when done. Milestone summari
 
 - [x] S0 Repo, docs, shells (2026-11-15, 6f6cb28)
 - [x] S1 Core backend (models, events, replay, Undo, signals, controls) (2026-11-15, 1f32b46)
-- [x] S2 LLM service (mock first) (2026-11-15)
-- [ ] S3 Verifier
+- [x] S2 LLM service (mock first) (2026-11-15, 8891b7b)
+- [x] S3 Verifier (2026-11-15)
 - [ ] S4 Board end to end
 - [ ] S5 Remaining endpoints + frontend wiring
 - [ ] S6 Developer Mode, learner switch, Undo/Keep/Restore UI
@@ -434,3 +434,8 @@ user-avoided bubbles get θ = −1.0. 62 backend tests pass.
 deterministic, respects hints (indoor when raining, social level) but the verifier will still enforce them.
 Provisional: `bubble_extract` output has an extra `avoid` flag; the mock has no Florence bank (falls back to
 Taipei's, so a Florence trip under mock yields no resolvable places). 109 backend tests pass.
+
+### S3
+`verifier.py`: `business_checks`, `hard_filters`, `Geocoder` (cache incl. negative results, injectable clock/sleep/transport,
+429/offline → landmark fallback without caching, GEO_MOCK = landmarks only), `haversine`, `distance_filter`, `verify()`
+returning survivors + audit rows for Developer Mode. `scripts/check_landmarks.py` written, NOT run. 136 backend tests pass.
