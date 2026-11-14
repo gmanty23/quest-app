@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .routes_board import router as board_router
 from .routes_core import router as core_router
+from .routes_dev import router as dev_router
 from .routes_flows import router as flows_router
 
 app = FastAPI(title="Quest Companion API", version="0.1.0")
@@ -29,3 +30,4 @@ def health() -> dict:
 app.include_router(core_router)
 app.include_router(board_router)
 app.include_router(flows_router)
+app.include_router(dev_router)

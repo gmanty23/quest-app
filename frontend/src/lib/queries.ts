@@ -48,3 +48,9 @@ export function useRefreshBoard() {
     onSuccess: () => qc.invalidateQueries({ queryKey: stateKey }),
   });
 }
+
+/** Developer Mode: the AI's internal state. Only fetched while the drawer is open; refetched when the event count changes. */
+export function useTelemetry(enabled: boolean, eventCount: number) {
+  return useQuery({ queryKey: ["dev", eventCount], queryFn: api.telemetry, enabled, refetchInterval: enabled ? 5_000 : false });
+}
+export const useReset = () => useStateMutation(() => api.reset());

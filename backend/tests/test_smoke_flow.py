@@ -1,0 +1,71 @@
+"""The README's manual walkthrough, run through the API in mock mode (the UI itself needs a browser)."""
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.state import get_store, replay
+
+
+def test_full_walkthrough():
+    c = TestClient(app)
+
+    # 1. fresh state, Taipei, seed bubbles, no board yet
+    st = c.get("/state").json()
+    assert st["trip"]["city"] == "taipei" and st["profile"]["display_name"] == "Alice M." and st["board"] == []
+    assert st["llm_mock"] and st["geo_mock"]
+
+    # 2. tell the guide where we are, then get the first board
+    c.post("/settings", json={"anchor": {"lat": 25.0339, "lng": 121.5645, "label": "Taipei 101"}})
+    board = c.get("/board").json()["board"]
+    assert len(board) == 5 and [x["role"] for x in board] == ["exploit"] * 3 + ["probe"] * 2
+    assert all(x["candidate"]["distance_km"] is not None and x["p"] is None for x in board)
+    ids = [x["candidate"]["quest_id"] for x in board]
+
+    # 3. decline "too far": a constraint appears; Undo removes it and brings the card back
+    st = c.post("/feedback", json={"quest_id": ids[0], "kind": "decline", "reason": "too_far"}).json()
+    assert [x["text"] for x in st["trip"]["session_constraints"]] == ["Too far"] and len(st["board"]) == 4
+    st = c.post("/undo").json()
+    assert st["trip"]["session_constraints"] == [] and len(st["board"]) == 5
+
+    # 4. accept one: it becomes an active mission (and stays one after Undo)
+    st = c.post("/feedback", json={"quest_id": ids[1], "kind": "accept"}).json()
+    assert [m["quest_id"] for m in st["active_missions"]] == [ids[1]]
+    assert c.post("/undo").json()["trip"]["active_missions"] == [ids[1]]
+
+    # 5. ask the guide, mark a note helpful
+    st = c.post("/field-notes/ask", json={"quest_id": ids[1], "question": "Where should I look first?"}).json()
+    assert st["extra_notes"][ids[1]][0]["type"] == "HINT"
+    st = c.post("/field-notes/helpful", json={"category": "HINT", "quest_id": ids[1]}).json()
+    assert st["profile"]["helpful_counts"]["HINT"] == 1
+
+    # 6. complete with a rating and a note: stamp, suggested bubbles, pinned in the showcase
+    st = c.post(f"/missions/{ids[1]}/complete", json={"stars": 5, "note": "hot springs, night views", "save_pref": True, "pin": True}).json()
+    assert st["trip"]["active_missions"] == [] and st["profile"]["stamps"][0]["pinned"]
+    assert {"Hot Springs", "Night Views"} <= {b["name"] for b in st["profile"]["bubbles"].values() if b["status"] == "suggested"}
+
+    # 7. keep a suggested bubble, restore the avoided one, mute one for this trip
+    st = c.post("/bubbles/b_hot_springs/keep").json()
+    assert st["profile"]["bubbles"]["b_hot_springs"]["status"] == "active" and st["profile"]["bubbles"]["b_hot_springs"]["theta"] == 0.4
+    assert c.post("/bubbles/b_avoid_tourist_traps/restore").json()["profile"]["bubbles"]["b_avoid_tourist_traps"]["status"] == "active"
+    assert "b_museum_days" not in c.post("/bubbles/b_museum_days/mute").json()["trip"]["enabled_bubble_ids"]
+
+    # 8. type new interests; the archetype only changes on its own request
+    st = c.post("/dna/text", json={"text": "board games"}).json()["state"]
+    assert st["profile"]["archetype"] is None
+    assert c.post("/archetype").json()["profile"]["archetype"]["title"]
+
+    # 9. a new trip in another city, then back
+    st = c.post("/trips", json={"name": "Florence trip", "city": "florence"}).json()
+    assert st["trip"]["city"] == "florence" and st["profile"]["stamps"][0]["city"] == "taipei"
+    assert c.post("/trips", json={"trip_id": "trip_1"}).json()["trip"]["city"] == "taipei"
+
+    # 10. Developer Mode sees everything; the log replays to exactly the live state
+    t = c.get("/dev/telemetry").json()
+    types = {e["type"] for e in t["events"]}
+    assert {"BOARD_SHOWN", "FEEDBACK", "MISSION_COMPLETED", "UNDO", "ARCHETYPE_UPDATED"} <= types
+    store = get_store()
+    assert replay(store.initial(), store.events).model_dump() == store.state.model_dump()
+    assert t["llm_spend"]["n_calls"] >= 4
+
+    # 11. nothing learned: no LEARNER_UPDATE events, theta of typed bubbles untouched
+    assert not [e for e in store.events if e.type == "LEARNER_UPDATE"]
+    assert store.state.profile.bubbles["b_night_markets"].theta == 0.8

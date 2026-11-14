@@ -8,8 +8,8 @@ Tick a milestone as `[x]` with date and commit hash when done. Milestone summari
 - [x] S2 LLM service (mock first) (2026-11-15, 8891b7b)
 - [x] S3 Verifier (2026-11-15, ba17123)
 - [x] S4 Board end to end (2026-11-15, 6044480)
-- [x] S5 Remaining endpoints + frontend wiring (2026-11-15)
-- [ ] S6 Developer Mode, learner switch, Undo/Keep/Restore UI
+- [x] S5 Remaining endpoints + frontend wiring (2026-11-15, c15a645)
+- [x] S6 Developer Mode, learner switch, Undo/Keep/Restore UI (2026-11-15)
 - [ ] S7 Hooks + hand-off
 
 ## Context
@@ -454,3 +454,9 @@ lookup, whole-word regexes), `routes_flows.py` (`/dna/text`, `/missions/{id}/com
 react-query hooks, toasts with Undo, bottom sheets, the three pages and ~20 components. Verified over real HTTP with uvicorn
 (CORS, board, accept, complete, archetype). A real-browser walkthrough was NOT possible unattended: check it first.
 Bug found and fixed while testing: badge keyword matching used substrings ("teams" matched "tea"). 209 backend + 52 frontend tests pass.
+
+### S6
+`routes_dev.py` (`GET /dev/telemetry`, `POST /dev/reset`), `DevMode` context + `DevDrawer` (opened from a wrench button in every
+header), regenerated API types. Keep/Restore/Undo were already wired in S5. Added `tests/test_smoke_flow.py`: the README walkthrough
+through the API (anchor, board, decline + Undo, accept, Field Notes, complete, keep/restore/mute, DNA text, archetype, trips,
+replay equals live state, nothing learned). 218 backend + 63 frontend tests pass.

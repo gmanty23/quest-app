@@ -48,7 +48,8 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Trip DNA | name, archetype (only on its Refresh button), pinned showcase, social battery, bubble pills (active / suggested + Keep / avoided + Restore / mute for this trip), free-text "Update DNA", trips (create / load) | done (S5), mock LLM | `frontend/src/pages/TripDnaPage.tsx`, `components/dna/`, `POST /dna/text`, `/archetype`, `/trips` | Trip DNA tab |
 | Background bubble suggestions | every 3rd feedback (≥ 10 min apart) the guide adds up to 2 *suggested* bubbles; they appear when you return to Trip DNA | done (S5), mock LLM | `backend/app/suggest.py` | give 3 feedbacks, open Trip DNA (set `BUBBLE_SUGGEST_MIN_MINUTES=0` to see it quickly) |
 | Voice input, photo upload | mic buttons and "Add Photo" are hidden | planned (TODO) | | |
-| Developer Mode, learner switch | AI internals drawer | planned (S6) | | |
+| Developer Mode | wrench button in every page header opens a drawer: LLM/geocoding mock flags, bubble state table (θ, σ(θ), v, 1/√v, d, status, origin, muted, which 5 were sent), last-board verification audit (LLM `place_query` vs OSM name, km, kept/dropped + reason), event stream (undone events struck through, learner deltas shown), LLM spend by call, prompt versions + draft status | done (S6) | `frontend/src/components/dev/`, `backend/app/routes_dev.py` | wrench icon → drawer; `GET /dev/telemetry` |
+| Learner switch, adaptability, Undo, Reset | pick the learner (only `passthrough` exists in the skeleton) and rigid/balanced/flexible (used by learners later); Undo last feedback; Reset archives the event log and returns to the seed state | done (S6) | `DevDrawer.tsx`, `POST /settings`, `POST /dev/reset` | Developer Mode drawer |
 | Candidate pool, pre-generation | evaluation hooks | planned (S7) | | |
 | Learning methods (bandit, baselines, …) | plug-ins | planned (after skeleton) | `backend/learners/` | |
 

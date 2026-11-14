@@ -1,4 +1,4 @@
-import type { Anchor, BoardView, DnaTextResult, DeclineReason, NoteType, StateView } from "./types";
+import type { Anchor, BoardView, DnaTextResult, DeclineReason, NoteType, StateView, Telemetry } from "./types";
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
@@ -65,4 +65,6 @@ export const api = {
   helpful: (category: NoteType, quest_id?: string) =>
     request<StateView>("/field-notes/helpful", "POST", { category, quest_id }),
   archetype: () => request<StateView>("/archetype", "POST"),
+  telemetry: () => request<Telemetry>("/dev/telemetry"),
+  reset: () => request<StateView>("/dev/reset", "POST"),
 };

@@ -263,6 +263,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dev/telemetry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Telemetry */
+        get: operations["get_telemetry_dev_telemetry_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dev/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Reset
+         * @description Archive events.jsonl and go back to the seed state (Developer Mode).
+         */
+        post: operations["post_reset_dev_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -344,6 +381,31 @@ export interface components {
              * @default
              */
             created_at: string;
+        };
+        /** BubbleRow */
+        BubbleRow: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Origin */
+            origin: string;
+            /** Enabled */
+            enabled: boolean;
+            /** Theta */
+            theta: number;
+            /** Sigma Theta */
+            sigma_theta: number;
+            /** V */
+            v: number;
+            /** Inv Sqrt V */
+            inv_sqrt_v: number;
+            /** D */
+            d: number;
+            /** Sent */
+            sent: boolean;
         };
         /** Candidate */
         Candidate: {
@@ -501,6 +563,28 @@ export interface components {
             /** Avoided */
             avoided: string[];
         };
+        /** EventRow */
+        EventRow: {
+            /** Id */
+            id: string;
+            /** T */
+            t: string;
+            /** Type */
+            type: string;
+            /** Caused By */
+            caused_by: string | null;
+            /** Undone */
+            undone: boolean;
+            /** Summary */
+            summary: string;
+            /**
+             * Deltas
+             * @default []
+             */
+            deltas: {
+                [key: string]: unknown;
+            }[];
+        };
         /** FeedbackRequest */
         FeedbackRequest: {
             /** Quest Id */
@@ -597,6 +681,15 @@ export interface components {
              * @default []
              */
             constraint_library: components["schemas"]["ConstraintEntry"][];
+        };
+        /** PromptRow */
+        PromptRow: {
+            /** Call */
+            call: string;
+            /** Version */
+            version: string;
+            /** Status */
+            status: string;
         };
         /** SettingsRequest */
         SettingsRequest: {
@@ -697,6 +790,41 @@ export interface components {
                     [key: string]: string;
                 };
             };
+        };
+        /** Telemetry */
+        Telemetry: {
+            /** Learner */
+            learner: string;
+            /** Learners */
+            learners: string[];
+            /** Adaptability */
+            adaptability: string;
+            /** Llm Mock */
+            llm_mock: boolean;
+            /** Geo Mock */
+            geo_mock: boolean;
+            /** Model */
+            model: string;
+            /** Bubbles */
+            bubbles: components["schemas"]["BubbleRow"][];
+            /** Last Board */
+            last_board: {
+                [key: string]: unknown;
+            };
+            /** Audit */
+            audit: {
+                [key: string]: unknown;
+            }[];
+            /** Events */
+            events: components["schemas"]["EventRow"][];
+            /** N Events */
+            n_events: number;
+            /** Llm Spend */
+            llm_spend: {
+                [key: string]: unknown;
+            };
+            /** Prompts */
+            prompts: components["schemas"]["PromptRow"][];
         };
         /** Trip */
         Trip: {
@@ -1226,6 +1354,57 @@ export interface operations {
         };
     };
     post_archetype_archetype_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StateView"];
+                };
+            };
+        };
+    };
+    get_telemetry_dev_telemetry_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Telemetry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_reset_dev_reset_post: {
         parameters: {
             query?: never;
             header?: never;

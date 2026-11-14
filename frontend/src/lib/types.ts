@@ -24,3 +24,7 @@ export interface ReasonChoice {
   reason?: DeclineReason;
   custom_text?: string;
 }
+
+export type Telemetry = S["Telemetry"];
+export type BubbleRow = S["BubbleRow"];
+export type EventRow = S["EventRow"];
