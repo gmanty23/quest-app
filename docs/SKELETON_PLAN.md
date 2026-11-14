@@ -3,8 +3,8 @@
 ## Progress
 Tick a milestone as `[x]` with date and commit hash when done. Milestone summaries are appended at the end.
 
-- [x] S0 Repo, docs, shells (2026-11-15)
-- [ ] S1 Core backend (models, events, replay, Undo, signals, controls)
+- [x] S0 Repo, docs, shells (2026-11-15, 6f6cb28)
+- [x] S1 Core backend (models, events, replay, Undo, signals, controls) (2026-11-15)
 - [ ] S2 LLM service (mock first)
 - [ ] S3 Verifier
 - [ ] S4 Board end to end
@@ -411,3 +411,19 @@ method**, only the `passthrough` placeholder.
 - FieldNote title.
 - Open-ended constraints + library.
 - Background bubble suggestions; archetype button only.
+
+
+---
+## Milestone summaries
+### S0 (6f6cb28)
+Docs moved to `docs/`; POC_NOTES, OPEN_QUESTIONS, decisions #24–#48; backend config + `/health`; Taipei (42 landmarks)
+and Florence city data; Vite + Tailwind v4 shell with 3 tabs and the POC theme. Tests: 4 backend, 2 frontend; build OK.
+Note: `openapi-typescript` needs TypeScript 5 but the Vite template ships TS 7, so `npm run gen:api` uses `npx --yes`.
+
+### S1
+`models.py` (data model + 18 event types), `state.py` (reducer, replay, append-only Undo, Store with file log and
+snapshot), `signals.py`, `controls.py`, `routes_core.py` (`/state`, `/trips`, `/settings`, `/bubbles/{id}/{action}`, `/undo`),
+`data/seed_state.json` (Taipei). Decisions made while building (all PROVISIONAL, in OPEN_QUESTIONS):
+accept/abandon/complete structural effects are separate events (`MISSION_ACCEPTED/ABANDONED/COMPLETED`) so Undo
+keeps them (spec §10: accepted mission stays); `ConstraintKind` has no `battery` (battery is a settings change);
+user-avoided bubbles get θ = −1.0. 62 backend tests pass.

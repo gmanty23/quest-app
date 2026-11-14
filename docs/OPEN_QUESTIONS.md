@@ -8,6 +8,11 @@ Each item is something I decided without asking during the unattended skeleton r
 - #47 Frontend types generated from OpenAPI.
 - #48 Constraint keyword table, suggester cadence, cap of 8 suggested bubbles, Taipei seed bubbles.
 
+- S1: `MISSION_ACCEPTED / MISSION_ABANDONED / MISSION_COMPLETED` are separate, non-undoable events so Undo only
+  removes the FEEDBACK signal (and what it caused). Check this matches your intent for abandon-with-reason.
+- S1: user-typed avoided bubbles ('Avoid Tourist Traps') get θ = −1.0; `ConstraintKind` has no `battery`.
+- S1: Trip.session_constraints is `list[Constraint]` (text + kind), not `list[str]` as in spec §3.
+
 ## Blocked / stubbed
 - OpenRouter key missing: real LLM path implemented but untested (README says so).
 - Taipei landmark coordinates are from memory; `backend/scripts/check_landmarks.py` (S3) verifies them against

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from app import config
+from app import config, state
 
 REAL_DATA = config.REPO_DIR / "data"
 
@@ -26,5 +26,7 @@ def mock_env(monkeypatch, tmp_path):
     monkeypatch.setenv("CITY", "taipei")
     monkeypatch.setenv("SEED", "42")
     config.get_settings.cache_clear()
+    state.reset_store()
     yield data
+    state.reset_store()
     config.get_settings.cache_clear()

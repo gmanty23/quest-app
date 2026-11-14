@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
+from .routes_core import router as core_router
 
 app = FastAPI(title="Quest Companion API", version="0.1.0")
 
@@ -21,3 +22,6 @@ app.add_middleware(
 def health() -> dict:
     s = get_settings()
     return {"ok": True, "city": s.city, "llm_mock": s.llm_mock, "geo_mock": s.geo_mock}
+
+
+app.include_router(core_router)

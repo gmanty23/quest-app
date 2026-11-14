@@ -31,8 +31,8 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 |---|---|---|---|---|
 | Repo scaffold, config, city data | FastAPI app, env settings, `data/cities/{taipei,florence}.json` | done (S0) | `backend/app/config.py`, `data/cities/` | `curl localhost:8000/health` |
 | Frontend shell | 3-tab layout (Quests · Passport · Trip DNA), theme copied from the POC | done (S0) | `frontend/src/` | `npm run dev` |
-| Data model, event log, replay, Undo | Pydantic models, append-only `events.jsonl`, replay, Undo | planned (S1) | `backend/app/{models,state}.py` | |
-| Feedback signals, user controls | accept/decline/rate → y or constraint; Keep/Restore/Mute | planned (S1) | `backend/app/{signals,controls}.py` | |
+| Data model, event log, replay, Undo | Pydantic models, append-only `events.jsonl`, replay = seed + events, append-only Undo (`UNDO` event) | done (S1) | `backend/app/{models,state}.py` | `POST /undo` in `/docs`; `pytest tests/test_state.py` |
+| Feedback signals, user controls | accept/decline/abandon/rate → y or open-ended constraint; Keep/Restore/Mute/typed bubbles (no learning) | done (S1) | `backend/app/{signals,controls}.py`, `routes_core.py` | `/docs`: `/state`, `/settings`, `/bubbles/{id}/{action}`, `/trips` |
 | LLM service | 6 calls, strict JSON schema, retry, fallback, usage log; mock fixtures | planned (S2) | `backend/app/llm.py` | |
 | Verifier | hard filters, Nominatim + cache + landmark fallback, Haversine | planned (S3) | `backend/app/verifier.py` | |
 | Board | 5 cards (3 exploit + 2 probe) via `passthrough` learner | planned (S4) | `backend/app/board.py`, `backend/learners/` | |
