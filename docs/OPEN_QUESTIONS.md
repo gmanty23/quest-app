@@ -13,6 +13,11 @@ Each item is something I decided without asking during the unattended skeleton r
 - S1: user-typed avoided bubbles ('Avoid Tourist Traps') get θ = −1.0; `ConstraintKind` has no `battery`.
 - S1: Trip.session_constraints is `list[Constraint]` (text + kind), not `list[str]` as in spec §3.
 
+- S2: `bubble_extract` schema has an extra `avoid` boolean (needed for negative interests, #42); `bubble_suggest` is a
+  6th call; `ArchetypeOut.title` length (≤ 4 words) is only requested in the prompt, not enforced by the schema.
+- S2: no Florence mock bank; with LLM_MOCK=1 a Florence trip falls back to the Taipei bank (places won't resolve).
+- S2: reasoning-model detection for `reasoning.effort=low` is a name heuristic (`REASONING_MODEL_HINTS`).
+
 ## Blocked / stubbed
 - OpenRouter key missing: real LLM path implemented but untested (README says so).
 - Taipei landmark coordinates are from memory; `backend/scripts/check_landmarks.py` (S3) verifies them against

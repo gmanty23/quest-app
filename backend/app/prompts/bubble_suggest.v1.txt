@@ -1,0 +1,14 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: bubble_suggest | version: v1 | owner: ? | last reviewed: never
+<task>
+Suggest up to 2 NEW interest bubbles (short tags of 2-4 words) this traveller might enjoy exploring next in {city}.
+Base them on the evidence below. Do not repeat existing bubbles.
+</task>
+
+<existing_bubbles>
+{existing}
+</existing_bubbles>
+
+<recent_activity>
+{activity}
+</recent_activity>

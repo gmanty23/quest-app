@@ -1,0 +1,284 @@
+"""LLM service: OpenRouter via the openai SDK, strict json_schema, Pydantic validation, retry, fallback, usage log.
+
+SKELETON_SPEC §9. With LLM_MOCK=1 (default) no network is used: `MockLLM` answers instead.
+The real-call path is implemented but UNTESTED until an OpenRouter key is available.
+
+# TODO(prompt-review): every prompt below is a DRAFT template in app/prompts/<call>.v1.txt
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ValidationError
+
+from . import config
+from .llm_schemas import (
+    ArchetypeOut, BubbleExtract, BubbleSuggest, DeclinePart, DeclineReason, FieldNoteAnswer, QuestBatch,
+)
+
+PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
+MISSING_KEY_MESSAGE = "OpenRouter key not set — use LLM_MOCK=1"
+
+
+class LLMConfigError(RuntimeError):
+    """Raised (not swallowed) when LLM_MOCK=0 and no key is configured."""
+
+
+@dataclass(frozen=True)
+class CallSpec:
+    output: type[BaseModel]
+    version: str = "v1"
+    temperature: float = 0.0  # 0 for classification, 0.7 for generation (spec §9)
+
+
+CALLS: dict[str, CallSpec] = {
+    "quest_batch": CallSpec(QuestBatch, temperature=0.7),
+    "bubble_extract": CallSpec(BubbleExtract),
+    "decline_reason": CallSpec(DeclineReason),
+    "field_note_answer": CallSpec(FieldNoteAnswer, temperature=0.7),
+    "archetype": CallSpec(ArchetypeOut, temperature=0.7),
+    "bubble_suggest": CallSpec(BubbleSuggest, temperature=0.7),
+}
+
+
+@dataclass
+class LLMResult:
+    output: BaseModel
+    ok: bool  # False = the safe fallback was used
+    call_type: str
+    model: str
+    prompt_version: str
+    cost_usd: float = 0.0
+    latency_s: float = 0.0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    attempts: int = 1
+    errors: list[str] = field(default_factory=list)
+
+
+# ---- prompt templates -----------------------------------------------------------------------------
+def prompt_path(call_type: str, version: str | None = None) -> Path:
+    return PROMPTS_DIR / f"{call_type}.{version or CALLS[call_type].version}.txt"
+
+
+def load_template(call_type: str, version: str | None = None) -> str:
+    """Prompt body without the leading '#' header lines."""
+    lines = prompt_path(call_type, version).read_text(encoding="utf-8").splitlines()
+    i = 0
+    while i < len(lines) and lines[i].startswith("#"):
+        i += 1
+    return "\n".join(lines[i:])
+
+
+_PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+
+def placeholders(template: str) -> set[str]:
+    return set(_PLACEHOLDER.findall(template))
+
+
+def render(template: str, variables: dict[str, str]) -> str:
+    """Fill {placeholders}. Raises KeyError for a missing variable; unknown extras are ignored."""
+    missing = placeholders(template) - set(variables)
+    if missing:
+        raise KeyError(f"missing prompt variables: {sorted(missing)}")
+    return _PLACEHOLDER.sub(lambda m: str(variables[m.group(1)]), template)
+
+
+# ---- strict JSON schema ---------------------------------------------------------------------------
+def strict_schema(model: type[BaseModel]) -> dict:
+    """Pydantic schema -> OpenAI 'strict' json_schema: every object closed and fully required, no defaults."""
+    schema = model.model_json_schema()
+
+    def fix(node: Any) -> None:
+        if isinstance(node, dict):
+            node.pop("default", None)
+            node.pop("title", None)  # schema-level title only; field names live under 'properties' (handled below)
+            if "properties" in node:
+                node["additionalProperties"] = False
+                node["required"] = list(node["properties"])
+                for sub in node["properties"].values():
+                    fix(sub)
+            for k, v in node.items():
+                if k != "properties":
+                    fix(v)
+        elif isinstance(node, list):
+            for v in node:
+                fix(v)
+
+    fix(schema)
+    return schema
+
+
+# ---- safe fallbacks ---------------------------------------------------------------------------------
+def fallback_output(call_type: str, context: dict | None) -> BaseModel:
+    """What each call returns when the LLM (and its retry) failed. Never raises."""
+    ctx = context or {}
+    if call_type == "quest_batch":
+        return QuestBatch(quests=[])
+    if call_type == "bubble_extract":
+        return BubbleExtract(bubbles=[])
+    if call_type == "decline_reason":
+        return DeclineReason(parts=[DeclinePart(kind="SITUATIONAL", constraint="soft", avoid_theme=None,
+                                                text=str(ctx.get("text", "")))])
+    if call_type == "field_note_answer":
+        return FieldNoteAnswer(category="HINT", title="No answer right now", extracted_bubble=None,
+                               answer="I couldn't answer that right now. Please try again in a moment.")
+    if call_type == "archetype":
+        cur = ctx.get("current")
+        if cur:
+            return ArchetypeOut(title=cur["title"], bio=cur["bio"])
+        return ArchetypeOut(title="Curious Traveller", bio="You are still exploring. Keep going and your archetype will take shape.")
+    if call_type == "bubble_suggest":
+        return BubbleSuggest(bubbles=[])
+    raise KeyError(call_type)
+
+
+# ---- usage log ----------------------------------------------------------------------------------------
+def cost_usd(model: str, prompt_tokens: int, completion_tokens: int) -> float:
+    pin, pout = config.LLM_PRICES.get(model, (0.0, 0.0))
+    return round((prompt_tokens * pin + completion_tokens * pout) / 1_000_000, 8)
+
+
+def read_usage(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def usage_summary(path: Path) -> dict:
+    rows = read_usage(path)
+    by_call: dict[str, dict] = {}
+    for r in rows:
+        d = by_call.setdefault(r["call_type"], {"calls": 0, "cost_usd": 0.0, "prompt_tokens": 0, "completion_tokens": 0})
+        d["calls"] += 1
+        d["cost_usd"] += r.get("cost_usd", 0.0)
+        d["prompt_tokens"] += r.get("prompt_tokens", 0)
+        d["completion_tokens"] += r.get("completion_tokens", 0)
+    return {
+        "total_cost_usd": round(sum(r.get("cost_usd", 0.0) for r in rows), 6),
+        "n_calls": len(rows),
+        "by_call": by_call,
+        "prompt_versions": sorted({f'{r["call_type"]}.{r["prompt_version"]}' for r in rows}),
+    }
+
+
+REASONING_MODEL_HINTS = ("o1", "o3", "o4", "gpt-5", "thinking", "reason", "deepseek-r1")
+
+
+def is_reasoning_model(model: str) -> bool:
+    m = model.lower()
+    return any(h in m for h in REASONING_MODEL_HINTS)
+
+
+# ---- the service ---------------------------------------------------------------------------------------
+class LLMService:
+    """One entry point for every LLM call: `call(call_type, variables, context)`.
+
+    variables: str placeholders for the prompt template. context: raw Python data (used by MockLLM and the
+    fallbacks). `client` can be injected for tests (anything with .chat.completions.create).
+    """
+
+    def __init__(self, settings: config.Settings | None = None, client: Any = None, usage_path: Path | None = None):
+        self.s = settings or config.get_settings()
+        self.usage_path = usage_path or (self.s.data_path / "llm_usage.jsonl")
+        self._client = client
+
+    # -- public
+    def call(self, call_type: str, variables: dict[str, str], context: dict | None = None) -> LLMResult:
+        spec = CALLS[call_type]
+        # TODO(prompt-review): the rendered text comes from a DRAFT template
+        prompt = render(load_template(call_type, spec.version), variables)
+        if self.s.llm_mock:
+            return self._mock_call(call_type, spec, prompt, context or {})
+        if not self.s.has_key:
+            raise LLMConfigError(MISSING_KEY_MESSAGE)
+        return self._real_call(call_type, spec, prompt, context or {})
+
+    # -- mock path (no network)
+    def _mock_call(self, call_type: str, spec: CallSpec, prompt: str, context: dict) -> LLMResult:
+        from .mock_llm import MockLLM
+
+        t0 = time.perf_counter()
+        raw = MockLLM(self.s).generate(call_type, context)
+        out = spec.output.model_validate(raw)  # the mock must satisfy the same schema as the real model
+        latency = time.perf_counter() - t0
+        pt, ct = len(prompt) // 4, len(out.model_dump_json()) // 4
+        self._log(call_type, "mock", spec.version, pt, ct, 0.0, latency, True, 1)
+        return LLMResult(out, True, call_type, "mock", spec.version, 0.0, latency, pt, ct)
+
+    # -- real path (UNTESTED until a key is available)
+    def _real_call(self, call_type: str, spec: CallSpec, prompt: str, context: dict) -> LLMResult:
+        schema = strict_schema(spec.output)
+        models = [self.s.llm_model, self.s.llm_fallback_model]  # 1 try + 1 retry on the fallback model
+        errors: list[str] = []
+        total_cost = total_latency = 0.0
+        for attempt, model in enumerate(models, start=1):
+            t0 = time.perf_counter()
+            pt = ct = 0
+            try:
+                resp = self._get_client().chat.completions.create(**self._request(model, prompt, call_type, schema, spec))
+                usage = getattr(resp, "usage", None)
+                pt = int(getattr(usage, "prompt_tokens", 0) or 0)
+                ct = int(getattr(usage, "completion_tokens", 0) or 0)
+                text = resp.choices[0].message.content or ""
+                out = spec.output.model_validate(json.loads(text))
+            except (ValidationError, json.JSONDecodeError, KeyError, IndexError, AttributeError, TypeError) as e:
+                err = f"{type(e).__name__}: invalid output"
+            except Exception as e:  # network / API errors
+                err = f"{type(e).__name__}: {self._scrub(str(e))[:200]}"
+            else:
+                lat = time.perf_counter() - t0
+                c = cost_usd(model, pt, ct)
+                self._log(call_type, model, spec.version, pt, ct, c, lat, True, attempt)
+                return LLMResult(out, True, call_type, model, spec.version, total_cost + c, total_latency + lat,
+                                 pt, ct, attempt, errors)
+            lat = time.perf_counter() - t0
+            c = cost_usd(model, pt, ct)
+            total_cost += c
+            total_latency += lat
+            errors.append(err)
+            self._log(call_type, model, spec.version, pt, ct, c, lat, False, attempt, error=err)
+        return LLMResult(fallback_output(call_type, context), False, call_type, models[-1], spec.version,
+                         total_cost, total_latency, 0, 0, len(models), errors)
+
+    def _request(self, model: str, prompt: str, call_type: str, schema: dict, spec: CallSpec) -> dict:
+        extra: dict = {"provider": {"require_parameters": True}}
+        if is_reasoning_model(model):
+            extra["reasoning"] = {"effort": "low"}
+        return {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": spec.temperature,
+            "response_format": {"type": "json_schema", "json_schema": {"name": call_type, "strict": True, "schema": schema}},
+            "extra_body": extra,
+        }
+
+    def _get_client(self) -> Any:
+        if self._client is None:
+            from openai import OpenAI
+
+            self._client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=self.s.openrouter_api_key)
+        return self._client
+
+    def _scrub(self, text: str) -> str:
+        key = self.s.openrouter_api_key.strip()
+        return text.replace(key, "***") if key else text
+
+    def _log(self, call_type: str, model: str, version: str, pt: int, ct: int, cost: float, latency: float,
+             ok: bool, attempt: int, error: str | None = None) -> None:
+        row = {
+            "t": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "call_type": call_type, "model": model,
+            "prompt_version": version, "prompt_tokens": pt, "completion_tokens": ct, "cost_usd": cost,
+            "latency_s": round(latency, 4), "ok": ok, "attempt": attempt,
+        }
+        if error:
+            row["error"] = self._scrub(error)
+        self.usage_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.usage_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")

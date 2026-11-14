@@ -1,0 +1,18 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: decline_reason | version: v1 | owner: ? | last reviewed: never
+<task>
+A traveller declined (or abandoned) a quest and typed a reason. Split the reason into parts and classify each:
+- SITUATIONAL: about today's situation (weather, energy, distance, budget, time, health). Give a constraint if it is
+  one of raining, tired, too_far, budget_only, otherwise "soft". avoid_theme is null.
+- TASTE_DISLIKE: the traveller does not like this kind of thing. Give avoid_theme (2-3 words) if clear, else null.
+</task>
+
+<quest>
+Title: {quest_title}
+Place: {quest_place}
+Interests used: {quest_bubbles}
+</quest>
+
+<reason>
+{text}
+</reason>

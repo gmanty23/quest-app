@@ -1,0 +1,13 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: archetype | version: v1 | owner: ? | last reviewed: never
+<task>
+Write a playful "Traveler Archetype" for this traveller. title: at most 4 words. bio: exactly 2 sentences, second person.
+</task>
+
+<top_interests note="strongest first">
+{top_bubbles}
+</top_interests>
+
+<collected_stamps>
+{stamps}
+</collected_stamps>

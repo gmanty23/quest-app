@@ -33,7 +33,9 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Frontend shell | 3-tab layout (Quests · Passport · Trip DNA), theme copied from the POC | done (S0) | `frontend/src/` | `npm run dev` |
 | Data model, event log, replay, Undo | Pydantic models, append-only `events.jsonl`, replay = seed + events, append-only Undo (`UNDO` event) | done (S1) | `backend/app/{models,state}.py` | `POST /undo` in `/docs`; `pytest tests/test_state.py` |
 | Feedback signals, user controls | accept/decline/abandon/rate → y or open-ended constraint; Keep/Restore/Mute/typed bubbles (no learning) | done (S1) | `backend/app/{signals,controls}.py`, `routes_core.py` | `/docs`: `/state`, `/settings`, `/bubbles/{id}/{action}`, `/trips` |
-| LLM service | 6 calls, strict JSON schema, retry, fallback, usage log; mock fixtures | planned (S2) | `backend/app/llm.py` | |
+| LLM service | 6 calls (quest_batch, bubble_extract, decline_reason, field_note_answer, archetype, bubble_suggest); strict JSON schema, Pydantic validation, 1 retry on the fallback model, safe fallback, usage log `data/llm_usage.jsonl` | **mock-only** (real OpenRouter path implemented, **untested until a key is available**) | `backend/app/{llm,llm_schemas,mock_llm}.py`, `backend/app/prompts/` | `pytest tests/test_llm_*.py`; with `LLM_MOCK=0` and no key you get "OpenRouter key not set — use LLM_MOCK=1" |
+| Prompt templates | 6 versioned DRAFT templates, indexed in `docs/PROMPTS.md` | placeholder (drafts pending team review) | `backend/app/prompts/*.v1.txt` | `grep -rn "TODO(prompt-review)" backend` |
+| Mock quest bank | 42 Taipei quest templates that the mock `quest_batch` maps to the bubbles in the prompt | mock-only | `backend/tests/fixtures/mock_quests_taipei.json` | |
 | Verifier | hard filters, Nominatim + cache + landmark fallback, Haversine | planned (S3) | `backend/app/verifier.py` | |
 | Board | 5 cards (3 exploit + 2 probe) via `passthrough` learner | planned (S4) | `backend/app/board.py`, `backend/learners/` | |
 | Full UI wiring | quest board, replan, map, field notes, passport, Trip DNA | planned (S5) | `frontend/src/` | |

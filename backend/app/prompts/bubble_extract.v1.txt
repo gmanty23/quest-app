@@ -1,0 +1,21 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: bubble_extract | version: v1 | owner: ? | last reviewed: never
+<task>
+Extract interest "bubbles" (short tags of 2-4 words, e.g. "Night Markets") from the traveller's message.
+Source of the message: {source}.
+</task>
+
+<existing_bubbles>
+{existing}
+</existing_bubbles>
+
+<message>
+{message}
+</message>
+
+<rules>
+- If the message restates an existing bubble, return its id in merge_id and set new_tag to null.
+- Otherwise return a new short tag in new_tag and set merge_id to null.
+- Set avoid to true when the traveller says they want to avoid something (e.g. "avoid tourist traps").
+- Return at most 5 bubbles. Ignore anything that is not an interest.
+</rules>

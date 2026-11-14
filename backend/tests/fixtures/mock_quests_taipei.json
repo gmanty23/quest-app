@@ -1,0 +1,1549 @@
+{
+ "city": "taipei",
+ "themes": {
+  "night_markets": {
+   "keywords": [
+    "night market",
+    "night markets",
+    "market night"
+   ],
+   "label": "Night Markets"
+  },
+  "street_food": {
+   "keywords": [
+    "street food",
+    "food",
+    "snack",
+    "snacks",
+    "eat",
+    "eating",
+    "dumpling",
+    "noodle",
+    "noodles"
+   ],
+   "label": "Street Food"
+  },
+  "local_markets": {
+   "keywords": [
+    "local market",
+    "local markets",
+    "market",
+    "markets",
+    "vendor",
+    "craft"
+   ],
+   "label": "Local Markets"
+  },
+  "temples": {
+   "keywords": [
+    "temple",
+    "temples",
+    "shrine",
+    "shrines",
+    "religion",
+    "spiritual",
+    "ritual"
+   ],
+   "label": "Temples & Shrines"
+  },
+  "quiet_cafes": {
+   "keywords": [
+    "cafe",
+    "cafes",
+    "café",
+    "cafés",
+    "coffee",
+    "tea house",
+    "quiet",
+    "tea"
+   ],
+   "label": "Quiet Cafés"
+  },
+  "scenic_walks": {
+   "keywords": [
+    "scenic",
+    "walk",
+    "walks",
+    "stroll",
+    "park",
+    "parks",
+    "garden",
+    "gardens"
+   ],
+   "label": "Scenic Walks"
+  },
+  "museums": {
+   "keywords": [
+    "museum",
+    "museums",
+    "art",
+    "gallery",
+    "galleries",
+    "exhibition"
+   ],
+   "label": "Museum Days"
+  },
+  "hiking": {
+   "keywords": [
+    "hike",
+    "hiking",
+    "trail",
+    "trails",
+    "mountain",
+    "nature",
+    "outdoor"
+   ],
+   "label": "Hiking Trails"
+  },
+  "history": {
+   "keywords": [
+    "history",
+    "historic",
+    "historical",
+    "heritage",
+    "memorial",
+    "architecture",
+    "colonial"
+   ],
+   "label": "Taiwanese History"
+  },
+  "city_views": {
+   "keywords": [
+    "view",
+    "views",
+    "skyline",
+    "viewpoint",
+    "rooftop"
+   ],
+   "label": "City Views"
+  },
+  "hot_springs": {
+   "keywords": [
+    "hot spring",
+    "hot springs",
+    "onsen",
+    "bath",
+    "spa"
+   ],
+   "label": "Hot Springs"
+  },
+  "youth_culture": {
+   "keywords": [
+    "youth",
+    "street style",
+    "fashion",
+    "shopping",
+    "pop culture",
+    "anime"
+   ],
+   "label": "Youth Culture"
+  },
+  "zoo_nature": {
+   "keywords": [
+    "zoo",
+    "animal",
+    "animals",
+    "wildlife",
+    "panda"
+   ],
+   "label": "Zoo & Nature"
+  }
+ },
+ "wildcards": [
+  "history",
+  "city_views",
+  "hot_springs",
+  "youth_culture",
+  "zoo_nature",
+  "quiet_cafes",
+  "hiking"
+ ],
+ "templates": [
+  {
+   "theme": "night_markets",
+   "title": "Lanterns of Shilin",
+   "place_query": "Shilin Night Market",
+   "neighborhood": "Shilin",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Followed the lantern glow",
+   "main_mission": "Graze through Shilin Night Market and share one snack you have never tried.",
+   "subquests": [
+    "Enter through the main food-court side and pick a stall with a queue",
+    "Order one snack by pointing and smiling",
+    "Find a game stall and try a round"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A market that grew with the neighbourhood",
+     "text": "Shilin has been a trading spot for generations; the modern night market grew around the old temple area and food stalls moved indoors and outdoors over time."
+    },
+    {
+     "type": "HINT",
+     "title": "Follow the queues",
+     "text": "Locals queue for the stalls with the shortest menus; a handful of items usually means they do one thing very well."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Cash and chopsticks",
+     "text": "Carry small cash notes; most stalls do not take cards, and a quick 'xiè xie' goes a long way."
+    }
+   ]
+  },
+  {
+   "theme": "night_markets",
+   "title": "Raohe After Dark",
+   "place_query": "Raohe Street Night Market",
+   "neighborhood": "Songshan",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Pepper buns and temple lights",
+   "main_mission": "Walk Raohe Street from end to end and finish at the temple gate.",
+   "subquests": [
+    "Start at the entrance arch and count the stalls before the first turn",
+    "Try the famous hot pepper bun if the line is short",
+    "Find the temple at the far end"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A single long street",
+     "text": "Raohe is a one-street market, which makes it easy to walk end to end without getting lost."
+    },
+    {
+     "type": "HINT",
+     "title": "Look up at the gate",
+     "text": "The decorated entrance and the temple at the far end frame the whole walk; photograph them at dusk."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Fresh from the oven",
+     "text": "Hot buns and fried snacks are best eaten on the spot; bring tissues and avoid eating while walking through crowds."
+    }
+   ]
+  },
+  {
+   "theme": "night_markets",
+   "title": "Ningxia Bites",
+   "place_query": "Ningxia Night Market",
+   "neighborhood": "Datong",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Small plates, big night",
+   "main_mission": "Eat your way through Ningxia with one savoury and one sweet bite.",
+   "subquests": [
+    "Pick one savoury stall and one sweet stall",
+    "Ask a vendor which item is their speciality",
+    "Share one dish with a stranger at a counter seat"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Built for eating",
+     "text": "Ningxia is compact and food-focused, with fewer games and more local snacks than larger night markets."
+    },
+    {
+     "type": "HINT",
+     "title": "Counter seats",
+     "text": "Many stalls have a few counter stools; sit and watch the cooks work."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Pace yourself",
+     "text": "Order small portions and share, so you can try more stalls without getting full."
+    }
+   ]
+  },
+  {
+   "theme": "night_markets",
+   "title": "Tonghua Twilight",
+   "place_query": "Tonghua Night Market",
+   "neighborhood": "Daan",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Locals' choice after work",
+   "main_mission": "Join the after-work crowd at Tonghua Night Market and find the stall with the longest local queue.",
+   "subquests": [
+    "Arrive around dusk and walk the whole street once",
+    "Pick the longest queue of office workers",
+    "Eat standing up like a local"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The neighbourhood market",
+     "text": "Tonghua is popular with residents and students from nearby areas rather than tour groups."
+    },
+    {
+     "type": "HINT",
+     "title": "Side alleys",
+     "text": "The best stalls often sit just off the main strip; peek into the side alleys."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Rush hour",
+     "text": "The market is busiest from 7 to 9 pm; arrive earlier for shorter lines."
+    }
+   ]
+  },
+  {
+   "theme": "street_food",
+   "title": "Dumplings at the Source",
+   "place_query": "Din Tai Fung Xinyi",
+   "neighborhood": "Daan",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "mid",
+   "badge_motto": "Eighteen folds, zero regrets",
+   "main_mission": "Order a steamer of xiaolongbao and learn how to eat one without losing the soup.",
+   "subquests": [
+    "Put your name on the waiting list and watch the dumpling makers",
+    "Order xiaolongbao and one vegetable side",
+    "Lift, dip, bite a small hole, sip the soup"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A cooking-oil shop turned dumpling house",
+     "text": "The restaurant started as a cooking-oil retailer before becoming famous for dumplings."
+    },
+    {
+     "type": "HINT",
+     "title": "Watch the glass kitchen",
+     "text": "The open kitchen lets you see the dumplings being pleated by hand."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "The soup is hot",
+     "text": "Nibble a small hole first and let the steam out; the soup inside is very hot."
+    }
+   ]
+  },
+  {
+   "theme": "street_food",
+   "title": "Yongkang Street Crawl",
+   "place_query": "Yongkang Street",
+   "neighborhood": "Daan",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Mango ice and beef noodles",
+   "main_mission": "Build a mini food crawl on Yongkang Street: one noodle bowl, one dessert.",
+   "subquests": [
+    "Walk the street once before choosing",
+    "Eat a small bowl of noodles",
+    "End with shaved ice or a fruit dessert"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A street of small shops",
+     "text": "Yongkang is known for compact eateries, tea shops and dessert stalls packed into a few blocks."
+    },
+    {
+     "type": "HINT",
+     "title": "Choose a side street",
+     "text": "The side lanes often hide quieter cafés and tea shops."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Seats are tight",
+     "text": "Share tables are common; a polite nod is enough."
+    }
+   ]
+  },
+  {
+   "theme": "street_food",
+   "title": "Snake Alley Snacks",
+   "place_query": "Huaxi Street Night Market",
+   "neighborhood": "Wanhua",
+   "indoor": false,
+   "social_level": 3,
+   "cost_tier": "budget",
+   "badge_motto": "Brave bites only",
+   "main_mission": "Try one adventurous snack at Huaxi Street and learn what it is first.",
+   "subquests": [
+    "Walk the covered street and read the signs",
+    "Ask a vendor what the speciality is",
+    "Taste one item outside your comfort zone"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "An old tourist-facing market",
+     "text": "Huaxi Street is one of the oldest night markets in the city, near the historic Wanhua district."
+    },
+    {
+     "type": "HINT",
+     "title": "Read the menu boards",
+     "text": "Many boards show English and photos; use them to pick."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Stay curious, stay safe",
+     "text": "Stick to busy stalls with high turnover for the freshest food."
+    }
+   ]
+  },
+  {
+   "theme": "street_food",
+   "title": "Student Eats at Shida",
+   "place_query": "Shida Night Market",
+   "neighborhood": "Daan",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Cheap, hot and generous",
+   "main_mission": "Eat a student-sized meal in the Shida lanes for a very small budget.",
+   "subquests": [
+    "Find a stall popular with students",
+    "Order a set meal and a drink",
+    "Find a quiet corner to eat"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Near a university",
+     "text": "The Shida area grew around a nearby university, so prices and portions suit students."
+    },
+    {
+     "type": "HINT",
+     "title": "Follow the bicycles",
+     "text": "Many small eateries sit along lanes where students park bikes."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Ask for less ice",
+     "text": "Drinks often come very cold; you can ask for less ice."
+    }
+   ]
+  },
+  {
+   "theme": "local_markets",
+   "title": "Dried Goods on Dihua",
+   "place_query": "Dihua Street",
+   "neighborhood": "Datong",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Smelled my way down the street",
+   "main_mission": "Walk Dihua Street and learn what three dried goods are used for.",
+   "subquests": [
+    "Find a shop selling dried mushrooms or seafood",
+    "Ask what one item is used for",
+    "Look up at the old shopfront carvings"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A historic trading street",
+     "text": "Dihua Street was a major trading street in the 19th century and still sells herbs, dried goods and cloth."
+    },
+    {
+     "type": "HINT",
+     "title": "Check the facades",
+     "text": "Many shopfronts have carved or tiled details above eye level."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Sample politely",
+     "text": "Vendors may offer a taste; accepting and saying thanks is fine without buying."
+    }
+   ]
+  },
+  {
+   "theme": "local_markets",
+   "title": "Huashan Weekend Stalls",
+   "place_query": "Huashan 1914 Creative Park",
+   "neighborhood": "Zhongzheng",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Handmade, found, loved",
+   "main_mission": "Browse the craft stalls and find one handmade object made in Taiwan.",
+   "subquests": [
+    "Walk the old brick buildings",
+    "Talk to one maker about their work",
+    "Choose a favourite object without buying"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "From distillery to creative park",
+     "text": "The site was once a wine factory before turning into a creative and cultural space."
+    },
+    {
+     "type": "HINT",
+     "title": "Check the courtyards",
+     "text": "Pop-up stalls often sit in side courtyards, not only the main hall."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Pay attention to hours",
+     "text": "Some stalls only open on weekends."
+    }
+   ]
+  },
+  {
+   "theme": "local_markets",
+   "title": "Design Market at Songshan",
+   "place_query": "Songshan Cultural and Creative Park",
+   "neighborhood": "Xinyi",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Where designers gather",
+   "main_mission": "Visit a design market and find the most unusual item.",
+   "subquests": [
+    "Walk through the main hall",
+    "Find one item made from recycled material",
+    "Ask a vendor about their process"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A former tobacco factory",
+     "text": "The park occupies a former tobacco factory and now hosts design events."
+    },
+    {
+     "type": "HINT",
+     "title": "Check the pond",
+     "text": "The garden behind the buildings is a quiet spot to rest."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Photography etiquette",
+     "text": "Ask before photographing a stall or a maker."
+    }
+   ]
+  },
+  {
+   "theme": "local_markets",
+   "title": "River Market at Dadaocheng",
+   "place_query": "Dadaocheng Wharf",
+   "neighborhood": "Datong",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Sunset, snacks and stalls",
+   "main_mission": "Visit the wharf stalls and watch the sunset over the river.",
+   "subquests": [
+    "Walk along the riverbank",
+    "Buy a small snack from a stall",
+    "Watch the sun go down"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A trading port",
+     "text": "Dadaocheng was once a busy river port for tea and goods trading."
+    },
+    {
+     "type": "HINT",
+     "title": "Go before sunset",
+     "text": "The golden hour light makes the riverside especially pretty."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Mosquitoes",
+     "text": "Bring repellent in warmer months."
+    }
+   ]
+  },
+  {
+   "theme": "temples",
+   "title": "Longshan Morning Incense",
+   "place_query": "Longshan Temple",
+   "neighborhood": "Wanhua",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Smoke, prayers and patience",
+   "main_mission": "Observe the rituals at Longshan Temple and learn what the offerings mean.",
+   "subquests": [
+    "Enter through the side door, not the central door",
+    "Watch how worshippers hold incense",
+    "Find the carved dragon pillars"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Founded in 1738",
+     "text": "Longshan Temple was founded in 1738 by settlers from Fujian and has been rebuilt several times."
+    },
+    {
+     "type": "HINT",
+     "title": "Look at the roof",
+     "text": "The roof is covered with ceramic dragons and figures; look up at the eaves."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Temple etiquette",
+     "text": "Enter by the right-hand door, keep voices low, and do not point your feet at altars."
+    }
+   ]
+  },
+  {
+   "theme": "temples",
+   "title": "City God Wishes",
+   "place_query": "Xiahai City God Temple",
+   "neighborhood": "Datong",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Red threads and wishes",
+   "main_mission": "Visit the small temple known for matchmaking and make an honest wish.",
+   "subquests": [
+    "Find the matchmaker deity's altar",
+    "Observe the red threads",
+    "Write or think a wish quietly"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A temple for matchmaking",
+     "text": "The temple is famous locally as a place to ask for good relationships."
+    },
+    {
+     "type": "HINT",
+     "title": "Small but busy",
+     "text": "The temple is compact; step to one side to let worshippers pass."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Dress modestly",
+     "text": "Cover shoulders and avoid loud conversation."
+    }
+   ]
+  },
+  {
+   "theme": "temples",
+   "title": "Bao-an Craftsmanship",
+   "place_query": "Bao-an Temple",
+   "neighborhood": "Datong",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Every beam tells a story",
+   "main_mission": "Study the carvings of Bao-an Temple and find three different animals.",
+   "subquests": [
+    "Walk the courtyard slowly",
+    "Find three animals in the carvings",
+    "Sit and watch worshippers for five minutes"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A heritage-listed temple",
+     "text": "Bao-an Temple is celebrated for its craftsmanship and was restored with great care."
+    },
+    {
+     "type": "HINT",
+     "title": "Look at the stone and wood",
+     "text": "Carved stone pillars and wood beams have different animal motifs."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Free to enter",
+     "text": "Entry is free; donations are optional."
+    }
+   ]
+  },
+  {
+   "theme": "temples",
+   "title": "Confucius and Quiet",
+   "place_query": "Taipei Confucius Temple",
+   "neighborhood": "Datong",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Silence with a view of beams",
+   "main_mission": "Spend 20 quiet minutes in the courtyard of the Confucius Temple.",
+   "subquests": [
+    "Enter and read the exhibit signs",
+    "Find the main hall",
+    "Sit quietly and write one thought"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A temple of learning",
+     "text": "The temple honours Confucius and is more austere than most Taiwanese temples."
+    },
+    {
+     "type": "HINT",
+     "title": "Plain on purpose",
+     "text": "Notice there are fewer decorations than in other temples."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Check hours",
+     "text": "Some halls are closed on certain weekdays."
+    }
+   ]
+  },
+  {
+   "theme": "quiet_cafes",
+   "title": "Tea Among the Old Houses",
+   "place_query": "Qingtian Street",
+   "neighborhood": "Daan",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Slow tea, shaded lane",
+   "main_mission": "Find a café in a restored Japanese-era house and stay for one full cup.",
+   "subquests": [
+    "Walk the shaded lane",
+    "Choose a small independent café",
+    "Stay for the whole cup without your phone"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Houses from the Japanese era",
+     "text": "Qingtian Street has restored houses from the 1930s, many now cafés or tea rooms."
+    },
+    {
+     "type": "HINT",
+     "title": "Look for sliding doors",
+     "text": "Traditional doors and wooden floors mark the older houses."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Take shoes off if asked",
+     "text": "Some old houses ask you to remove shoes at the entrance."
+    }
+   ]
+  },
+  {
+   "theme": "quiet_cafes",
+   "title": "Hilltop Coffee",
+   "place_query": "Treasure Hill Artist Village",
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Coffee above the rooftops",
+   "main_mission": "Find a café inside the hillside village and enjoy the view.",
+   "subquests": [
+    "Wander the narrow staircases",
+    "Choose a café with a rooftop",
+    "Sit and look at the city"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A settlement turned artist village",
+     "text": "The hillside community was preserved and turned into an artist village."
+    },
+    {
+     "type": "HINT",
+     "title": "Climb the stairs",
+     "text": "The best view is up the staircases at the back."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Mind the steps",
+     "text": "The lanes are steep and can be slippery when wet."
+    }
+   ]
+  },
+  {
+   "theme": "quiet_cafes",
+   "title": "Bookstore Café",
+   "place_query": "Eslite Spectrum Songyan",
+   "neighborhood": "Xinyi",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Pages and espresso",
+   "main_mission": "Read a chapter of a book you would not normally pick in a bookstore café.",
+   "subquests": [
+    "Pick a book on Taiwan or a topic you know nothing about",
+    "Order a drink",
+    "Read one chapter"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A cultural complex",
+     "text": "The Songyan site includes a bookstore, shops and a cinema."
+    },
+    {
+     "type": "HINT",
+     "title": "Check the reading nooks",
+     "text": "Quiet seating areas are on the upper floors."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Be quiet",
+     "text": "Keep your voice low; many people are reading."
+    }
+   ]
+  },
+  {
+   "theme": "quiet_cafes",
+   "title": "Courtyard Tea",
+   "place_query": "Lin An Tai Historical House",
+   "neighborhood": "Zhongshan",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Water, wood and tea",
+   "main_mission": "Sip tea in the courtyard of a traditional house.",
+   "subquests": [
+    "Walk through the courtyard",
+    "Find the pond and the arched bridge",
+    "Order a pot of tea"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A family house in the old style",
+     "text": "The Lin An Tai house shows traditional Fujian-style architecture."
+    },
+    {
+     "type": "HINT",
+     "title": "Look for the pond",
+     "text": "The pond and small bridge are the best photo spot."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Closed on some days",
+     "text": "Check the opening days before going."
+    }
+   ]
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "Daan Forest Loop",
+   "place_query": "Daan Forest Park",
+   "neighborhood": "Daan",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "City lungs, long shadows",
+   "main_mission": "Walk a full loop around Daan Forest Park and find the central pond.",
+   "subquests": [
+    "Enter from the main gate",
+    "Find the central pond",
+    "Spot one bird and one tree you do not know"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The city's central park",
+     "text": "Daan Forest Park opened in the 1990s and is often compared to a city's lungs."
+    },
+    {
+     "type": "HINT",
+     "title": "Early light",
+     "text": "Morning and late afternoon give soft light and fewer people."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Bring water",
+     "text": "Shade is limited near the open lawns."
+    }
+   ]
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "Linear Park Stroll",
+   "place_query": "Zhongshan Linear Park",
+   "neighborhood": "Zhongshan",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "A green ribbon through the city",
+   "main_mission": "Follow the linear park and notice three public artworks.",
+   "subquests": [
+    "Start at the station end",
+    "Find three pieces of public art",
+    "Stop at a bench and watch the city"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A park on an old line",
+     "text": "The park follows the route of a former rail line through the city."
+    },
+    {
+     "type": "HINT",
+     "title": "Look for sculptures",
+     "text": "Small sculptures and installations are spaced along the path."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Share the path",
+     "text": "Keep right and give way to bikes."
+    }
+   ]
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "Riverside Sunset",
+   "place_query": "Dadaocheng Wharf",
+   "neighborhood": "Datong",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Golden hour on the water",
+   "main_mission": "Time a walk to end at the riverside as the sun sets.",
+   "subquests": [
+    "Arrive an hour before sunset",
+    "Walk the riverside path",
+    "Watch the colour change"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Where the river meets the old port",
+     "text": "The wharf area looks out over the river to the west."
+    },
+    {
+     "type": "HINT",
+     "title": "Westward view",
+     "text": "The best view is looking west towards the setting sun."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Sunset time",
+     "text": "Check the sunset time before you go."
+    }
+   ]
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "Campus Palm Avenue",
+   "place_query": "National Taiwan University",
+   "neighborhood": "Daan",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Palms, bikes and books",
+   "main_mission": "Walk the famous palm avenue and find the lotus pond.",
+   "subquests": [
+    "Walk the palm-lined avenue",
+    "Find the lotus pond",
+    "Sit on a bench and watch students pass"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A famous campus",
+     "text": "The university campus is known for its long palm-lined avenue and green spaces."
+    },
+    {
+     "type": "HINT",
+     "title": "Go in the morning",
+     "text": "The avenue is quiet early and glows in the soft light."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Respect study areas",
+     "text": "Keep your voice down near libraries and classrooms."
+    }
+   ]
+  },
+  {
+   "theme": "museums",
+   "title": "Treasures of the Palace",
+   "place_query": "National Palace Museum",
+   "neighborhood": "Shilin",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "mid",
+   "badge_motto": "Small objects, vast stories",
+   "main_mission": "Pick three objects in the National Palace Museum and learn one fact about each.",
+   "subquests": [
+    "Choose three objects that catch your eye",
+    "Read the label for each",
+    "Tell a stranger about your favourite"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A collection with a long journey",
+     "text": "The museum holds imperial treasures that travelled a long way to Taipei."
+    },
+    {
+     "type": "HINT",
+     "title": "Go early",
+     "text": "Mornings are quieter before the tour groups arrive."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "No flash",
+     "text": "Photography rules vary by gallery; flash is almost never allowed."
+    }
+   ]
+  },
+  {
+   "theme": "museums",
+   "title": "Old Museum, New Eyes",
+   "place_query": "National Taiwan Museum",
+   "neighborhood": "Zhongzheng",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Stuffed birds and old maps",
+   "main_mission": "Visit the oldest museum in Taiwan and find the oldest object you can.",
+   "subquests": [
+    "Enter the neoclassical hall",
+    "Find the oldest item on display",
+    "Look up at the dome"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Taiwan's oldest museum",
+     "text": "The museum was founded in the early 20th century and focuses on natural history and anthropology."
+    },
+    {
+     "type": "HINT",
+     "title": "Look up",
+     "text": "The building's dome and columns are worth a look."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Check temporary shows",
+     "text": "Some galleries close for changing exhibitions."
+    }
+   ]
+  },
+  {
+   "theme": "museums",
+   "title": "Modern Brushstrokes",
+   "place_query": "Taipei Fine Arts Museum",
+   "neighborhood": "Zhongshan",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "One painting, ten minutes",
+   "main_mission": "Pick one artwork and look at it for ten full minutes.",
+   "subquests": [
+    "Walk the galleries once",
+    "Choose one artwork",
+    "Sit and look for ten minutes"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A museum for modern art",
+     "text": "The museum focuses on modern and contemporary Taiwanese art."
+    },
+    {
+     "type": "HINT",
+     "title": "Pick one piece",
+     "text": "Slow looking is more rewarding than rushing past everything."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Lockers",
+     "text": "Large bags may need to go into a locker."
+    }
+   ]
+  },
+  {
+   "theme": "museums",
+   "title": "Art in an Old School",
+   "place_query": "Museum of Contemporary Art Taipei",
+   "neighborhood": "Datong",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Red brick, new ideas",
+   "main_mission": "Visit the museum in the historic building and find the most surprising installation.",
+   "subquests": [
+    "Walk the historic building",
+    "Find the most surprising installation",
+    "Read the artist's note"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A former school building",
+     "text": "The museum occupies a historic school building from the Japanese era."
+    },
+    {
+     "type": "HINT",
+     "title": "Look at the building too",
+     "text": "The architecture is part of the experience."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Check the exhibition",
+     "text": "The shows change often."
+    }
+   ]
+  },
+  {
+   "theme": "hiking",
+   "title": "Elephant Mountain Dusk",
+   "place_query": "Elephant Mountain Trailhead",
+   "neighborhood": "Xinyi",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Stairs for a skyline",
+   "main_mission": "Climb the stairs to the viewing platforms and look back at Taipei 101.",
+   "subquests": [
+    "Start the climb at the trailhead",
+    "Rest at the first viewing platform",
+    "Reach the top and look back at the skyline"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A short, steep stair trail",
+     "text": "The trail is a short but steep climb with stone steps and several viewing platforms."
+    },
+    {
+     "type": "HINT",
+     "title": "Stop at the boulders",
+     "text": "The big rocks near the top are a favourite photo spot."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Check the weather",
+     "text": "The steps can be slippery in rain; bring water."
+    }
+   ]
+  },
+  {
+   "theme": "hiking",
+   "title": "Tea Hills of Maokong",
+   "place_query": "Maokong Gondola Terminal",
+   "neighborhood": "Wenshan",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "A cable car to tea hills",
+   "main_mission": "Take the gondola up to the tea hills and drink tea at the top.",
+   "subquests": [
+    "Ride the gondola",
+    "Walk a short trail near the top",
+    "Drink tea in a tea house"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A tea-growing district",
+     "text": "Maokong has grown tea for a long time and is known for its oolong."
+    },
+    {
+     "type": "HINT",
+     "title": "Pick a glass-floor cabin",
+     "text": "Some cabins have glass floors for a thrill."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Check closures",
+     "text": "The gondola sometimes closes for maintenance."
+    }
+   ]
+  },
+  {
+   "theme": "hiking",
+   "title": "Flower Clock Ridge",
+   "place_query": "Yangmingshan Flower Clock",
+   "neighborhood": "Beitou",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Up where the air is cool",
+   "main_mission": "Walk the short trails around the flower clock and find a lookout.",
+   "subquests": [
+    "Walk to the flower clock",
+    "Follow a short trail to a lookout",
+    "Breathe the cool air"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A national park near the city",
+     "text": "Yangmingshan is a volcanic national park on the city's northern edge."
+    },
+    {
+     "type": "HINT",
+     "title": "Check the season",
+     "text": "Flowers bloom at different times through the year."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Bring a layer",
+     "text": "It is cooler and often foggy on the mountain."
+    }
+   ]
+  },
+  {
+   "theme": "hiking",
+   "title": "Steam and Sulphur",
+   "place_query": "Thermal Valley",
+   "neighborhood": "Beitou",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Where the earth breathes",
+   "main_mission": "Walk around the thermal valley and read about its minerals.",
+   "subquests": [
+    "Walk the boardwalk",
+    "Look for the steam vents",
+    "Read the sign about the mineral"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A volcanic hot spring source",
+     "text": "The valley is a source of hot spring water with a strong sulphur smell."
+    },
+    {
+     "type": "HINT",
+     "title": "Stay on the path",
+     "text": "Water near the vents is extremely hot."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Follow the signs",
+     "text": "The valley is sometimes closed for safety."
+    }
+   ]
+  },
+  {
+   "theme": "history",
+   "title": "Plaza of the Presidential Office",
+   "place_query": "Presidential Office Building",
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Red brick, long history",
+   "main_mission": "Walk around the Presidential Office Building and read the story of its architecture.",
+   "subquests": [
+    "Walk around the plaza",
+    "Read the info signs",
+    "Find the central tower"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A colonial-era building",
+     "text": "The building dates from the Japanese colonial era and now serves as the presidential office."
+    },
+    {
+     "type": "HINT",
+     "title": "Look at the facade",
+     "text": "The facade combines red brick with white stone detailing."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Security zone",
+     "text": "Stay behind the marked areas and follow signs."
+    }
+   ]
+  },
+  {
+   "theme": "history",
+   "title": "228 Park Reflection",
+   "place_query": "228 Peace Memorial Park",
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Ponds, pavilions, memory",
+   "main_mission": "Walk through the park and read about the history it commemorates.",
+   "subquests": [
+    "Enter the park and find the pond",
+    "Visit the memorial monument",
+    "Sit and reflect for a few minutes"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A park with a heavy history",
+     "text": "The park commemorates a significant event in Taiwan's modern history."
+    },
+    {
+     "type": "HINT",
+     "title": "Find the pavilion",
+     "text": "The pavilion is a good place to rest."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Be respectful",
+     "text": "This is a place of remembrance; keep voices low."
+    }
+   ]
+  },
+  {
+   "theme": "history",
+   "title": "Liberty Square Steps",
+   "place_query": "Chiang Kai-shek Memorial Hall",
+   "neighborhood": "Zhongzheng",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "White walls, blue roof",
+   "main_mission": "Climb to the memorial hall and watch the changing of the guard.",
+   "subquests": [
+    "Walk through the main gate",
+    "Climb the stairs to the hall",
+    "Watch the changing of the guard"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A large memorial complex",
+     "text": "The memorial hall stands at the centre of a wide public square."
+    },
+    {
+     "type": "HINT",
+     "title": "Go on the hour",
+     "text": "The guard changes on the hour during opening times."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Plan the heat",
+     "text": "The square has little shade."
+    }
+   ]
+  },
+  {
+   "theme": "history",
+   "title": "Merchants of Bopiliao",
+   "place_query": "Bopiliao Old Street",
+   "neighborhood": "Wanhua",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Brick arcades and old signs",
+   "main_mission": "Walk the restored old street and find a historical marker.",
+   "subquests": [
+    "Walk the arcade",
+    "Find a marker with the street's history",
+    "Look at the brickwork"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A restored historic street",
+     "text": "Bopiliao Old Street was restored to show life in an earlier era."
+    },
+    {
+     "type": "HINT",
+     "title": "Look at the arcades",
+     "text": "The covered walkways are a hallmark of the area."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Check opening",
+     "text": "Some exhibits close on Mondays."
+    }
+   ]
+  },
+  {
+   "theme": "history",
+   "title": "Hall of the Founding Father",
+   "place_query": "Sun Yat-sen Memorial Hall",
+   "neighborhood": "Xinyi",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Gardens and ceremony",
+   "main_mission": "Walk the gardens and see the guard ceremony.",
+   "subquests": [
+    "Walk the gardens",
+    "Find the main statue",
+    "Watch the ceremony if it is on"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A memorial with gardens",
+     "text": "The hall is surrounded by gardens and open space."
+    },
+    {
+     "type": "HINT",
+     "title": "Photograph the roof",
+     "text": "The curved roof is a distinctive feature."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Free entry",
+     "text": "Entry is free; check the ceremony times."
+    }
+   ]
+  },
+  {
+   "theme": "city_views",
+   "title": "Skyline from the Observatory",
+   "place_query": "Taipei 101",
+   "neighborhood": "Xinyi",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "high",
+   "badge_motto": "Above the clouds, maybe",
+   "main_mission": "Ride up to the observation deck and find your hotel from above.",
+   "subquests": [
+    "Ride the high-speed elevator",
+    "Walk the deck and find a landmark you visited",
+    "Look for the damper if open"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A record-setting tower",
+     "text": "Taipei 101 was once the tallest building in the world."
+    },
+    {
+     "type": "HINT",
+     "title": "Pick a clear day",
+     "text": "Visibility makes a big difference to the view."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Book ahead",
+     "text": "Tickets can sell out at busy times."
+    }
+   ]
+  },
+  {
+   "theme": "city_views",
+   "title": "Riverside Wheel",
+   "place_query": "Miramar Entertainment Park",
+   "neighborhood": "Zhongshan",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "mid",
+   "badge_motto": "Round and round, high above",
+   "main_mission": "Ride the Ferris wheel at dusk and spot three landmarks.",
+   "subquests": [
+    "Arrive near sunset",
+    "Ride the wheel",
+    "Spot three landmarks from the cabin"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A mall with a landmark wheel",
+     "text": "The Ferris wheel on the roof is a popular spot for night views."
+    },
+    {
+     "type": "HINT",
+     "title": "Time it at dusk",
+     "text": "Dusk gives both daylight and city lights."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Queue times",
+     "text": "Weekends can mean long lines."
+    }
+   ]
+  },
+  {
+   "theme": "hot_springs",
+   "title": "Bathhouse History",
+   "place_query": "Beitou Hot Spring Museum",
+   "neighborhood": "Beitou",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Steam and old tiles",
+   "main_mission": "Visit the old bathhouse museum and learn how hot springs shaped the district.",
+   "subquests": [
+    "Enter and take off your shoes",
+    "Walk the old bath hall",
+    "Read how the springs are used"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A former public bathhouse",
+     "text": "The building was a public bathhouse before becoming a museum."
+    },
+    {
+     "type": "HINT",
+     "title": "Look at the tiles",
+     "text": "The old stone baths are beautiful."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Slippers on",
+     "text": "Shoes come off at the entrance."
+    }
+   ]
+  },
+  {
+   "theme": "youth_culture",
+   "title": "Ximending Street Style",
+   "place_query": "Ximending",
+   "neighborhood": "Wanhua",
+   "indoor": false,
+   "social_level": 3,
+   "cost_tier": "budget",
+   "badge_motto": "Neon, sneakers, street art",
+   "main_mission": "Walk the pedestrian streets and find the most colourful shopfront.",
+   "subquests": [
+    "Walk the pedestrian zone",
+    "Find one piece of street art",
+    "Spot a shop with a unique style"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A trendy district",
+     "text": "Ximending has been a youth shopping and entertainment district for decades."
+    },
+    {
+     "type": "HINT",
+     "title": "Check the side streets",
+     "text": "Smaller shops and art are in the side streets."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Crowds on weekends",
+     "text": "Weekends are very busy; go earlier."
+    }
+   ]
+  },
+  {
+   "theme": "zoo_nature",
+   "title": "Pandas and Quiet",
+   "place_query": "Taipei Zoo",
+   "neighborhood": "Wenshan",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Bamboo and big paws",
+   "main_mission": "Visit the zoo and find the animal that makes you smile.",
+   "subquests": [
+    "Enter and pick a route",
+    "Find the panda house",
+    "Spend five quiet minutes with one animal"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A big city zoo",
+     "text": "The zoo is one of the largest in the region."
+    },
+    {
+     "type": "HINT",
+     "title": "Go in the morning",
+     "text": "Animals are more active early."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Wear walking shoes",
+     "text": "The zoo is large and hilly."
+    }
+   ]
+  }
+ ]
+}

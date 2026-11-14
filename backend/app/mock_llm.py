@@ -1,0 +1,269 @@
+"""Deterministic offline stand-in for the LLM (LLM_MOCK=1). No network, no randomness except a seeded Generator.
+
+quest_batch maps the bubbles in the prompt to the templates in backend/tests/fixtures/mock_quests_<city>.json.
+The other calls are small rule-based generators. Output is validated against the same Pydantic schemas as the
+real model, so the rest of the app cannot tell the difference (the UI shows a MOCK badge).
+"""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+
+from . import config
+from .signals import KEYWORDS, constraint_from_text
+from .util import normalise_place, slugify
+
+FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
+NEGATIVE_PREFIXES = ("avoid ", "no ", "not into ", "don't like ", "do not like ", "hate ", "skip ", "stay away from ")
+FILLER_PREFIXES = (
+    "i really like ", "i like ", "i love ", "i want ", "i'm into ", "i am into ", "into ", "interested in ",
+    "focus on ", "more ", "some ", "show me ", "looking for ",
+)
+TASTE_PHRASES = ("don't like", "do not like", "not into", "boring", "hate", "dislike", "not my thing", "meh", "not interested")
+
+
+@lru_cache
+def _bank(city: str) -> dict:
+    p = FIXTURES / f"mock_quests_{city}.json"
+    if not p.exists():  # PROVISIONAL: no bank for this city yet -> use Taipei's (places won't resolve elsewhere)
+        p = FIXTURES / "mock_quests_taipei.json"
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def theme_for(name: str, bank: dict) -> str | None:
+    """Best theme for a bubble name by keyword match (longest keyword wins)."""
+    low = f" {re.sub(r'[^a-z0-9é ]+', ' ', name.lower())} "
+    best, best_len = None, 0
+    for theme, d in bank["themes"].items():
+        for kw in d["keywords"]:
+            if f" {kw} " in low or (len(kw) > 4 and kw in low):
+                if len(kw) > best_len:
+                    best, best_len = theme, len(kw)
+    return best
+
+
+def _clean_fragment(frag: str) -> tuple[str, bool]:
+    f = frag.strip().strip(".!?;:").strip()
+    low = f.lower()
+    neg = False
+    for p in NEGATIVE_PREFIXES:
+        if low.startswith(p):
+            neg, f, low = True, f[len(p):].strip(), low[len(p):].strip()
+            break
+    changed = True
+    while changed:
+        changed = False
+        for p in FILLER_PREFIXES:
+            if low.startswith(p):
+                f, low, changed = f[len(p):].strip(), low[len(p):].strip(), True
+    return f, neg
+
+
+def _title_case(s: str) -> str:
+    return " ".join(w if w.isupper() else w.capitalize() for w in s.split()[:4])
+
+
+class MockLLM:
+    def __init__(self, settings: config.Settings | None = None):
+        self.s = settings or config.get_settings()
+
+    def generate(self, call_type: str, ctx: dict) -> dict:
+        return getattr(self, f"_{call_type}")(ctx)
+
+    # ---- quest_batch ------------------------------------------------------------------------------------
+    def _quest_batch(self, ctx: dict) -> dict:
+        bank = _bank(ctx.get("city") or self.s.city)
+        rng = np.random.default_rng(int(ctx.get("seed", 0)))
+        used = {normalise_place(p) for p in ctx.get("do_not_reuse", [])}
+        kinds = {c["kind"] for c in ctx.get("constraints", [])}
+        battery = int(ctx.get("social_battery", 2))
+        templates = bank["templates"]
+
+        def pref(t: dict) -> float:  # a well-behaved "LLM" respects hints; the verifier enforces them anyway
+            s = 0.0
+            if "raining" in kinds and not t["indoor"]:
+                s -= 10
+            if t["social_level"] > battery:
+                s -= 5
+            if "budget_only" in kinds and t["cost_tier"] not in ("free", "budget"):
+                s -= 3
+            return s
+
+        def take(theme: str | None, name: str) -> dict | None:
+            pool = [t for t in templates if t["theme"] == theme and normalise_place(t["place_query"]) not in used] if theme else []
+            generic = False
+            if not pool:
+                pool = [t for t in templates if normalise_place(t["place_query"]) not in used]
+                generic = True
+            if not pool:
+                return None
+            order = rng.permutation(len(pool))
+            ranked = sorted(((pref(pool[i]), -int(k), i) for k, i in enumerate(order)), reverse=True)
+            t = dict(pool[ranked[0][2]])
+            used.add(normalise_place(t["place_query"]))
+            if generic:
+                t["title"] = f"A Taste of {name}"
+                t["main_mission"] = f"Spend an hour around {t['place_query']} looking for anything that fits '{name}'."
+            return t
+
+        def make(t: dict, role: str, ids: list[str], why: str, wildcard: str | None = None) -> dict:
+            return {
+                "title": t["title"], "place_query": t["place_query"], "neighborhood": t["neighborhood"],
+                "used_bubble_ids": ids, "role": role, "why_this_fits": why, "indoor": t["indoor"],
+                "social_level": t["social_level"], "cost_tier": t["cost_tier"], "badge_motto": t["badge_motto"],
+                "main_mission": t["main_mission"], "subquests": list(t["subquests"]),
+                "field_notes": [dict(n) for n in t["field_notes"]], "wildcard_tag": wildcard,
+            }
+
+        favs, probes = ctx.get("favourites", []), ctx.get("probes", [])
+        quests: list[dict] = []
+        n_exploit, n_probe = config.N_CANDIDATES_EXPLOIT, config.N_CANDIDATES_PROBE
+        if favs:
+            for i in range(n_exploit):
+                a = favs[i % len(favs)]
+                b = favs[(i + 1) % len(favs)] if i >= n_exploit - 2 and len(favs) > 1 else None
+                t = take(theme_for(a["name"], bank), a["name"])
+                if t is None:
+                    continue
+                ids = [a["id"]] + ([b["id"]] if b else [])
+                names = " + ".join([a["name"]] + ([b["name"]] if b else []))
+                quests.append(make(t, "exploit", ids, f"You like {names}."))
+        wildcard_done = False
+        for i in range(n_probe):
+            if ctx.get("wildcard_allowed") and i == n_probe - 1 and not wildcard_done:
+                existing = {slugify(n) for n in ctx.get("existing_names", [])}
+                for theme in bank["wildcards"]:
+                    label = bank["themes"][theme]["label"]
+                    if slugify(label) not in existing:
+                        t = take(theme, label)
+                        if t:
+                            quests.append(make(t, "probe", [], f"A brand-new angle: {label}.", wildcard=label))
+                            wildcard_done = True
+                        break
+                if wildcard_done:
+                    continue
+            if probes:
+                p = probes[i % len(probes)]
+                t = take(theme_for(p["name"], bank), p["name"])
+                if t is not None:
+                    quests.append(make(t, "probe", [p["id"]], f"Testing whether {p['name']} is for you."))
+        return {"quests": quests}
+
+    # ---- bubble_extract -----------------------------------------------------------------------------------
+    def _bubble_extract(self, ctx: dict) -> dict:
+        existing = ctx.get("existing", [])  # [{"id","name"}]
+        by_slug = {slugify(b["name"]): b["id"] for b in existing}
+        out: list[dict] = []
+        seen: set[str] = set()
+        for frag in re.split(r"[,;\n]|\band\b|\.\s", ctx.get("message", "")):
+            name, neg = _clean_fragment(frag)
+            if len(name) < 3:
+                continue
+            slug = slugify(name)
+            if slug in seen:
+                continue
+            seen.add(slug)
+            merge = by_slug.get(slug)
+            if merge is None and not neg:
+                toks = set(slug.split("_"))
+                for b in existing:
+                    bt = set(slugify(b["name"]).split("_"))
+                    if toks and bt and len(toks & bt) / len(toks | bt) >= 0.5:
+                        merge = b["id"]
+                        break
+            if merge and not neg:
+                out.append({"merge_id": merge, "new_tag": None, "avoid": False})
+            else:
+                tag = _title_case(name)
+                if neg and not tag.lower().startswith("avoid"):
+                    tag = f"Avoid {tag}"
+                out.append({"merge_id": None, "new_tag": tag, "avoid": neg})
+            if len(out) >= 5:
+                break
+        return {"bubbles": out}
+
+    # ---- decline_reason --------------------------------------------------------------------------------------
+    def _decline_reason(self, ctx: dict) -> dict:
+        text = ctx.get("text", "").strip()
+        parts = []
+        for frag in [p.strip() for p in re.split(r"\bbut\b|[;,]|\band\b", text, flags=re.I) if p.strip()]:
+            low = frag.lower()
+            if any(p in low for p in TASTE_PHRASES):
+                m = re.search(r"(?:like|into|hate|dislike)\s+(.+)$", low)
+                theme = _title_case(re.sub(r"^(the|any|all)\s+", "", m.group(1)).strip()) if m else None
+                parts.append({"kind": "TASTE_DISLIKE", "constraint": None, "avoid_theme": theme or None, "text": frag})
+            else:
+                c = constraint_from_text(frag)
+                parts.append({"kind": "SITUATIONAL", "constraint": c.kind, "avoid_theme": None, "text": frag})
+        if not parts:
+            parts = [{"kind": "SITUATIONAL", "constraint": "soft", "avoid_theme": None, "text": text}]
+        return {"parts": parts}
+
+    # ---- field_note_answer -------------------------------------------------------------------------------------
+    def _field_note_answer(self, ctx: dict) -> dict:
+        q = ctx.get("question", "")
+        low = q.lower()
+        quest = ctx.get("quest", {})
+        counts = ctx.get("helpful_counts", {})
+        if re.search(r"\b(history|why|who|when|story|origin|built|founded|old)\b", low):
+            cat = "LORE"
+        elif re.search(r"\b(where|find|look|spot|see|photo|view|best time)\b", low):
+            cat = "HINT"
+        elif re.search(r"\b(eat|order|say|phrase|etiquette|how to|pay|cash|tip|safe|dress|rule|polite)\b", low):
+            cat = "SURVIVAL"
+        else:  # preferred note style = the most helpful category so far (ties: LORE > HINT > SURVIVAL)
+            cat = max(("LORE", "HINT", "SURVIVAL"), key=lambda c: (counts.get(c, 0), -("LORE", "HINT", "SURVIVAL").index(c)))
+        base = next((n for n in quest.get("field_notes", []) if n["type"] == cat), None)
+        place = quest.get("place_query", "this place")
+        answer = (base["text"] + f" (About {place}.)") if base else f"{place} rewards slow looking; ask a local what they would not miss."
+        bank = _bank(self.s.city)
+        have = {slugify(n) for n in ctx.get("existing_names", [])}
+        extracted = None
+        for theme, d in bank["themes"].items():
+            if any(re.search(rf"\b{re.escape(k)}\b", low) for k in d["keywords"]) and slugify(d["label"]) not in have:
+                extracted = d["label"]
+                break
+        title = (base["title"] if base else "A local tip")[:48]
+        return {"category": cat, "title": title, "answer": answer[:400], "extracted_bubble": extracted}
+
+    # ---- archetype ---------------------------------------------------------------------------------------------
+    def _archetype(self, ctx: dict) -> dict:
+        names = ctx.get("top_bubbles", [])
+        bank = _bank(self.s.city)
+        table = {
+            "night_markets": "Night Market Nomad", "street_food": "Street Food Scholar", "temples": "Temple Wanderer",
+            "quiet_cafes": "Quiet Corner Seeker", "scenic_walks": "Slow City Stroller", "museums": "Curious Culture Hound",
+            "hiking": "Trail Hopping Local", "local_markets": "Market Day Regular",
+        }
+        theme = theme_for(names[0], bank) if names else None
+        title = table.get(theme or "", "Curious City Explorer")
+        top = ", ".join(names[:3]) if names else "new places"
+        n = len(ctx.get("stamps", []))
+        bio = (f"You are drawn to {top}, and you follow your curiosity at your own pace. "
+               f"{'You have already collected ' + str(n) + ' stamp' + ('s' if n != 1 else '') + ' and keep exploring.' if n else 'Your first stamp is waiting just around the corner.'}")
+        return {"title": title, "bio": bio}
+
+    # ---- bubble_suggest ----------------------------------------------------------------------------------------
+    def _bubble_suggest(self, ctx: dict) -> dict:
+        bank = _bank(self.s.city)
+        have = {slugify(n) for n in ctx.get("existing_names", [])}
+        labels = [bank["themes"][t]["label"] for t in bank["wildcards"]] + [d["label"] for d in bank["themes"].values()]
+        seen, pool = set(), []
+        for lab in labels:
+            if slugify(lab) not in have and slugify(lab) not in seen:
+                seen.add(slugify(lab))
+                pool.append(lab)
+        if not pool:
+            return {"bubbles": []}
+        start = int(ctx.get("seed", 0)) % len(pool)
+        picks = [pool[(start + i) % len(pool)] for i in range(min(2, len(pool)))]
+        recent = ctx.get("recent_titles", [])
+        why = f"Based on quests like '{recent[0]}'." if recent else "Something new to try in this city."
+        return {"bubbles": [{"tag": p, "reason": why} for p in picks]}
+
+
+__all__ = ["MockLLM", "theme_for", "KEYWORDS"]

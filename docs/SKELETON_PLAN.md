@@ -4,8 +4,8 @@
 Tick a milestone as `[x]` with date and commit hash when done. Milestone summaries are appended at the end.
 
 - [x] S0 Repo, docs, shells (2026-11-15, 6f6cb28)
-- [x] S1 Core backend (models, events, replay, Undo, signals, controls) (2026-11-15)
-- [ ] S2 LLM service (mock first)
+- [x] S1 Core backend (models, events, replay, Undo, signals, controls) (2026-11-15, 1f32b46)
+- [x] S2 LLM service (mock first) (2026-11-15)
 - [ ] S3 Verifier
 - [ ] S4 Board end to end
 - [ ] S5 Remaining endpoints + frontend wiring
@@ -427,3 +427,10 @@ snapshot), `signals.py`, `controls.py`, `routes_core.py` (`/state`, `/trips`, `/
 accept/abandon/complete structural effects are separate events (`MISSION_ACCEPTED/ABANDONED/COMPLETED`) so Undo
 keeps them (spec §10: accepted mission stays); `ConstraintKind` has no `battery` (battery is a settings change);
 user-avoided bubbles get θ = −1.0. 62 backend tests pass.
+
+### S2
+`llm.py` (templates, strict schema, `LLMService.call`, retry on the fallback model, safe fallbacks, usage log),
+`llm_schemas.py`, `mock_llm.py` + 42-template Taipei bank, 6 DRAFT prompts, `docs/PROMPTS.md`. The mock is seeded and
+deterministic, respects hints (indoor when raining, social level) but the verifier will still enforce them.
+Provisional: `bubble_extract` output has an extra `avoid` flag; the mock has no Florence bank (falls back to
+Taipei's, so a Florence trip under mock yields no resolvable places). 109 backend tests pass.
