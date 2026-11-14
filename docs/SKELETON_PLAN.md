@@ -7,8 +7,8 @@ Tick a milestone as `[x]` with date and commit hash when done. Milestone summari
 - [x] S1 Core backend (models, events, replay, Undo, signals, controls) (2026-11-15, 1f32b46)
 - [x] S2 LLM service (mock first) (2026-11-15, 8891b7b)
 - [x] S3 Verifier (2026-11-15, ba17123)
-- [x] S4 Board end to end (2026-11-15)
-- [ ] S5 Remaining endpoints + frontend wiring
+- [x] S4 Board end to end (2026-11-15, 6044480)
+- [x] S5 Remaining endpoints + frontend wiring (2026-11-15)
 - [ ] S6 Developer Mode, learner switch, Undo/Keep/Restore UI
 - [ ] S7 Hooks + hand-off
 
@@ -446,3 +446,11 @@ returning survivors + audit rows for Developer Mode. `scripts/check_landmarks.py
 `routes_board.py` (`GET /board`, `POST /feedback` accept/decline). Mock boards checked by eye: 5 cards, themes rotate across
 refreshes, a wildcard "Testing: <new interest>" card appears and creates a suggested bubble. Provisional decisions #49–#52.
 178 backend tests pass.
+
+### S5
+Backend: `bubbles.py` (suggested-bubble helper with the cap), `suggest.py` (background suggester), `badges.py` (icon/colour
+lookup, whole-word regexes), `routes_flows.py` (`/dna/text`, `/missions/{id}/complete|abandon`, `/stamps/{id}/pin|unpin`,
+`/field-notes/ask|helpful`, `/archetype`), `StateView.bubble_styles`. Frontend: generated API types (`npm run gen:api`), `api.ts`,
+react-query hooks, toasts with Undo, bottom sheets, the three pages and ~20 components. Verified over real HTTP with uvicorn
+(CORS, board, accept, complete, archetype). A real-browser walkthrough was NOT possible unattended: check it first.
+Bug found and fixed while testing: badge keyword matching used substrings ("teams" matched "tea"). 209 backend + 52 frontend tests pass.

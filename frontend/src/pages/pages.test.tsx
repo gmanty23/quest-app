@@ -1,0 +1,270 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { makeBubble, makeCandidate, makeCard, makeStamp, makeState, makeTrip } from "@/test/fixtures";
+import { renderWithProviders } from "@/test/utils";
+import { PassportPage } from "./PassportPage";
+import { QuestsPage } from "./QuestsPage";
+import { TripDnaPage } from "./TripDnaPage";
+
+vi.mock("@/lib/api", () => {
+  const fns = ["getState", "getBoard", "feedback", "settings", "bubble", "trip", "undo", "dnaText", "complete", "abandon", "pin", "ask", "helpful", "archetype"];
+  return { api: Object.fromEntries(fns.map((f) => [f, vi.fn()])), ApiError: class extends Error {}, API_URL: "" };
+});
+vi.mock("@/components/quests/QuestMap", () => ({ QuestMap: () => <div data-testid="quest-map" /> }));
+import { api } from "@/lib/api";
+
+const A = vi.mocked(api);
+
+beforeEach(() => {
+  Object.values(A).forEach((f) => f.mockReset());
+  A.getState.mockResolvedValue(makeState());
+});
+
+const withMission = () => makeState({ board: [], active_missions: [makeCandidate(1)], trip: makeTrip({ active_missions: ["q1"] }) });
+
+describe("QuestsPage", () => {
+  it("shows five cards, their roles and the mock-mode badge", async () => {
+    renderWithProviders(<QuestsPage />);
+    expect(await screen.findAllByTestId("role")).toHaveLength(5);
+    expect(screen.getAllByTestId("role").map((r) => r.textContent)).toEqual(["exploit", "exploit", "exploit", "probe", "probe"]);
+    expect(screen.getByTestId("mock-badge")).toBeInTheDocument();
+    expect(A.getBoard).not.toHaveBeenCalled(); // a board already exists
+  });
+
+  it("generates the first board when there is none yet", async () => {
+    A.getState.mockResolvedValue(makeState({ board: [], board_meta: {} }));
+    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true });
+    renderWithProviders(<QuestsPage />);
+    await waitFor(() => expect(A.getBoard).toHaveBeenCalledWith(false));
+  });
+
+  it("declines with a reason chip, then Undo calls the backend", async () => {
+    const after = makeState({ board: [2, 3, 4, 5].map((i) => makeCard(i)), can_undo: true });
+    A.feedback.mockResolvedValue(after);
+    A.undo.mockResolvedValue(makeState());
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click((await screen.findAllByRole("button", { name: /Decline/ }))[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Too far" }));
+    expect(A.feedback).toHaveBeenCalledWith("q1", "decline", "too_far", undefined);
+    await waitFor(() => expect(screen.getAllByTestId("role")).toHaveLength(4));
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(A.undo).toHaveBeenCalled();
+    await waitFor(() => expect(screen.getAllByTestId("role")).toHaveLength(5));
+  });
+
+  it("sends free-text decline reasons as custom", async () => {
+    A.feedback.mockResolvedValue(makeState());
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click((await screen.findAllByRole("button", { name: /Decline/ }))[1]);
+    await userEvent.click(screen.getByRole("button", { name: /Add custom reason/ }));
+    await userEvent.type(screen.getByLabelText("Custom reason"), "no queues please");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(A.feedback).toHaveBeenCalledWith("q2", "decline", "custom", "no queues please");
+  });
+
+  it("accepting switches to Active Missions", async () => {
+    A.feedback.mockResolvedValue(makeState({ board: [2, 3, 4, 5].map((i) => makeCard(i)), active_missions: [makeCandidate(1)], trip: makeTrip({ active_missions: ["q1"] }) }));
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click((await screen.findAllByRole("button", { name: /Accept Mission/ }))[0]);
+    expect(A.feedback).toHaveBeenCalledWith("q1", "accept", undefined, undefined);
+    expect(await screen.findByRole("button", { name: /Complete Mission/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Active Missions/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("Refresh asks for a new board", async () => {
+    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true });
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("button", { name: /Refresh/ }));
+    expect(A.getBoard).toHaveBeenCalledWith(true);
+  });
+
+  it("Replan toggles a constraint through settings", async () => {
+    A.settings.mockResolvedValue(makeState({ trip: makeTrip({ session_constraints: [{ text: "Raining", kind: "raining" }] }) }));
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("button", { name: /Replan/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Raining" }));
+    expect(A.settings).toHaveBeenCalledWith({ add_constraint: "Raining" });
+    // the bar sits behind the open sheet (Radix hides it from the accessibility tree), so look it up as hidden
+    expect(await screen.findByRole("button", { name: "Remove constraint Raining", hidden: true })).toBeInTheDocument();
+  });
+
+  it("removing a constraint chip calls settings", async () => {
+    A.getState.mockResolvedValue(makeState({ trip: makeTrip({ session_constraints: [{ text: "Tired", kind: "tired" }] }) }));
+    A.settings.mockResolvedValue(makeState());
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Remove constraint Tired" }));
+    expect(A.settings).toHaveBeenCalledWith({ remove_constraint: "Tired" });
+  });
+
+  it("sets the anchor from the landmark list", async () => {
+    A.settings.mockResolvedValue(makeState());
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("button", { name: /I'm near/ }));
+    await userEvent.selectOptions(screen.getByLabelText("Landmark"), "Taipei 101");
+    expect(A.settings).toHaveBeenCalledWith({ anchor: { lat: 25.0339, lng: 121.5645, label: "Taipei 101" } });
+  });
+
+  it("completes a mission with rating, note and save-to-preferences", async () => {
+    A.getState.mockResolvedValue(withMission());
+    A.complete.mockResolvedValue(makeState({ profile: { ...makeState().profile, stamps: [makeStamp(1)] } }));
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Complete Mission/ }));
+    await userEvent.click(screen.getByRole("radio", { name: "5 stars" }));
+    await userEvent.type(screen.getByLabelText("Personal note"), "hot springs, night views");
+    await userEvent.click(screen.getByRole("button", { name: /Save to my preferences/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Save to Passport" }));
+    expect(A.complete).toHaveBeenCalledWith("q1", { stars: 5, note: "hot springs, night views", save_pref: true, pin: false });
+  });
+
+  it("abandons a mission, asking for an optional reason", async () => {
+    A.getState.mockResolvedValue(withMission());
+    A.abandon.mockResolvedValue(makeState());
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Abandon Quest/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Not interested" }));
+    expect(A.abandon).toHaveBeenCalledWith("q1", "not_interested", undefined);
+  });
+
+  it("subquest ticks are kept per quest in localStorage", async () => {
+    window.localStorage.clear();
+    A.getState.mockResolvedValue(withMission());
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Step A1/ }));
+    expect(screen.getByRole("checkbox", { name: /Step A1/ })).toBeChecked();
+    expect(JSON.parse(window.localStorage.getItem("quest:ticks:q1")!)).toEqual(["Step A1"]);
+  });
+
+  it("Field Notes: colour-coded notes, Helpful, and Ask your guide", async () => {
+    A.getState.mockResolvedValue(withMission());
+    A.helpful.mockResolvedValue(makeState());
+    A.ask.mockResolvedValue(makeState());
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Open Field Notes" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("LORE")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: /Lore 1/ }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /Helpful/ }));
+    expect(A.helpful).toHaveBeenCalledWith("LORE", "q1");
+    await userEvent.type(within(dialog).getByLabelText("Ask your guide"), "Who built this?");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Send question" }));
+    expect(A.ask).toHaveBeenCalledWith("q1", "Who built this?");
+  });
+
+  it("shows a backend error instead of failing silently", async () => {
+    A.feedback.mockRejectedValue(new Error("quest is not on the current board"));
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click((await screen.findAllByRole("button", { name: /Accept Mission/ }))[0]);
+    expect(await screen.findByRole("alert")).toHaveTextContent("quest is not on the current board");
+  });
+});
+
+describe("TripDnaPage", () => {
+  it("shows bubbles by status with Keep / Restore / mute actions", async () => {
+    const s = makeState();
+    s.profile.bubbles.b_hot_springs = makeBubble("b_hot_springs", "Hot Springs", { status: "suggested", theta: 0, origin: "ai_inferred" });
+    s.bubble_styles.b_hot_springs = { icon: "bath", color: "#0e7490" };
+    A.getState.mockResolvedValue(s);
+    A.bubble.mockResolvedValue(s);
+    renderWithProviders(<TripDnaPage />);
+    expect(await screen.findByRole("region", { name: "Suggested for you" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Avoided" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep Hot Springs" }));
+    expect(A.bubble).toHaveBeenLastCalledWith("b_hot_springs", "keep");
+    await userEvent.click(screen.getByRole("button", { name: "Restore Avoid Tourist Traps" }));
+    expect(A.bubble).toHaveBeenLastCalledWith("b_avoid_tourist_traps", "restore");
+    await userEvent.click(screen.getByRole("button", { name: "Mute Night Markets" }));
+    expect(A.bubble).toHaveBeenLastCalledWith("b_night_markets", "mute");
+  });
+
+  it("muted bubbles can be unmuted for this trip", async () => {
+    A.getState.mockResolvedValue(makeState({ trip: makeTrip({ enabled_bubble_ids: ["b_night_markets"] }) }));
+    A.bubble.mockResolvedValue(makeState());
+    renderWithProviders(<TripDnaPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Unmute Museum Days" }));
+    expect(A.bubble).toHaveBeenCalledWith("b_museum_days", "unmute");
+  });
+
+  it("Update DNA sends the text and reports what was found", async () => {
+    A.dnaText.mockResolvedValue({ state: makeState(), added: ["Hiking Trails"], merged: [], avoided: [] });
+    renderWithProviders(<TripDnaPage />);
+    const button = await screen.findByRole("button", { name: /Update DNA/ });
+    expect(button).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/Tell your AI guide/), "I want hiking trails");
+    await userEvent.click(button);
+    expect(A.dnaText).toHaveBeenCalledWith("I want hiking trails");
+    expect(await screen.findByText("Added: Hiking Trails")).toBeInTheDocument();
+  });
+
+  it("the archetype only changes when you press its button", async () => {
+    const s = makeState();
+    s.profile.archetype = { title: "Night Market Nomad", bio: "You love lanterns." };
+    s.profile.archetype_needs_refresh = true;
+    A.getState.mockResolvedValue(s);
+    A.archetype.mockResolvedValue(s);
+    renderWithProviders(<TripDnaPage />);
+    expect(await screen.findByText("Night Market Nomad")).toBeInTheDocument();
+    expect(screen.getByText("Your top interests changed. Refresh to update it.")).toBeInTheDocument();
+    expect(A.archetype).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: /Refresh archetype/ }));
+    expect(A.archetype).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the profile name and changes the social battery", async () => {
+    A.settings.mockResolvedValue(makeState());
+    renderWithProviders(<TripDnaPage />);
+    expect(await screen.findByText("Alice M.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Observer" }));
+    expect(A.settings).toHaveBeenCalledWith({ battery: 1 });
+  });
+
+  it("creates a trip with a city and loads another", async () => {
+    const s = makeState();
+    s.trips.push({ trip_id: "trip_2", name: "Kyoto weekend", city: "florence", created_at: "", n_bubbles: 5, n_stamps: 2 });
+    A.getState.mockResolvedValue(s);
+    A.trip.mockResolvedValue(s);
+    renderWithProviders(<TripDnaPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Load Kyoto weekend" }));
+    expect(A.trip).toHaveBeenLastCalledWith({ trip_id: "trip_2" });
+    await userEvent.click(screen.getByRole("button", { name: /Create New Trip/ }));
+    await userEvent.type(screen.getByLabelText(/Name/), "Weekend");
+    await userEvent.selectOptions(screen.getByLabelText(/City/), "florence");
+    await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
+    expect(A.trip).toHaveBeenLastCalledWith({ name: "Weekend", city: "florence" });
+  });
+
+  it("shows pinned stamps in the showcase", async () => {
+    const s = makeState();
+    s.profile.stamps = [makeStamp(1, { pinned: true }), makeStamp(2, { pinned: false })];
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<TripDnaPage />);
+    const showcase = await screen.findByRole("region", { name: "Traveler showcase" });
+    expect(within(showcase).getAllByTestId("stamp")).toHaveLength(1);
+  });
+});
+
+describe("PassportPage", () => {
+  it("lists only the stamps of the current city and opens the journal entry", async () => {
+    const s = makeState();
+    s.profile.stamps = [makeStamp(1), makeStamp(2, { city: "florence" })];
+    A.getState.mockResolvedValue(s);
+    A.pin.mockResolvedValue(s);
+    renderWithProviders(<PassportPage />);
+    expect(await screen.findByText("1 stamp")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Open Quest 1" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Note 1")).toBeInTheDocument();
+    expect(within(dialog).getByText("Taipei · A collected memory")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: /Pin to Showcase/ }));
+    expect(A.pin).toHaveBeenCalledWith("q1", true);
+  });
+
+  it("empty state", async () => {
+    renderWithProviders(<PassportPage />);
+    expect(await screen.findByText(/No stamps yet/)).toBeInTheDocument();
+  });
+});

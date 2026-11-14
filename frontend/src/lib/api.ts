@@ -1,0 +1,68 @@
+import type { Anchor, BoardView, DnaTextResult, DeclineReason, NoteType, StateView } from "./types";
+
+export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, "Can't reach the server. Is the backend running on port 8000?");
+  }
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const j = await res.json();
+      if (typeof j?.detail === "string") detail = j.detail;
+    } catch {
+      /* keep the generic message */
+    }
+    throw new ApiError(res.status, detail);
+  }
+  return (await res.json()) as T;
+}
+
+export interface SettingsPatch {
+  battery?: 1 | 2 | 3;
+  adaptability?: "rigid" | "balanced" | "flexible";
+  anchor?: Anchor | null;
+  learner?: string;
+  city?: string;
+  display_name?: string;
+  add_constraint?: string;
+  remove_constraint?: string;
+}
+
+export const api = {
+  getState: () => request<StateView>("/state"),
+  getBoard: (refresh = false) => request<BoardView>(`/board?refresh=${refresh}`),
+  feedback: (quest_id: string, kind: "accept" | "decline", reason?: DeclineReason, custom_text?: string) =>
+    request<StateView>("/feedback", "POST", { quest_id, kind, reason, custom_text }),
+  settings: (patch: SettingsPatch) => request<StateView>("/settings", "POST", patch),
+  bubble: (id: string, action: "keep" | "restore" | "mute" | "unmute") =>
+    request<StateView>(`/bubbles/${id}/${action}`, "POST"),
+  trip: (body: { trip_id?: string; name?: string; city?: string }) => request<StateView>("/trips", "POST", body),
+  undo: () => request<StateView>("/undo", "POST"),
+  dnaText: (text: string) => request<DnaTextResult>("/dna/text", "POST", { text }),
+  complete: (id: string, body: { stars?: number | null; note?: string; save_pref?: boolean; pin?: boolean }) =>
+    request<StateView>(`/missions/${id}/complete`, "POST", body),
+  abandon: (id: string, reason?: DeclineReason, custom_text?: string) =>
+    request<StateView>(`/missions/${id}/abandon`, "POST", { reason, custom_text }),
+  pin: (id: string, pinned: boolean) => request<StateView>(`/stamps/${id}/${pinned ? "pin" : "unpin"}`, "POST"),
+  ask: (quest_id: string, question: string) => request<StateView>("/field-notes/ask", "POST", { quest_id, question }),
+  helpful: (category: NoteType, quest_id?: string) =>
+    request<StateView>("/field-notes/helpful", "POST", { category, quest_id }),
+  archetype: () => request<StateView>("/archetype", "POST"),
+};

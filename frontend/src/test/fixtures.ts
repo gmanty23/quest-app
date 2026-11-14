@@ -1,0 +1,63 @@
+import type { Bubble, Candidate, Card, StateView, Stamp, Trip } from "@/lib/types";
+
+export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candidate {
+  return {
+    quest_id: `q${i}`, title: `Quest ${i}`, place_query: `Place ${i}`, neighborhood: `Hood ${i}`,
+    bubble_ids: ["b_night_markets"], llm_role: "exploit", summary: `Summary ${i}`, main_mission: `Do thing ${i}`,
+    subquests: [`Step A${i}`, `Step B${i}`, `Step C${i}`], indoor: false, social_level: 2, cost_tier: "budget",
+    badge_motto: `Motto ${i}`, field_notes: [
+      { type: "LORE", title: `Lore ${i}`, text: `Lore text ${i}` },
+      { type: "HINT", title: `Hint ${i}`, text: `Hint text ${i}` },
+      { type: "SURVIVAL", title: `Survival ${i}`, text: `Survival text ${i}` },
+    ], lat: 25.03 + i / 1000, lng: 121.5, distance_km: null, osm_name: `OSM ${i}`, ...over,
+  };
+}
+
+export function makeCard(i: number, over: Partial<Card> = {}): Card {
+  const role = i <= 3 ? "exploit" : "probe";
+  return {
+    candidate: makeCandidate(i, { llm_role: role, bubble_ids: [role === "exploit" ? "b_night_markets" : "b_museum_days"] }),
+    role, p: null, u: null, why: role === "exploit" ? "Because: Night Markets" : "Testing: Museum Days", ...over,
+  };
+}
+
+export function makeBubble(id: string, name: string, over: Partial<Bubble> = {}): Bubble {
+  return { id, name, theta: 0.8, v: 1, d: 0, status: "active", origin: "user_explicit", created_at: "", ...over };
+}
+
+export function makeTrip(over: Partial<Trip> = {}): Trip {
+  return {
+    trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", enabled_bubble_ids: ["b_night_markets", "b_museum_days"],
+    anchor: null, session_constraints: [], social_battery: 2, adaptability: "balanced", learner: "passthrough",
+    seen_places: [], active_missions: [], ...over,
+  };
+}
+
+export function makeStamp(i: number, over: Partial<Stamp> = {}): Stamp {
+  return {
+    quest_id: `q${i}`, title: `Quest ${i}`, city: "taipei", stars: 4, note: `Note ${i}`, pinned: false,
+    badge_motto: `Motto ${i}`, primary_bubble_id: "b_night_markets", neighborhood: `Hood ${i}`, osm_name: `OSM ${i}`,
+    completed_at: "", ...over,
+  };
+}
+
+export function makeState(over: Partial<StateView> = {}): StateView {
+  const bubbles = [makeBubble("b_night_markets", "Night Markets"), makeBubble("b_museum_days", "Museum Days"),
+    makeBubble("b_avoid_tourist_traps", "Avoid Tourist Traps", { status: "avoided", theta: -1 })];
+  return {
+    profile: {
+      display_name: "Alice M.", bubbles: Object.fromEntries(bubbles.map((b) => [b.id, b])),
+      helpful_counts: { LORE: 0, HINT: 0, SURVIVAL: 0 }, stamps: [], archetype: null, archetype_needs_refresh: false,
+      constraint_library: [],
+    },
+    trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 2, n_stamps: 0 }],
+    board: [1, 2, 3, 4, 5].map((i) => makeCard(i)), board_meta: { board_id: 1, learner: "passthrough" },
+    active_missions: [], extra_notes: {}, cities: ["florence", "taipei"],
+    landmarks: [{ name: "Taipei 101", lat: 25.0339, lng: 121.5645, neighborhood: "Xinyi" }, { name: "Longshan Temple", lat: 25.0372, lng: 121.4999, neighborhood: "Wanhua" }],
+    city_center: { lat: 25.0478, lng: 121.517, label: "Taipei" }, llm_mock: true, geo_mock: true, can_undo: false,
+    last_feedback_id: null, event_count: 1, learners: ["passthrough"],
+    bubble_styles: { b_night_markets: { icon: "moon", color: "#4c3a8a" }, b_museum_days: { icon: "palette", color: "#a21caf" },
+      b_avoid_tourist_traps: { icon: "compass", color: "#c2410c" } },
+    ...over,
+  };
+}

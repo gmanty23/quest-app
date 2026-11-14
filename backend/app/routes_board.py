@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
 
 from .board import build_board
@@ -12,6 +12,7 @@ from .llm import LLMConfigError
 from .models import Card, MissionAcceptedEvent
 from .routes_core import StateView, build_state_view
 from .state import get_store
+from .suggest import maybe_suggest
 
 router = APIRouter()
 
@@ -52,7 +53,7 @@ class FeedbackRequest(BaseModel):
 
 
 @router.post("/feedback", response_model=StateView)
-def post_feedback(req: FeedbackRequest) -> StateView:
+def post_feedback(req: FeedbackRequest, bg: BackgroundTasks) -> StateView:
     store = get_store()
     with store.lock:
         if req.quest_id not in store.state.candidates:
@@ -68,4 +69,5 @@ def post_feedback(req: FeedbackRequest) -> StateView:
             raise HTTPException(503, str(e)) from None
         if req.kind == "accept":
             store.emit(MissionAcceptedEvent(quest_id=req.quest_id))  # not undoable: the mission stays (spec §10)
+    bg.add_task(maybe_suggest, store)
     return build_state_view()

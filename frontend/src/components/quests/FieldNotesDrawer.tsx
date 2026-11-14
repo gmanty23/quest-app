@@ -1,0 +1,86 @@
+import { BookOpen, ChevronDown, Send, ThumbsUp } from "lucide-react";
+import { useState } from "react";
+import { Sheet } from "@/components/ui/sheet";
+import { useAsk, useHelpful } from "@/lib/queries";
+import type { Candidate, FieldNote, NoteType } from "@/lib/types";
+
+const COLOR: Record<NoteType, string> = {
+  LORE: "border-l-note-lore text-note-lore",
+  HINT: "border-l-note-hint text-note-hint",
+  SURVIVAL: "border-l-note-survival text-note-survival",
+};
+
+interface Props {
+  candidate: Candidate | null;
+  extraNotes: FieldNote[];
+  onOpenChange: (open: boolean) => void;
+}
+
+/** Field Notes & Intel: colour-coded notes (single-open accordion), 👍 Helpful, "Ask your guide". No mic (planned). */
+export function FieldNotesDrawer({ candidate, extraNotes, onOpenChange }: Props) {
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [liked, setLiked] = useState<Set<string>>(new Set());
+  const [question, setQuestion] = useState("");
+  const ask = useAsk();
+  const helpful = useHelpful();
+  const notes = candidate ? [...(candidate.field_notes ?? []), ...extraNotes] : [];
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const q = question.trim();
+    if (!q || !candidate) return;
+    ask.mutate({ quest_id: candidate.quest_id, question: q }, { onSuccess: () => setQuestion("") });
+  }
+
+  return (
+    <Sheet open={candidate != null} onOpenChange={onOpenChange} title="Field Notes & Intel" description={candidate?.title}>
+      <div className="space-y-2">
+        {notes.map((n, i) => {
+          const k = `${i}:${n.title}`;
+          const open = openKey === k;
+          return (
+            <div key={k} className={`rounded-2xl border border-border/60 border-l-4 bg-card ${COLOR[n.type]}`}>
+              <button type="button" aria-expanded={open} onClick={() => setOpenKey(open ? null : k)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
+                <span>
+                  <span className="block text-[11px] font-semibold uppercase tracking-[0.14em]">{n.type}</span>
+                  <span className="block font-semibold text-foreground">{n.title}</span>
+                </span>
+                <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+              </button>
+              {open && (
+                <div className="space-y-3 px-4 pb-4 text-sm text-muted-foreground">
+                  <p>{n.text}</p>
+                  <button
+                    type="button" aria-pressed={liked.has(k)}
+                    disabled={liked.has(k)}
+                    onClick={() => {
+                      setLiked(new Set(liked).add(k));
+                      helpful.mutate({ category: n.type, quest_id: candidate?.quest_id });
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 px-3 py-1.5 text-xs font-medium text-primary disabled:bg-primary/10"
+                  >
+                    <ThumbsUp className="size-3.5" aria-hidden /> {liked.has(k) ? "Thanks!" : "Helpful"}
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {notes.length === 0 && <p className="text-sm text-muted-foreground"><BookOpen className="mr-1 inline size-4" aria-hidden />No notes yet. Ask your guide below.</p>}
+      </div>
+      <form onSubmit={submit} className="mt-4 flex items-center gap-2 rounded-full border border-border bg-background py-1.5 pl-4 pr-1.5">
+        <input
+          value={question} onChange={(e) => setQuestion(e.target.value)} aria-label="Ask your guide"
+          placeholder="Ask your guide about this spot…" disabled={ask.isPending}
+          className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+        />
+        <button type="submit" aria-label="Send question" disabled={!question.trim() || ask.isPending}
+          className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-50">
+          <Send className="size-4" aria-hidden />
+        </button>
+      </form>
+      {ask.isPending && <p className="mt-2 text-xs text-muted-foreground">Consulting your guide…</p>}
+      {ask.isError && <p role="alert" className="mt-2 text-xs text-destructive">{ask.error.message}</p>}
+    </Sheet>
+  );
+}

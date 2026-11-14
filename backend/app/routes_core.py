@@ -11,6 +11,7 @@ from .models import (
     Anchor, Bubble, BubbleStatusChangeEvent, Candidate, Card, ConstraintAddedEvent, ConstraintRemovedEvent,
     FieldNote, Profile, SettingChangeEvent, Trip, TripCreatedEvent, TripSwitchedEvent,
 )
+from .badges import style_for
 from .signals import constraint_from_text
 from .state import NothingToUndo, get_store, now_iso
 
@@ -50,6 +51,7 @@ class StateView(BaseModel):
     last_feedback_id: str | None
     event_count: int
     learners: list[str]
+    bubble_styles: dict[str, dict[str, str]]
 
 
 def build_state_view() -> StateView:
@@ -90,6 +92,7 @@ def build_state_view() -> StateView:
             last_feedback_id=store.undoable_target(),
             event_count=len(store.events),
             learners=sorted(LEARNERS),
+            bubble_styles={b.id: style_for(b.name) for b in st.profile.bubbles.values()},
         )
 
 

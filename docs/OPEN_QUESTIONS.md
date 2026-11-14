@@ -23,6 +23,13 @@ Each item is something I decided without asking during the unattended skeleton r
 - S4: `History.apply_bubble_deltas(learner, deltas)` takes the learner name first (the spec only says "`hist.apply_bubble_deltas(...)`").
   `select_exploit_probe` takes an extra `ctx` argument (favourite/probe ids and names) for honest roles and the `why` text.
 
+- S5: UI never exercised in a real browser (unattended run, no browser tool): only unit/integration tests with a mocked API
+  and a real-HTTP curl smoke test of the backend. Layout/visual polish and the Leaflet map are unverified.
+- S5: map tiles come from tile.openstreetmap.org (needs internet); OSM's tile policy asks for a real contact/app identity for heavy use.
+- S5: `POST /dna/text` returns `{state, added, merged, avoided}` (not a bare StateView) so the UI can say what changed.
+- S5: stamps are filtered by the current trip's city; the Showcase shows pinned stamps from every city.
+- S5: the mock `bubble_extract` is crude (comma/"and" split, a few prefixes); the real LLM will behave differently.
+
 ## Blocked / stubbed
 - OpenRouter key missing: real LLM path implemented but untested (README says so).
 - Taipei landmark coordinates are from memory; `backend/scripts/check_landmarks.py` (S3) verifies them against
