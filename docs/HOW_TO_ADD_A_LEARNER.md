@@ -1,0 +1,51 @@
+# How to add a learner (plug-in)
+
+A learner is **one file + one registry line**. Nothing else in the app changes: the board, the feedback flow, Undo, replay,
+Developer Mode and the learner switch all work through the `Learner` interface. `backend/tests/test_add_learner.py` is this
+recipe as a test (a toy `Demo` learner: scores reach the cards, `update` receives the feedback, its bubble changes are logged
+as `LEARNER_UPDATE` events and Undo reverts them). Which learners to build, and their maths: `docs/LEARNING_METHODS.md`.
+
+## The contract (`backend/learners/base.py`, do not change without asking and recording it in `DECISIONS.md`)
+```python
+class Learner(Protocol):
+    name: str
+    def score(self, cands: list[Candidate], hist: History) -> dict[str, float]: ...        # quest_id -> p in [0, 1] ({} allowed)
+    def select(self, cands: list[Candidate], scores: dict[str, float], hist: History) -> list[Card]: ...  # up to 5 cards
+    def update(self, fb: Feedback, hist: History) -> None: ...
+```
+- `cands` = the verified candidates (hard constraints already enforced, places geocoded). 5 to 8 of them, in the LLM's order.
+- `History` = `bubbles` (θ, v, d, status), `trip`, `past` (list of `(Candidate, Feedback)` from the event log, Undo-aware),
+  `rng` (a seeded `numpy` Generator: **use it, never global randomness**), `favourite_ids` / `probe_ids` of the last prompt.
+- `Feedback` = `quest_id`, `bubble_ids`, `kind` (accept | decline | rate | save | abandon), `y` (float in [0, 1] or `None` = nothing
+  to learn from this), `shown_with` (quest ids on the board when the user answered).
+- To change a bubble, call **`hist.apply_bubble_deltas(self.name, [BubbleDelta(...)])`**. Never mutate `hist.bubbles` yourself:
+  in the live app this writes a `LEARNER_UPDATE` event (so replay, Undo and Developer Mode see it); offline (eval) it applies in memory.
+  `BubbleDelta` = `dtheta`, `dv`, `dd` (change of the decline counter), `reset_d`, `status` (`active` / `suggested` / `avoided`).
+- Constants for the shared maths (η, ν, λ, clip, promote/avoid rules) are in `backend/app/config.py`.
+
+## Steps
+1. `backend/learners/<name>.py` with a class that has `name`, `score`, `select`, `update`.
+   For the board, reuse the shared helper (3 exploit + 2 probe, honest roles, `Because:` / `Testing:` text built in code):
+   ```python
+   from app.selection import select_exploit_probe
+   def select(self, cands, scores, hist):
+       return select_exploit_probe(cands, scores, self.probe_fn, hist.rng, hist.board_context())
+   ```
+   `probe_fn(remaining, rng, n)` (optional) orders the probe candidates; `None` keeps the LLM's order.
+2. Register it in `backend/learners/__init__.py`: `LEARNERS = {"passthrough": Passthrough, "<name>": <Class>}`.
+3. Tests in `backend/tests/test_<name>.py`: scores in [0, 1]; `select` returns ≤ 5 cards with valid roles; `update` touches only
+   what it should (use `History(...)` with `sink=None` to test the arithmetic offline). Put test vectors from the spec in them.
+4. Try it: Developer Mode → Learner, or `GET /board?learner=<name>`, or `POST /settings {"learner": "<name>"}`.
+   Cards show `Fit estimate NN%` as soon as `score` returns values; with `{}` they say "No estimate (no learning method selected)".
+5. Add a README section (feature table row: what it learns from, status, where, how to try it) and mark the task in
+   `docs/LEARNING_METHODS.md` ("Taken by").
+
+## Notes
+- LLM-based learners call `LLMService` (`backend/app/llm.py`): add a prompt file `backend/app/prompts/<call>.v1.txt` with the DRAFT
+  header, register the call in `CALLS` and `llm_schemas.py`, add a mock generator in `mock_llm.py`, list it in `docs/PROMPTS.md`
+  (a test enforces the header and the index). Never put persona definitions in prompts (evaluation).
+- Learners must be deterministic given `hist.rng` and the history: boards are reproducible from `(seed, board counter)`.
+- A pre-generated board is built before the user answers; it is thrown away if anything the board depends on changed, and
+  a learner switch never serves a board made for another learner.
+- The evaluation harness (`eval/`, task T8) replays the saved candidate pool (`data/candidate_pool/<city>/<n>.json`) through
+  `score` / `select` / `update` with an in-memory `History`; keep your learner free of FastAPI and the event store.

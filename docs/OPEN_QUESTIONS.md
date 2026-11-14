@@ -15,7 +15,7 @@ Each item is something I decided without asking during the unattended skeleton r
 
 - S2: `bubble_extract` schema has an extra `avoid` boolean (needed for negative interests, #42); `bubble_suggest` is a
   6th call; `ArchetypeOut.title` length (≤ 4 words) is only requested in the prompt, not enforced by the schema.
-- S2: no Florence mock bank; with LLM_MOCK=1 a Florence trip falls back to the Taipei bank (places won't resolve).
+- S2/S7: the Florence mock bank is small (13 quests): a Florence trip works in mock mode but repeats after a few boards. A city with no bank falls back to Taipei's (no places resolve).
 - S2: reasoning-model detection for `reasoning.effort=low` is a name heuristic (`REASONING_MODEL_HINTS`).
 
 - S4: #49 tie rotation, #50 avoid-theme as a soft constraint, #51 wildcard listed first, #52 `/board` caching. With no
@@ -29,6 +29,12 @@ Each item is something I decided without asking during the unattended skeleton r
 - S5: `POST /dna/text` returns `{state, added, merged, avoided}` (not a bare StateView) so the UI can say what changed.
 - S5: stamps are filtered by the current trip's city; the Showcase shows pinned stamps from every city.
 - S5: the mock `bubble_extract` is crude (comma/"and" split, a few prefixes); the real LLM will behave differently.
+
+- S7: #53 prepare/commit split + background pre-generation (an extra LLM call per answer with a real key; `PREGEN=0` to disable),
+  #54 candidate pools are gitignored, #55 mock banks.
+- S7: `GET /board?refresh=true` serves a pre-generated board only for the same learner; `BoardView.pregenerated` tells the UI (unused so far).
+- S7: pre-generation runs in FastAPI `BackgroundTasks` (a thread after the response); under heavy parallel use two prepared boards can race:
+  the last one wins and a stale one is dropped by the fingerprint check.
 
 ## Blocked / stubbed
 - OpenRouter key missing: real LLM path implemented but untested (README says so).

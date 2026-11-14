@@ -58,6 +58,7 @@ class Telemetry(BaseModel):
     n_events: int
     llm_spend: dict
     prompts: list[PromptRow]
+    pregen_ready: bool
 
 
 def sigma(x: float) -> float:
@@ -137,7 +138,7 @@ def get_telemetry(limit: int = 60) -> Telemetry:
             geo_mock=s.geo_mock, model="mock" if s.llm_mock else s.llm_model, bubbles=rows,
             last_board={k: v for k, v in meta.items() if k != "audit"}, audit=list(meta.get("audit", [])),
             events=events, n_events=len(store.events), llm_spend=usage_summary(s.data_path / "llm_usage.jsonl"),
-            prompts=prompts,
+            prompts=prompts, pregen_ready=store.pregen is not None,
         )
 
 

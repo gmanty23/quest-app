@@ -5,63 +5,105 @@ preferences from every interaction, and adapts. Class project for Human–AI Int
 (CSIE 5648, NTU). Initial city: **Taipei** (Florence is kept as a second config).
 
 **Current phase: skeleton.** The app runs end to end with **no learning method**: only the `passthrough`
-placeholder learner (LLM order, no fit estimates, no updates). Learning methods are plug-ins added later
-(`docs/LEARNING_METHODS.md`). Everything runs in **mock mode** (no OpenRouter key, no network).
+placeholder learner (LLM order, no fit estimates, no updates). Every learning method is a plug-in added later
+(`docs/LEARNING_METHODS.md`, `docs/HOW_TO_ADD_A_LEARNER.md`). Everything runs in **mock mode**: no OpenRouter key,
+no network (except map tiles in the browser).
 
 ## Quick start
 ```bash
-# one-off
+# one-off (conda env `quest`, Python 3.11)
 cp .env.example backend/.env                      # keep LLM_MOCK=1 and GEO_MOCK=1
-cd backend && pip install -r requirements.txt     # conda env `quest` (Python 3.11)
+cd backend && pip install -r requirements.txt
 cd ../frontend && npm install
 
 # run (two terminals)
-cd backend && uvicorn app.main:app --reload --port 8000     # API + Swagger at /docs
-cd frontend && npm run dev                                   # http://localhost:5173
+cd backend && uvicorn app.main:app --reload --port 8000      # API + Swagger UI at http://localhost:8000/docs
+cd frontend && npm run dev                                    # app at http://localhost:5173
 
 # test
-cd backend && pytest -q
-cd frontend && npm test && npm run build
+cd backend && pytest -q                                       # 241 tests
+cd frontend && npm test && npm run build                      # 63 tests + type check + production build
 ```
+Runtime data (`data/events.jsonl`, `data/user_state.json`, `data/llm_usage.jsonl`, `data/geo_cache.json`,
+`data/candidate_pool/`) is created on first use and is gitignored. Developer Mode → **Reset to seed** archives the log
+and starts over. The frontend talks to `http://localhost:8000` (override with `VITE_API_URL`).
+
+## Try it in mock mode (about 3 minutes)
+1. **Quests** tab: tap **I'm near…** and pick *Taipei 101*. The first board appears: 5 cards (3 *exploit* + 2 *probe*),
+   each with a `Because: …` / `Testing: …` line and "No estimate (no learning method selected)". One probe card tests a
+   brand-new interest (it also shows up as a *suggested* bubble in Trip DNA).
+2. **Decline** a card → *Too far*. A `Too far` chip appears under the header; **Undo** (toast) removes it and brings the card back.
+3. **Replan** → *Raining* (or type anything: "vegetarian only") → **Replan with these**: the new board is all indoor.
+4. **Accept** a card → *Active Missions*: tick subquests, open the **book** button (Field Notes): expand a note, 👍 *Helpful*,
+   ask "Who built this and why?".
+5. **Complete Mission**: 5 stars, note "hot springs, night views", *Save to my preferences*, *Pin*. **Passport** shows the stamp.
+6. **Trip DNA**: *Keep* a suggested bubble, *Restore* the avoided one, mute one with ×, type "board games, ramen" → **Update DNA**,
+   **Create archetype**, change the **Social Battery**, create a second trip (Florence).
+7. **Developer Mode** (wrench icon in any header): bubble table, last-board verification audit, event stream, LLM spend, prompt versions.
+
+`backend/tests/test_smoke_flow.py` runs this walkthrough through the API. **The UI itself was only tested with a mocked API
+(vitest) and a real-HTTP smoke test of the backend; a human click-through in a browser is still to be done** (`docs/NIGHT_REPORT.md`).
 
 ## Features
 Status: **done** · **placeholder** · **mock-only** · **planned**.
 
 | Feature | What it does | Status | Where | How to try |
 |---|---|---|---|---|
-| Repo scaffold, config, city data | FastAPI app, env settings, `data/cities/{taipei,florence}.json` | done (S0) | `backend/app/config.py`, `data/cities/` | `curl localhost:8000/health` |
-| Frontend shell | 3-tab layout (Quests · Passport · Trip DNA), theme copied from the POC | done (S0) | `frontend/src/` | `npm run dev` |
-| Data model, event log, replay, Undo | Pydantic models, append-only `events.jsonl`, replay = seed + events, append-only Undo (`UNDO` event) | done (S1) | `backend/app/{models,state}.py` | `POST /undo` in `/docs`; `pytest tests/test_state.py` |
-| Feedback signals, user controls | accept/decline/abandon/rate → y or open-ended constraint; Keep/Restore/Mute/typed bubbles (no learning) | done (S1) | `backend/app/{signals,controls}.py`, `routes_core.py` | `/docs`: `/state`, `/settings`, `/bubbles/{id}/{action}`, `/trips` |
-| LLM service | 6 calls (quest_batch, bubble_extract, decline_reason, field_note_answer, archetype, bubble_suggest); strict JSON schema, Pydantic validation, 1 retry on the fallback model, safe fallback, usage log `data/llm_usage.jsonl` | **mock-only** (real OpenRouter path implemented, **untested until a key is available**) | `backend/app/{llm,llm_schemas,mock_llm}.py`, `backend/app/prompts/` | `pytest tests/test_llm_*.py`; with `LLM_MOCK=0` and no key you get "OpenRouter key not set — use LLM_MOCK=1" |
-| Prompt templates | 6 versioned DRAFT templates, indexed in `docs/PROMPTS.md` | placeholder (drafts pending team review) | `backend/app/prompts/*.v1.txt` | `grep -rn "TODO(prompt-review)" backend` |
-| Mock quest bank | 42 Taipei quest templates that the mock `quest_batch` maps to the bubbles in the prompt | mock-only | `backend/tests/fixtures/mock_quests_taipei.json` | |
-| Verifier | business checks, hard filters (Social Battery, raining→indoor, budget), geocoding (Nominatim viewbox, 1 req/s, cache `data/geo_cache.json`, landmark fallback), Haversine distance from the anchor (tired/too far ≤ 1 km) | done (S3); Nominatim path tested with mocked HTTP only | `backend/app/verifier.py` | `pytest tests/test_verifier.py`; `backend/scripts/check_landmarks.py taipei` (needs network, not run yet) |
-| Board | bubble selection (top-3 favourites + 2 most uncertain probes, avoided → `<avoid_themes>`) → `quest_batch` → verify (1 retry) → `passthrough` → 5 cards (3 exploit + 2 probe), one wildcard probe with a new suggested bubble; cards show `Because:`/`Testing:` text built in code; `p = null` (no estimate) | done (S4), mock LLM | `backend/app/{board,selection,flows,routes_board}.py` | `GET /board`, `POST /feedback` in `/docs` |
-| Learner interface + `passthrough` | the team contract `Learner` (score/select/update), registry `LEARNERS`, placeholder learner (LLM order, no estimates, no updates) | done (S4), **placeholder — no learning** | `backend/learners/{base,passthrough,__init__}.py` | `pytest tests/test_learner_contract.py` |
-| Quest board UI | 5 cards with role, Because/Testing, fit estimate or "No estimate (no learning method selected)", Story & Context, Accept / Decline with a reason sheet (open-ended reasons + frequent constraints), Refresh, Undo toast | done (S5) | `frontend/src/pages/QuestsPage.tsx`, `components/quests/` | Quests tab |
-| Replanner + constraints | Raining / Tired / Want to Shop / any free text as toggleable constraints; known kinds are hard filters in code, the rest are soft hints; used constraints are remembered as "Frequent constraints" | done (S5) | `ReplanSheet.tsx`, `ConstraintBar.tsx`, `backend/app/{signals,routes_core}.py` | Quests tab → Replan |
-| "I'm near…" anchor + map | pick a landmark or tap the map; distances are Haversine from there; Discovery vs Active pins (react-leaflet + OSM tiles, needs internet for tiles) | done (S5) | `AnchorPicker.tsx`, `QuestMap.tsx` | Quests tab → map toggle |
-| Active missions | subquest checklist (ticks kept in the browser only), Complete, Abandon (with optional reason that can teach the learner) | done (S5) | `ActiveMissionCard.tsx`, `POST /missions/{id}/abandon` | accept a quest, open Active Missions |
-| Field Notes | colour-coded LORE/HINT/SURVIVAL notes, 👍 Helpful (kept in `helpful_counts`), Ask your guide (LLM, mock) | done (S5), mock LLM | `FieldNotesDrawer.tsx`, `POST /field-notes/*` | Active Missions → book button |
-| Passport | Complete Mission (stars, note, Save to my preferences, Pin) → code-drawn wax-seal stamp; journal entry; Pin to Showcase | done (S5) | `CompleteDialog.tsx`, `components/passport/` | complete a mission |
-| Trip DNA | name, archetype (only on its Refresh button), pinned showcase, social battery, bubble pills (active / suggested + Keep / avoided + Restore / mute for this trip), free-text "Update DNA", trips (create / load) | done (S5), mock LLM | `frontend/src/pages/TripDnaPage.tsx`, `components/dna/`, `POST /dna/text`, `/archetype`, `/trips` | Trip DNA tab |
-| Background bubble suggestions | every 3rd feedback (≥ 10 min apart) the guide adds up to 2 *suggested* bubbles; they appear when you return to Trip DNA | done (S5), mock LLM | `backend/app/suggest.py` | give 3 feedbacks, open Trip DNA (set `BUBBLE_SUGGEST_MIN_MINUTES=0` to see it quickly) |
+| Event log, replay, Undo | every state change is an event in `events.jsonl`; state = replay(seed, events); Undo is append-only (an `UNDO` event; skips the feedback and what it caused) | done | `backend/app/{models,state}.py` | `POST /undo`; `pytest tests/test_state.py` |
+| Feedback signals | accept → y=1; "not interested" → y=0; rating → (stars−1)/4, "Save to my preferences" → y=1 (one event); situational reasons → no y, a constraint instead | done | `backend/app/signals.py` | decline with different reasons |
+| Open-ended constraints | known kinds (raining, tired, too far, budget) are hard filters in code; any other text is a soft hint to the LLM; used ones are remembered as "Frequent constraints" | done | `signals.py`, `verifier.py`, `ReplanSheet.tsx` | Replan |
+| Explicit user controls | Keep (θ ≥ 0.4), Restore (θ = 0.2), mute per trip, typed bubbles (θ = 0.8), negative interests → avoided | done | `backend/app/controls.py` | Trip DNA pills |
+| LLM service | 6 calls (quest_batch, bubble_extract, decline_reason, field_note_answer, archetype, bubble_suggest); strict JSON schema, Pydantic validation, 1 retry on the fallback model, safe fallbacks, usage log | **mock-only** (real OpenRouter path implemented, **untested until a key is available**) | `backend/app/{llm,llm_schemas,mock_llm}.py` | `pytest tests/test_llm_*.py`; `LLM_MOCK=0` without a key → "OpenRouter key not set — use LLM_MOCK=1" |
+| Prompt templates | 6 versioned DRAFT templates, indexed in `docs/PROMPTS.md` | **placeholder** (drafts pending team review) | `backend/app/prompts/*.v1.txt` | `grep -rn "TODO(prompt-review)" backend` |
+| Mock quest banks | 42 Taipei + 13 Florence quest templates the mock `quest_batch` maps to the prompt's bubbles | mock-only | `backend/tests/fixtures/mock_quests_<city>.json` | create a Florence trip |
+| Verifier | business checks, hard filters (Social Battery, raining → indoor, budget), geocoding (Nominatim viewbox, 1 req/s, cache, landmark fallback), Haversine from the anchor (tired / too far ≤ 1 km) | done; Nominatim path tested with mocked HTTP only | `backend/app/verifier.py` | Developer Mode → last board; `backend/scripts/check_landmarks.py taipei` (needs network, not run yet) |
+| Board | bubble selection (top-3 favourites + 2 most uncertain probes, avoided → `<avoid_themes>`) → quest_batch → verify (1 retry) → learner → 5 cards; wildcard probe creates a *suggested* bubble; cards show `Because:`/`Testing:` built in code | done (mock LLM) | `backend/app/{board,selection,flows}.py` | `GET /board`, Quests tab |
+| Learner interface + `passthrough` | the team contract (`score` / `select` / `update`), registry `LEARNERS`, placeholder learner | **placeholder: no learning** | `backend/learners/` | `pytest tests/test_learner_contract.py`, `docs/HOW_TO_ADD_A_LEARNER.md` |
+| Background pre-generation | after each accept / decline / abandon / complete the next board is prepared in the background and served instantly on Refresh; dropped if the situation changed | done (costs one extra LLM call per answer with a real key; `PREGEN=0` turns it off) | `backend/app/pregen.py` | answer a card, press Refresh (`pregenerated: true` in `GET /board`) |
+| Candidate pool (evaluation hook) | every validated candidate set is saved to `data/candidate_pool/<city>/<n>.json` | done | `backend/app/board.py` | generate a board, look in `data/candidate_pool/` |
+| Quest board UI | 5 cards, role, fit estimate or an honest "no estimate", Story & Context, Accept / Decline with reason sheet, Refresh, Undo toast | done | `frontend/src/pages/QuestsPage.tsx`, `components/quests/` | Quests tab |
+| "I'm near…" + map | pick a landmark or tap the map; Discovery vs Active pins (react-leaflet + OSM tiles, needs internet for tiles) | done | `AnchorPicker.tsx`, `QuestMap.tsx` | map toggle in the header |
+| Active missions | subquest checklist (ticks stay in the browser), Complete, Abandon (optional reason that can teach the learner) | done | `ActiveMissionCard.tsx` | accept a quest |
+| Field Notes | colour-coded LORE / HINT / SURVIVAL notes, 👍 Helpful (kept in `helpful_counts`), Ask your guide | done (mock LLM) | `FieldNotesDrawer.tsx`, `/field-notes/*` | Active Missions → book button |
+| Passport | stars, note, Save to my preferences, Pin → code-drawn wax-seal stamp; journal entry; Pin to Showcase | done | `components/passport/`, `CompleteDialog.tsx` | complete a mission |
+| Trip DNA | name, archetype (only on its button), pinned showcase, social battery, bubble pills (active / suggested + Keep / avoided + Restore / mute for this trip), free-text Update DNA, create / load trips | done (mock LLM) | `frontend/src/pages/TripDnaPage.tsx`, `components/dna/` | Trip DNA tab |
+| Background bubble suggestions | every 3rd feedback (≥ 10 min apart) the guide adds up to 2 *suggested* bubbles; they appear when you return to Trip DNA | done (mock LLM) | `backend/app/suggest.py` | `BUBBLE_SUGGEST_MIN_MINUTES=0`, give 3 answers, open Trip DNA |
+| Developer Mode | bubble table (θ, σ(θ), v, 1/√v, d, status, sent), verification audit, event stream with learner deltas, LLM spend, prompt versions, learner + adaptability switch, Undo, Reset | done | `frontend/src/components/dev/`, `backend/app/routes_dev.py` | wrench icon; `GET /dev/telemetry` |
 | Voice input, photo upload | mic buttons and "Add Photo" are hidden | planned (TODO) | | |
-| Developer Mode | wrench button in every page header opens a drawer: LLM/geocoding mock flags, bubble state table (θ, σ(θ), v, 1/√v, d, status, origin, muted, which 5 were sent), last-board verification audit (LLM `place_query` vs OSM name, km, kept/dropped + reason), event stream (undone events struck through, learner deltas shown), LLM spend by call, prompt versions + draft status | done (S6) | `frontend/src/components/dev/`, `backend/app/routes_dev.py` | wrench icon → drawer; `GET /dev/telemetry` |
-| Learner switch, adaptability, Undo, Reset | pick the learner (only `passthrough` exists in the skeleton) and rigid/balanced/flexible (used by learners later); Undo last feedback; Reset archives the event log and returns to the seed state | done (S6) | `DevDrawer.tsx`, `POST /settings`, `POST /dev/reset` | Developer Mode drawer |
-| Candidate pool, pre-generation | evaluation hooks | planned (S7) | | |
-| Learning methods (bandit, baselines, …) | plug-ins | planned (after skeleton) | `backend/learners/` | |
+| Opening hours / prices | Nominatim does not know them; not checked | planned | | |
+| Learning methods (bandit, baselines, few-shot, CoT, fusion) | plug-ins | planned (after the skeleton) | `backend/learners/` | `docs/LEARNING_METHODS.md` |
+| Evaluation harness | personas, metrics, plots | planned (hooks exist) | `eval/` | `eval/README.md` |
 
-## Mock mode and known limits
-- `LLM_MOCK=1`: deterministic fixtures, no API call (UI shows a MOCK badge). The real OpenRouter path is
-  implemented but **untested until a key is available**.
-- `GEO_MOCK=1`: places resolve from the landmark list in `data/cities/<city>.json`. Real Nominatim geocoding
-  tells you a place exists and where, **not** opening hours or prices.
-- All prompt templates are DRAFTS pending team review (`docs/PROMPTS.md`).
-- Taipei landmark coordinates were written from memory and are not yet verified.
+## API (Swagger at `/docs`)
+`GET /state` · `POST /trips` · `POST /settings` (battery, adaptability, anchor, learner, city, display_name, add/remove constraint) ·
+`POST /bubbles/{id}/{keep|restore|mute|unmute}` · `POST /dna/text` · `GET /board?refresh=&learner=` · `POST /feedback` (accept, decline) ·
+`POST /undo` · `POST /missions/{id}/complete` · `POST /missions/{id}/abandon` · `POST /stamps/{id}/{pin|unpin}` ·
+`POST /field-notes/{ask|helpful}` · `POST /archetype` · `GET /dev/telemetry` · `POST /dev/reset`.
+After changing the API: `cd frontend && npm run gen:api` (needs the `quest` Python env on PATH) regenerates `src/lib/api-types.ts`.
 
-## Docs
-`docs/PROJECT_OVERVIEW.md`, `docs/SKELETON_SPEC.md` (source of truth), `docs/SKELETON_PLAN.md` (progress),
-`docs/DECISIONS.md`, `docs/OPEN_QUESTIONS.md`, `docs/POC_NOTES.md`, `docs/LEARNING_METHODS.md`,
-`docs/EVALUATION_PLAN.md`.
+## Project layout
+```
+backend/app/        FastAPI app: models, state (events/replay/undo), signals, controls, selection, board, flows, verifier,
+                    llm (+ mock_llm, prompts/), suggest, pregen, badges, routes_*.py
+backend/learners/   Learner contract (base.py), passthrough.py (placeholder), registry (__init__.py)
+backend/tests/      241 pytest tests (+ fixtures/: the mock quest bank)
+frontend/src/       React + Vite + Tailwind v4: pages/, components/{quests,passport,dna,dev,layout,ui}, lib/ (api, queries, icons)
+data/               cities/*.json (landmarks, viewbox), seed_state.json; runtime files are gitignored
+docs/               PROJECT_OVERVIEW, SKELETON_SPEC (source of truth), SKELETON_PLAN, DECISIONS, OPEN_QUESTIONS, POC_NOTES, PROMPTS,
+                    LEARNING_METHODS, HOW_TO_ADD_A_LEARNER, EVALUATION_PLAN, NIGHT_REPORT
+reference/lovable-poc/   READ-ONLY visual reference (its data and scripted "AI" are fake and were not copied)
+eval/               stub: hooks for the evaluation harness
+```
+
+## Going real (when the OpenRouter key arrives)
+Put the key in `backend/.env`, set `LLM_MOCK=0` (and `GEO_MOCK=0` for Nominatim; set `NOMINATIM_USER_AGENT` to a real contact),
+run one board, check `data/llm_usage.jsonl` for cost, then update this README ("real path: tested"). Task T9: freeze the candidate pool.
+
+## Known limits
+- The OpenRouter path is implemented but **untested** (no key). All prompts are **drafts**.
+- Nominatim says a place exists and where, **not** its opening hours or prices.
+- Taipei landmark coordinates were written from memory (not verified yet). The mock banks are small (Taipei 42 quests, Florence 13),
+  so after many refreshes quests repeat or become generic ("A Taste of …").
+- Fit estimates (when a learner provides them) are estimates, not calibrated probabilities, and are labelled so in the UI.
+- With no learner nothing is learned: θ and v only change through explicit user controls.
+- No authentication, single user, single process (the event log is guarded by an in-process lock).

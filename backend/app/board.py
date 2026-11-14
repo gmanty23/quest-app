@@ -4,7 +4,11 @@
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import time
+from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -85,68 +89,136 @@ def build_history(store: Store, rng: np.random.Generator, favourite_ids=(), prob
                    favourite_ids=set(favourite_ids), probe_ids=set(probe_ids), sink=sink)
 
 
-def build_board(store: Store, learner_name: str | None = None, llm: LLMService | None = None,
-                geocoder: Geocoder | None = None) -> BoardShownEvent:
-    """Generate one board and append it to the event log. Raises LLMConfigError (no key, real mode) or KeyError."""
+def state_fingerprint(st, learner: str) -> str:
+    """Everything a board depends on. A pre-generated board is only served if this is unchanged."""
+    trip = st.trip
+    data = {
+        "counter": st.board_counter, "learner": learner, "city": trip.city, "battery": trip.social_battery,
+        "anchor": trip.anchor.model_dump() if trip.anchor else None, "constraints": [c.text for c in trip.session_constraints],
+        "enabled": sorted(trip.enabled_bubble_ids), "seen": sorted(trip.seen_places),
+        "visible": [c.candidate.quest_id for c in st.visible_board()], "helpful": st.profile.helpful_counts,
+        "bubbles": sorted((b.id, b.status, round(b.theta, 6), round(b.v, 6), b.d) for b in st.profile.bubbles.values()),
+    }
+    return hashlib.sha1(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
+
+
+@dataclass
+class Prepared:
+    """A fully generated board that is not in the event log yet (so it can be built in the background)."""
+
+    events: list  # [BubbleExtractedEvent (wildcard) ?, BoardShownEvent]
+    fingerprint: str
+    learner: str
+    pool_record: dict
+
+
+def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService | None = None,
+                  geocoder: Geocoder | None = None) -> Prepared:
+    """Generate one board WITHOUT touching the event log. Holds the store lock only to snapshot the state, so the
+    slow LLM + geocoding part does not block the app. Raises LLMConfigError (no key, real mode) or KeyError."""
     from learners import make_learner
 
     llm = llm or LLMService()
-    with store.lock:
+    with store.lock:  # ---- 1. snapshot
         st = store.state
-        trip, profile = st.trip, st.profile
-        learner = make_learner(learner_name or trip.learner)  # KeyError for an unknown learner
-        t0 = time.perf_counter()
-        counter = st.board_counter
-        pb = select_prompt_bubbles(profile, trip, counter)
-        geocoder = geocoder or make_geocoder(trip.city)
+        learner = make_learner(learner_name or st.trip.learner)  # KeyError for an unknown learner
+        trip = st.trip.model_copy(deep=True)
+        profile = st.profile.model_copy(deep=True)
+        counter, seed = st.board_counter, int(st.seed)
+        fingerprint = state_fingerprint(st, learner.name)
         replaced = [normalise_place(c.candidate.place_query) for c in st.visible_board()]  # one-round exclusion (#39)
-        exclude = list(dict.fromkeys(list(trip.seen_places) + replaced))
-        wildcard: list = []
-        survivors: list[Candidate] = []
-        audit: list[dict] = []
-        cost = 0.0
-        needs_anchor = False
-        pool = Pool({b.id for b in pb.favourites}, {b.id for b in pb.probes})
-        asked: list[str] = list(exclude)
-        for attempt in range(1 + config.MAX_BOARD_RETRIES):
-            variables = prompt_variables(trip.city, pb, trip, profile.helpful_counts, asked)
-            ctx = {
-                "city": trip.city, "seed": int(st.seed) * 1000 + counter * 10 + attempt,
-                "favourites": [{"id": b.id, "name": b.name} for b in pb.favourites],
-                "probes": [{"id": b.id, "name": b.name} for b in pb.probes],
-                "avoid_themes": pb.avoid_themes, "do_not_reuse": asked,
-                "constraints": [c.model_dump() for c in trip.session_constraints],
-                "social_battery": trip.social_battery, "wildcard_allowed": pb.wildcard_allowed,
-                "existing_names": [b.name for b in profile.bubbles.values()],
-            }
-            res = llm.call("quest_batch", variables, ctx)
-            cost += res.cost_usd
-            cands = [c for c in to_candidates(res.output, profile, pb.wildcard_allowed, wildcard)  # type: ignore[arg-type]
-                     if c.place_query]
-            if wildcard:
-                pool.probe_ids.add(wildcard[0].id)
-            have = {normalise_place(c.place_query) for c in survivors}
-            vr = verify([c for c in cands if normalise_place(c.place_query) not in have], pool, trip, geocoder, set(exclude))
-            survivors += vr.survivors
-            audit += vr.audit
-            needs_anchor = needs_anchor or vr.needs_anchor
-            if len(survivors) >= config.BOARD_SIZE:
-                break
-            asked = list(dict.fromkeys(asked + [normalise_place(c.place_query) for c in cands]))
+        rng = np.random.default_rng([seed, counter])
+        hist = build_history(store, rng)
+        hist.bubbles = profile.bubbles
+        hist.trip = trip
+        created = store._clock()
+    t0 = time.perf_counter()  # ---- 2. slow part, no lock
+    pb = select_prompt_bubbles(profile, trip, counter)
+    geocoder = geocoder or make_geocoder(trip.city)
+    exclude = list(dict.fromkeys(list(trip.seen_places) + replaced))
+    wildcard: list = []
+    survivors: list[Candidate] = []
+    audit: list[dict] = []
+    cost = 0.0
+    pool = Pool({b.id for b in pb.favourites}, {b.id for b in pb.probes})
+    asked: list[str] = list(exclude)
+    for attempt in range(1 + config.MAX_BOARD_RETRIES):
+        variables = prompt_variables(trip.city, pb, trip, profile.helpful_counts, asked)
+        ctx = {
+            "city": trip.city, "seed": seed * 1000 + counter * 10 + attempt,
+            "favourites": [{"id": b.id, "name": b.name} for b in pb.favourites],
+            "probes": [{"id": b.id, "name": b.name} for b in pb.probes],
+            "avoid_themes": pb.avoid_themes, "do_not_reuse": asked,
+            "constraints": [c.model_dump() for c in trip.session_constraints],
+            "social_battery": trip.social_battery, "wildcard_allowed": pb.wildcard_allowed,
+            "existing_names": [b.name for b in profile.bubbles.values()],
+        }
+        res = llm.call("quest_batch", variables, ctx)
+        cost += res.cost_usd
+        cands = [c for c in to_candidates(res.output, profile, pb.wildcard_allowed, wildcard)  # type: ignore[arg-type]
+                 if c.place_query]
+        if wildcard:
+            pool.probe_ids.add(wildcard[0].id)
+        have = {normalise_place(c.place_query) for c in survivors}
+        vr = verify([c for c in cands if normalise_place(c.place_query) not in have], pool, trip, geocoder, set(exclude))
+        survivors += vr.survivors
+        audit += vr.audit
+        if len(survivors) >= config.BOARD_SIZE:
+            break
+        asked = list(dict.fromkeys(asked + [normalise_place(c.place_query) for c in cands]))
 
-        rng = np.random.default_rng([int(st.seed), counter])
-        hist = build_history(store, rng, pool.favourite_ids, pool.probe_ids)
-        hist.bubbles = {**profile.bubbles, **({wildcard[0].id: wildcard[0]} if wildcard else {})}
-        scores = learner.score(survivors, hist)
-        cards = learner.select(survivors, scores, hist)
-        if wildcard and any(wildcard[0].id in c.candidate.bubble_ids for c in cards):
-            store.emit(BubbleExtractedEvent(source="wildcard", bubble=wildcard[0]))
-        note = ""
-        if len(cards) < config.BOARD_SIZE:
-            note = f"Only {len(cards)} valid quests found. Press Refresh to try again."
-        ev = BoardShownEvent(
-            learner=learner.name, cards=cards, candidates=survivors, scores=scores,
-            sent_bubble_ids=[b.id for b in pb.favourites + pb.probes], audit=audit, cost_usd=round(cost, 8),
-            latency_s=round(time.perf_counter() - t0, 4), prompt_version="quest_batch.v1", note=note,
-        )
-        return store.emit(ev)  # type: ignore[return-value]
+    hist.favourite_ids, hist.probe_ids = set(pool.favourite_ids), set(pool.probe_ids)
+    if wildcard:
+        hist.bubbles = {**profile.bubbles, wildcard[0].id: wildcard[0]}
+    scores = learner.score(survivors, hist)
+    cards = learner.select(survivors, scores, hist)
+    events: list = []
+    if wildcard and any(wildcard[0].id in c.candidate.bubble_ids for c in cards):
+        events.append(BubbleExtractedEvent(source="wildcard", bubble=wildcard[0]))
+    note = f"Only {len(cards)} valid quests found. Press Refresh to try again." if len(cards) < config.BOARD_SIZE else ""
+    events.append(BoardShownEvent(
+        learner=learner.name, cards=cards, candidates=survivors, scores=scores,
+        sent_bubble_ids=[b.id for b in pb.favourites + pb.probes], audit=audit, cost_usd=round(cost, 8),
+        latency_s=round(time.perf_counter() - t0, 4), prompt_version="quest_batch.v1", note=note,
+    ))
+    record = {
+        "city": trip.city, "board_id": counter + 1, "created": created, "seed": seed, "learner": learner.name,
+        "social_battery": trip.social_battery, "anchor": trip.anchor.model_dump() if trip.anchor else None,
+        "constraints": [c.model_dump() for c in trip.session_constraints],
+        "sent_bubbles": {b.id: b.name for b in pb.favourites + pb.probes},
+        "candidates": [c.model_dump() for c in survivors],
+    }
+    return Prepared(events, fingerprint, learner.name, record)
+
+
+def save_candidate_pool(data_dir: Path, record: dict) -> Path:
+    """Evaluation hook (SKELETON_SPEC §11): every validated candidate set is saved to
+    data/candidate_pool/<city>/<n>.json so a harness can replay the same candidates to every learner."""
+    d = data_dir / "candidate_pool" / record["city"]
+    d.mkdir(parents=True, exist_ok=True)
+    n = max([int(p.stem) for p in d.glob("*.json") if p.stem.isdigit()] + [0]) + 1
+    path = d / f"{n}.json"
+    path.write_text(json.dumps({"n": n, **record}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return path
+
+
+def commit_board(store: Store, prepared: Prepared) -> BoardShownEvent | None:
+    """Append a prepared board to the event log, unless the state changed since it was prepared (then None)."""
+    with store.lock:
+        if state_fingerprint(store.state, prepared.learner) != prepared.fingerprint:
+            return None
+        ev = None
+        for e in prepared.events:
+            ev = store.emit(e)
+        save_candidate_pool(store.data_dir, prepared.pool_record)
+        return ev  # type: ignore[return-value]
+
+
+def build_board(store: Store, learner_name: str | None = None, llm: LLMService | None = None,
+                geocoder: Geocoder | None = None) -> BoardShownEvent:
+    """Generate one board now and append it to the event log."""
+    for _ in range(3):  # a concurrent change between prepare and commit is rare: just prepare again
+        ev = commit_board(store, prepare_board(store, learner_name, llm, geocoder))
+        if ev is not None:
+            return ev
+    raise RuntimeError("the state kept changing while the board was being generated")

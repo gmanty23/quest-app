@@ -34,7 +34,7 @@ describe("QuestsPage", () => {
 
   it("generates the first board when there is none yet", async () => {
     A.getState.mockResolvedValue(makeState({ board: [], board_meta: {} }));
-    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true });
+    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true, pregenerated: false });
     renderWithProviders(<QuestsPage />);
     await waitFor(() => expect(A.getBoard).toHaveBeenCalledWith(false));
   });
@@ -73,7 +73,7 @@ describe("QuestsPage", () => {
   });
 
   it("Refresh asks for a new board", async () => {
-    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true });
+    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true, pregenerated: false });
     renderWithProviders(<QuestsPage />);
     await userEvent.click(await screen.findByRole("button", { name: /Refresh/ }));
     expect(A.getBoard).toHaveBeenCalledWith(true);

@@ -207,3 +207,13 @@ def test_board_event_logged_with_audit_and_usage(client, mock_env):
     assert ev.prompt_version == "quest_batch.v1" and ev.latency_s >= 0 and ev.audit
     usage = (mock_env / "llm_usage.jsonl").read_text().splitlines()
     assert len(usage) >= 1 and '"quest_batch"' in usage[0]
+
+
+def test_a_florence_trip_gets_florence_places_in_mock_mode(client):
+    from app import config
+    client.post("/trips", json={"name": "Weekend", "city": "florence"})
+    j = client.get("/board").json()
+    assert len(j["board"]) == 5
+    florence = {lm["name"] for lm in config.load_city("florence")["landmarks"]}
+    assert {c["candidate"]["place_query"] for c in j["board"]} <= florence
+    assert j["board"][0]["candidate"]["osm_name"] in florence

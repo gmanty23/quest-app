@@ -18,6 +18,8 @@ data/geo_cache.json
 data/llm_cache/
 data/photos/
 data/archive/
+# generated evaluation candidate pools (the frozen pool for the demo city is added with `git add -f`, task T9)
+data/candidate_pool/
 eval/results/
 .DS_Store
 CLAUDE.local.md

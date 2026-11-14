@@ -255,6 +255,7 @@ class Store:
         self.seed, self.city = seed, city
         self.lock = threading.RLock()
         self._clock = clock or now_iso
+        self.pregen = None  # a Prepared board waiting for Refresh (app/pregen.py); never persisted
         self.events: list = self._read_events()
         self.state = replay(self.initial(), self.events)
         self._save_snapshot()
@@ -338,6 +339,7 @@ class Store:
                 archived = arch / f"events-{stamp}.jsonl"
                 os.replace(self.events_path, archived)
             self.events = []
+            self.pregen = None
             self.state = self.initial()
             self._save_snapshot()
             return archived

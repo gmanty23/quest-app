@@ -7,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
 
 from .board import build_board
+from .pregen import pregenerate, take_pregenerated
 from .flows import record_feedback
 from .llm import LLMConfigError
 from .models import Card, MissionAcceptedEvent
@@ -21,11 +22,12 @@ class BoardView(BaseModel):
     board: list[Card]
     meta: dict
     generated: bool
+    pregenerated: bool = False  # True when the board was prepared in the background (no wait)
 
 
-def _view(generated: bool) -> BoardView:
+def _view(generated: bool, pregenerated: bool = False) -> BoardView:
     st = get_store().state
-    return BoardView(board=st.visible_board(), meta=st.board_meta, generated=generated)
+    return BoardView(board=st.visible_board(), meta=st.board_meta, generated=generated, pregenerated=pregenerated)
 
 
 @router.get("/board", response_model=BoardView)
@@ -37,6 +39,8 @@ def get_board(refresh: bool = False, learner: str | None = None) -> BoardView:
         if not refresh and store.state.board_counter > 0:
             return _view(False)
         try:
+            if refresh and take_pregenerated(store, learner) is not None:
+                return _view(True, True)  # prepared in the background after your last answer: no wait
             build_board(store, learner)
         except LLMConfigError as e:
             raise HTTPException(503, str(e)) from None
@@ -70,4 +74,5 @@ def post_feedback(req: FeedbackRequest, bg: BackgroundTasks) -> StateView:
         if req.kind == "accept":
             store.emit(MissionAcceptedEvent(quest_id=req.quest_id))  # not undoable: the mission stays (spec §10)
     bg.add_task(maybe_suggest, store)
+    bg.add_task(pregenerate, store)  # after the suggester: a new suggested bubble changes the board's inputs
     return build_state_view()

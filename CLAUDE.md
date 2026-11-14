@@ -51,6 +51,8 @@ README.md   feature list with status + how to run/test (always up to date)
 - Backend tests: `cd backend && pytest -q`
 - Frontend: `cd frontend && npm install && npm run dev`
 - Frontend tests / build: `cd frontend && npm test && npm run build`
+- Regenerate the TypeScript API types after changing a backend route: `cd frontend && npm run gen:api` (needs the `quest` env on PATH)
+- Real-mode switches (later, with a key): `LLM_MOCK=0`, `GEO_MOCK=0`; `PREGEN=0` turns background pre-generation off
 - Mock mode (default; no API key, no network): `LLM_MOCK=1` and `GEO_MOCK=1` in `backend/.env`
 - Python here is the conda env `quest`; if `python` is not on PATH use `~/miniconda3/envs/quest/bin/python -m pytest -q`
 

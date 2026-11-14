@@ -9,8 +9,8 @@ Tick a milestone as `[x]` with date and commit hash when done. Milestone summari
 - [x] S3 Verifier (2026-11-15, ba17123)
 - [x] S4 Board end to end (2026-11-15, 6044480)
 - [x] S5 Remaining endpoints + frontend wiring (2026-11-15, c15a645)
-- [x] S6 Developer Mode, learner switch, Undo/Keep/Restore UI (2026-11-15)
-- [ ] S7 Hooks + hand-off
+- [x] S6 Developer Mode, learner switch, Undo/Keep/Restore UI (2026-11-15, fe266fc)
+- [x] S7 Hooks + hand-off (2026-11-15)
 
 ## Context
 The orientation is done and all 32 questions are answered. This plan builds the full app with **no learning
@@ -460,3 +460,9 @@ Bug found and fixed while testing: badge keyword matching used substrings ("team
 header), regenerated API types. Keep/Restore/Undo were already wired in S5. Added `tests/test_smoke_flow.py`: the README walkthrough
 through the API (anchor, board, decline + Undo, accept, Field Notes, complete, keep/restore/mute, DNA text, archetype, trips,
 replay equals live state, nothing learned). 218 backend + 63 frontend tests pass.
+
+### S7
+`board.py` split into `prepare_board` / `commit_board` (+ `state_fingerprint`), `save_candidate_pool`, `pregen.py` (background
+pre-generation served on Refresh, invalidated by any change of the board's inputs), `docs/HOW_TO_ADD_A_LEARNER.md`, `eval/README.md`,
+a 13-quest Florence mock bank, final README. `test_add_learner.py` proves "one file + one registry line" with a toy learner (scores reach
+the cards, `update` gets the feedback, its deltas are logged, replayed and undone). 241 backend + 63 frontend tests pass.

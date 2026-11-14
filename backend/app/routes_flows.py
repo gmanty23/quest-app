@@ -14,6 +14,7 @@ from .models import (
 )
 from .routes_core import StateView, build_state_view
 from .state import get_store, now_iso
+from .pregen import pregenerate
 from .suggest import maybe_suggest
 from .util import bubble_id
 
@@ -112,6 +113,7 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
         )
         store.emit(MissionCompletedEvent(quest_id=quest_id, stamp=stamp))  # not undoable: the stamp stays
     bg.add_task(maybe_suggest, store)
+    bg.add_task(pregenerate, store)
     return build_state_view()
 
 
@@ -129,6 +131,7 @@ def post_abandon(quest_id: str, req: AbandonRequest, bg: BackgroundTasks) -> Sta
         _llm_guard(lambda: record_feedback(store, quest_id, "abandon", reason=reason, custom_text=req.custom_text))
         store.emit(MissionAbandonedEvent(quest_id=quest_id))
     bg.add_task(maybe_suggest, store)
+    bg.add_task(pregenerate, store)
     return build_state_view()
 
 

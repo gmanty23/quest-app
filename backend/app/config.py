@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     seed: int = 42
     bubble_suggest_every: int = Field(default=3, ge=1)
     bubble_suggest_min_minutes: float = 10.0
+    pregen: bool = True  # pre-generate the next board in the background after accept/decline/abandon/complete
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     @property

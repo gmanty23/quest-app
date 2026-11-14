@@ -32,7 +32,7 @@ function telemetry(over: Partial<Telemetry> = {}): Telemetry {
       { id: "e000002", t: "", type: "FEEDBACK", caused_by: null, undone: true, summary: "decline q1 y=0.0", deltas: [] },
     ],
     n_events: 3, llm_spend: { total_cost_usd: 0.0123, n_calls: 4, by_call: { quest_batch: { calls: 4, cost_usd: 0.0123 } }, prompt_versions: ["quest_batch.v1"] },
-    prompts: [{ call: "quest_batch", version: "v1", status: "draft" }], ...over,
+    prompts: [{ call: "quest_batch", version: "v1", status: "draft" }], pregen_ready: false, ...over,
   };
 }
 

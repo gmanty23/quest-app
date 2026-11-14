@@ -344,6 +344,11 @@ export interface components {
             };
             /** Generated */
             generated: boolean;
+            /**
+             * Pregenerated
+             * @default false
+             */
+            pregenerated: boolean;
         };
         /** Bubble */
         Bubble: {
@@ -825,6 +830,8 @@ export interface components {
             };
             /** Prompts */
             prompts: components["schemas"]["PromptRow"][];
+            /** Pregen Ready */
+            pregen_ready: boolean;
         };
         /** Trip */
         Trip: {
