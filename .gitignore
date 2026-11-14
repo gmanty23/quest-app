@@ -1,0 +1,14 @@
+.env
+*.env
+!.env.example
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/events*.jsonl
+data/llm_cache/
+data/geocache.json
+eval/results/
+.DS_Store

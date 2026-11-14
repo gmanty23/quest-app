@@ -1,0 +1,3 @@
+export const INITIAL_DNA_PILLS = ["Museum Days", "Quiet Cafés", "Scenic Walks", "Local Markets"];
+export const VOICE_TRANSCRIPT = "I’m studying architecture, so I’d love to find interesting buildings and little details most people walk past. I grew up playing Assassin’s Creed II — seeing Ezio’s Florence in real life would be amazing. I’m also really into soccer, so I’d love to chat with locals about their teams. And honestly, I’d rather skip the packed tourist spots and find places where people actually hang out.";
+export const VOICE_INTERESTS = ["Renaissance Architecture", "AC2 Locations", "Soccer & Local Teams", "Avoid Tourist Traps"];
