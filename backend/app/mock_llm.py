@@ -125,7 +125,7 @@ class MockLLM:
         if favs:
             for i in range(n_exploit):
                 a = favs[i % len(favs)]
-                b = favs[(i + 1) % len(favs)] if i >= n_exploit - 2 and len(favs) > 1 else None
+                b = favs[(i + 1) % len(favs)] if i in (1, 4) and len(favs) > 1 else None  # pair quests at positions 2 and 5
                 t = take(theme_for(a["name"], bank), a["name"])
                 if t is None:
                     continue
@@ -134,16 +134,20 @@ class MockLLM:
                 quests.append(make(t, "exploit", ids, f"You like {names}."))
         wildcard_done = False
         for i in range(n_probe):
-            if ctx.get("wildcard_allowed") and i == n_probe - 1 and not wildcard_done:
+            if ctx.get("wildcard_allowed") and i == 0 and not wildcard_done:  # the wildcard probe is listed first
                 existing = {slugify(n) for n in ctx.get("existing_names", [])}
                 for theme in bank["wildcards"]:
                     label = bank["themes"][theme]["label"]
-                    if slugify(label) not in existing:
-                        t = take(theme, label)
-                        if t:
-                            quests.append(make(t, "probe", [], f"A brand-new angle: {label}.", wildcard=label))
-                            wildcard_done = True
-                        break
+                    if slugify(label) in existing:
+                        continue
+                    if not any(t["theme"] == theme and normalise_place(t["place_query"]) not in used and pref(t) >= 0
+                               for t in templates):
+                        continue  # nothing in this theme fits today's hints: try the next theme
+                    t = take(theme, label)
+                    if t:
+                        quests.append(make(t, "probe", [], f"A brand-new angle: {label}.", wildcard=label))
+                        wildcard_done = True
+                    break
                 if wildcard_done:
                     continue
             if probes:

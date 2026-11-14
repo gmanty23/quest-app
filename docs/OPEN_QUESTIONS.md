@@ -18,6 +18,11 @@ Each item is something I decided without asking during the unattended skeleton r
 - S2: no Florence mock bank; with LLM_MOCK=1 a Florence trip falls back to the Taipei bank (places won't resolve).
 - S2: reasoning-model detection for `reasoning.effort=low` is a name heuristic (`REASONING_MODEL_HINTS`).
 
+- S4: #49 tie rotation, #50 avoid-theme as a soft constraint, #51 wildcard listed first, #52 `/board` caching. With no
+  learner the favourites are effectively random among equal typed bubbles; that is intended until the bandit exists.
+- S4: `History.apply_bubble_deltas(learner, deltas)` takes the learner name first (the spec only says "`hist.apply_bubble_deltas(...)`").
+  `select_exploit_probe` takes an extra `ctx` argument (favourite/probe ids and names) for honest roles and the `why` text.
+
 ## Blocked / stubbed
 - OpenRouter key missing: real LLM path implemented but untested (README says so).
 - Taipei landmark coordinates are from memory; `backend/scripts/check_landmarks.py` (S3) verifies them against

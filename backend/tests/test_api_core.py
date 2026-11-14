@@ -5,14 +5,10 @@ from app.main import app
 from app.models import BoardShownEvent, Candidate, Card, FeedbackEvent
 from app.state import get_store
 
-import learners
 
 
 @pytest.fixture
-def client(monkeypatch):
-    class _L:  # S4 registers the real passthrough learner; here a stand-in keeps /settings validation honest
-        name = "passthrough"
-    monkeypatch.setitem(learners.LEARNERS, "passthrough", _L)
+def client():
     return TestClient(app)
 
 

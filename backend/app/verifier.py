@@ -238,10 +238,12 @@ def distance_filter(cands: list[Candidate], anchor: Anchor | None, constraints: 
     return ok, audit, False
 
 
-def verify(cands: list[Candidate], pool: Pool, trip: Trip, geocoder: Geocoder) -> VerifyResult:
-    """business checks → hard filters → geocode survivors → distance. Returns survivors (with lat/lng/km) + audit."""
+def verify(cands: list[Candidate], pool: Pool, trip: Trip, geocoder: Geocoder,
+           exclude: frozenset[str] | set[str] = frozenset()) -> VerifyResult:
+    """business checks → hard filters → geocode survivors → distance. Returns survivors (with lat/lng/km) + audit.
+    `exclude` = extra normalised places to avoid (the board being replaced: one-round exclusion, DECISIONS #39)."""
     audit: list[dict] = []
-    stage1, a = business_checks(cands, pool, set(trip.seen_places))
+    stage1, a = business_checks(cands, pool, set(trip.seen_places) | set(exclude))
     audit += a
     stage2, a = hard_filters(stage1, trip)
     audit += a

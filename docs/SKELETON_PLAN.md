@@ -6,8 +6,8 @@ Tick a milestone as `[x]` with date and commit hash when done. Milestone summari
 - [x] S0 Repo, docs, shells (2026-11-15, 6f6cb28)
 - [x] S1 Core backend (models, events, replay, Undo, signals, controls) (2026-11-15, 1f32b46)
 - [x] S2 LLM service (mock first) (2026-11-15, 8891b7b)
-- [x] S3 Verifier (2026-11-15)
-- [ ] S4 Board end to end
+- [x] S3 Verifier (2026-11-15, ba17123)
+- [x] S4 Board end to end (2026-11-15)
 - [ ] S5 Remaining endpoints + frontend wiring
 - [ ] S6 Developer Mode, learner switch, Undo/Keep/Restore UI
 - [ ] S7 Hooks + hand-off
@@ -439,3 +439,10 @@ Taipei's, so a Florence trip under mock yields no resolvable places). 109 backen
 `verifier.py`: `business_checks`, `hard_filters`, `Geocoder` (cache incl. negative results, injectable clock/sleep/transport,
 429/offline → landmark fallback without caching, GEO_MOCK = landmarks only), `haversine`, `distance_filter`, `verify()`
 returning survivors + audit rows for Developer Mode. `scripts/check_landmarks.py` written, NOT run. 136 backend tests pass.
+
+### S4
+`learners/{base,passthrough,__init__}.py` (the §11 Protocol, pinned by a signature test), `selection.py` (prompt bubbles +
+`select_exploit_probe`), `board.py` (build_board with 1 retry, wildcard bubble, BOARD_SHOWN), `flows.py` (shared feedback flow),
+`routes_board.py` (`GET /board`, `POST /feedback` accept/decline). Mock boards checked by eye: 5 cards, themes rotate across
+refreshes, a wildcard "Testing: <new interest>" card appears and creates a suggested bubble. Provisional decisions #49–#52.
+178 backend tests pass.

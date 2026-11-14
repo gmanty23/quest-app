@@ -28,6 +28,7 @@ Write exactly 8 quests:
 - 3 quests with role "probe". Each uses exactly 1 probe bubble id (used_bubble_ids).
 {wildcard_instruction}
 Every quest must be at a DIFFERENT place. Use only bubble ids that appear above.
+List the exploit quests first, then the probe quests; if you use a wildcard_tag, make that quest the FIRST probe.
 </task>
 
 <rules>
