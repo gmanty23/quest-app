@@ -10,7 +10,7 @@ Tick a milestone as `[x]` with date and commit hash when done. Milestone summari
 - [x] S4 Board end to end (2026-11-15, 6044480)
 - [x] S5 Remaining endpoints + frontend wiring (2026-11-15, c15a645)
 - [x] S6 Developer Mode, learner switch, Undo/Keep/Restore UI (2026-11-15, fe266fc)
-- [x] S7 Hooks + hand-off (2026-11-15)
+- [x] S7 Hooks + hand-off (2026-11-15, 4352436)
 
 ## Context
 The orientation is done and all 32 questions are answered. This plan builds the full app with **no learning
