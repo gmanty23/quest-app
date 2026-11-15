@@ -1,4 +1,5 @@
 /** Plain-language helpers for Developer Mode and the "Why?" sheets. They only RE-WORD numbers the backend already has. */
+import type { Bubble, Card, Trip } from "./types";
 
 export const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
 
@@ -52,3 +53,66 @@ export const GLOSSARY: { term: string; plain: string }[] = [
   { term: "Declines in a row (d)", plain: "How many times in a row you said 'not interested' to a quest built only on this interest. A learner can use it to stop suggesting it." },
   { term: "Sent to the AI", plain: "This interest was in the last request the app made to the quest-writing AI (3 favourites + 2 to test)." },
 ];
+
+// ---- "Why this quest?" and interest info (user-facing transparency) --------------------------------------------------
+
+export interface Check {
+  ok: boolean;
+  text: string;
+}
+export interface WhyQuest {
+  role: string;
+  interests: string[];
+  checks: Check[];
+  estimate: string;
+}
+
+const LEVELS: Record<number, string> = { 1: "Observer", 2: "Explorer", 3: "Connector" };
+const TIRED_LIMIT_KM = 1.0;
+
+/** Everything the app can honestly say about why one card is on the board. Only re-words stored facts. */
+export function whyThisQuest(card: Card, trip: Trip, names: Record<string, string>, audit: Record<string, unknown> | undefined, learner: string): WhyQuest {
+  const c = card.candidate;
+  const kinds = new Set(trip.session_constraints.map((x) => x.kind));
+  const social = c.social_level ?? 2;
+  const checks: Check[] = [];
+  checks.push({ ok: social <= trip.social_battery, text: `Fits your social battery (needs level ${social} ${LEVELS[social] ?? ""}, you chose ${trip.social_battery} ${LEVELS[trip.social_battery] ?? ""})`.replace(" ,", ",").replace(" )", ")") });
+  if (kinds.has("raining")) checks.push({ ok: !!c.indoor, text: c.indoor ? "Indoor, so fine while it's raining" : "Outdoor, but raining is switched on" });
+  else checks.push({ ok: true, text: c.indoor ? "An indoor quest" : "An outdoor quest" });
+  if (kinds.has("budget_only")) checks.push({ ok: c.cost_tier === "free" || c.cost_tier === "budget", text: `Within your budget-only day (cost level: ${c.cost_tier})` });
+  checks.push({ ok: true, text: c.osm_name ? `A real place on the map: ${c.osm_name}${audit?.source ? ` (found via ${SOURCE_WORDS[String(audit.source)] ?? String(audit.source)})` : ""}` : `Place: ${c.place_query}` });
+  if (c.distance_km != null) {
+    const limit = kinds.has("tired") || kinds.has("too_far");
+    checks.push({ ok: !limit || c.distance_km <= TIRED_LIMIT_KM, text: `${c.distance_km < 0.1 ? "<0.1" : c.distance_km.toFixed(1)} km from ${trip.anchor?.label ?? "you"}${limit ? ` (within the ${TIRED_LIMIT_KM.toFixed(1)} km limit for a tired / too-far day)` : ""}` });
+  } else {
+    checks.push({ ok: false, text: "Distance not checked: tell the app where you are with “I'm near…”" });
+  }
+  checks.push({ ok: true, text: "A place you haven't seen on a board before" });
+
+  const role = card.role === "exploit"
+    ? "A safe bet: it is built from interests you told the guide about."
+    : "A test: it explores something the guide is not sure you like yet, so your answer teaches it something.";
+  const estimate = card.p == null
+    ? `No fit estimate yet: the “${learner}” learner ${learner === "passthrough" ? "is a placeholder that does not predict anything. A learning method will fill this in" : "gave no estimate for this quest"}.`
+    : `The “${learner}” learner estimates a ${Math.round(card.p * 100)}% fit. It is an estimate, not a calibrated probability.`;
+  return { role, interests: c.bubble_ids.map((id) => names[id] ?? id.replace(/^b_/, "").replace(/_/g, " ")), checks, estimate };
+}
+
+/** Plain sentences about one interest bubble. */
+export function aboutBubble(b: Bubble, opts: { sent: boolean; names: Record<string, string>; themeLabel?: string }): string[] {
+  const out: string[] = [];
+  out.push(b.origin === "user_explicit" ? "You told the guide about this interest."
+    : b.origin === "wildcard_probe" ? "The guide proposed this as a new idea to test."
+    : "The guide suggested this interest.");
+  if (b.because) out.push(b.because + ".");
+  if (b.status === "suggested") out.push("It is only a suggestion: press ✓ to keep it, or × to drop it from this trip.");
+  if (b.status === "avoided") out.push("The guide will not write quests about this. Restore it to undo that.");
+  out.push(`Liking: ${likingWords(b.theta).toLowerCase()} (${likingPercent(b.theta)}% fit estimate).`);
+  out.push(`${confidenceWords(confidenceDots(b.v))}${confidenceDots(b.v) === 0 ? ": no learning method has adjusted it yet" : ""}.`);
+  out.push(opts.sent ? "It was part of the last request to the quest-writing AI." : "It was not part of the last request to the quest-writing AI.");
+  if (b.aliases.length) out.push(`Also called: ${b.aliases.join(", ")}.`);
+  const rel = b.related_to.map((id) => opts.names[id]).filter(Boolean);
+  if (rel.length && !b.because) out.push(`Related to: ${rel.join(", ")}.`);
+  if (opts.themeLabel) out.push(`Shown under “${opts.themeLabel}”: only to keep the screen tidy.`);
+  return out;
+}

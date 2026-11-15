@@ -1,4 +1,4 @@
-import { Check, ChevronDown, MapPin, ScrollText, X } from "lucide-react";
+import { Check, ChevronDown, Info, MapPin, ScrollText, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { fitLabel, kmLabel } from "@/lib/format";
@@ -75,14 +75,21 @@ interface QuestCardProps extends Omit<CommonProps, "candidate" | "headerAction" 
   busy?: boolean;
   onAccept: () => void;
   onDecline: () => void;
+  onWhy?: () => void;
 }
 
 /** A board card: role label, Because/Testing badge, fit estimate (or an honest "no estimate"), Accept / Decline. */
-export function QuestCard({ card, busy, onAccept, onDecline, ...rest }: QuestCardProps) {
+export function QuestCard({ card, busy, onAccept, onDecline, onWhy, ...rest }: QuestCardProps) {
   return (
     <CardShell
       candidate={card.candidate}
       {...rest}
+      headerAction={onWhy ? (
+        <button type="button" onClick={onWhy} aria-label="Why this quest?" title="Why this quest?"
+          className="shrink-0 rounded-full border border-border bg-card p-2 text-muted-foreground hover:text-primary">
+          <Info className="size-4" aria-hidden />
+        </button>
+      ) : undefined}
       topExtra={
         <p className="mb-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
           <span className="rounded-full bg-primary px-2 py-0.5 text-primary-foreground" data-testid="role">{card.role}</span>

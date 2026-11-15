@@ -9,6 +9,7 @@ import { ConstraintBar } from "@/components/quests/ConstraintBar";
 import { FieldNotesDrawer } from "@/components/quests/FieldNotesDrawer";
 import { QuestCard } from "@/components/quests/QuestCard";
 import { QuestMap } from "@/components/quests/QuestMap";
+import { WhySheet } from "@/components/quests/WhySheet";
 import { ReasonSheet } from "@/components/quests/ReasonSheet";
 import { ReplanSheet } from "@/components/quests/ReplanSheet";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ function QuestsView({ state }: { state: StateView }) {
   const [replan, setReplan] = useState(false);
   const [anchorOpen, setAnchorOpen] = useState(false);
   const [selected, setSelected] = useState<{ id: string; kind: "discovery" | "active" } | null>(null);
+  const [whyId, setWhyId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   const toast = useToast();
@@ -140,7 +142,7 @@ function QuestsView({ state }: { state: StateView }) {
               <div className="mx-6 mt-3">
                 {selected.kind === "discovery" ? (
                   <QuestCard card={state.board.find((c) => c.candidate.quest_id === selected.id)!} bubbleNames={names} bubbleStyles={styles}
-                    anchorLabel={trip.anchor?.label} busy={feedback.isPending}
+                    anchorLabel={trip.anchor?.label} busy={feedback.isPending} onWhy={() => setWhyId(selected.id)}
                     onAccept={() => accept(selected.id)} onDecline={() => { setDeclining(selected.id); setSelected(null); }} />
                 ) : (
                   <Button className="h-12 w-full rounded-2xl" onClick={() => { setMode("active"); setSelected(null); }}><Check aria-hidden /> View Mission Details</Button>
@@ -153,6 +155,7 @@ function QuestsView({ state }: { state: StateView }) {
             {state.board.map((card) => (
               <QuestCard key={card.candidate.quest_id} card={card} bubbleNames={names} bubbleStyles={styles}
                 anchorLabel={trip.anchor?.label} busy={feedback.isPending} onSetAnchor={() => setAnchorOpen(true)}
+                onWhy={() => setWhyId(card.candidate.quest_id)}
                 onAccept={() => accept(card.candidate.quest_id)} onDecline={() => setDeclining(card.candidate.quest_id)} />
             ))}
             {state.board.length === 0 && !state.board_hint && (
@@ -203,6 +206,9 @@ function QuestsView({ state }: { state: StateView }) {
         onPick={(a) => { settings.mutate({ anchor: a }, { onError: fail }); setAnchorOpen(false); }} />
       <CompleteDialog key={completing ?? "none"} open={completing != null} title={find(completing)?.title ?? ""} busy={complete.isPending}
         onOpenChange={(o) => !o && setCompleting(null)} onSubmit={(r) => completing && submitComplete(completing, r)} />
+      <WhySheet card={state.board.find((c) => c.candidate.quest_id === whyId) ?? null} trip={trip} names={names}
+        audit={((state.board_meta?.audit as Record<string, unknown>[] | undefined) ?? []).find((a) => a.quest_id === whyId && a.status === "kept")}
+        learner={String(state.board_meta?.learner ?? trip.learner)} onOpenChange={(o) => !o && setWhyId(null)} />
       <FieldNotesDrawer candidate={find(notesFor)} extraNotes={notesFor ? state.extra_notes[notesFor] ?? [] : []}
         onOpenChange={(o) => !o && setNotesFor(null)} />
     </>

@@ -84,3 +84,18 @@ describe("BubblePills", () => {
     expect(screen.getByText(/No interests in this trip yet/)).toBeInTheDocument();
   });
 });
+
+describe("BubblePills: interest info", () => {
+  it("has an info button on every pill only when asked for, and reports which bubble", async () => {
+    const onInfo = vi.fn();
+    const bubbles = [makeBubble("b_a", "Night Markets", { theme: "nightlife" }), makeBubble("b_x", "Avoid Tourist Traps", { theme: "other", status: "avoided" })];
+    const { unmount } = render(<BubblePills bubbles={bubbles} themes={THEMES} styles={styles} isNew={() => false} onAction={() => {}} />);
+    expect(screen.queryByRole("button", { name: /^About / })).not.toBeInTheDocument();
+    unmount();
+    render(<BubblePills bubbles={bubbles} themes={THEMES} styles={styles} isNew={() => false} onAction={() => {}} onInfo={onInfo} />);
+    await userEvent.click(screen.getByRole("button", { name: "About Night Markets" }));
+    expect(onInfo).toHaveBeenLastCalledWith("b_a");
+    await userEvent.click(screen.getByRole("button", { name: "About Avoid Tourist Traps" }));
+    expect(onInfo).toHaveBeenLastCalledWith("b_x");
+  });
+});

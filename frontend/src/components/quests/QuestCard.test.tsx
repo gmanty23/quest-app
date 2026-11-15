@@ -61,3 +61,15 @@ describe("QuestCard", () => {
     expect(onDecline).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("QuestCard: Why this quest?", () => {
+  it("shows an info button only when a handler is given, and calls it", async () => {
+    const { onSetAnchor } = setup(makeCard(1));  // no onWhy
+    expect(onSetAnchor).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Why this quest?" })).not.toBeInTheDocument();
+    const onWhy = vi.fn();
+    setup(makeCard(2), { onWhy });
+    await userEvent.click(screen.getByRole("button", { name: "Why this quest?" }));
+    expect(onWhy).toHaveBeenCalledTimes(1);
+  });
+});

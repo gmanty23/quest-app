@@ -1,4 +1,4 @@
-import { Check, ChevronDown, RotateCcw, X } from "lucide-react";
+import { Check, ChevronDown, Info, RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import { iconFor, styleFor } from "@/lib/icons";
 import type { Bubble, ThemeInfo } from "@/lib/types";
@@ -9,11 +9,12 @@ interface Props {
   styles: Record<string, Record<string, string>>;
   isNew: (b: Bubble) => boolean;
   onAction: (id: string, action: "keep" | "restore" | "drop") => void;
+  onInfo?: (id: string) => void;
 }
 
 const ORDER = { active: 0, suggested: 1, avoided: 2 } as const;
 
-function Pill({ b, color, styles, isNew, onAction }: { b: Bubble; color: string } & Pick<Props, "styles" | "isNew" | "onAction">) {
+function Pill({ b, color, styles, isNew, onAction, onInfo }: { b: Bubble; color: string } & Pick<Props, "styles" | "isNew" | "onAction" | "onInfo">) {
   const Icon = iconFor(styleFor(styles, b.id).icon);
   const tone = b.status === "avoided" ? "opacity-60" : "";
   return (
@@ -26,6 +27,9 @@ function Pill({ b, color, styles, isNew, onAction }: { b: Bubble; color: string 
         <Icon className="size-3.5" style={{ color }} aria-hidden />
         <span className={b.status === "avoided" ? "line-through" : ""}>{b.name}</span>
         {isNew(b) && <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold uppercase text-primary-foreground">new</span>}
+        {onInfo && (
+          <button type="button" aria-label={`About ${b.name}`} title="What the app knows about this interest" onClick={() => onInfo(b.id)}><Info className="size-4 opacity-60" aria-hidden /></button>
+        )}
         {b.status === "suggested" && (
           <button type="button" aria-label={`Keep ${b.name}`} title="Keep" onClick={() => onAction(b.id, "keep")}><Check className="size-4" aria-hidden /></button>
         )}

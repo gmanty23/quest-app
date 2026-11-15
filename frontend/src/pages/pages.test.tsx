@@ -163,6 +163,44 @@ describe("QuestsPage", () => {
   });
 });
 
+describe("QuestsPage: Why this quest?", () => {
+  it("opens a sheet with the interests, the checks and the honest 'no estimate' line", async () => {
+    A.getState.mockResolvedValue(makeState({ board_meta: { board_id: 1, learner: "passthrough", audit: [
+      { quest_id: "q1", status: "kept", source: "landmark", title: "Quest 1" }] } }));
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click((await screen.findAllByRole("button", { name: "Why this quest?" }))[0]);
+    const d = await screen.findByRole("dialog");
+    expect(within(d).getByRole("heading", { name: "Why this quest?" })).toBeInTheDocument();
+    expect(within(d).getByText(/A safe bet/)).toBeInTheDocument();
+    expect(within(d).getByText("Night Markets")).toBeInTheDocument();  // the interest it came from, by name
+    expect(within(d).getByText(/Fits your social battery \(needs level 2 Explorer, you chose 2 Explorer\)/)).toBeInTheDocument();
+    expect(within(d).getByText(/A real place on the map: OSM 1 \(found via the built-in landmark list\)/)).toBeInTheDocument();
+    expect(within(d).getByText(/Distance not checked: tell the app where you are/)).toBeInTheDocument();
+    expect(within(d).getByTestId("why-estimate")).toHaveTextContent("No fit estimate yet: the “passthrough” learner is a placeholder");
+  });
+
+  it("probe cards say they are a test; a real estimate is shown as an estimate", async () => {
+    const s = makeState({ board_meta: { board_id: 1, learner: "bandit", audit: [] } });
+    s.board[3].p = 0.61;
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click((await screen.findAllByRole("button", { name: "Why this quest?" }))[3]);
+    const d = await screen.findByRole("dialog");
+    expect(within(d).getByText(/A test: it explores something the guide is not sure you like yet/)).toBeInTheDocument();
+    expect(within(d).getByTestId("why-estimate")).toHaveTextContent("The “bandit” learner estimates a 61% fit. It is an estimate, not a calibrated probability.");
+  });
+
+  it("with an anchor it names the distance, and every board card has the button", async () => {
+    const s = makeState({ trip: makeTrip({ anchor: { lat: 25, lng: 121, label: "Taipei 101" } }) });
+    s.board[0].candidate.distance_km = 0.4;
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<QuestsPage />);
+    expect(await screen.findAllByRole("button", { name: "Why this quest?" })).toHaveLength(5);
+    await userEvent.click(screen.getAllByRole("button", { name: "Why this quest?" })[0]);
+    expect(within(await screen.findByRole("dialog")).getByText("0.4 km from Taipei 101")).toBeInTheDocument();
+  });
+});
+
 describe("QuestsPage on a blank trip", () => {
   it("points to Trip DNA instead of showing an empty board", async () => {
     A.getState.mockResolvedValue(makeState({ board: [], board_meta: {}, trip: makeTrip({ bubbles: {} }), board_hint: "Add a few interests in Trip DNA first, then your guide can write quests for this trip." }));
@@ -242,6 +280,19 @@ describe("TripDnaPage", () => {
     expect(A.archetype).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: /Refresh archetype/ }));
     expect(A.archetype).toHaveBeenCalledTimes(1);
+  });
+
+  it("About <interest> explains it in plain sentences, including whether it was sent to the AI", async () => {
+    A.getState.mockResolvedValue(makeState({ board_meta: { board_id: 1, learner: "passthrough", sent_bubble_ids: ["b_night_markets"], audit: [] } }));
+    renderWithProviders(<TripDnaPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "About Night Markets" }));
+    const d = await screen.findByRole("dialog");
+    expect(within(d).getByText("You told the guide about this interest.")).toBeInTheDocument();
+    expect(within(d).getByText("It was part of the last request to the quest-writing AI.")).toBeInTheDocument();
+    expect(within(d).getByText(/Shown under “Nightlife & Social”: only to keep the screen tidy/)).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "About Museum Days" }));
+    expect(within(await screen.findByRole("dialog")).getByText("It was not part of the last request to the quest-writing AI.")).toBeInTheDocument();
   });
 
   it("shows the profile name and changes the social battery", async () => {

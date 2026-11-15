@@ -41,6 +41,7 @@ class Learner(Protocol):
    `docs/LEARNING_METHODS.md` ("Taken by").
 
 ## Notes
+- **Write the first paragraph of your learner class docstring for humans:** Developer Mode shows it under "Is the AI learning?" (`app/explain.py: learner_summary`). Cards that get a `p` show `Fit estimate NN%`; "Why this quest?" also names your learner next to the estimate.
 - LLM-based learners call `LLMService` (`backend/app/llm.py`): add a prompt file `backend/app/prompts/<call>.v1.txt` with the DRAFT
   header, register the call in `CALLS` and `llm_schemas.py`, add a mock generator in `mock_llm.py`, list it in `docs/PROMPTS.md`
   (a test enforces the header and the index). Never put persona definitions in prompts (evaluation).

@@ -170,8 +170,8 @@ Open the PDF only for visual details (badge art, spacing). **Everything in the P
 - Suggested/avoided bubbles with Keep/Restore; background bubble suggestions.
 - Undo of the last feedback.
 - Removable, open-ended constraint chips + frequent-constraints library.
-- Developer Mode drawer: learner switch, adaptability, bubble table (θ, σ(θ), v, 1/√v, d, status, sent-5),
-  verification audit, event stream, LLM spend, prompt versions.
+- Developer Mode drawer (plain language by default, Technical switch): Overview / Interests / Last board / Activity / System tabs (DECISIONS #65).
+- "Why this quest?" (ⓘ on cards) and interest info (ⓘ on pills): user-facing explanations.
 - MOCK badge when `LLM_MOCK=1`.
 
 ## Initial city

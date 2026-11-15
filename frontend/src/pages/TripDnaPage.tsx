@@ -5,6 +5,7 @@ import { Stamp } from "@/components/passport/Stamp";
 import { ArchetypeCard } from "@/components/dna/ArchetypeCard";
 import { BatterySlider } from "@/components/dna/BatterySlider";
 import { BubblePills } from "@/components/dna/BubblePills";
+import { BubbleInfoSheet } from "@/components/dna/BubbleInfoSheet";
 import { TripList } from "@/components/dna/TripList";
 import { useToast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function TripDnaPage() {
   const [editingName, setEditingName] = useState(false);
   const [name, setName] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [infoId, setInfoId] = useState<string | null>(null);
   const lastSeen = useRef(readSeen());
 
   // Coming back to this tab: pick up bubbles the guide suggested in the background, then mark everything as seen.
@@ -125,7 +127,7 @@ export function TripDnaPage() {
 
         <section aria-label="Interests">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Active loadout: {cityLabel(t.city)}</p>
-          <BubblePills bubbles={bubbles} themes={state.themes} styles={state.bubble_styles} isNew={isNew}
+          <BubblePills bubbles={bubbles} themes={state.themes} styles={state.bubble_styles} isNew={isNew} onInfo={setInfoId}
             onAction={(id, action) => bubble.mutate({ id, action }, {
               onError: fail,
               onSuccess: () => {
@@ -142,6 +144,9 @@ export function TripDnaPage() {
             <Sparkles aria-hidden /> {dna.isPending ? "Reading…" : "Update DNA"}
           </Button>
         </form>
+
+        <BubbleInfoSheet bubble={infoId ? t.bubbles[infoId] ?? null : null} themes={state.themes} names={Object.fromEntries(Object.values(t.bubbles).map((b) => [b.id, b.name]))}
+          sent={!!infoId && ((state.board_meta?.sent_bubble_ids as string[] | undefined) ?? []).includes(infoId)} onOpenChange={(o) => !o && setInfoId(null)} />
 
         <TripList state={state} onSwitch={(id) => trip.mutate({ trip_id: id }, { onError: fail })}
           onCreate={(name, city, copyFrom) => trip.mutate({ name, city, copy_from_trip_id: copyFrom }, { onError: fail })} />

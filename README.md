@@ -21,8 +21,8 @@ cd backend && uvicorn app.main:app --reload --port 8000      # API + Swagger UI 
 cd frontend && npm run dev                                    # app at http://localhost:5173
 
 # test
-cd backend && pytest -q                                       # 350 tests
-cd frontend && npm test && npm run build                      # 78 tests + type check + production build
+cd backend && pytest -q                                       # 406 tests
+cd frontend && npm test && npm run build                      # 126 tests + type check + production build
 ```
 Runtime data (`data/events.jsonl`, `data/user_state.json`, `data/llm_usage.jsonl`, `data/geo_cache.json`,
 `data/candidate_pool/`) is created on first use and is gitignored. Developer Mode → **Reset to seed** archives the log
@@ -42,7 +42,8 @@ and starts over. The frontend talks to `http://localhost:8000` (override with `V
    merges into *Night Markets* (the original keeps its name). Type "board games, ramen" → **Update DNA**, **Create archetype**, change the **Social Battery**. **Create New Trip** → Florence, *Start blank*
    (the Quests tab asks you to add interests first), then create another trip with **Load from: <trip>** and drop what doesn't apply.
    In **Past trip loadouts**, open "What this trip's DNA was" to revisit a finished trip's interests.
-7. **Developer Mode** (wrench icon in any header): bubble table, last-board verification audit, event stream, LLM spend, prompt versions.
+7. **Why this quest?** Tap the ⓘ on a quest card: the interests it came from, what the checks said (battery, rain, real place, distance) and why there is no fit estimate yet. Tap ⓘ on an interest pill for what the app knows about it.
+8. **Developer Mode** (wrench icon in any header; plain language by default, a *Technical* switch shows θ, v, ids and stage codes): **Overview** (is the AI learning? + how the last board was made: interests sent → quests written → passed the checks → shown), **Interests** (a Liking bar and a Confidence meter per interest, plus a glossary), **Last board** (what passed and what was removed, and why), **Activity** (readable timeline, effects under their cause), **System** (learner and adaptability switch, Undo, Reset, mock/real flags, calls and cost, prompt status).
 
 `backend/tests/test_smoke_flow.py` runs this walkthrough through the API. **The UI itself was only tested with a mocked API
 (vitest) and a real-HTTP smoke test of the backend; a human click-through in a browser is still to be done** (`docs/NIGHT_REPORT.md`).
@@ -73,7 +74,8 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Trips with their own interests | every trip owns its bubble set and archetype (its saved final DNA); a new trip is blank or loads another trip's set (taste kept, confidence reset); switching trips never mixes them; no cap on suggested bubbles, nothing disappears on its own | done | `backend/app/{models,state,controls}.py`, `frontend/src/components/dna/TripList.tsx` | Trip DNA → Create New Trip |
 | Trip DNA | name, archetype (only on its button), pinned showcase, social battery, interests in coloured theme sections (collapsible; active, then suggestions with Keep and "Because you like X", then avoided + Restore; × drops it from this trip, Undo toast; "N suggestions to review"), free-text Update DNA, create / load trips, a memory view of each past trip's interests | done (mock LLM) | `frontend/src/pages/TripDnaPage.tsx`, `components/dna/` | Trip DNA tab |
 | Background bubble suggestions | every 3rd feedback (≥ 10 min apart) the guide adds up to 2 *suggested* bubbles; they appear when you return to Trip DNA | done (mock LLM) | `backend/app/suggest.py` | `BUBBLE_SUGGEST_MIN_MINUTES=0`, give 3 answers, open Trip DNA |
-| Developer Mode | bubble table (theme, θ, σ(θ), v, 1/√v, d, status, sent, aliases, related-to), verification audit, event stream with learner deltas, LLM spend, prompt versions, learner + adaptability switch, Undo, Reset | done | `frontend/src/components/dev/`, `backend/app/routes_dev.py` | wrench icon; `GET /dev/telemetry` |
+| Developer Mode | five tabs in plain language with a Simple / Technical switch: is the AI learning?, the last board as a pipeline (sent → written → passed → shown), Liking bars and Confidence meters with a glossary, why each candidate was removed, a readable activity timeline, system status, spend by call, prompt status; learner + adaptability switch, Undo, Reset | done |
+| "Why this quest?" and interest info | an ⓘ on each quest card and each interest pill explains, in plain sentences, where it came from, what the checks said and what the fit estimate means (user-facing, not only for developers) | done | `frontend/src/lib/explain.ts`, `components/quests/WhySheet.tsx`, `components/dna/BubbleInfoSheet.tsx` | ⓘ on a card or pill | `frontend/src/components/dev/`, `backend/app/routes_dev.py` | wrench icon; `GET /dev/telemetry` |
 | Voice input, photo upload | mic buttons and "Add Photo" are hidden | planned (TODO) | | |
 | Opening hours / prices | Nominatim does not know them; not checked | planned | | |
 | Learning methods (bandit, baselines, few-shot, CoT, fusion) | plug-ins | planned (after the skeleton) | `backend/learners/` | `docs/LEARNING_METHODS.md` |
@@ -91,7 +93,7 @@ After changing the API: `cd frontend && npm run gen:api` (needs the `quest` Pyth
 backend/app/        FastAPI app: models, state (events/replay/undo), signals, controls, selection, board, flows, verifier,
                     llm (+ mock_llm, prompts/), suggest, pregen, badges, routes_*.py
 backend/learners/   Learner contract (base.py), passthrough.py (placeholder), registry (__init__.py)
-backend/tests/      350 pytest tests (+ fixtures/: the mock quest bank)
+backend/tests/      406 pytest tests (+ fixtures/: the mock quest bank)
 frontend/src/       React + Vite + Tailwind v4: pages/, components/{quests,passport,dna,dev,layout,ui}, lib/ (api, queries, icons)
 data/               cities/*.json (landmarks, viewbox), seed_state.json; runtime files are gitignored
 docs/               PROJECT_OVERVIEW, SKELETON_SPEC (source of truth), SKELETON_PLAN, DECISIONS, OPEN_QUESTIONS, POC_NOTES, PROMPTS,
