@@ -3,7 +3,7 @@
 ## Progress
 - [x] B1 per-trip bubbles, drop, no cap, blank/copy trips, per-trip archetype, Undo of drops (backend + minimal UI)
 - [x] B2 `bubble_relate`, `register_bubbles`, similarity fallback, themes in the backend
-- [ ] B3 Trip DNA UI: theme sections, Because lines, trip memory view
+- [x] B3 Trip DNA UI: theme sections, Because lines, trip memory view
 
 ## Context
 The skeleton (S0–S7, branch `skeleton`, last commit `df878e8`) shipped with **global** bubbles, a **mute** (×) that only hides a bubble

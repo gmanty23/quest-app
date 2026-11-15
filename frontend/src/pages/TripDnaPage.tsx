@@ -125,7 +125,7 @@ export function TripDnaPage() {
 
         <section aria-label="Interests">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Active loadout: {cityLabel(t.city)}</p>
-          <BubblePills bubbles={bubbles} styles={state.bubble_styles} isNew={isNew}
+          <BubblePills bubbles={bubbles} themes={state.themes} styles={state.bubble_styles} isNew={isNew}
             onAction={(id, action) => bubble.mutate({ id, action }, {
               onError: fail,
               onSuccess: () => {

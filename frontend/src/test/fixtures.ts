@@ -25,8 +25,15 @@ export function makeBubble(id: string, name: string, over: Partial<Bubble> = {})
   return { id, name, theta: 0.8, v: 1, d: 0, status: "active", origin: "user_explicit", created_at: "", theme: "other", aliases: [], related_to: [], because: "", ...over };
 }
 
+export const THEMES = [
+  { id: "food", label: "Food & Drink", color: "#b45309" }, { id: "culture", label: "Culture & History", color: "#7c2d12" },
+  { id: "nature", label: "Nature & Outdoors", color: "#166534" }, { id: "nightlife", label: "Nightlife & Social", color: "#4c3a8a" },
+  { id: "shopping", label: "Shopping & Crafts", color: "#be185d" }, { id: "wellness", label: "Wellness & Relax", color: "#0e7490" },
+  { id: "city", label: "City & Architecture", color: "#1d4ed8" }, { id: "other", label: "Other", color: "#78716c" },
+];
+
 export function makeBubbles(): Trip["bubbles"] {
-  const bs = [makeBubble("b_night_markets", "Night Markets"), makeBubble("b_museum_days", "Museum Days"),
+  const bs = [makeBubble("b_night_markets", "Night Markets", { theme: "nightlife" }), makeBubble("b_museum_days", "Museum Days", { theme: "culture" }),
     makeBubble("b_avoid_tourist_traps", "Avoid Tourist Traps", { status: "avoided", theta: -1 })];
   return Object.fromEntries(bs.map((b) => [b.id, b]));
 }
@@ -61,8 +68,10 @@ export function makeState(over: Partial<StateView> = {}): StateView {
     city_center: { lat: 25.0478, lng: 121.517, label: "Taipei" }, llm_mock: true, geo_mock: true, can_undo: false,
     last_feedback_id: null, event_count: 1, learners: ["passthrough"],
     board_hint: null,
-    bubble_styles: { b_night_markets: { icon: "moon", color: "#4c3a8a" }, b_museum_days: { icon: "palette", color: "#a21caf" },
-      b_avoid_tourist_traps: { icon: "compass", color: "#c2410c" } },
+    themes: THEMES,
+    bubble_styles: { b_night_markets: { icon: "moon", color: "#4c3a8a", theme: "nightlife", theme_color: "#4c3a8a" },
+      b_museum_days: { icon: "palette", color: "#a21caf", theme: "culture", theme_color: "#7c2d12" },
+      b_avoid_tourist_traps: { icon: "compass", color: "#c2410c", theme: "other", theme_color: "#78716c" } },
     ...over,
   };
 }

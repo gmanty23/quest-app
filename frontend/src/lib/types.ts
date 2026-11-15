@@ -25,6 +25,8 @@ export interface ReasonChoice {
   custom_text?: string;
 }
 
+export type ThemeInfo = S["ThemeInfo"];
+export type TripSummary = S["TripSummary"];
 export type Telemetry = S["Telemetry"];
 export type BubbleRow = S["BubbleRow"];
 export type EventRow = S["EventRow"];

@@ -51,6 +51,13 @@ def test_full_walkthrough():
     assert "b_museum_days" in c.post("/undo").json()["trip"]["bubbles"]
     c.post("/bubbles/b_museum_days/drop")  # dropped for good in this trip
 
+    # 7b. a synonym is merged into the original (its name stays, the other name is remembered); related ideas get a "because"
+    j = c.post("/dna/text", json={"text": "evening street markets"}).json()
+    assert "Night Markets" in j["merged"] and j["added"] == []
+    assert j["state"]["trip"]["bubbles"]["b_night_markets"]["aliases"] == ["Evening Street Markets"]
+    themes = {t["id"] for t in j["state"]["themes"]}
+    assert all(b["theme"] in themes for b in j["state"]["trip"]["bubbles"].values())
+
     # 8. type new interests; the archetype only changes on its own request
     st = c.post("/dna/text", json={"text": "board games"}).json()["state"]
     assert st["trip"]["archetype"] is None

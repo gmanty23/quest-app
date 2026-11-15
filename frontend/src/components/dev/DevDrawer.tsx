@@ -72,16 +72,18 @@ export function DevDrawer() {
 
           <Section title="Bubble state">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[460px]">
-                <thead><tr><th className={th}>Bubble</th><th className={th}>Status</th><th className={th}>θ</th><th className={th}>σ(θ)</th><th className={th}>v</th><th className={th}>1/√v</th><th className={th}>d</th><th className={th}>Sent</th></tr></thead>
+              <table className="w-full min-w-[560px]">
+                <thead><tr><th className={th}>Bubble</th><th className={th}>Theme</th><th className={th}>Status</th><th className={th}>θ</th><th className={th}>σ(θ)</th><th className={th}>v</th><th className={th}>1/√v</th><th className={th}>d</th><th className={th}>Sent</th><th className={th}>Links</th></tr></thead>
                 <tbody>
                   {t.bubbles.map((b) => (
                     <tr key={b.id} className="border-t border-border/60" data-testid={`bubble-${b.id}`}>
-                      <td className={td}>{b.name}</td>
+                      <td className={td}>{b.name}{b.aliases.length > 0 && <span className="text-muted-foreground"> (aka {b.aliases.join(", ")})</span>}</td>
+                      <td className={td}>{b.theme}</td>
                       <td className={td}>{b.status} <span className="text-muted-foreground">{b.origin}</span></td>
                       <td className={td}>{b.theta.toFixed(2)}</td><td className={td}>{b.sigma_theta.toFixed(3)}</td>
                       <td className={td}>{b.v.toFixed(2)}</td><td className={td}>{b.inv_sqrt_v.toFixed(2)}</td>
                       <td className={td}>{b.d}</td><td className={td}>{b.sent ? "✓" : ""}</td>
+                      <td className={td}>{b.related_to.length > 0 ? `← ${b.related_to.join(", ")}` : ""}</td>
                     </tr>
                   ))}
                 </tbody>

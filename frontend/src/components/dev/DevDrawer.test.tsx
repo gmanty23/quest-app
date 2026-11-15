@@ -19,8 +19,8 @@ function telemetry(over: Partial<Telemetry> = {}): Telemetry {
   return {
     learner: "passthrough", learners: ["passthrough"], adaptability: "balanced", llm_mock: true, geo_mock: true, model: "mock",
     bubbles: [
-      { id: "b_night_markets", name: "Night Markets", status: "active", origin: "user_explicit", theta: 0.8, sigma_theta: 0.69, v: 1, inv_sqrt_v: 1, d: 0, sent: true },
-      { id: "b_museum_days", name: "Museum Days", status: "suggested", origin: "ai_inferred", theta: 0, sigma_theta: 0.5, v: 4, inv_sqrt_v: 0.5, d: 2, sent: false },
+      { id: "b_night_markets", name: "Night Markets", status: "active", origin: "user_explicit", theta: 0.8, sigma_theta: 0.69, v: 1, inv_sqrt_v: 1, d: 0, sent: true, theme: "nightlife", related_to: [], aliases: ["Evening Markets"] },
+      { id: "b_museum_days", name: "Museum Days", status: "suggested", origin: "ai_inferred", theta: 0, sigma_theta: 0.5, v: 4, inv_sqrt_v: 0.5, d: 2, sent: false, theme: "culture", related_to: ["b_night_markets"], aliases: [] },
     ],
     last_board: { board_id: 3, learner: "passthrough", cost_usd: 0, latency_s: 0.01, prompt_version: "quest_batch.v1" },
     audit: [
@@ -70,6 +70,14 @@ describe("Developer Mode drawer", () => {
     const other = within(d).getByTestId("bubble-b_museum_days");
     expect(other).toHaveTextContent("suggested");
     expect(other).toHaveTextContent("0.50");
+  });
+
+  it("shows each bubble's theme, merged aliases and the bubbles it is related to", async () => {
+    const d = await openDrawer();
+    const nm = await within(d).findByTestId("bubble-b_night_markets");
+    expect(nm).toHaveTextContent("nightlife");
+    expect(nm).toHaveTextContent("aka Evening Markets");
+    expect(within(d).getByTestId("bubble-b_museum_days")).toHaveTextContent("← b_night_markets");
   });
 
   it("shows the verification audit (LLM place_query vs OSM name, km) and drop reasons", async () => {

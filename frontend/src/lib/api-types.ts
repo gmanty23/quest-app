@@ -429,6 +429,21 @@ export interface components {
             v: number;
             /** Inv Sqrt V */
             inv_sqrt_v: number;
+            /**
+             * Theme
+             * @default other
+             */
+            theme: string;
+            /**
+             * Related To
+             * @default []
+             */
+            related_to: string[];
+            /**
+             * Aliases
+             * @default []
+             */
+            aliases: string[];
             /** D */
             d: number;
             /** Sent */
@@ -804,6 +819,8 @@ export interface components {
                     [key: string]: string;
                 };
             };
+            /** Themes */
+            themes: components["schemas"]["ThemeInfo"][];
             /** Board Hint */
             board_hint?: string | null;
         };
@@ -843,6 +860,15 @@ export interface components {
             prompts: components["schemas"]["PromptRow"][];
             /** Pregen Ready */
             pregen_ready: boolean;
+        };
+        /** ThemeInfo */
+        ThemeInfo: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Color */
+            color: string;
         };
         /** Trip */
         Trip: {

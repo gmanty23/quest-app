@@ -43,7 +43,7 @@ Open the PDF only for visual details (badge art, spacing). **Everything in the P
   - Text → `POST /dna/text` (`bubble_extract`). "Update DNA" only submits text.
   - Create/Load → `POST /trips` (city picked from `data/cities/*` + a name).
 - **Change/add:**
-  - Show bubble status: active · **suggested** (Keep) · **avoided** (Restore). These are not in the POC.
+  - Show bubble status: active · **suggested** (Keep, with a "Because you like X" line) · **avoided** (Restore). These are not in the POC. Bubbles are grouped in coloured **theme sections** (DECISIONS #61); a synonym of an existing bubble is merged into it (#62).
   - New bubbles appear in the background (`bubble_suggest`, DECISIONS #44); the tab refetches on focus and
     marks new ones.
   - Past trips come from state.

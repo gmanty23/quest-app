@@ -174,15 +174,17 @@ describe("QuestsPage on a blank trip", () => {
 });
 
 describe("TripDnaPage", () => {
-  it("shows bubbles by status with Keep / Restore / Drop actions", async () => {
+  it("shows bubbles in theme sections with Keep / Restore / Drop actions", async () => {
     const s = makeState();
-    s.trip.bubbles.b_hot_springs = makeBubble("b_hot_springs", "Hot Springs", { status: "suggested", theta: 0, origin: "ai_inferred" });
-    s.bubble_styles.b_hot_springs = { icon: "bath", color: "#0e7490" };
+    s.trip.bubbles.b_hot_springs = makeBubble("b_hot_springs", "Hot Springs", { status: "suggested", theta: 0, origin: "ai_inferred", theme: "wellness", because: "Because you like Night Markets" });
+    s.bubble_styles.b_hot_springs = { icon: "bath", color: "#0e7490", theme: "wellness", theme_color: "#0e7490" };
     A.getState.mockResolvedValue(s);
     A.bubble.mockResolvedValue(s);
     renderWithProviders(<TripDnaPage />);
-    expect(await screen.findByRole("region", { name: "Suggested for you" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Avoided" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Wellness & Relax" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Nightlife & Social" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Other" })).toContainElement(screen.getByRole("button", { name: "Restore Avoid Tourist Traps" }));
+    expect(screen.getByTestId("because")).toHaveTextContent("Because you like Night Markets");
     await userEvent.click(screen.getByRole("button", { name: "Keep Hot Springs" }));
     expect(A.bubble).toHaveBeenLastCalledWith("b_hot_springs", "keep");
     await userEvent.click(screen.getByRole("button", { name: "Restore Avoid Tourist Traps" }));
@@ -252,7 +254,7 @@ describe("TripDnaPage", () => {
 
   it("creates a trip with a city and loads another", async () => {
     const s = makeState();
-    s.trips.push({ trip_id: "trip_2", name: "Kyoto weekend", city: "florence", created_at: "", n_bubbles: 5, n_stamps: 2, archetype_title: "Kyoto Wanderer", bubble_names: ["Tea Houses"] });
+    s.trips.push({ trip_id: "trip_2", name: "Kyoto weekend", city: "florence", created_at: "", n_bubbles: 5, n_stamps: 2, archetype_title: "Kyoto Wanderer", bubble_names: ["Tea Houses", "Quiet Gardens"] });
     A.getState.mockResolvedValue(s);
     A.trip.mockResolvedValue(s);
     renderWithProviders(<TripDnaPage />);

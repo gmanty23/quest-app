@@ -21,8 +21,8 @@ cd backend && uvicorn app.main:app --reload --port 8000      # API + Swagger UI 
 cd frontend && npm run dev                                    # app at http://localhost:5173
 
 # test
-cd backend && pytest -q                                       # 262 tests
-cd frontend && npm test && npm run build                      # 66 tests + type check + production build
+cd backend && pytest -q                                       # 324 tests
+cd frontend && npm test && npm run build                      # 78 tests + type check + production build
 ```
 Runtime data (`data/events.jsonl`, `data/user_state.json`, `data/llm_usage.jsonl`, `data/geo_cache.json`,
 `data/candidate_pool/`) is created on first use and is gitignored. Developer Mode → **Reset to seed** archives the log
@@ -37,9 +37,11 @@ and starts over. The frontend talks to `http://localhost:8000` (override with `V
 4. **Accept** a card → *Active Missions*: tick subquests, open the **book** button (Field Notes): expand a note, 👍 *Helpful*,
    ask "Who built this and why?".
 5. **Complete Mission**: 5 stars, note "hot springs, night views", *Save to my preferences*, *Pin*. **Passport** shows the stamp.
-6. **Trip DNA**: *Keep* a suggested bubble, *Restore* the avoided one, **drop** one with × (it is only forgotten in this trip; **Undo** brings it back),
-   type "board games, ramen" → **Update DNA**, **Create archetype**, change the **Social Battery**. **Create New Trip** → Florence, *Start blank*
+6. **Trip DNA**: bubbles are grouped in coloured **theme sections** (food, culture, nature, …). *Keep* a suggestion (it says "Because you like …"),
+   *Restore* the avoided one, **drop** one with × (it is only forgotten in this trip; **Undo** brings it back). Type "evening street markets": it
+   merges into *Night Markets* (the original keeps its name). Type "board games, ramen" → **Update DNA**, **Create archetype**, change the **Social Battery**. **Create New Trip** → Florence, *Start blank*
    (the Quests tab asks you to add interests first), then create another trip with **Load from: <trip>** and drop what doesn't apply.
+   In **Past trip loadouts**, open "What this trip's DNA was" to revisit a finished trip's interests.
 7. **Developer Mode** (wrench icon in any header): bubble table, last-board verification audit, event stream, LLM spend, prompt versions.
 
 `backend/tests/test_smoke_flow.py` runs this walkthrough through the API. **The UI itself was only tested with a mocked API
@@ -69,9 +71,9 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Passport | stars, note, Save to my preferences, Pin → code-drawn wax-seal stamp; journal entry; Pin to Showcase | done | `components/passport/`, `CompleteDialog.tsx` | complete a mission |
 | Similar bubbles + themes | every new bubble goes through one entry point: a **synonym** of an existing bubble is merged into it (the original keeps its name, the other name is remembered as an alias; typing it counts as re-typing the original), a **related** one becomes a suggestion linked "Because you like X", and each bubble gets one of 8 fixed **themes** (LLM `bubble_relate`; deterministic lexical fallback in mock mode, which cannot judge other languages). No embeddings yet (see `docs/DECISIONS.md` #62) | done (LLM part mock-only, prompt is a draft) | `backend/app/{bubbles,similarity,badges}.py`, `prompts/bubble_relate.v1.txt` | Trip DNA → type "evening street markets" |
 | Trips with their own interests | every trip owns its bubble set and archetype (its saved final DNA); a new trip is blank or loads another trip's set (taste kept, confidence reset); switching trips never mixes them; no cap on suggested bubbles, nothing disappears on its own | done | `backend/app/{models,state,controls}.py`, `frontend/src/components/dna/TripList.tsx` | Trip DNA → Create New Trip |
-| Trip DNA | name, archetype (only on its button), pinned showcase, social battery, bubble pills (active / suggested + Keep / avoided + Restore; × drops it from this trip, Undo toast), free-text Update DNA, create / load trips | done (mock LLM) | `frontend/src/pages/TripDnaPage.tsx`, `components/dna/` | Trip DNA tab |
+| Trip DNA | name, archetype (only on its button), pinned showcase, social battery, interests in coloured theme sections (collapsible; active, then suggestions with Keep and "Because you like X", then avoided + Restore; × drops it from this trip, Undo toast; "N suggestions to review"), free-text Update DNA, create / load trips, a memory view of each past trip's interests | done (mock LLM) | `frontend/src/pages/TripDnaPage.tsx`, `components/dna/` | Trip DNA tab |
 | Background bubble suggestions | every 3rd feedback (≥ 10 min apart) the guide adds up to 2 *suggested* bubbles; they appear when you return to Trip DNA | done (mock LLM) | `backend/app/suggest.py` | `BUBBLE_SUGGEST_MIN_MINUTES=0`, give 3 answers, open Trip DNA |
-| Developer Mode | bubble table (θ, σ(θ), v, 1/√v, d, status, sent), verification audit, event stream with learner deltas, LLM spend, prompt versions, learner + adaptability switch, Undo, Reset | done | `frontend/src/components/dev/`, `backend/app/routes_dev.py` | wrench icon; `GET /dev/telemetry` |
+| Developer Mode | bubble table (theme, θ, σ(θ), v, 1/√v, d, status, sent, aliases, related-to), verification audit, event stream with learner deltas, LLM spend, prompt versions, learner + adaptability switch, Undo, Reset | done | `frontend/src/components/dev/`, `backend/app/routes_dev.py` | wrench icon; `GET /dev/telemetry` |
 | Voice input, photo upload | mic buttons and "Add Photo" are hidden | planned (TODO) | | |
 | Opening hours / prices | Nominatim does not know them; not checked | planned | | |
 | Learning methods (bandit, baselines, few-shot, CoT, fusion) | plug-ins | planned (after the skeleton) | `backend/learners/` | `docs/LEARNING_METHODS.md` |
@@ -89,7 +91,7 @@ After changing the API: `cd frontend && npm run gen:api` (needs the `quest` Pyth
 backend/app/        FastAPI app: models, state (events/replay/undo), signals, controls, selection, board, flows, verifier,
                     llm (+ mock_llm, prompts/), suggest, pregen, badges, routes_*.py
 backend/learners/   Learner contract (base.py), passthrough.py (placeholder), registry (__init__.py)
-backend/tests/      262 pytest tests (+ fixtures/: the mock quest bank)
+backend/tests/      324 pytest tests (+ fixtures/: the mock quest bank)
 frontend/src/       React + Vite + Tailwind v4: pages/, components/{quests,passport,dna,dev,layout,ui}, lib/ (api, queries, icons)
 data/               cities/*.json (landmarks, viewbox), seed_state.json; runtime files are gitignored
 docs/               PROJECT_OVERVIEW, SKELETON_SPEC (source of truth), SKELETON_PLAN, DECISIONS, OPEN_QUESTIONS, POC_NOTES, PROMPTS,

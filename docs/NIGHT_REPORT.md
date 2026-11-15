@@ -78,3 +78,25 @@ Agreed with you before (DECISIONS #24–#44, summarised in `docs/SKELETON_PLAN.m
 ## Process notes
 Nothing outside the repo was touched except the scratchpad and pip / npm package downloads into the `quest` env and `frontend/`.
 One command hung (a stray `python3 -` waiting on stdin) and was stopped; no side effects.
+
+---
+
+# Addendum: Bubbles v2 (branch `bubbles-v2`, built straight through B1 → B3 on request)
+Plan and progress: `docs/BUBBLES_V2_PLAN.md`. Decisions #56–#63 in `docs/DECISIONS.md`. **Tests: 324 backend, 78 frontend, build OK; a fresh clone of the
+branch passes all of it.** As before, no human browser click-through was possible.
+
+| | What |
+|---|---|
+| B1 `bddfb7e` | each trip owns its bubbles, archetype and a list of dropped ones; × **drops** (no negative meaning, no learning signal, Undo restores it); new trips start blank or load another trip's set (taste kept, v/d reset); **no cap** on suggestions; the board is per trip; blank trips make no LLM call |
+| B2 `69b3b51` | `register_bubbles` is the only way bubbles are created; one batched `bubble_relate` call (draft prompt) decides **same** (merged into the original, alias kept) / **related** ("Because you like X") / **different** and picks one of 8 code-owned **themes**; deterministic lexical fallback (mock mode, LLM failure); wildcards are judged too; labelled pair fixture |
+| B3 | Trip DNA in coloured theme sections, Because lines, "N suggestions to review", collapsible sections, a memory view of each past trip's interests, Developer Mode columns (theme, aliases, links) |
+
+**Found and fixed on the way:** bubble ids stripped non-ASCII, so every Chinese tag became `b_x` and 2-character tags were dropped (now Unicode-safe, #63); a dropped wildcard
+used to still reach the board as a card with a bubble that did not exist; my own usage-log assertions were looking at the wrong directory (the alias test passed vacuously).
+
+**Embeddings (your question):** not built; the reasoning is in `docs/BUBBLES_V2_PLAN.md` and #62. `similarity.relate` is the seam and `bubble_pairs.json` (41 labelled pairs, written by me, please review and
+add Chinese pairs) is the benchmark (task T16).
+
+**Check first:** (1) click through the Trip DNA screen (sections, Because lines, drop + Undo, create trip with Load from, memory view); (2) run a real `bubble_relate`
+once a key exists: it has only been exercised through a fake client, and the mock fallback cannot judge other languages; (3) whether the theme list and colours feel right; (4) #60: switching trips clears the
+displayed board (switching back generates a new one).
