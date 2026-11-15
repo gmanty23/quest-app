@@ -1,8 +1,10 @@
-# Kickoff prompts for Claude Code (use in order, one milestone per session or two)
+# Kickoff prompts for Claude Code
 
-Tip: press Shift+Tab to toggle plan mode for prompts 0–1. Commit after each milestone passes its tests.
-Use `/clear` between milestones to start with a fresh context (CLAUDE.md reloads automatically).
+> **Historical for prompts 0–7:** they were used to build the skeleton, which is finished (see `README.md` and `docs/SKELETON_BRIEFING.md`).
+> They are kept as an example of how the work was driven. The prompt that is still useful is **"Next: a learner (task T1)"** at the end.
+> Use `/clear` between tasks (CLAUDE.md reloads automatically) and plan mode for anything touching more than ~3 files.
 
+## Historical prompts used to build the skeleton
 ## 0. Orientation (plan mode)
 ```
 Read CLAUDE.md, then docs/PROJECT_OVERVIEW.md and docs/SKELETON_SPEC.md. Then read
@@ -71,11 +73,13 @@ LEARNING_METHODS.md, pointing to the task list), eval/ folder stub with README. 
 Final README pass: every feature, status, how to run/test, known limits (no key yet, prompts are drafts).
 ```
 
-## After the skeleton (task T1)
+## Next: a learner (task T1, the bandit; adapt the names for any other learner)
 ```
-Implement task T1 from docs/LEARNING_METHODS.md: learners/bandit_ucb.py per SKELETON_SPEC §6, with all test
-vectors in tests/test_bandit.py, registered as "bandit". Show me failing tests before changing any number in
-the spec. Update README and mark T1 done.
+Read CLAUDE.md, docs/SKELETON_BRIEFING.md (sections 8 and 9.1) and docs/HOW_TO_ADD_A_LEARNER.md. Implement task T1 from docs/LEARNING_METHODS.md:
+backend/learners/bandit_ucb.py per SKELETON_SPEC §6 / the briefing's section 9.1, registered as "bandit", with all test vectors in
+backend/tests/test_bandit.py. Remember: a new learner object is created for every board and every answer, so keep state in the bubbles
+(through hist.apply_bubble_deltas) or recompute it from hist.past. Show me the failing tests before changing any number in the spec.
+Update the README feature table and mark T1 done in docs/LEARNING_METHODS.md.
 ```
 
 ## Useful at any time

@@ -39,7 +39,7 @@ DRAFT templates (see SKELETON_SPEC §9).
 | T8 | Evaluation harness: personas, saved candidate pool loader, `eval/run.py`, metrics, plots | skeleton | L (critical path) | |
 | T9 | Generate + freeze the saved candidate pool for the demo city (needs key) | skeleton, key | S | |
 | T10 | Review and version all DRAFT prompt templates (`docs/PROMPTS.md`) | skeleton | S–M | |
-| T11 | Switch demo city to Taipei (`data/cities/taipei.json`, fallback landmarks, prompts) | skeleton | S | |
+| T11 | Review the Taipei data: verify landmark coordinates (`backend/scripts/check_landmarks.py taipei`, needs network), extend `data/cities/taipei.json` and the Taipei mock bank, check the prompts read well for Taipei (Taipei is already the initial city) | skeleton | S | |
 | T12 | Per-method card explanations + method switch polish in the UI | T1 | S–M | |
 | T13 | Small live user test (protocol, sessions, questionnaire) | T1 + 2 methods | M | |
 | T14 | Report sections + video | results | M | |

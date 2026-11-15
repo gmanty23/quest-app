@@ -40,6 +40,12 @@ class Learner(Protocol):
 5. Add a README section (feature table row: what it learns from, status, where, how to try it) and mark the task in
    `docs/LEARNING_METHODS.md` ("Taken by").
 
+## Gotchas (read before you write `update`)
+- **A fresh learner object is created for every board and every feedback** (`make_learner` calls `LEARNERS[name]()`), so nothing you store on `self` survives. Persistent state lives in the **bubbles** (changed through `BubbleDelta`s) or is **recomputed from `hist.past`** each call (deterministic and Undo-safe). If a method needs extra parameters (Platt `a, b`, a running share, a fusion weight), derive them from `hist.past`, or extend the contract and record it in `docs/DECISIONS.md`.
+- `hist.past` already includes the feedback that `update` is processing; an incremental learner just uses `fb`.
+- `update` runs for every feedback kind, including `fb.y is None` (situational reasons): change nothing then.
+- Do not write events yourself; `apply_bubble_deltas` makes them undoable. Anything kept outside the event log is not undone.
+
 ## Notes
 - **Write the first paragraph of your learner class docstring for humans:** Developer Mode shows it under "Is the AI learning?" (`app/explain.py: learner_summary`). Cards that get a `p` show `Fit estimate NN%`; "Why this quest?" also names your learner next to the estimate.
 - LLM-based learners call `LLMService` (`backend/app/llm.py`): add a prompt file `backend/app/prompts/<call>.v1.txt` with the DRAFT

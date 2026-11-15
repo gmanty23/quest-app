@@ -1,5 +1,9 @@
 # Night report: skeleton S0–S7 (unattended run, 15 Nov 2026)
 
+> **Historical document.** It describes how the skeleton was built overnight. For the current state read `README.md` and `docs/SKELETON_BRIEFING.md`.
+> Final counts at hand-off (16 Nov 2026, after Bubbles v2, themes, Developer Mode v2 and the "Why this quest?" sheets): **406 backend and 126 frontend tests pass**,
+> a fresh clone passes both suites and the build, and the project owner click-tested the UI in a browser (the "not possible unattended" notes below were resolved that way).
+
 **Result:** all eight milestones are done and committed locally on branch `skeleton` (never pushed, `master` untouched).
 No learning method was implemented (only the `passthrough` placeholder). Everything runs in mock mode.
 **Not done / not possible unattended: a human click-through of the UI in a real browser.** See "Check first".

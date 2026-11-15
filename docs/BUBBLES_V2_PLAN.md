@@ -1,5 +1,7 @@
 # Plan: Trip DNA bubbles v2 (per-trip sets, drop, no cap, themes, similar bubbles)
 
+> **Historical document** (how the work was planned and built; all milestones are done). For the current state read `README.md` and `docs/SKELETON_BRIEFING.md`.
+
 ## Progress
 - [x] B1 per-trip bubbles, drop, no cap, blank/copy trips, per-trip archetype, Undo of drops (backend + minimal UI)
 - [x] B2 `bubble_relate`, `register_bubbles`, similarity fallback, themes in the backend

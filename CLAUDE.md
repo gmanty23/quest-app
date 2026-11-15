@@ -7,17 +7,20 @@ Human–AI Interaction & Collaboration (CSIE 5648, NTU). Team of 3. Deadline: **
 English only (code, comments, UI, docs).
 
 ## Current phase
-1. **Now: build the SKELETON** (owner: the person running this session). Spec: `docs/SKELETON_SPEC.md`.
-   The skeleton implements **no learning method**: only the `passthrough` placeholder learner.
-2. **Next: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md`
-   (the bandit, plug-in A, is the first one, by the skeleton owner).
-3. **Then: evaluation harness and comparison**: `docs/EVALUATION_PLAN.md`.
+1. **Done: the SKELETON** (S0–S7 of `docs/SKELETON_SPEC.md`) **and Bubbles v2** (per-trip interests, drop, themes, similar-interest merging),
+   Developer Mode v2 and the "Why this quest?" sheets. It implements **no learning method**: only the `passthrough` placeholder learner.
+   The whole state on one page: `docs/SKELETON_BRIEFING.md`. Build history: `docs/SKELETON_PLAN.md`, `docs/BUBBLES_V2_PLAN.md`, `docs/NIGHT_REPORT.md` (historical).
+2. **Now: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md` (the bandit, plug-in A / T1, is the first one).
+   Recipe and gotchas: `docs/HOW_TO_ADD_A_LEARNER.md`.
+3. **Then: evaluation harness and comparison**: `docs/EVALUATION_PLAN.md` (task T8 is the critical path).
 
 ## Read before working (on demand, not all at once)
+- `docs/SKELETON_BRIEFING.md` — the current state of the app on one page: architecture, schemas, flows, algorithms, what is left. Start here.
 - `docs/PROJECT_OVERVIEW.md` — product, features, course context, deliverables. Read once at the start.
-- `docs/SKELETON_SPEC.md` — the source of truth for what to build now (data model, API, LLM calls).
-- `docs/POC_NOTES.md` — text summary of the POC screenshots + comments (created in the first session from
-  `docs/screenshots/poc-screens.pdf`). Read this instead of the PDF; open the PDF only for visual details.
+- `docs/SKELETON_SPEC.md` — the original spec (data model, API, LLM calls); amendment notes at its top list where decisions changed it.
+- `docs/HOW_TO_ADD_A_LEARNER.md` — read before adding a learner (note: a new learner object is created per call; state lives in bubbles or `hist.past`).
+- `docs/POC_NOTES.md` — text summary of the POC screenshots + comments. Read this instead of the PDF
+  (`docs/screenshots/poc-screens.pdf`); open the PDF only for visual details.
 - `docs/LEARNING_METHODS.md` — read before touching `backend/learners/`.
 - `docs/EVALUATION_PLAN.md` — read before touching `eval/`.
 - `docs/PROMPTS.md` — index and review status of every LLM prompt template.
@@ -26,42 +29,48 @@ English only (code, comments, UI, docs).
 
 ## Stack and layout
 ```
-frontend/   React + TypeScript + Vite + Tailwind + shadcn/ui, built fresh, copying look/components from the reference
+frontend/   React 19 + TypeScript + Vite + Tailwind v4 (+ a few shadcn-style components); pages/ components/ lib/ (api.ts is typed from the OpenAPI schema)
 reference/lovable-poc/  READ-ONLY Lovable POC export (visual reference). Never edit, import from, or run it as the app.
 docs/screenshots/poc-screens.pdf   POC screenshots with the team's comments
-backend/    Python 3.11+, FastAPI, Pydantic v2, numpy, openai SDK (pointed at OpenRouter), httpx
-  app/main.py            FastAPI routes
-  app/models.py          Pydantic data model (Bubble, Trip, Candidate, Card, Event, ...)
-  app/state.py           load/save user_state.json, event log, replay, undo
+backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at OpenRouter), httpx
+  app/main.py            FastAPI app; routes in routes_core / routes_board / routes_flows / routes_dev
+  app/models.py          Pydantic data model (Bubble, Trip, Candidate, Card, Stamp, the 18 Event types, ...)
+  app/state.py           reducer, replay, append-only Undo, Store (events.jsonl + user_state.json cache)
   app/signals.py         feedback → y / session constraints (no learning)
-  app/selection.py       K=5 bubble selection and board selection helper
-  app/verifier.py        hard filters, Nominatim geocoding, Haversine, caches
-  app/llm.py             OpenRouter client, schemas, mock mode, usage logging
+  app/controls.py        Keep / Restore / Drop / copy-a-trip's-interests (explicit user controls)
+  app/selection.py       prompt bubbles (3 favourites + 2 probes) and the shared select_exploit_probe board helper
+  app/board.py           prepare/commit a board, wildcard bubble, candidate pool;  app/flows.py: the feedback flow
+  app/verifier.py        interest rules, hard filters, Nominatim geocoding, Haversine, caches
+  app/llm.py             OpenRouter client, strict schemas, retry/fallback, usage log;  app/mock_llm.py: offline fixtures
+  app/bubbles.py + similarity.py   the single entry point for creating interests (same / related / different, themes)
+  app/suggest.py, pregen.py        background interest suggester; next board prepared in the background
+  app/badges.py, explain.py        icons/themes lookup; plain-language labels for Developer Mode
   app/prompts/           DRAFT prompt templates (<call>.v1.txt)
-  learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder)
-  tests/                 pytest
-data/       user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/, cities/
-eval/       evaluation harness (later)
-docs/       context documents
-README.md   feature list with status + how to run/test (always up to date)
+  learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder; __init__.py = registry)
+  tests/                 pytest (406) + fixtures (mock quest banks, labelled bubble pairs)
+data/       cities/, seed_state.json (committed); user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/ (runtime, gitignored)
+eval/       evaluation harness (stub: task T8)
+docs/       context documents (start with SKELETON_BRIEFING.md)
+README.md   install, how it works, what the team does next, feature list with status (always up to date)
 ```
 
 ## Commands (keep this section updated as they are created)
-- Backend: `cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload --port 8000`
+- Install Python deps (Python 3.11, any conda env or venv): `pip install -r backend/requirements.lock` (exact tested versions; `requirements.txt` is the readable list). Node ≥ 22.12 for the frontend.
+- Backend: `cd backend && uvicorn app.main:app --reload --port 8000`
 - Backend tests: `cd backend && pytest -q`
 - Frontend: `cd frontend && npm install && npm run dev`
 - Frontend tests / build: `cd frontend && npm test && npm run build`
-- Regenerate the TypeScript API types after changing a backend route: `cd frontend && npm run gen:api` (needs the `quest` env on PATH)
+- Regenerate the TypeScript API types after changing a backend route: `cd frontend && npm run gen:api` (needs the Python env active)
 - Real-mode switches (later, with a key): `LLM_MOCK=0`, `GEO_MOCK=0`; `PREGEN=0` turns background pre-generation off
 - Mock mode (default; no API key, no network): `LLM_MOCK=1` and `GEO_MOCK=1` in `backend/.env`
-- Python here is the conda env `quest`; if `python` is not on PATH use `~/miniconda3/envs/quest/bin/python -m pytest -q`
 
 ## Non-negotiable rules
 - **No OpenRouter key yet.** `OPENROUTER_API_KEY` is a placeholder. Everything must run with `LLM_MOCK=1`.
   Implement the real-call path but mark it "untested until key available" in the README. Never ask for or
   print a key.
-- **No learning in the skeleton.** Do not implement the bandit, baselines or any other learner now, even if it
-  looks easy. Feedback is logged and passed to `learner.update`, which is a no-op for `passthrough`.
+- **Learning lives only in plug-in learners** (one file in `backend/learners/` + one registry line; tasks T1–T7 in
+  `docs/LEARNING_METHODS.md`). The skeleton itself learns nothing: feedback is logged and passed to `learner.update`,
+  which is a no-op for `passthrough`. Do not put learning logic anywhere else.
 - **LLM vs code split.** The LLM only does language: writing quests, extracting bubbles from text,
   classifying free-text decline reasons, Field Notes answers, archetype text. Everything that is maths,
   memory, rules, distances or verification is deterministic Python. Never ask the LLM for distances,
@@ -78,7 +87,8 @@ README.md   feature list with status + how to run/test (always up to date)
 - **The Learner interface in `backend/learners/base.py` is a team contract.** Do not change its
   signature without asking and recording it in `docs/DECISIONS.md`.
 - **Board = 5 cards: 3 exploit + 2 probe. LLM generates 8 candidates.** Bubbles per prompt K = 5 (3 + 2).
-- **City is configuration** (`CITY` env + `data/cities/<city>.json`). POC data is Florence; demo city will be Taipei.
+- **City is configuration** (`CITY` env + `data/cities/<city>.json`). The demo city is Taipei; Florence is kept as a second city.
+- **Bubbles, the archetype and θ/v are per trip** (`Trip.bubbles`); dropping a bubble is not a dislike and not a learning signal.
 - **Secrets:** never commit `.env` or keys. Keep `.env.example` up to date.
 - **Frontend:** `reference/lovable-poc/` is a visual reference only. All its hard-coded data and scripted
   interactions (fixed missions, scripted bubbles, fake fit %, timers, mock arrays) are fake: never copy or extend
@@ -91,8 +101,8 @@ README.md   feature list with status + how to run/test (always up to date)
 
 ## How to work
 - Use plan mode for anything touching more than ~3 files; propose the plan, then implement.
-- Work in the milestone order of `docs/SKELETON_SPEC.md` §12. One milestone per branch/commit.
-- After each milestone: run tests, update README and the Commands section, summarise what changed.
+- One task per branch (`learner/<name>` or `task/<id>`); keep `master` green (both test suites) before merging.
+- After each task: run tests, update the README feature table and this Commands section, record decisions in `docs/DECISIONS.md`, summarise what changed.
 - Prefer small pure functions with unit tests.
 - When the spec is ambiguous, ask instead of guessing; then record the answer in `docs/DECISIONS.md`.
 

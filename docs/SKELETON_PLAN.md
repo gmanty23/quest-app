@@ -1,5 +1,7 @@
 # Skeleton implementation plan: S0–S7 (SKELETON_SPEC §12)
 
+> **Historical document** (how the work was planned and built; all milestones are done). For the current state read `README.md` and `docs/SKELETON_BRIEFING.md`.
+
 ## Progress
 Tick a milestone as `[x]` with date and commit hash when done. Milestone summaries are appended at the end.
 

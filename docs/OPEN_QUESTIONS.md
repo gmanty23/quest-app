@@ -1,6 +1,15 @@
 # Open questions and provisional choices
-Each item is something I decided without asking during the unattended skeleton run. Review and either confirm
-(then change "PROVISIONAL" in DECISIONS.md) or tell me what to change.
+Each item is a choice made without a full discussion while the skeleton was built. The team should review them and either confirm
+(then drop "PROVISIONAL" in `DECISIONS.md`) or change them (append a new decision). Start with "To do before the demo" below.
+
+## To do before the demo
+- [ ] Get the OpenRouter key, set `LLM_MOCK=0`, run one real board and read `data/llm_usage.jsonl` for the cost; then update the README ("real path: tested"). The real path has only run against a fake client.
+- [ ] Verify the 42 Taipei landmark coordinates: `python backend/scripts/check_landmarks.py taipei` (needs network and a real `NOMINATIM_USER_AGENT` contact in `backend/.env`). Extend `data/cities/taipei.json` and the Taipei mock bank if boards repeat too soon (task T11).
+- [ ] Review the 7 DRAFT prompts (`docs/PROMPTS.md`, task T10), including `bubble_relate` (never run against a real model).
+- [ ] Review and extend `backend/tests/fixtures/bubble_pairs.json` (41 labelled pairs written by the skeleton author; add Chinese pairs) before using it as a benchmark (task T16).
+- [ ] Freeze a candidate pool for the demo city (task T9, needs the key); the generated pools in `data/candidate_pool/` are gitignored, add the frozen one with `git add -f`.
+- [ ] Ask the professor what "fusional learning" means (fusion of learners is the working interpretation; the alternative is federated learning).
+- [ ] Taipei personas for the evaluation (the plan's personas use Florence-era bubbles such as AC2 and Renaissance architecture).
 
 ## Provisional decisions
 - #45 Undo is append-only (UNDO event), not a rewrite of events.jsonl.
@@ -23,8 +32,7 @@ Each item is something I decided without asking during the unattended skeleton r
 - S4: `History.apply_bubble_deltas(learner, deltas)` takes the learner name first (the spec only says "`hist.apply_bubble_deltas(...)`").
   `select_exploit_probe` takes an extra `ctx` argument (favourite/probe ids and names) for honest roles and the `why` text.
 
-- S5: UI never exercised in a real browser (unattended run, no browser tool): only unit/integration tests with a mocked API
-  and a real-HTTP curl smoke test of the backend. Layout/visual polish and the Leaflet map are unverified.
+- S5 (resolved): the UI was click-tested in a real browser by the project owner before the hand-off; automated UI tests use a mocked API.
 - S5: map tiles come from tile.openstreetmap.org (needs internet); OSM's tile policy asks for a real contact/app identity for heavy use.
 - S5: `POST /dna/text` returns `{state, added, merged, avoided}` (not a bare StateView) so the UI can say what changed.
 - S5: stamps are filtered by the current trip's city; the Showcase shows pinned stamps from every city.
