@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from . import config
-from .bubbles import add_suggested
+from .bubbles import Proposal, register_bubbles
 from .llm import LLMConfigError, LLMService
 from .state import Store, skipped_ids
 
@@ -65,12 +65,9 @@ def maybe_suggest(store: Store, llm: LLMService | None = None, now: datetime | N
                 "seed": int(st.seed) + st.feedback_count})
             if not res.ok:
                 return []
-            out = []
-            for sb in res.output.bubbles[:2]:  # type: ignore[attr-defined]
-                bid = add_suggested(store, sb.tag, source="bubble_suggest")
-                if bid:
-                    out.append(bid)
-            return out
+            made = register_bubbles(store, [Proposal(sb.tag) for sb in res.output.bubbles[:2]],  # type: ignore[attr-defined]
+                                    "bubble_suggest")
+            return [b.id for b in made.created]
     except LLMConfigError:
         return []
     except Exception:  # a background task must never take the app down

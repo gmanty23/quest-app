@@ -19,6 +19,7 @@ from .models import (
     Anchor, Candidate, Card, ConstraintEntry, Event, FeedbackEvent, FieldNote, Profile, Trip, UndoEvent,
 )
 from .models import Bubble
+from .badges import theme_for
 from .util import normalise_place
 
 _EVENT_ADAPTER = TypeAdapter(Event)
@@ -55,7 +56,7 @@ def initial_state(seed_data: dict, seed: int, city: str, now: str = "") -> AppSt
     """Build the starting state from data/seed_state.json."""
     bubbles: dict[str, Bubble] = {}
     for raw in seed_data.get("bubbles", []):
-        b = Bubble(**{**raw, "created_at": raw.get("created_at", now)})
+        b = Bubble(**{"theme": theme_for(raw["name"]), **raw, "created_at": raw.get("created_at", now)})
         bubbles[b.id] = b
     profile = Profile(display_name=seed_data.get("display_name", "Alice M."))
     trip = Trip(
@@ -118,8 +119,11 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
     elif t == "CONSTRAINT_REMOVED":
         trip.session_constraints = [c for c in trip.session_constraints if c.text.lower() != ev.text.lower()]
     elif t == "BUBBLE_EXTRACTED":
-        if ev.merge_id and ev.merge_id in trip.bubbles:
+        if ev.alias_of and ev.alias_of in trip.bubbles:
+            controls.add_alias(trip, ev.alias_of, ev.alias)  # a synonym from the AI: remember the name, change nothing else
+        elif ev.merge_id and ev.merge_id in trip.bubbles:
             controls.retype(trip, ev.merge_id)
+            controls.add_alias(trip, ev.merge_id, ev.alias)
         elif ev.bubble:
             b = ev.bubble.model_copy(deep=True)
             if b.id in trip.bubbles:

@@ -190,6 +190,8 @@ class BubbleExtractedEvent(_Ev):
     source: str  # trip_dna | passport_note | field_notes | decline | bubble_suggest | wildcard
     bubble: Bubble | None = None  # a new bubble
     merge_id: str | None = None  # an existing bubble re-typed by the user
+    alias: str | None = None  # a name judged to mean the same as the target bubble: remembered there, no bubble is created
+    alias_of: str | None = None  # AI-sourced synonym of an existing bubble: only the alias is added (no re-type)
 
 
 class BubbleStatusChangeEvent(_Ev):

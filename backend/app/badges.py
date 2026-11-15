@@ -29,6 +29,41 @@ RULES: list[tuple[str, str, str]] = [
 ]
 
 
+# ---- themes: a fixed list owned by code (colours are a lookup). The LLM may only pick from it (DECISIONS #61) ----
+THEMES: list[dict] = [
+    {"id": "food", "label": "Food & Drink", "color": "#b45309"},
+    {"id": "culture", "label": "Culture & History", "color": "#7c2d12"},
+    {"id": "nature", "label": "Nature & Outdoors", "color": "#166534"},
+    {"id": "nightlife", "label": "Nightlife & Social", "color": "#4c3a8a"},
+    {"id": "shopping", "label": "Shopping & Crafts", "color": "#be185d"},
+    {"id": "wellness", "label": "Wellness & Relax", "color": "#0e7490"},
+    {"id": "city", "label": "City & Architecture", "color": "#1d4ed8"},
+    {"id": "other", "label": "Other", "color": "#78716c"},
+]
+THEME_IDS = tuple(t["id"] for t in THEMES)
+THEME_COLOR = {t["id"]: t["color"] for t in THEMES}
+
+# keyword fallback (mock mode, LLM failure, seed bubbles); the first matching rule wins, whole words only
+THEME_RULES: list[tuple[str, str]] = [
+    ("nightlife", r"\b(night|nightlife|bars?|clubs?|karaoke|pubs?|live music)\b"),
+    ("food", r"\b(food|snacks?|dumplings?|noodles?|eats?|desserts?|gelato|ramen|dining|cafes?|café|cafés|coffee|tea|bakery|bakeries|restaurants?|brunch|street food)\b"),
+    ("wellness", r"\b(hot springs?|onsen|spa|baths?|relax\w*|yoga|massage|wellness|quiet)\b"),
+    ("shopping", r"\b(markets?|crafts?|vendors?|shop\w*|fashion|souvenirs?|boutiques?|artisans?|leather)\b"),
+    ("culture", r"\b(temples?|shrines?|museums?|arts?|galler(y|ies)|histor\w*|heritage|memorials?|colonial|religio\w*|spiritual|theat\w*|renaissance)\b"),
+    ("nature", r"\b(hik\w*|trails?|mountains?|outdoors?|nature|parks?|gardens?|walks?|walking|strolls?|scenic|zoo|animals?|wildlife|beach\w*)\b"),
+    ("city", r"\b(architecture|skyline|views?|rooftops?|bridges?|squares?|streets?|neighbou?rhoods?|urban|towers?)\b"),
+]
+
+
+def theme_for(name: str) -> str:
+    """Deterministic theme id for a bubble name (keyword lookup). Anything unmatched is 'other'."""
+    low = re.sub(r"^b_", "", name.lower()).replace("_", " ")
+    for theme, pattern in THEME_RULES:
+        if re.search(pattern, low):
+            return theme
+    return "other"
+
+
 def style_for(name: str) -> dict:
     """{'icon', 'color'} for a bubble name (also accepts an id like 'b_night_markets')."""
     low = re.sub(r"^b_", "", name.lower()).replace("_", " ")

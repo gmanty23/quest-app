@@ -23,6 +23,9 @@ class BubbleRow(BaseModel):
     sigma_theta: float  # σ(θ)
     v: float
     inv_sqrt_v: float  # uncertainty 1/√v
+    theme: str = "other"
+    related_to: list[str] = []
+    aliases: list[str] = []
     d: int
     sent: bool  # was in the last quest_batch prompt
 
@@ -119,7 +122,8 @@ def get_telemetry(limit: int = 60) -> Telemetry:
         rows = [
             BubbleRow(id=b.id, name=b.name, status=b.status, origin=b.origin,
                       theta=round(b.theta, 4), sigma_theta=round(sigma(b.theta), 4), v=round(b.v, 4),
-                      inv_sqrt_v=round(1 / math.sqrt(b.v), 4) if b.v > 0 else float("inf"), d=b.d, sent=b.id in sent)
+                      inv_sqrt_v=round(1 / math.sqrt(b.v), 4) if b.v > 0 else float("inf"), d=b.d, sent=b.id in sent,
+                      theme=b.theme, related_to=list(b.related_to), aliases=list(b.aliases))
             for b in sorted(trip.bubbles.values(), key=lambda b: (-b.theta, b.name))
         ]
         events = [

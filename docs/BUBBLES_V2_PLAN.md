@@ -2,7 +2,7 @@
 
 ## Progress
 - [x] B1 per-trip bubbles, drop, no cap, blank/copy trips, per-trip archetype, Undo of drops (backend + minimal UI)
-- [ ] B2 `bubble_relate`, `register_bubbles`, similarity fallback, themes in the backend
+- [x] B2 `bubble_relate`, `register_bubbles`, similarity fallback, themes in the backend
 - [ ] B3 Trip DNA UI: theme sections, Because lines, trip memory view
 
 ## Context

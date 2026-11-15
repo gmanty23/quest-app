@@ -1,0 +1,210 @@
+{
+ "note": "Labelled bubble pairs for the similarity fallback and any future method (e.g. embeddings). label: same | related | different. Some 'same' pairs are deliberately hard (other languages, partial words).",
+ "pairs": [
+  {
+   "a": "Night Markets",
+   "b": "Evening Street Markets",
+   "label": "same"
+  },
+  {
+   "a": "Quiet Cafés",
+   "b": "Calm Coffee Shops",
+   "label": "same"
+  },
+  {
+   "a": "Hot Springs",
+   "b": "Onsen",
+   "label": "same"
+  },
+  {
+   "a": "Street Food",
+   "b": "Street Eats",
+   "label": "same"
+  },
+  {
+   "a": "Temples & Shrines",
+   "b": "Temples",
+   "label": "same"
+  },
+  {
+   "a": "Museum Days",
+   "b": "Museums",
+   "label": "same"
+  },
+  {
+   "a": "Local Markets",
+   "b": "Markets",
+   "label": "same"
+  },
+  {
+   "a": "Scenic Walks",
+   "b": "Scenic Strolls",
+   "label": "same"
+  },
+  {
+   "a": "Street Food",
+   "b": "Food",
+   "label": "same"
+  },
+  {
+   "a": "Coffee",
+   "b": "Cafés",
+   "label": "same"
+  },
+  {
+   "a": "Hiking Trails",
+   "b": "Hikes",
+   "label": "same"
+  },
+  {
+   "a": "Taiwanese History",
+   "b": "Taiwan History",
+   "label": "same"
+  },
+  {
+   "a": "Bookstores",
+   "b": "Book Shops",
+   "label": "same"
+  },
+  {
+   "a": "夜市",
+   "b": "Night Markets",
+   "label": "same"
+  },
+  {
+   "a": "Heritage Sites",
+   "b": "History",
+   "label": "same"
+  },
+  {
+   "a": "Night Clubs",
+   "b": "Night Markets",
+   "label": "related"
+  },
+  {
+   "a": "Tea Culture",
+   "b": "Quiet Cafés",
+   "label": "related"
+  },
+  {
+   "a": "Hiking Trails",
+   "b": "Scenic Walks",
+   "label": "related"
+  },
+  {
+   "a": "Museum Days",
+   "b": "Taiwanese History",
+   "label": "related"
+  },
+  {
+   "a": "Spa Days",
+   "b": "Hot Springs",
+   "label": "related"
+  },
+  {
+   "a": "Temples & Shrines",
+   "b": "Taiwanese History",
+   "label": "related"
+  },
+  {
+   "a": "Local Markets",
+   "b": "Craft Workshops",
+   "label": "related"
+  },
+  {
+   "a": "Street Food",
+   "b": "Cooking Classes",
+   "label": "related"
+  },
+  {
+   "a": "Street Food",
+   "b": "Night Markets",
+   "label": "related"
+  },
+  {
+   "a": "Quiet Cafés",
+   "b": "Bookstores",
+   "label": "related"
+  },
+  {
+   "a": "Scenic Walks",
+   "b": "Zoo & Nature",
+   "label": "related"
+  },
+  {
+   "a": "Karaoke",
+   "b": "Night Clubs",
+   "label": "related"
+  },
+  {
+   "a": "Hot Springs",
+   "b": "Wellness Retreats",
+   "label": "related"
+  },
+  {
+   "a": "Night Markets",
+   "b": "Hiking Trails",
+   "label": "different"
+  },
+  {
+   "a": "Quiet Cafés",
+   "b": "Night Clubs",
+   "label": "different"
+  },
+  {
+   "a": "Museum Days",
+   "b": "Street Food",
+   "label": "different"
+  },
+  {
+   "a": "Hot Springs",
+   "b": "Local Markets",
+   "label": "different"
+  },
+  {
+   "a": "Scenic Walks",
+   "b": "Temples & Shrines",
+   "label": "different"
+  },
+  {
+   "a": "Street Food",
+   "b": "Hiking Trails",
+   "label": "different"
+  },
+  {
+   "a": "Taiwanese History",
+   "b": "Hot Springs",
+   "label": "different"
+  },
+  {
+   "a": "Avoid Tourist Traps",
+   "b": "Night Markets",
+   "label": "different"
+  },
+  {
+   "a": "Zoo & Nature",
+   "b": "Museum Days",
+   "label": "different"
+  },
+  {
+   "a": "Beaches",
+   "b": "Temples",
+   "label": "different"
+  },
+  {
+   "a": "Bookstores",
+   "b": "Street Food",
+   "label": "different"
+  },
+  {
+   "a": "Karaoke",
+   "b": "Hiking Trails",
+   "label": "different"
+  },
+  {
+   "a": "Craft Beer",
+   "b": "Scenic Walks",
+   "label": "different"
+  }
+ ]
+}

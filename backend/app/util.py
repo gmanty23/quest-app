@@ -9,9 +9,15 @@ def _ascii(s: str) -> str:
     return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii")
 
 
+def _strip_accents(s: str) -> str:
+    """Remove accents but keep other scripts (Chinese, Japanese, ...): 'Cafés' -> 'Cafes', '夜市' stays '夜市'."""
+    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+
+
 def slugify(name: str) -> str:
-    """'Quiet Cafés' -> 'quiet_cafes'. Never empty."""
-    s = re.sub(r"[^a-z0-9]+", "_", _ascii(name).lower()).strip("_")
+    """'Quiet Cafés' -> 'quiet_cafes', '夜市' -> '夜市'. Never empty. Unicode letters are kept so that tags in other
+    languages do not all collapse into the same id."""
+    s = re.sub(r"[^\w]+", "_", _strip_accents(name).lower()).strip("_")
     return s or "x"
 
 

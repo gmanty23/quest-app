@@ -18,7 +18,7 @@ from pydantic import BaseModel, ValidationError
 
 from . import config
 from .llm_schemas import (
-    ArchetypeOut, BubbleExtract, BubbleSuggest, DeclinePart, DeclineReason, FieldNoteAnswer, QuestBatch,
+    ArchetypeOut, BubbleExtract, BubbleRelate, BubbleSuggest, DeclinePart, DeclineReason, FieldNoteAnswer, QuestBatch,
 )
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
@@ -43,6 +43,7 @@ CALLS: dict[str, CallSpec] = {
     "field_note_answer": CallSpec(FieldNoteAnswer, temperature=0.7),
     "archetype": CallSpec(ArchetypeOut, temperature=0.7),
     "bubble_suggest": CallSpec(BubbleSuggest, temperature=0.7),
+    "bubble_relate": CallSpec(BubbleRelate),  # classification: temperature 0
 }
 
 
@@ -136,6 +137,10 @@ def fallback_output(call_type: str, context: dict | None) -> BaseModel:
         return ArchetypeOut(title="Curious Traveller", bio="You are still exploring. Keep going and your archetype will take shape.")
     if call_type == "bubble_suggest":
         return BubbleSuggest(bubbles=[])
+    if call_type == "bubble_relate":  # deterministic lexical judgement (the same one mock mode uses)
+        from .similarity import relate
+
+        return BubbleRelate.model_validate({"items": [v.as_item() for v in relate(ctx.get("tags", []), ctx.get("existing", []))]})
     raise KeyError(call_type)
 
 

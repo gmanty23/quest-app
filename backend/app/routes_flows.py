@@ -5,7 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
 
 from . import controls
-from .bubbles import add_suggested
+from .bubbles import Proposal, register_bubbles
 from .flows import record_feedback
 from .llm import LLMConfigError, LLMService
 from .models import (
@@ -56,20 +56,19 @@ def post_dna_text(req: DnaTextRequest) -> DnaTextResult:
             "source": "trip_dna", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
             "message": req.text,
         }, {"existing": existing, "message": req.text, "source": "trip_dna"}))
+        proposals: list[Proposal] = []
         for it in res.output.bubbles:  # type: ignore[attr-defined]
-            if it.merge_id and it.merge_id in trip.bubbles and not it.avoid:
+            if it.merge_id and it.merge_id in trip.bubbles and not it.avoid:  # the LLM already matched an existing bubble
                 store.emit(BubbleExtractedEvent(source="trip_dna", merge_id=it.merge_id))
                 merged.append(trip.bubbles[it.merge_id].name)
             elif it.new_tag:
-                name = it.new_tag.strip()
-                bid = bubble_id(name)
-                if bid in trip.bubbles and not it.avoid:  # same name typed again: treat as a re-type
-                    store.emit(BubbleExtractedEvent(source="trip_dna", merge_id=bid))
-                    merged.append(trip.bubbles[bid].name)
-                elif bid not in trip.bubbles:  # (a bubble dropped earlier is re-added when the user types it)
-                    b = controls.new_user_avoided(name, store._clock()) if it.avoid else controls.new_typed(name, store._clock())
-                    store.emit(BubbleExtractedEvent(source="trip_dna", bubble=b))
-                    (avoided if it.avoid else added).append(b.name)
+                proposals.append(Proposal(it.new_tag, typed=True, avoid=it.avoid))
+        # new tags: synonyms of existing bubbles merge into them (the original name stays), the rest become typed bubbles
+        # with a theme (a bubble dropped earlier comes back when typed again)
+        r = register_bubbles(store, proposals, "trip_dna")
+        for b in r.created:
+            (avoided if b.status == "avoided" else added).append(b.name)
+        merged += [original for _, original in r.merged]
     return DnaTextResult(state=build_state_view(), added=added, merged=merged, avoided=avoided)
 
 
@@ -103,9 +102,8 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
                 "source": "passport_note", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
                 "message": note,
             }, {"existing": existing, "message": note, "source": "passport_note"}))
-            for it in res.output.bubbles:  # type: ignore[attr-defined]
-                if it.new_tag and not it.avoid and not it.merge_id:
-                    add_suggested(store, it.new_tag, source="passport_note")
+            register_bubbles(store, [Proposal(it.new_tag) for it in res.output.bubbles  # type: ignore[attr-defined]
+                                     if it.new_tag and not it.avoid and not it.merge_id], "passport_note")
         stamp = Stamp(
             quest_id=quest_id, title=cand.title, city=store.state.trip.city, stars=req.stars, note=note, pinned=req.pin,
             badge_motto=cand.badge_motto, primary_bubble_id=cand.bubble_ids[0] if cand.bubble_ids else None,
@@ -179,7 +177,7 @@ def post_ask(req: AskRequest) -> StateView:
             note=FieldNote(type=out.category, title=out.title, text=out.answer),  # type: ignore[attr-defined]
         ))
         if out.extracted_bubble:  # type: ignore[attr-defined]
-            add_suggested(store, out.extracted_bubble, source="field_notes")  # type: ignore[attr-defined]
+            register_bubbles(store, [Proposal(out.extracted_bubble)], "field_notes")  # type: ignore[attr-defined]
     return build_state_view()
 
 

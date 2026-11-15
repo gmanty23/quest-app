@@ -44,6 +44,7 @@ DRAFT templates (see SKELETON_SPEC §9).
 | T13 | Small live user test (protocol, sessions, questionnaire) | T1 + 2 methods | M | |
 | T14 | Report sections + video | results | M | |
 | T15 | Future work F1/F2 (only if time) | T1 | M | |
+| T16 | Bubble similarity: embedding pre-filter for `bubble_relate` (nearest existing bubbles → LLM judge), compare with the lexical fallback and the LLM-only judge on `backend/tests/fixtures/bubble_pairs.json` (add Chinese pairs); a bubble-side twin of F2 | skeleton (done), key | S–M | |
 
 Suggested grouping (just a starting point, the team decides): **Group "bandit family"** T1, T4, T15 ·
 **Group "LLM learners"** T5, T6, T9, T10 · **Group "comparison"** T2, T3, T7, T8 · shared at the end T11–T14.

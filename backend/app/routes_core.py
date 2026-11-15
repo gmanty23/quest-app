@@ -11,7 +11,7 @@ from .models import (
     Anchor, Bubble, BubbleStatusChangeEvent, Candidate, Card, ConstraintAddedEvent, ConstraintRemovedEvent,
     FieldNote, Profile, SettingChangeEvent, Trip, TripCreatedEvent, TripSwitchedEvent,
 )
-from .badges import style_for
+from .badges import THEME_COLOR, THEMES, style_for
 from .board import NO_INTERESTS_HINT
 from .signals import constraint_from_text
 from .state import NothingToUndo, get_store, now_iso
@@ -30,6 +30,12 @@ class TripSummary(BaseModel):
     n_stamps: int
     archetype_title: str | None = None
     bubble_names: list[str] = []  # non-avoided bubbles, strongest first
+
+
+class ThemeInfo(BaseModel):
+    id: str
+    label: str
+    color: str
 
 
 class Landmark(BaseModel):
@@ -56,7 +62,8 @@ class StateView(BaseModel):
     last_feedback_id: str | None
     event_count: int
     learners: list[str]
-    bubble_styles: dict[str, dict[str, str]]
+    bubble_styles: dict[str, dict[str, str]]  # per bubble: icon, color, theme, theme_color
+    themes: list[ThemeInfo]
     board_hint: str | None = None  # set when the trip has no interests yet (no board can be written)
 
 
@@ -101,7 +108,9 @@ def build_state_view() -> StateView:
             last_feedback_id=store.undoable_target(),
             event_count=len(store.events),
             learners=sorted(LEARNERS),
-            bubble_styles={b.id: style_for(b.name) for b in trip.bubbles.values()},
+            bubble_styles={b.id: {**style_for(b.name), "theme": b.theme, "theme_color": THEME_COLOR.get(b.theme, THEME_COLOR["other"])}
+                           for b in trip.bubbles.values()},
+            themes=[ThemeInfo(**t) for t in THEMES],
             board_hint=None if any(b.status == "active" for b in trip.bubbles.values()) else NO_INTERESTS_HINT,
         )
 

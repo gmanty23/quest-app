@@ -1,0 +1,30 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: bubble_relate | version: v1 | owner: ? | last reviewed: never
+<task>
+A travel app keeps a set of interest "bubbles" (short tags) for one trip to {city}. New tags were proposed.
+For EACH new tag decide how it relates to the existing bubbles and give it a theme:
+- same: it means (almost) the same thing as ONE existing bubble (a synonym or rewording). Return that bubble's id in same_as.
+- related: it is a different interest, but a traveller who likes some existing bubble(s) might like it too.
+  Return up to 2 ids in related_to and a short reason such as "Because you like Night Markets".
+- different: it is unrelated to every existing bubble.
+Be conservative with "same": "Night Markets" and "Night Clubs" are NOT the same; "Night Markets" and "Evening Street Markets" are.
+Tags may be in any language (for example Chinese); judge the meaning.
+</task>
+
+<themes note="pick exactly one id per tag">
+{themes}
+</themes>
+
+<existing_bubbles note="id: name [theme]">
+{existing}
+</existing_bubbles>
+
+<new_tags>
+{new_tags}
+</new_tags>
+
+<rules>
+- Return one item per new tag, in the same order, with the tag text unchanged.
+- same_as and related_to may only contain ids from existing_bubbles. For "same", related_to is an empty list; for "related" and "different", same_as is null.
+- reason is empty for "same" and "different".
+</rules>

@@ -52,7 +52,7 @@ export const api = {
     request<StateView>("/feedback", "POST", { quest_id, kind, reason, custom_text }),
   settings: (patch: SettingsPatch) => request<StateView>("/settings", "POST", patch),
   bubble: (id: string, action: "keep" | "restore" | "drop") =>
-    request<StateView>(`/bubbles/${id}/${action}`, "POST"),
+    request<StateView>(`/bubbles/${encodeURIComponent(id)}/${action}`, "POST"),
   trip: (body: { trip_id?: string; name?: string; city?: string; copy_from_trip_id?: string }) =>
     request<StateView>("/trips", "POST", body),
   undo: () => request<StateView>("/undo", "POST"),

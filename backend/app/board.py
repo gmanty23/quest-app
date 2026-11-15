@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from . import config
+from .bubbles import because, judge
 from .controls import new_suggested
 from .llm import LLMService
 from .llm_schemas import QuestBatch
@@ -51,17 +52,28 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
     }
 
 
-def to_candidates(raw: QuestBatch, trip, wildcard_allowed: bool, wildcard: list) -> list[Candidate]:
-    """RawQuest -> Candidate. The first wildcard_tag becomes a NEW suggested probe bubble (appended to `wildcard`)."""
+def to_candidates(raw: QuestBatch, trip, wildcard_allowed: bool, wildcard: list, llm: LLMService | None = None) -> list[Candidate]:
+    """RawQuest -> Candidate. The first wildcard_tag becomes a NEW suggested probe bubble (appended to `wildcard`), unless it
+    was dropped from this trip or is a synonym of a bubble you already have (then that quest is skipped)."""
     out: list[Candidate] = []
     for q in raw.quests:
         ids, role = list(q.used_bubble_ids), q.role
         if q.wildcard_tag and wildcard_allowed:
             wid = bubble_id(q.wildcard_tag)
+            if wid in trip.dropped:
+                continue  # dropped from this trip: never proposed again here
             if wid in trip.bubbles:
                 ids, role = [wid], "probe"  # an existing bubble: the pool check decides
             elif not wildcard:
-                wildcard.append(new_suggested(q.wildcard_tag, origin="wildcard_probe"))
+                v = judge(trip, [q.wildcard_tag], llm).get(q.wildcard_tag)
+                if v is not None and v.relation == "same":
+                    continue  # a synonym of something you already have: not a new interest
+                b = new_suggested(q.wildcard_tag, origin="wildcard_probe")
+                if v is not None:
+                    b.theme = v.theme
+                    if v.relation == "related":
+                        b.related_to, b.because = list(v.related_to), because(trip, v)
+                wildcard.append(b)
                 ids, role = [wid], "probe"
             elif wildcard[0].id == wid:
                 ids, role = [wid], "probe"
@@ -160,11 +172,11 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
             "avoid_themes": pb.avoid_themes, "do_not_reuse": asked,
             "constraints": [c.model_dump() for c in trip.session_constraints],
             "social_battery": trip.social_battery, "wildcard_allowed": pb.wildcard_allowed,
-            "existing_names": [b.name for b in trip.bubbles.values()],
+            "existing_names": [b.name for b in trip.bubbles.values()], "dropped_slugs": list(trip.dropped),
         }
         res = llm.call("quest_batch", variables, ctx)
         cost += res.cost_usd
-        cands = [c for c in to_candidates(res.output, trip, pb.wildcard_allowed, wildcard)  # type: ignore[arg-type]
+        cands = [c for c in to_candidates(res.output, trip, pb.wildcard_allowed, wildcard, llm)  # type: ignore[arg-type]
                  if c.place_query]
         if wildcard:
             pool.probe_ids.add(wildcard[0].id)

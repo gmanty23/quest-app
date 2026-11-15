@@ -78,3 +78,19 @@ class SuggestedBubble(BaseModel):
 
 class BubbleSuggest(BaseModel):
     bubbles: list[SuggestedBubble]  # at most 2
+
+
+Theme = Literal["food", "culture", "nature", "nightlife", "shopping", "wellness", "city", "other"]
+
+
+class RelateItem(BaseModel):
+    tag: str
+    relation: Literal["same", "related", "different"]  # same = a synonym of an existing bubble
+    same_as: str | None  # id of that bubble when relation == "same"
+    related_to: list[str]  # up to 2 ids when relation == "related" ("because you like ...")
+    theme: Theme  # one of the fixed themes
+    reason: str  # short, shown to the traveller for "related" ("Because you like Night Markets")
+
+
+class BubbleRelate(BaseModel):
+    items: list[RelateItem]

@@ -135,7 +135,7 @@ class MockLLM:
         wildcard_done = False
         for i in range(n_probe):
             if ctx.get("wildcard_allowed") and i == 0 and not wildcard_done:  # the wildcard probe is listed first
-                existing = {slugify(n) for n in ctx.get("existing_names", [])}
+                existing = {slugify(n) for n in ctx.get("existing_names", [])} | {x[2:] if x.startswith("b_") else x for x in ctx.get("dropped_slugs", [])}
                 for theme in bank["wildcards"]:
                     label = bank["themes"][theme]["label"]
                     if slugify(label) in existing:
@@ -250,6 +250,12 @@ class MockLLM:
         bio = (f"You are drawn to {top}, and you follow your curiosity at your own pace. "
                f"{'You have already collected ' + str(n) + ' stamp' + ('s' if n != 1 else '') + ' and keep exploring.' if n else 'Your first stamp is waiting just around the corner.'}")
         return {"title": title, "bio": bio}
+
+    # ---- bubble_relate ------------------------------------------------------------------------------------------
+    def _bubble_relate(self, ctx: dict) -> dict:
+        from .similarity import relate
+
+        return {"items": [v.as_item() for v in relate(ctx.get("tags", []), ctx.get("existing", []))]}
 
     # ---- bubble_suggest ----------------------------------------------------------------------------------------
     def _bubble_suggest(self, ctx: dict) -> dict:

@@ -34,6 +34,16 @@ def retype(trip: Trip, bid: str) -> None:
         b.d = 0
 
 
+def add_alias(trip: Trip, bid: str, alias: str | None) -> None:
+    """Remember another name for a bubble (a merged synonym). The original name stays."""
+    b = trip.bubbles.get(bid)
+    if b is None or not alias:
+        return
+    a = alias.strip()
+    if a and bubble_id(a) != b.id and a.lower() not in (x.lower() for x in b.aliases):
+        b.aliases.append(a)
+
+
 def drop(trip: Trip, bid: str) -> Bubble | None:
     """Remove a bubble from THIS trip. No negative meaning: it is not 'avoided', not a signal, just forgotten here.
     The slug is remembered in trip.dropped so nothing re-suggests it in this trip. Returns the removed bubble."""

@@ -41,6 +41,12 @@ Each item is something I decided without asking during the unattended skeleton r
 - Bubbles v2 (B1): θ/v are per trip, so every trip starts cold unless a set is loaded. The bandit (T1) must key its state by trip, which the contract already gives it
   (`History.bubbles` is the current trip's set).
 
+- Bubbles v2 (B2): `bubble_relate` is a 7th LLM call (a DRAFT prompt, never run against a real model; mock mode uses the lexical fallback, which cannot
+  judge other languages: only the LLM can say "夜市" = "Night Markets"). Cost: one batched call per creation event (~$0.0003 with a small model).
+- Bubbles v2 (B2): embeddings are a recorded future task (T16 in `LEARNING_METHODS.md`): pre-filter the nearest existing bubbles, compare with the LLM judge on
+  `bubble_pairs.json`. The labelled pairs were written by me; the team should review them (and add Chinese pairs) before using them as a benchmark.
+- Bubbles v2 (B2): a user-typed synonym of an *avoided* bubble restores it (consistent with #9) even if the typed text was positive about something that merely looks the same.
+
 ## Blocked / stubbed
 - OpenRouter key missing: real LLM path implemented but untested (README says so).
 - Taipei landmark coordinates are from memory; `backend/scripts/check_landmarks.py` (S3) verifies them against

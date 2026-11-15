@@ -1,26 +1,143 @@
-"""Creating suggested bubbles from the many sources (DECISIONS #41): passport notes, Field Notes, the background
-suggester. One place enforces 'never duplicate' and 'never re-suggest what was dropped from this trip'.
-There is NO cap: a suggestion never disappears before the user has read it (DECISIONS #56). B2 replaces this with
-`register_bubbles` (synonym / related judgement + themes)."""
+"""The ONE way bubbles get created (DECISIONS #61, #62): Trip DNA text, Passport notes, Field Notes, the background
+suggester and wildcards all go through `register_bubbles`.
+
+For every new tag it decides SAME (a synonym of an existing bubble: keep the original, remember the alias) /
+RELATED (a new suggestion linked to the bubble(s) that make it likely: "Because you like X") / DIFFERENT, and gives it
+a theme. The judgement is one batched LLM call (`bubble_relate`); the deterministic `similarity.relate` is the
+fallback (mock mode, LLM failure, tags the LLM skipped). Nothing is ever capped or deleted automatically.
+"""
 from __future__ import annotations
 
-from .controls import new_suggested
-from .models import BubbleExtractedEvent
+from dataclasses import dataclass, field
+
+from . import badges
+from .controls import new_suggested, new_typed, new_user_avoided
+from .llm import LLMConfigError, LLMService
+from .models import Bubble, BubbleExtractedEvent, Trip
+from .similarity import Verdict, relate
 from .state import Store
 from .util import bubble_id
 
 
-def add_suggested(store: Store, name: str, source: str, origin: str = "ai_inferred") -> str | None:
-    """Add a `suggested` bubble (theta 0) to the CURRENT trip unless it already exists there or was dropped from it.
-    Returns the new bubble id."""
-    name = " ".join(name.split()[:4]).strip()
-    if len(name) < 3:
-        return None
+@dataclass
+class Proposal:
+    name: str
+    typed: bool = False  # the user typed it (active, theta 0.8) vs an AI suggestion (suggested, theta 0)
+    avoid: bool = False  # the user wants to avoid it (typed only)
+    origin: str = "ai_inferred"  # ai_inferred | wildcard_probe
+
+
+@dataclass
+class RegisterResult:
+    created: list[Bubble] = field(default_factory=list)
+    merged: list[tuple[str, str]] = field(default_factory=list)  # (proposed name, original bubble name)
+    skipped: list[str] = field(default_factory=list)  # already there, dropped from this trip, or an AI synonym
+
+
+def clean_name(name: str) -> str:
+    return " ".join(name.split()[:4]).strip()
+
+
+def _existing_rows(trip: Trip, only_avoided: bool = False) -> list[dict]:
+    return [{"id": b.id, "name": b.name, "theme": b.theme, "aliases": list(b.aliases)}
+            for b in trip.bubbles.values() if (b.status == "avoided") == only_avoided or not only_avoided]
+
+
+def judge(trip: Trip, tags: list[str], llm: LLMService | None = None, only_avoided: bool = False) -> dict[str, Verdict]:
+    """Verdict per tag (keyed by tag). One LLM call for the batch; the lexical fallback fills in anything missing."""
+    if not tags:
+        return {}
+    existing = _existing_rows(trip, only_avoided)
+    by_tag = {v.tag: v for v in relate(tags, existing)}  # the fallback, always available
+    ids = {e["id"] for e in existing}
+    try:
+        res = (llm or LLMService()).call("bubble_relate", {
+            "city": trip.city.title(),
+            "themes": "\n".join(f"    {t['id']}: {t['label']}" for t in badges.THEMES),
+            "existing": "\n".join(f"    {e['id']}: {e['name']} [{e['theme']}]" for e in existing) or "    (none yet)",
+            "new_tags": "\n".join(f"    {t}" for t in tags),
+        }, {"tags": tags, "existing": existing})  # TODO(prompt-review): DRAFT template prompts/bubble_relate.v1.txt
+    except LLMConfigError:
+        return by_tag
+    if not res.ok:
+        return by_tag
+    for it in res.output.items:  # type: ignore[attr-defined]
+        if it.tag not in by_tag:
+            continue
+        v = Verdict(tag=it.tag, theme=it.theme if it.theme in badges.THEME_IDS else by_tag[it.tag].theme)
+        if it.relation == "same" and it.same_as in ids:
+            v.relation, v.same_as = "same", it.same_as
+        elif it.relation == "related":
+            rel = [r for r in it.related_to if r in ids][:2]
+            if rel:
+                v.relation, v.related_to, v.reason = "related", rel, it.reason.strip()
+        by_tag[it.tag] = v
+    return by_tag
+
+
+def because(trip: Trip, v: Verdict) -> str:
+    if v.reason:
+        return v.reason
+    names = [trip.bubbles[i].name for i in v.related_to if i in trip.bubbles]
+    return ("Because you like " + " and ".join(names)) if names else ""
+
+
+def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: LLMService | None = None) -> RegisterResult:
+    """Create / merge bubbles in the CURRENT trip. Returns what happened (for the UI toast and for tests)."""
+    out = RegisterResult()
     with store.lock:
         trip = store.state.trip
-        bid = bubble_id(name)
-        if bid in trip.bubbles or bid in trip.dropped:
-            return None
-        b = new_suggested(name, origin=origin, now=store._clock())
-        store.emit(BubbleExtractedEvent(source=source, bubble=b))
-        return b.id
+        alias_to_id = {bubble_id(a): b.id for b in trip.bubbles.values() for a in b.aliases}
+        todo: list[Proposal] = []
+        seen: set[str] = set()
+        for p in proposals:
+            name = clean_name(p.name)
+            slug = bubble_id(name)
+            if len(name) < 2 or (len(name) < 3 and name.isascii()) or slug in seen:  # "夜市" is a fine 2-character tag
+                continue
+            seen.add(slug)
+            p = Proposal(name, p.typed, p.avoid, p.origin)
+            target = slug if slug in trip.bubbles else alias_to_id.get(slug)
+            if target:  # exact (or alias) match
+                if p.typed and not p.avoid:
+                    store.emit(BubbleExtractedEvent(source=source, merge_id=target))
+                    out.merged.append((name, trip.bubbles[target].name))
+                else:
+                    out.skipped.append(name)
+                continue
+            if slug in trip.dropped and not p.typed:
+                out.skipped.append(name)  # dropped from this trip: only the user typing it brings it back
+                continue
+            todo.append(p)
+        verdicts: dict[str, Verdict] = {}
+        for avoid in (False, True):  # an "avoid X" is only compared with bubbles that are already avoided
+            batch = [p.name for p in todo if p.avoid == avoid]
+            verdicts.update(judge(trip, batch, llm, only_avoided=avoid))
+        for p in todo:
+            v = verdicts.get(p.name) or Verdict(tag=p.name, theme=badges.theme_for(p.name))
+            if v.relation == "same" and v.same_as in trip.bubbles:
+                original = trip.bubbles[v.same_as]
+                if p.typed and not p.avoid:  # you said it again: counts as re-typing the original, which keeps its name
+                    store.emit(BubbleExtractedEvent(source=source, merge_id=original.id, alias=p.name))
+                    out.merged.append((p.name, original.name))
+                else:
+                    store.emit(BubbleExtractedEvent(source=source, alias_of=original.id, alias=p.name))
+                    out.skipped.append(p.name)
+                continue
+            now = store._clock()
+            if p.typed:
+                b = new_user_avoided(p.name, now) if p.avoid else new_typed(p.name, now)
+            else:
+                b = new_suggested(p.name, origin=p.origin, now=now)
+                if v.relation == "related":
+                    b.related_to, b.because = list(v.related_to), because(trip, v)
+            b.theme = v.theme
+            store.emit(BubbleExtractedEvent(source=source, bubble=b))
+            out.created.append(b)
+    return out
+
+
+def add_suggested(store: Store, name: str, source: str, origin: str = "ai_inferred") -> str | None:
+    """Convenience wrapper: register ONE AI suggestion. Returns the new bubble's id, or None if nothing was created."""
+    r = register_bubbles(store, [Proposal(name, origin=origin)], source)
+    return r.created[0].id if r.created else None
