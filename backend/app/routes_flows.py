@@ -49,24 +49,24 @@ def post_dna_text(req: DnaTextRequest) -> DnaTextResult:
     merged: list[str] = []
     avoided: list[str] = []
     with store.lock:
-        prof = store.state.profile
-        existing = [{"id": b.id, "name": b.name} for b in prof.bubbles.values()]
+        trip = store.state.trip
+        existing = [{"id": b.id, "name": b.name} for b in trip.bubbles.values()]
         # TODO(prompt-review): DRAFT template prompts/bubble_extract.v1.txt
         res = _llm_guard(lambda: LLMService().call("bubble_extract", {
             "source": "trip_dna", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
             "message": req.text,
         }, {"existing": existing, "message": req.text, "source": "trip_dna"}))
         for it in res.output.bubbles:  # type: ignore[attr-defined]
-            if it.merge_id and it.merge_id in prof.bubbles and not it.avoid:
+            if it.merge_id and it.merge_id in trip.bubbles and not it.avoid:
                 store.emit(BubbleExtractedEvent(source="trip_dna", merge_id=it.merge_id))
-                merged.append(prof.bubbles[it.merge_id].name)
+                merged.append(trip.bubbles[it.merge_id].name)
             elif it.new_tag:
                 name = it.new_tag.strip()
                 bid = bubble_id(name)
-                if bid in prof.bubbles and not it.avoid:  # same name typed again: treat as a re-type
+                if bid in trip.bubbles and not it.avoid:  # same name typed again: treat as a re-type
                     store.emit(BubbleExtractedEvent(source="trip_dna", merge_id=bid))
-                    merged.append(prof.bubbles[bid].name)
-                elif bid not in prof.bubbles:
+                    merged.append(trip.bubbles[bid].name)
+                elif bid not in trip.bubbles:  # (a bubble dropped earlier is re-added when the user types it)
                     b = controls.new_user_avoided(name, store._clock()) if it.avoid else controls.new_typed(name, store._clock())
                     store.emit(BubbleExtractedEvent(source="trip_dna", bubble=b))
                     (avoided if it.avoid else added).append(b.name)
@@ -98,7 +98,7 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
         _llm_guard(lambda: record_feedback(store, quest_id, "rate", stars=req.stars, save_pref=req.save_pref, llm=llm))
         note = req.note.strip()
         if note:  # the note is always mined for suggested bubbles (DECISIONS #33)
-            existing = [{"id": b.id, "name": b.name} for b in store.state.profile.bubbles.values()]
+            existing = [{"id": b.id, "name": b.name} for b in store.state.trip.bubbles.values()]
             res = _llm_guard(lambda: llm.call("bubble_extract", {
                 "source": "passport_note", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
                 "message": note,
@@ -170,7 +170,7 @@ def post_ask(req: AskRequest) -> StateView:
             "helpful_counts": ", ".join(f"{k} {v}" for k, v in st.profile.helpful_counts.items()),
             "question": req.question,
         }, {"question": req.question, "quest": cand.model_dump(), "helpful_counts": dict(st.profile.helpful_counts),
-            "existing_names": [b.name for b in st.profile.bubbles.values()]}))
+            "existing_names": [b.name for b in st.trip.bubbles.values()]}))
         if not res.ok:
             raise HTTPException(503, "The guide couldn't answer right now. Please try again.")
         out = res.output
@@ -200,16 +200,17 @@ def post_helpful(req: HelpfulRequest) -> StateView:
 def post_archetype() -> StateView:
     store = get_store()
     with store.lock:
+        trip = store.state.trip
         prof = store.state.profile
-        act = sorted((b for b in prof.bubbles.values() if b.status == "active"), key=lambda b: (-b.theta, -b.v, b.name))[:5]
+        act = sorted((b for b in trip.bubbles.values() if b.status == "active"), key=lambda b: (-b.theta, -b.v, b.name))[:5]
         names = [b.name for b in act]
-        stamps = [s.title for s in prof.stamps]
+        stamps = [s.title for s in prof.stamps if s.city == trip.city]  # this trip's memories
         # TODO(prompt-review): DRAFT template prompts/archetype.v1.txt
         res = _llm_guard(lambda: LLMService().call("archetype", {
             "top_bubbles": "\n".join(f"    {n}" for n in names) or "    (none yet)",
             "stamps": "\n".join(f"    {t}" for t in stamps) or "    (none yet)",
         }, {"top_bubbles": names, "stamps": stamps,
-            "current": prof.archetype.model_dump() if prof.archetype else None}))
+            "current": trip.archetype.model_dump() if trip.archetype else None}))
         if not res.ok:
             raise HTTPException(503, "Couldn't update the archetype right now.")
         store.emit(ArchetypeUpdatedEvent(archetype=Archetype(title=res.output.title, bio=res.output.bio)))  # type: ignore[attr-defined]

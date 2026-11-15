@@ -6,7 +6,7 @@ Each item is something I decided without asking during the unattended skeleton r
 - #45 Undo is append-only (UNDO event), not a rewrite of events.jsonl.
 - #46 Per-board RNG seeded by (state.seed, board_counter).
 - #47 Frontend types generated from OpenAPI.
-- #48 Constraint keyword table, suggester cadence, cap of 8 suggested bubbles, Taipei seed bubbles.
+- #48 Constraint keyword table, suggester cadence, Taipei seed bubbles (the cap of 8 was removed by #59).
 
 - S1: `MISSION_ACCEPTED / MISSION_ABANDONED / MISSION_COMPLETED` are separate, non-undoable events so Undo only
   removes the FEEDBACK signal (and what it caused). Check this matches your intent for abandon-with-reason.
@@ -35,6 +35,11 @@ Each item is something I decided without asking during the unattended skeleton r
 - S7: `GET /board?refresh=true` serves a pre-generated board only for the same learner; `BoardView.pregenerated` tells the UI (unused so far).
 - S7: pre-generation runs in FastAPI `BackgroundTasks` (a thread after the response); under heavy parallel use two prepared boards can race:
   the last one wins and a stale one is dropped by the fingerprint check.
+
+- Bubbles v2 (B1): #60 the displayed board is cleared when you switch or create a trip (switching back generates a fresh board); a dropped bubble's
+  tombstone is per trip; old `events.jsonl` logs replay approximately (legacy mute events ignored, extra trips of old logs start blank): use Developer Mode → Reset.
+- Bubbles v2 (B1): θ/v are per trip, so every trip starts cold unless a set is loaded. The bandit (T1) must key its state by trip, which the contract already gives it
+  (`History.bubbles` is the current trip's set).
 
 ## Blocked / stubbed
 - OpenRouter key missing: real LLM path implemented but untested (README says so).

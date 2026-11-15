@@ -21,8 +21,8 @@ cd backend && uvicorn app.main:app --reload --port 8000      # API + Swagger UI 
 cd frontend && npm run dev                                    # app at http://localhost:5173
 
 # test
-cd backend && pytest -q                                       # 241 tests
-cd frontend && npm test && npm run build                      # 63 tests + type check + production build
+cd backend && pytest -q                                       # 262 tests
+cd frontend && npm test && npm run build                      # 66 tests + type check + production build
 ```
 Runtime data (`data/events.jsonl`, `data/user_state.json`, `data/llm_usage.jsonl`, `data/geo_cache.json`,
 `data/candidate_pool/`) is created on first use and is gitignored. Developer Mode → **Reset to seed** archives the log
@@ -37,8 +37,9 @@ and starts over. The frontend talks to `http://localhost:8000` (override with `V
 4. **Accept** a card → *Active Missions*: tick subquests, open the **book** button (Field Notes): expand a note, 👍 *Helpful*,
    ask "Who built this and why?".
 5. **Complete Mission**: 5 stars, note "hot springs, night views", *Save to my preferences*, *Pin*. **Passport** shows the stamp.
-6. **Trip DNA**: *Keep* a suggested bubble, *Restore* the avoided one, mute one with ×, type "board games, ramen" → **Update DNA**,
-   **Create archetype**, change the **Social Battery**, create a second trip (Florence).
+6. **Trip DNA**: *Keep* a suggested bubble, *Restore* the avoided one, **drop** one with × (it is only forgotten in this trip; **Undo** brings it back),
+   type "board games, ramen" → **Update DNA**, **Create archetype**, change the **Social Battery**. **Create New Trip** → Florence, *Start blank*
+   (the Quests tab asks you to add interests first), then create another trip with **Load from: <trip>** and drop what doesn't apply.
 7. **Developer Mode** (wrench icon in any header): bubble table, last-board verification audit, event stream, LLM spend, prompt versions.
 
 `backend/tests/test_smoke_flow.py` runs this walkthrough through the API. **The UI itself was only tested with a mocked API
@@ -52,7 +53,7 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Event log, replay, Undo | every state change is an event in `events.jsonl`; state = replay(seed, events); Undo is append-only (an `UNDO` event; skips the feedback and what it caused) | done | `backend/app/{models,state}.py` | `POST /undo`; `pytest tests/test_state.py` |
 | Feedback signals | accept → y=1; "not interested" → y=0; rating → (stars−1)/4, "Save to my preferences" → y=1 (one event); situational reasons → no y, a constraint instead | done | `backend/app/signals.py` | decline with different reasons |
 | Open-ended constraints | known kinds (raining, tired, too far, budget) are hard filters in code; any other text is a soft hint to the LLM; used ones are remembered as "Frequent constraints" | done | `signals.py`, `verifier.py`, `ReplanSheet.tsx` | Replan |
-| Explicit user controls | Keep (θ ≥ 0.4), Restore (θ = 0.2), mute per trip, typed bubbles (θ = 0.8), negative interests → avoided | done | `backend/app/controls.py` | Trip DNA pills |
+| Explicit user controls | Keep (θ ≥ 0.4), Restore (θ = 0.2), **Drop** (remove from this trip, no negative meaning, undoable), typed bubbles (θ = 0.8), negative interests → avoided | done | `backend/app/controls.py` | Trip DNA pills |
 | LLM service | 6 calls (quest_batch, bubble_extract, decline_reason, field_note_answer, archetype, bubble_suggest); strict JSON schema, Pydantic validation, 1 retry on the fallback model, safe fallbacks, usage log | **mock-only** (real OpenRouter path implemented, **untested until a key is available**) | `backend/app/{llm,llm_schemas,mock_llm}.py` | `pytest tests/test_llm_*.py`; `LLM_MOCK=0` without a key → "OpenRouter key not set — use LLM_MOCK=1" |
 | Prompt templates | 6 versioned DRAFT templates, indexed in `docs/PROMPTS.md` | **placeholder** (drafts pending team review) | `backend/app/prompts/*.v1.txt` | `grep -rn "TODO(prompt-review)" backend` |
 | Mock quest banks | 42 Taipei + 13 Florence quest templates the mock `quest_batch` maps to the prompt's bubbles | mock-only | `backend/tests/fixtures/mock_quests_<city>.json` | create a Florence trip |
@@ -66,7 +67,8 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Active missions | subquest checklist (ticks stay in the browser), Complete, Abandon (optional reason that can teach the learner) | done | `ActiveMissionCard.tsx` | accept a quest |
 | Field Notes | colour-coded LORE / HINT / SURVIVAL notes, 👍 Helpful (kept in `helpful_counts`), Ask your guide | done (mock LLM) | `FieldNotesDrawer.tsx`, `/field-notes/*` | Active Missions → book button |
 | Passport | stars, note, Save to my preferences, Pin → code-drawn wax-seal stamp; journal entry; Pin to Showcase | done | `components/passport/`, `CompleteDialog.tsx` | complete a mission |
-| Trip DNA | name, archetype (only on its button), pinned showcase, social battery, bubble pills (active / suggested + Keep / avoided + Restore / mute for this trip), free-text Update DNA, create / load trips | done (mock LLM) | `frontend/src/pages/TripDnaPage.tsx`, `components/dna/` | Trip DNA tab |
+| Trips with their own interests | every trip owns its bubble set and archetype (its saved final DNA); a new trip is blank or loads another trip's set (taste kept, confidence reset); switching trips never mixes them; no cap on suggested bubbles, nothing disappears on its own | done | `backend/app/{models,state,controls}.py`, `frontend/src/components/dna/TripList.tsx` | Trip DNA → Create New Trip |
+| Trip DNA | name, archetype (only on its button), pinned showcase, social battery, bubble pills (active / suggested + Keep / avoided + Restore; × drops it from this trip, Undo toast), free-text Update DNA, create / load trips | done (mock LLM) | `frontend/src/pages/TripDnaPage.tsx`, `components/dna/` | Trip DNA tab |
 | Background bubble suggestions | every 3rd feedback (≥ 10 min apart) the guide adds up to 2 *suggested* bubbles; they appear when you return to Trip DNA | done (mock LLM) | `backend/app/suggest.py` | `BUBBLE_SUGGEST_MIN_MINUTES=0`, give 3 answers, open Trip DNA |
 | Developer Mode | bubble table (θ, σ(θ), v, 1/√v, d, status, sent), verification audit, event stream with learner deltas, LLM spend, prompt versions, learner + adaptability switch, Undo, Reset | done | `frontend/src/components/dev/`, `backend/app/routes_dev.py` | wrench icon; `GET /dev/telemetry` |
 | Voice input, photo upload | mic buttons and "Add Photo" are hidden | planned (TODO) | | |
@@ -76,7 +78,7 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 
 ## API (Swagger at `/docs`)
 `GET /state` · `POST /trips` · `POST /settings` (battery, adaptability, anchor, learner, city, display_name, add/remove constraint) ·
-`POST /bubbles/{id}/{keep|restore|mute|unmute}` · `POST /dna/text` · `GET /board?refresh=&learner=` · `POST /feedback` (accept, decline) ·
+`POST /bubbles/{id}/{keep|restore|drop}` · `POST /dna/text` · `GET /board?refresh=&learner=` · `POST /feedback` (accept, decline) ·
 `POST /undo` · `POST /missions/{id}/complete` · `POST /missions/{id}/abandon` · `POST /stamps/{id}/{pin|unpin}` ·
 `POST /field-notes/{ask|helpful}` · `POST /archetype` · `GET /dev/telemetry` · `POST /dev/reset`.
 After changing the API: `cd frontend && npm run gen:api` (needs the `quest` Python env on PATH) regenerates `src/lib/api-types.ts`.
@@ -86,7 +88,7 @@ After changing the API: `cd frontend && npm run gen:api` (needs the `quest` Pyth
 backend/app/        FastAPI app: models, state (events/replay/undo), signals, controls, selection, board, flows, verifier,
                     llm (+ mock_llm, prompts/), suggest, pregen, badges, routes_*.py
 backend/learners/   Learner contract (base.py), passthrough.py (placeholder), registry (__init__.py)
-backend/tests/      241 pytest tests (+ fixtures/: the mock quest bank)
+backend/tests/      262 pytest tests (+ fixtures/: the mock quest bank)
 frontend/src/       React + Vite + Tailwind v4: pages/, components/{quests,passport,dna,dev,layout,ui}, lib/ (api, queries, icons)
 data/               cities/*.json (landmarks, viewbox), seed_state.json; runtime files are gitignored
 docs/               PROJECT_OVERVIEW, SKELETON_SPEC (source of truth), SKELETON_PLAN, DECISIONS, OPEN_QUESTIONS, POC_NOTES, PROMPTS,

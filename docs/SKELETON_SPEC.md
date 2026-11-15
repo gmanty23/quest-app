@@ -17,6 +17,10 @@ key yet).
 >   archetype refreshes only from its button (#41, #44).
 > - §10 adds `POST /missions/{id}/abandon`, `POST /stamps/{id}/pin|unpin`; complete has no `photo_ref` (#34, #35).
 > - City: Taipei is initial; Florence kept (#43).
+> - **Bubbles v2 (#56–#60):** `Trip.bubbles` (per trip) replaces `Profile.bubbles` and `Trip.enabled_bubble_ids` in §3; archetype is per trip;
+>   mute/unmute is replaced by **drop** (BUBBLE_STATUS_CHANGE `keep | restore | drop`, no learning signal); new trips start blank or load another
+>   trip's set (§10 `POST /trips` gets `copy_from_trip_id`, `POST /bubbles/{id}/{keep|restore|drop}`); Undo (§5/§10) also undoes a drop;
+>   no cap on suggested bubbles; `History.bubbles` (§11) = the current trip's bubbles. Signatures of the Learner interface are unchanged.
 
 ## 1. Scope
 **In:** five tabs wired to a FastAPI backend; Trip DNA bubbles (stored with θ, v, d, status, but θ/v are

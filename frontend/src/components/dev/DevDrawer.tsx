@@ -77,7 +77,7 @@ export function DevDrawer() {
                 <tbody>
                   {t.bubbles.map((b) => (
                     <tr key={b.id} className="border-t border-border/60" data-testid={`bubble-${b.id}`}>
-                      <td className={td}>{b.name}{!b.enabled && <span className="text-muted-foreground"> (muted)</span>}</td>
+                      <td className={td}>{b.name}</td>
                       <td className={td}>{b.status} <span className="text-muted-foreground">{b.origin}</span></td>
                       <td className={td}>{b.theta.toFixed(2)}</td><td className={td}>{b.sigma_theta.toFixed(3)}</td>
                       <td className={td}>{b.v.toFixed(2)}</td><td className={td}>{b.inv_sqrt_v.toFixed(2)}</td>

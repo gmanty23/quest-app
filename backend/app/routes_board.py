@@ -6,7 +6,7 @@ from typing import Literal
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
 
-from .board import build_board
+from .board import NO_INTERESTS_HINT, NoInterestsError, build_board
 from .pregen import pregenerate, take_pregenerated
 from .flows import record_feedback
 from .llm import LLMConfigError
@@ -42,6 +42,8 @@ def get_board(refresh: bool = False, learner: str | None = None) -> BoardView:
             if refresh and take_pregenerated(store, learner) is not None:
                 return _view(True, True)  # prepared in the background after your last answer: no wait
             build_board(store, learner)
+        except NoInterestsError:
+            return BoardView(board=[], meta={"note": NO_INTERESTS_HINT}, generated=False)  # no LLM call was made
         except LLMConfigError as e:
             raise HTTPException(503, str(e)) from None
         except KeyError as e:

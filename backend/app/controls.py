@@ -1,48 +1,64 @@
-"""Explicit user controls (deterministic, NOT learning). SKELETON_SPEC §5 + DECISIONS #41/#42.
+"""Explicit user controls (deterministic, NOT learning). SKELETON_SPEC §5 + DECISIONS #41/#42/#56.
 
-All functions mutate the given Profile/Trip in place and return nothing unless stated.
+Bubbles live on the Trip (each trip owns its set). All functions mutate the given Trip in place.
 """
 from __future__ import annotations
 
 from . import config
-from .models import Bubble, Profile, Trip
+from .models import Bubble, Trip
 from .util import bubble_id
 
 
-def keep(profile: Profile, bid: str) -> None:
+def keep(trip: Trip, bid: str) -> None:
     """Keep a suggested bubble: active, theta >= KEEP_FLOOR."""
-    b = profile.bubbles[bid]
+    b = trip.bubbles[bid]
     b.status = "active"
     b.theta = max(b.theta, config.KEEP_FLOOR)
 
 
-def restore(profile: Profile, bid: str) -> None:
+def restore(trip: Trip, bid: str) -> None:
     """Restore an avoided bubble: active, theta = RESTORE_THETA, d = 0."""
-    b = profile.bubbles[bid]
+    b = trip.bubbles[bid]
     b.status = "active"
     b.theta = config.RESTORE_THETA
     b.d = 0
 
 
-def mute(trip: Trip, bid: str) -> None:
-    """Mute for this trip only."""
-    if bid in trip.enabled_bubble_ids:
-        trip.enabled_bubble_ids.remove(bid)
-
-
-def unmute(trip: Trip, bid: str) -> None:
-    if bid not in trip.enabled_bubble_ids:
-        trip.enabled_bubble_ids.append(bid)
-
-
-def retype(profile: Profile, bid: str) -> None:
+def retype(trip: Trip, bid: str) -> None:
     """The user typed an existing bubble again: theta = max(theta, 0.80); avoided -> active, d = 0."""
-    b = profile.bubbles[bid]
+    b = trip.bubbles[bid]
     was_avoided = b.status == "avoided"
     b.theta = max(b.theta, config.RETYPED_FLOOR)
     b.status = "active"  # typing a suggested bubble is an explicit statement too
     if was_avoided:
         b.d = 0
+
+
+def drop(trip: Trip, bid: str) -> Bubble | None:
+    """Remove a bubble from THIS trip. No negative meaning: it is not 'avoided', not a signal, just forgotten here.
+    The slug is remembered in trip.dropped so nothing re-suggests it in this trip. Returns the removed bubble."""
+    b = trip.bubbles.pop(bid, None)
+    if b is not None and bid not in trip.dropped:
+        trip.dropped.append(bid)
+    return b
+
+
+def undrop(trip: Trip, bubble: Bubble) -> None:
+    """Inverse of drop (used by tests / tooling; the app undoes a drop by replay)."""
+    trip.bubbles[bubble.id] = bubble
+    if bubble.id in trip.dropped:
+        trip.dropped.remove(bubble.id)
+
+
+def copy_bubbles(src: Trip) -> dict[str, Bubble]:
+    """'Load interests from another trip': keep status, theta, origin, theme and aliases (what you liked),
+    reset v = 1 and d = 0 (a prior with fresh uncertainty, not proof). DECISIONS #57."""
+    out: dict[str, Bubble] = {}
+    for b in src.bubbles.values():
+        c = b.model_copy(deep=True)
+        c.v, c.d, c.created_at = 1.0, 0, ""
+        out[c.id] = c
+    return out
 
 
 def new_typed(name: str, now: str = "") -> Bubble:
@@ -63,9 +79,9 @@ def new_suggested(name: str, origin: str = "ai_inferred", now: str = "") -> Bubb
                   origin=origin, created_at=now)  # type: ignore[arg-type]
 
 
-def top3_ids(profile: Profile) -> list[str]:
+def top3_ids(trip: Trip) -> list[str]:
     """Top-3 ACTIVE bubbles by theta (ties: higher v, then name). Used for archetype drift."""
-    act = [b for b in profile.bubbles.values() if b.status == "active"]
+    act = [b for b in trip.bubbles.values() if b.status == "active"]
     act.sort(key=lambda b: (-b.theta, -b.v, b.name))
     return [b.id for b in act[: config.K_FAV]]
 

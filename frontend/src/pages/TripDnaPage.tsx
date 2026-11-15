@@ -9,7 +9,7 @@ import { TripList } from "@/components/dna/TripList";
 import { useToast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
 import { cityLabel, initials, safeStorage } from "@/lib/format";
-import { stateKey, useAppState, useArchetype, useBubbleAction, useDnaText, useSettings, useTrip } from "@/lib/queries";
+import { stateKey, useAppState, useArchetype, useBubbleAction, useDnaText, useSettings, useTrip, useUndo } from "@/lib/queries";
 import type { Bubble } from "@/lib/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { ErrorBox } from "./QuestsPage";
@@ -33,6 +33,7 @@ export function TripDnaPage() {
   const trip = useTrip();
   const dna = useDnaText();
   const archetype = useArchetype();
+  const undo = useUndo();
   const [text, setText] = useState("");
   const [editingName, setEditingName] = useState(false);
   const [name, setName] = useState("");
@@ -56,7 +57,7 @@ export function TripDnaPage() {
 
   const { profile, trip: t } = state;
   const fail = (e: Error) => setMsg(e.message);
-  const bubbles = Object.values(profile.bubbles);
+  const bubbles = Object.values(t.bubbles);
   const isNew = (b: Bubble) => !!b.created_at && !!lastSeen.current && b.created_at > lastSeen.current;
   const pinned = profile.stamps.filter((s) => s.pinned);
 
@@ -100,7 +101,7 @@ export function TripDnaPage() {
           </div>
         </div>
 
-        <ArchetypeCard profile={profile} busy={archetype.isPending} onRefresh={() => archetype.mutate(undefined, { onError: fail })} />
+        <ArchetypeCard trip={t} busy={archetype.isPending} onRefresh={() => archetype.mutate(undefined, { onError: fail })} />
 
         <section aria-label="Traveler showcase">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Traveler showcase (pinned)</p>
@@ -124,7 +125,13 @@ export function TripDnaPage() {
 
         <section aria-label="Interests">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Active loadout: {cityLabel(t.city)}</p>
-          <BubblePills bubbles={bubbles} trip={t} styles={state.bubble_styles} isNew={isNew} onAction={(id, action) => bubble.mutate({ id, action }, { onError: fail })} />
+          <BubblePills bubbles={bubbles} styles={state.bubble_styles} isNew={isNew}
+            onAction={(id, action) => bubble.mutate({ id, action }, {
+              onError: fail,
+              onSuccess: () => {
+                if (action === "drop") toast.show({ text: `Dropped ${t.bubbles[id]?.name ?? "interest"} from this trip`, actionLabel: "Undo", onAction: () => undo.mutate() });
+              },
+            })} />
         </section>
 
         <form onSubmit={submitText} className="space-y-3">
@@ -137,7 +144,7 @@ export function TripDnaPage() {
         </form>
 
         <TripList state={state} onSwitch={(id) => trip.mutate({ trip_id: id }, { onError: fail })}
-          onCreate={(name, city) => trip.mutate({ name, city }, { onError: fail })} />
+          onCreate={(name, city, copyFrom) => trip.mutate({ name, city, copy_from_trip_id: copyFrom }, { onError: fail })} />
       </div>
     </>
   );

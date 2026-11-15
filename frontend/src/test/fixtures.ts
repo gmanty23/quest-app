@@ -22,14 +22,20 @@ export function makeCard(i: number, over: Partial<Card> = {}): Card {
 }
 
 export function makeBubble(id: string, name: string, over: Partial<Bubble> = {}): Bubble {
-  return { id, name, theta: 0.8, v: 1, d: 0, status: "active", origin: "user_explicit", created_at: "", ...over };
+  return { id, name, theta: 0.8, v: 1, d: 0, status: "active", origin: "user_explicit", created_at: "", theme: "other", aliases: [], related_to: [], because: "", ...over };
+}
+
+export function makeBubbles(): Trip["bubbles"] {
+  const bs = [makeBubble("b_night_markets", "Night Markets"), makeBubble("b_museum_days", "Museum Days"),
+    makeBubble("b_avoid_tourist_traps", "Avoid Tourist Traps", { status: "avoided", theta: -1 })];
+  return Object.fromEntries(bs.map((b) => [b.id, b]));
 }
 
 export function makeTrip(over: Partial<Trip> = {}): Trip {
   return {
-    trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", enabled_bubble_ids: ["b_night_markets", "b_museum_days"],
-    anchor: null, session_constraints: [], social_battery: 2, adaptability: "balanced", learner: "passthrough",
-    seen_places: [], active_missions: [], ...over,
+    trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", bubbles: makeBubbles(), dropped: [], archetype: null,
+    archetype_needs_refresh: false, top3_ids: [], anchor: null, session_constraints: [], social_battery: 2,
+    adaptability: "balanced", learner: "passthrough", seen_places: [], active_missions: [], ...over,
   };
 }
 
@@ -42,20 +48,19 @@ export function makeStamp(i: number, over: Partial<Stamp> = {}): Stamp {
 }
 
 export function makeState(over: Partial<StateView> = {}): StateView {
-  const bubbles = [makeBubble("b_night_markets", "Night Markets"), makeBubble("b_museum_days", "Museum Days"),
-    makeBubble("b_avoid_tourist_traps", "Avoid Tourist Traps", { status: "avoided", theta: -1 })];
   return {
     profile: {
-      display_name: "Alice M.", bubbles: Object.fromEntries(bubbles.map((b) => [b.id, b])),
-      helpful_counts: { LORE: 0, HINT: 0, SURVIVAL: 0 }, stamps: [], archetype: null, archetype_needs_refresh: false,
+      display_name: "Alice M.",
+      helpful_counts: { LORE: 0, HINT: 0, SURVIVAL: 0 }, stamps: [],
       constraint_library: [],
     },
-    trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 2, n_stamps: 0 }],
+    trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 3, n_stamps: 0, archetype_title: null, bubble_names: ["Night Markets", "Museum Days"] }],
     board: [1, 2, 3, 4, 5].map((i) => makeCard(i)), board_meta: { board_id: 1, learner: "passthrough" },
     active_missions: [], extra_notes: {}, cities: ["florence", "taipei"],
     landmarks: [{ name: "Taipei 101", lat: 25.0339, lng: 121.5645, neighborhood: "Xinyi" }, { name: "Longshan Temple", lat: 25.0372, lng: 121.4999, neighborhood: "Wanhua" }],
     city_center: { lat: 25.0478, lng: 121.517, label: "Taipei" }, llm_mock: true, geo_mock: true, can_undo: false,
     last_feedback_id: null, event_count: 1, learners: ["passthrough"],
+    board_hint: null,
     bubble_styles: { b_night_markets: { icon: "moon", color: "#4c3a8a" }, b_museum_days: { icon: "palette", color: "#a21caf" },
       b_avoid_tourist_traps: { icon: "compass", color: "#c2410c" } },
     ...over,

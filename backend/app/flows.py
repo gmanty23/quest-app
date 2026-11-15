@@ -62,7 +62,7 @@ def record_feedback(store: Store, quest_id: str, kind: str, *, reason: str | Non
             if new != trip.social_battery:
                 store.emit(SettingChangeEvent(setting="battery", value=new), caused_by=fb.id)
         learner = make_learner(trip.learner)
-        pb = select_prompt_bubbles(st.profile, trip, st.board_counter)
+        pb = select_prompt_bubbles(trip, st.board_counter)
 
         def sink(name: str, deltas: list[BubbleDelta]) -> None:
             if deltas:

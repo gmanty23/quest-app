@@ -4,10 +4,11 @@ from app import config
 from app.models import (
     Bubble, BubbleExtractedEvent, BubbleStatusChangeEvent, BoardShownEvent, Candidate, Card, Constraint,
     ConstraintAddedEvent, ConstraintRemovedEvent, FeedbackEvent, LearnerUpdateEvent, BubbleDelta,
-    MissionAcceptedEvent, MissionAbandonedEvent, MissionCompletedEvent, SettingChangeEvent, Stamp,
+    MissionAcceptedEvent, MissionAbandonedEvent, MissionCompletedEvent, SettingChangeEvent, Stamp, TripSwitchedEvent,
     StampPinChangeEvent, ArchetypeUpdatedEvent, Archetype, TripCreatedEvent, Trip, HelpfulClickEvent,
     FieldNoteAnsweredEvent, FieldNote,
 )
+from app import controls
 from app.state import NothingToUndo, Store, replay
 
 
@@ -29,8 +30,8 @@ def test_seed_state(tmp_path):
     s = store(tmp_path)
     st = s.state
     assert st.profile.display_name == "Alice M." and st.trip.city == "taipei"
-    assert st.profile.bubbles["b_avoid_tourist_traps"].status == "avoided"
-    assert len(st.top3_ids) == 3 and st.board == []
+    assert st.trip.bubbles["b_avoid_tourist_traps"].status == "avoided"
+    assert len(st.trip.top3_ids) == 3 and st.board == []
 
 
 def test_replay_equals_live_state(tmp_path):
@@ -130,27 +131,98 @@ def test_constraints_toggle_and_library(tmp_path):
 def test_bubble_events_and_drift(tmp_path):
     s = store(tmp_path)
     st = s.state
-    st.profile.archetype_needs_refresh = False
+    st.trip.archetype_needs_refresh = False
     new = Bubble(id="b_new", name="New", theta=1.9, status="active", origin="user_explicit")
     s.emit(BubbleExtractedEvent(source="trip_dna", bubble=new))
-    assert "b_new" in st.profile.bubbles and "b_new" in st.trip.enabled_bubble_ids
-    assert st.profile.archetype_needs_refresh  # top-3 set changed
+    assert "b_new" in st.trip.bubbles
+    assert st.trip.archetype_needs_refresh  # top-3 set changed
     s.emit(ArchetypeUpdatedEvent(archetype=Archetype(title="Night Owl", bio="x")))
-    assert not s.state.profile.archetype_needs_refresh and s.state.profile.archetype.title == "Night Owl"
+    assert not s.state.trip.archetype_needs_refresh and s.state.trip.archetype.title == "Night Owl"
     s.emit(BubbleExtractedEvent(source="trip_dna", merge_id="b_avoid_tourist_traps"))
-    b = s.state.profile.bubbles["b_avoid_tourist_traps"]
+    b = s.state.trip.bubbles["b_avoid_tourist_traps"]
     assert b.status == "active" and b.theta == config.RETYPED_FLOOR
 
 
-def test_mute_per_trip_and_trip_creation(tmp_path):
+def test_each_trip_owns_its_bubbles_and_a_drop_is_local(tmp_path):
     s = store(tmp_path)
-    s.emit(BubbleStatusChangeEvent(bubble_id="b_museum_days", action="mute"))
-    t2 = Trip(trip_id="trip_2", name="Second", city="taipei", enabled_bubble_ids=list(s.state.profile.bubbles))
-    s.emit(TripCreatedEvent(trip=t2))
-    assert s.state.current_trip_id == "trip_2" and "b_museum_days" in s.state.trip.enabled_bubble_ids
-    assert "b_museum_days" not in s.state.trips["trip_1"].enabled_bubble_ids
+    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", name="Second", city="taipei")))  # blank by default
+    assert s.state.current_trip_id == "trip_2" and s.state.trip.bubbles == {}
+    assert "b_museum_days" in s.state.trips["trip_1"].bubbles
+    s.emit(TripSwitchedEvent(trip_id="trip_1"))
+    s.emit(BubbleStatusChangeEvent(bubble_id="b_museum_days", action="drop"))
+    assert "b_museum_days" not in s.state.trip.bubbles and s.state.trip.dropped == ["b_museum_days"]
+    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_3", city="taipei", bubbles=controls.copy_bubbles(s.state.trips["trip_1"]))))
+    assert "b_museum_days" not in s.state.trip.bubbles and s.state.trip.dropped == []  # tombstones are not copied
     s.state.trips["trip_2"].name = "mutated"  # must not leak back into the stored event
     assert replay(s.initial(), s.events).trips["trip_2"].name == "Second"
+
+
+def test_drop_has_no_learning_effect_and_survives_replay(tmp_path):
+    s = store(tmp_path)
+    before = {k: (b.theta, b.v, b.d, b.status) for k, b in s.state.trip.bubbles.items() if k != "b_street_food"}
+    s.emit(BubbleStatusChangeEvent(bubble_id="b_street_food", action="drop"))
+    after = {k: (b.theta, b.v, b.d, b.status) for k, b in s.state.trip.bubbles.items()}
+    assert after == before  # nothing else moved, nothing became avoided
+    assert s.state.feedback_count == 0
+    assert replay(s.initial(), s.events).model_dump() == s.state.model_dump()
+    assert store(tmp_path).state.model_dump() == s.state.model_dump()
+
+
+def test_a_dropped_bubble_is_not_resuggested_but_can_be_typed_again(tmp_path):
+    from app.controls import new_suggested, new_typed
+    s = store(tmp_path)
+    s.emit(BubbleStatusChangeEvent(bubble_id="b_museum_days", action="drop"))
+    s.emit(BubbleExtractedEvent(source="bubble_suggest", bubble=new_suggested("Museum Days")))
+    assert "b_museum_days" not in s.state.trip.bubbles  # the reducer itself refuses AI sources
+    s.emit(BubbleExtractedEvent(source="trip_dna", bubble=new_typed("Museum Days")))
+    b = s.state.trip.bubbles["b_museum_days"]
+    assert (b.status, b.theta) == ("active", 0.8) and s.state.trip.dropped == []
+
+
+def test_undo_restores_a_dropped_bubble(tmp_path):
+    s = store(tmp_path)
+    before = s.state.model_dump()
+    ev = s.emit(BubbleStatusChangeEvent(bubble_id="b_museum_days", action="drop"))
+    assert s.can_undo() and s.undoable_target() == ev.id
+    assert s.undo() == ev.id
+    assert s.state.model_dump() == before  # bubble back, tombstone gone
+    assert not s.can_undo()
+
+
+def test_undo_targets_the_latest_of_feedback_and_drop(tmp_path):
+    s = store(tmp_path)
+    s.emit(board(cand("q1")))
+    fb = s.emit(FeedbackEvent(quest_id="q1", kind="decline", y=0.0))
+    d = s.emit(BubbleStatusChangeEvent(bubble_id="b_museum_days", action="drop"))
+    assert s.undo() == d.id and "b_museum_days" in s.state.trip.bubbles
+    assert s.undo() == fb.id
+
+
+def test_legacy_mute_events_are_accepted_and_ignored(tmp_path):
+    s = store(tmp_path)
+    before = s.state.model_dump()
+    s.emit(BubbleStatusChangeEvent(bubble_id="b_museum_days", action="mute"))
+    s.emit(BubbleStatusChangeEvent(bubble_id="b_museum_days", action="unmute"))
+    assert s.state.model_dump() == before and not s.can_undo()
+
+
+def test_switching_or_creating_a_trip_clears_the_board(tmp_path):
+    s = store(tmp_path)
+    s.emit(board(cand("q1")))
+    assert s.state.visible_board()
+    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", city="taipei")))
+    assert s.state.visible_board() == [] and s.state.board_meta == {}
+    s.emit(TripSwitchedEvent(trip_id="trip_1"))
+    assert s.state.visible_board() == []
+
+
+def test_archetype_is_saved_per_trip(tmp_path):
+    s = store(tmp_path)
+    s.emit(ArchetypeUpdatedEvent(archetype=Archetype(title="Night Owl", bio="x")))
+    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", city="taipei")))
+    assert s.state.trip.archetype is None  # the new trip has none yet
+    s.emit(TripSwitchedEvent(trip_id="trip_1"))
+    assert s.state.trip.archetype.title == "Night Owl"  # the finished trip's DNA summary is still there
 
 
 def test_stamp_pin_notes_and_board_meta(tmp_path):

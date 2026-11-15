@@ -21,6 +21,10 @@ class Bubble(BaseModel):
     status: Status
     origin: Origin
     created_at: str = ""
+    theme: str = "other"  # one of badges.THEMES (assigned when the bubble is created; B2)
+    aliases: list[str] = []  # other names that were judged to mean the same thing and were merged into this bubble
+    related_to: list[str] = []  # "because you like ...": ids of the bubbles this suggestion is related to
+    because: str = ""  # human-readable reason for related_to
 
 
 class Anchor(BaseModel):
@@ -51,12 +55,21 @@ class FieldNote(BaseModel):
     text: str
 
 
-class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips
+class Archetype(BaseModel):
+    title: str
+    bio: str
+
+
+class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each trip OWNS its bubble set (DECISIONS #56)
     trip_id: str
     name: str = ""
     city: str
     created_at: str = ""
-    enabled_bubble_ids: list[str] = []  # × mutes a bubble for this trip only
+    bubbles: dict[str, Bubble] = {}  # theta / v / d / status live here, per trip
+    dropped: list[str] = []  # slugs dropped from THIS trip: never re-suggested here (no negative meaning); typing re-adds
+    archetype: Archetype | None = None  # the trip's saved "final DNA" summary; changes only on the user's button
+    archetype_needs_refresh: bool = False
+    top3_ids: list[str] = []  # snapshot of the top-3 active bubbles, used to flag archetype drift
     anchor: Anchor | None = None
     session_constraints: list[Constraint] = []
     social_battery: Literal[1, 2, 3] = 2
@@ -109,18 +122,10 @@ class Stamp(BaseModel):
     completed_at: str = ""
 
 
-class Archetype(BaseModel):
-    title: str
-    bio: str
-
-
-class Profile(BaseModel):  # global, carries across trips
+class Profile(BaseModel):  # about the PERSON: carries across trips (bubbles and archetype are per trip now)
     display_name: str = "Alice M."
-    bubbles: dict[str, Bubble] = {}
     helpful_counts: dict[str, int] = {"LORE": 0, "HINT": 0, "SURVIVAL": 0}
     stamps: list[Stamp] = []
-    archetype: Archetype | None = None
-    archetype_needs_refresh: bool = False
     constraint_library: list[ConstraintEntry] = []
 
 
@@ -190,7 +195,9 @@ class BubbleExtractedEvent(_Ev):
 class BubbleStatusChangeEvent(_Ev):
     type: Literal["BUBBLE_STATUS_CHANGE"] = "BUBBLE_STATUS_CHANGE"
     bubble_id: str
-    action: Literal["keep", "restore", "mute", "unmute", "drop"]
+    # mute / unmute are legacy (pre-v2 logs): ignored on replay. drop = remove from this trip, no learning signal.
+    action: Literal["keep", "restore", "drop", "mute", "unmute"]
+    snapshot: Bubble | None = None  # the dropped bubble, so the UI/log can show what was dropped
 
 
 class SettingChangeEvent(_Ev):

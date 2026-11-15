@@ -163,10 +163,20 @@ describe("QuestsPage", () => {
   });
 });
 
+describe("QuestsPage on a blank trip", () => {
+  it("points to Trip DNA instead of showing an empty board", async () => {
+    A.getState.mockResolvedValue(makeState({ board: [], board_meta: {}, trip: makeTrip({ bubbles: {} }), board_hint: "Add a few interests in Trip DNA first, then your guide can write quests for this trip." }));
+    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: false, pregenerated: false });
+    renderWithProviders(<QuestsPage />);
+    expect(await screen.findByTestId("blank-trip-hint")).toHaveTextContent("Add a few interests in Trip DNA first");
+    expect(screen.queryByText(/Board cleared/)).not.toBeInTheDocument();
+  });
+});
+
 describe("TripDnaPage", () => {
-  it("shows bubbles by status with Keep / Restore / mute actions", async () => {
+  it("shows bubbles by status with Keep / Restore / Drop actions", async () => {
     const s = makeState();
-    s.profile.bubbles.b_hot_springs = makeBubble("b_hot_springs", "Hot Springs", { status: "suggested", theta: 0, origin: "ai_inferred" });
+    s.trip.bubbles.b_hot_springs = makeBubble("b_hot_springs", "Hot Springs", { status: "suggested", theta: 0, origin: "ai_inferred" });
     s.bubble_styles.b_hot_springs = { icon: "bath", color: "#0e7490" };
     A.getState.mockResolvedValue(s);
     A.bubble.mockResolvedValue(s);
@@ -177,16 +187,34 @@ describe("TripDnaPage", () => {
     expect(A.bubble).toHaveBeenLastCalledWith("b_hot_springs", "keep");
     await userEvent.click(screen.getByRole("button", { name: "Restore Avoid Tourist Traps" }));
     expect(A.bubble).toHaveBeenLastCalledWith("b_avoid_tourist_traps", "restore");
-    await userEvent.click(screen.getByRole("button", { name: "Mute Night Markets" }));
-    expect(A.bubble).toHaveBeenLastCalledWith("b_night_markets", "mute");
   });
 
-  it("muted bubbles can be unmuted for this trip", async () => {
-    A.getState.mockResolvedValue(makeState({ trip: makeTrip({ enabled_bubble_ids: ["b_night_markets"] }) }));
-    A.bubble.mockResolvedValue(makeState());
+  it("× drops a bubble from this trip and an Undo toast brings it back", async () => {
+    const dropped = makeState();
+    delete dropped.trip.bubbles.b_museum_days;
+    dropped.trip.dropped = ["b_museum_days"];
+    A.bubble.mockResolvedValue(dropped);
+    A.undo.mockResolvedValue(makeState());
     renderWithProviders(<TripDnaPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Unmute Museum Days" }));
-    expect(A.bubble).toHaveBeenCalledWith("b_museum_days", "unmute");
+    await userEvent.click(await screen.findByRole("button", { name: "Drop Museum Days" }));
+    expect(A.bubble).toHaveBeenCalledWith("b_museum_days", "drop");
+    await waitFor(() => expect(screen.queryByText("Museum Days", { selector: "span" })).not.toBeInTheDocument());
+    expect(await screen.findByText(/Dropped Museum Days from this trip/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(A.undo).toHaveBeenCalled();
+    expect(await screen.findByText("Museum Days", { selector: "span" })).toBeInTheDocument();
+  });
+
+  it("no pill offers mute any more: drop replaces it", async () => {
+    renderWithProviders(<TripDnaPage />);
+    await screen.findByRole("button", { name: "Drop Night Markets" });
+    expect(screen.queryByRole("button", { name: /Mute|Unmute/ })).not.toBeInTheDocument();
+  });
+
+  it("a blank trip says so instead of listing nothing", async () => {
+    A.getState.mockResolvedValue(makeState({ trip: makeTrip({ bubbles: {} }) }));
+    renderWithProviders(<TripDnaPage />);
+    expect(await screen.findByText(/No interests in this trip yet/)).toBeInTheDocument();
   });
 
   it("Update DNA sends the text and reports what was found", async () => {
@@ -202,8 +230,8 @@ describe("TripDnaPage", () => {
 
   it("the archetype only changes when you press its button", async () => {
     const s = makeState();
-    s.profile.archetype = { title: "Night Market Nomad", bio: "You love lanterns." };
-    s.profile.archetype_needs_refresh = true;
+    s.trip.archetype = { title: "Night Market Nomad", bio: "You love lanterns." };
+    s.trip.archetype_needs_refresh = true;
     A.getState.mockResolvedValue(s);
     A.archetype.mockResolvedValue(s);
     renderWithProviders(<TripDnaPage />);
@@ -224,7 +252,7 @@ describe("TripDnaPage", () => {
 
   it("creates a trip with a city and loads another", async () => {
     const s = makeState();
-    s.trips.push({ trip_id: "trip_2", name: "Kyoto weekend", city: "florence", created_at: "", n_bubbles: 5, n_stamps: 2 });
+    s.trips.push({ trip_id: "trip_2", name: "Kyoto weekend", city: "florence", created_at: "", n_bubbles: 5, n_stamps: 2, archetype_title: "Kyoto Wanderer", bubble_names: ["Tea Houses"] });
     A.getState.mockResolvedValue(s);
     A.trip.mockResolvedValue(s);
     renderWithProviders(<TripDnaPage />);
@@ -234,7 +262,12 @@ describe("TripDnaPage", () => {
     await userEvent.type(screen.getByLabelText(/Name/), "Weekend");
     await userEvent.selectOptions(screen.getByLabelText(/City/), "florence");
     await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
-    expect(A.trip).toHaveBeenLastCalledWith({ name: "Weekend", city: "florence" });
+    expect(A.trip).toHaveBeenLastCalledWith({ name: "Weekend", city: "florence" });  // default: start blank
+    await userEvent.click(screen.getByRole("button", { name: /Create New Trip/ }));
+    await userEvent.type(screen.getByLabelText(/Name/), "Again");
+    await userEvent.selectOptions(screen.getByLabelText("Starting interests"), "trip_2");
+    await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
+    expect(A.trip).toHaveBeenLastCalledWith({ name: "Again", city: "taipei", copy_from_trip_id: "trip_2" });
   });
 
   it("shows pinned stamps in the showcase", async () => {

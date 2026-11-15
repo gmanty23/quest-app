@@ -73,7 +73,6 @@ BOARD_PROBE = 2
 BOARD_SIZE = BOARD_EXPLOIT + BOARD_PROBE
 MAX_BOARD_RETRIES = 1
 TIRED_MAX_KM = 1.0
-MAX_SUGGESTED_BUBBLES = 8  # DECISIONS #41
 
 # ---- Learner constants (shared by plug-ins; NOT used by the skeleton) ----------------------
 ETA = {"rigid": 0.25, "balanced": 0.35, "flexible": 0.50}

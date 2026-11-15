@@ -53,7 +53,7 @@ function QuestsView({ state }: { state: StateView }) {
   const booted = useRef(false);
 
   const { trip, profile } = state;
-  const names = Object.fromEntries(Object.values(profile.bubbles).map((b) => [b.id, b.name]));
+  const names = Object.fromEntries(Object.values(trip.bubbles).map((b) => [b.id, b.name]));
   const styles = state.bubble_styles;
   const hasBoard = state.board_meta?.board_id != null;
 
@@ -124,6 +124,11 @@ function QuestsView({ state }: { state: StateView }) {
         onRemove={(t) => settings.mutate({ remove_constraint: t }, { onError: fail })} />
       {message && <p role="alert" className="mx-6 mb-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{message}</p>}
       {state.board_meta?.note ? <p className="mx-6 mb-3 text-sm text-muted-foreground">{String(state.board_meta.note)}</p> : null}
+      {state.board_hint && mode === "discovery" && (
+        <p className="mx-6 mb-3 rounded-3xl border border-dashed border-primary/40 bg-primary/5 p-5 text-sm" data-testid="blank-trip-hint">
+          {state.board_hint} Open the <strong>Trip DNA</strong> tab to add a few.
+        </p>
+      )}
 
       {mode === "discovery" ? (
         view === "map" ? (
@@ -150,7 +155,7 @@ function QuestsView({ state }: { state: StateView }) {
                 anchorLabel={trip.anchor?.label} busy={feedback.isPending} onSetAnchor={() => setAnchorOpen(true)}
                 onAccept={() => accept(card.candidate.quest_id)} onDecline={() => setDeclining(card.candidate.quest_id)} />
             ))}
-            {state.board.length === 0 && (
+            {state.board.length === 0 && !state.board_hint && (
               <p className="rounded-3xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
                 {refresh.isPending ? "Your guide is writing quests…" : "Board cleared — refresh for new quests."}
               </p>

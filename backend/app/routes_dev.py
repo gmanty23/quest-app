@@ -19,7 +19,6 @@ class BubbleRow(BaseModel):
     name: str
     status: str
     origin: str
-    enabled: bool  # not muted in this trip
     theta: float
     sigma_theta: float  # σ(θ)
     v: float
@@ -118,10 +117,10 @@ def get_telemetry(limit: int = 60) -> Telemetry:
         sent = set(meta.get("sent_bubble_ids", []))
         skipped = skipped_ids(store.events)
         rows = [
-            BubbleRow(id=b.id, name=b.name, status=b.status, origin=b.origin, enabled=b.id in trip.enabled_bubble_ids,
+            BubbleRow(id=b.id, name=b.name, status=b.status, origin=b.origin,
                       theta=round(b.theta, 4), sigma_theta=round(sigma(b.theta), 4), v=round(b.v, 4),
                       inv_sqrt_v=round(1 / math.sqrt(b.v), 4) if b.v > 0 else float("inf"), d=b.d, sent=b.id in sent)
-            for b in sorted(st.profile.bubbles.values(), key=lambda b: (-b.theta, b.name))
+            for b in sorted(trip.bubbles.values(), key=lambda b: (-b.theta, b.name))
         ]
         events = [
             EventRow(id=e.id, t=e.t, type=e.type, caused_by=e.caused_by, undone=e.id in skipped, summary=summarize(e),

@@ -1,27 +1,26 @@
 """Creating suggested bubbles from the many sources (DECISIONS #41): passport notes, Field Notes, the background
-suggester, decline text. One place enforces 'never duplicate' and the cap of pending suggested bubbles."""
+suggester. One place enforces 'never duplicate' and 'never re-suggest what was dropped from this trip'.
+There is NO cap: a suggestion never disappears before the user has read it (DECISIONS #56). B2 replaces this with
+`register_bubbles` (synonym / related judgement + themes)."""
 from __future__ import annotations
 
-from . import config
 from .controls import new_suggested
-from .models import BubbleExtractedEvent, BubbleStatusChangeEvent
+from .models import BubbleExtractedEvent
 from .state import Store
 from .util import bubble_id
 
 
 def add_suggested(store: Store, name: str, source: str, origin: str = "ai_inferred") -> str | None:
-    """Add a `suggested` bubble (theta 0) unless one with the same slug exists. At the cap, the OLDEST pending
-    suggested bubble is dropped first (logged as BUBBLE_STATUS_CHANGE drop). Returns the new bubble id."""
+    """Add a `suggested` bubble (theta 0) to the CURRENT trip unless it already exists there or was dropped from it.
+    Returns the new bubble id."""
     name = " ".join(name.split()[:4]).strip()
     if len(name) < 3:
         return None
     with store.lock:
-        prof = store.state.profile
-        if bubble_id(name) in prof.bubbles:
+        trip = store.state.trip
+        bid = bubble_id(name)
+        if bid in trip.bubbles or bid in trip.dropped:
             return None
-        pending = [b for b in prof.bubbles.values() if b.status == "suggested"]  # insertion order = oldest first
-        while len(pending) >= config.MAX_SUGGESTED_BUBBLES:
-            store.emit(BubbleStatusChangeEvent(bubble_id=pending.pop(0).id, action="drop"))
         b = new_suggested(name, origin=origin, now=store._clock())
         store.emit(BubbleExtractedEvent(source=source, bubble=b))
         return b.id

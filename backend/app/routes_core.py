@@ -12,6 +12,7 @@ from .models import (
     FieldNote, Profile, SettingChangeEvent, Trip, TripCreatedEvent, TripSwitchedEvent,
 )
 from .badges import style_for
+from .board import NO_INTERESTS_HINT
 from .signals import constraint_from_text
 from .state import NothingToUndo, get_store, now_iso
 
@@ -19,12 +20,16 @@ router = APIRouter()
 
 
 class TripSummary(BaseModel):
+    """One row of Past Trip Loadouts. Its bubbles and archetype are the trip's saved 'final DNA' (a memory)."""
+
     trip_id: str
     name: str
     city: str
     created_at: str
     n_bubbles: int
     n_stamps: int
+    archetype_title: str | None = None
+    bubble_names: list[str] = []  # non-avoided bubbles, strongest first
 
 
 class Landmark(BaseModel):
@@ -52,6 +57,7 @@ class StateView(BaseModel):
     event_count: int
     learners: list[str]
     bubble_styles: dict[str, dict[str, str]]
+    board_hint: str | None = None  # set when the trip has no interests yet (no board can be written)
 
 
 def build_state_view() -> StateView:
@@ -73,8 +79,11 @@ def build_state_view() -> StateView:
             trips=[
                 TripSummary(
                     trip_id=t.trip_id, name=t.name, city=t.city, created_at=t.created_at,
-                    n_bubbles=len(t.enabled_bubble_ids),
+                    n_bubbles=len(t.bubbles),
                     n_stamps=sum(1 for x in st.profile.stamps if x.city == t.city),
+                    archetype_title=t.archetype.title if t.archetype else None,
+                    bubble_names=[b.name for b in sorted(t.bubbles.values(), key=lambda b: (-b.theta, b.name))
+                                  if b.status != "avoided"],
                 )
                 for t in st.trips.values()
             ],
@@ -92,7 +101,8 @@ def build_state_view() -> StateView:
             last_feedback_id=store.undoable_target(),
             event_count=len(store.events),
             learners=sorted(LEARNERS),
-            bubble_styles={b.id: style_for(b.name) for b in st.profile.bubbles.values()},
+            bubble_styles={b.id: style_for(b.name) for b in trip.bubbles.values()},
+            board_hint=None if any(b.status == "active" for b in trip.bubbles.values()) else NO_INTERESTS_HINT,
         )
 
 
@@ -103,8 +113,9 @@ def get_state() -> StateView:
 
 class TripRequest(BaseModel):
     trip_id: str | None = None  # switch to this trip
-    name: str | None = None  # or create a new one
+    name: str | None = None  # or create a new one (blank by default)
     city: str | None = None
+    copy_from_trip_id: str | None = None  # "Load interests from…": copy that trip's bubbles (taste kept, v/d reset)
 
 
 @router.post("/trips", response_model=StateView)
@@ -121,10 +132,15 @@ def post_trips(req: TripRequest) -> StateView:
                 raise HTTPException(422, f"unknown city '{city}'")
             n = len(store.state.trips) + 1
             cur = store.state.trip
+            bubbles = {}
+            if req.copy_from_trip_id:
+                src = store.state.trips.get(req.copy_from_trip_id)
+                if src is None:
+                    raise HTTPException(404, "unknown trip to copy interests from")
+                bubbles = controls.copy_bubbles(src)  # DECISIONS #57
             trip = Trip(
                 trip_id=f"trip_{n}", name=(req.name or city.title()).strip(), city=city, created_at=now_iso(),
-                enabled_bubble_ids=[b.id for b in store.state.profile.bubbles.values()],
-                learner=cur.learner, adaptability=cur.adaptability,
+                bubbles=bubbles, learner=cur.learner, adaptability=cur.adaptability,
             )
             store.emit(TripCreatedEvent(trip=trip))
     return build_state_view()
@@ -172,12 +188,16 @@ def post_settings(req: SettingsRequest) -> StateView:
 
 
 @router.post("/bubbles/{bubble_id}/{action}", response_model=StateView)
-def post_bubble_action(bubble_id: str, action: Literal["keep", "restore", "mute", "unmute"]) -> StateView:
+def post_bubble_action(bubble_id: str, action: Literal["keep", "restore", "drop"]) -> StateView:
+    """keep: suggested -> active. restore: avoided -> active. drop: remove from THIS trip (no negative meaning,
+    not a learning signal; Undo brings it back)."""
     store = get_store()
     with store.lock:
-        if bubble_id not in store.state.profile.bubbles:
+        b = store.state.trip.bubbles.get(bubble_id)
+        if b is None:
             raise HTTPException(404, "unknown bubble")
-        store.emit(BubbleStatusChangeEvent(bubble_id=bubble_id, action=action))
+        store.emit(BubbleStatusChangeEvent(bubble_id=bubble_id, action=action,
+                                           snapshot=b.model_copy(deep=True) if action == "drop" else None))
     return build_state_view()
 
 

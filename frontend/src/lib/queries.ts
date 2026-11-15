@@ -20,8 +20,9 @@ export const useFeedback = () =>
     api.feedback(v.id, v.kind, v.reason, v.custom_text));
 export const useSettings = () => useStateMutation((p: SettingsPatch) => api.settings(p));
 export const useBubbleAction = () =>
-  useStateMutation((v: { id: string; action: "keep" | "restore" | "mute" | "unmute" }) => api.bubble(v.id, v.action));
-export const useTrip = () => useStateMutation((b: { trip_id?: string; name?: string; city?: string }) => api.trip(b));
+  useStateMutation((v: { id: string; action: "keep" | "restore" | "drop" }) => api.bubble(v.id, v.action));
+export const useTrip = () =>
+  useStateMutation((b: { trip_id?: string; name?: string; city?: string; copy_from_trip_id?: string }) => api.trip(b));
 export const useUndo = () => useStateMutation(() => api.undo());
 export const useComplete = () =>
   useStateMutation((v: { id: string; stars?: number | null; note?: string; save_pref?: boolean; pin?: boolean }) =>

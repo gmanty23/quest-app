@@ -9,7 +9,7 @@ from typing import Callable
 import numpy as np
 
 from . import config
-from .models import Bubble, Candidate, Card, Profile, Trip
+from .models import Bubble, Candidate, Card, Trip
 
 
 @dataclass
@@ -25,21 +25,21 @@ def _rotate(bubble_id: str, counter: int) -> int:
     return int(hashlib.sha1(f"{bubble_id}:{counter}".encode()).hexdigest()[:8], 16)
 
 
-def select_prompt_bubbles(profile: Profile, trip: Trip, board_counter: int = 0) -> PromptBubbles:
-    """favourites = top-3 active+enabled by theta; probes = top-2 of the rest (enabled, not avoided) by 1/sqrt(v).
+def select_prompt_bubbles(trip: Trip, board_counter: int = 0) -> PromptBubbles:
+    """favourites = top-3 active bubbles of THIS trip by theta; probes = top-2 of the rest (not avoided) by 1/sqrt(v).
 
     Ties: theta/v first, then a rotation by board counter (so repeated boards do not always use the same
-    bubbles while nothing learns), then name. Avoided bubbles go to avoid_themes.
+    bubbles while nothing learns), then name. Avoided bubbles go to avoid_themes. A wildcard is always allowed
+    (no cap on suggestions, DECISIONS #56).
     """
-    enabled = [b for b in profile.bubbles.values() if b.id in trip.enabled_bubble_ids]
+    enabled = list(trip.bubbles.values())
     active = [b for b in enabled if b.status == "active"]
     favs = sorted(active, key=lambda b: (-b.theta, -b.v, _rotate(b.id, board_counter), b.name))[: config.K_FAV]
     fav_ids = {b.id for b in favs}
     rest = [b for b in enabled if b.status != "avoided" and b.id not in fav_ids]
     probes = sorted(rest, key=lambda b: (-1 / math.sqrt(b.v), -b.theta, _rotate(b.id, board_counter), b.name))[: config.K_PROBE]
-    avoid = [b.name for b in profile.bubbles.values() if b.status == "avoided"]
-    pending = sum(1 for b in profile.bubbles.values() if b.status == "suggested")
-    return PromptBubbles(favs, probes, avoid, wildcard_allowed=pending < config.MAX_SUGGESTED_BUBBLES)
+    avoid = [b.name for b in enabled if b.status == "avoided"]
+    return PromptBubbles(favs, probes, avoid, wildcard_allowed=True)
 
 
 def select_exploit_probe(

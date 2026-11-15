@@ -40,23 +40,32 @@ def test_full_walkthrough():
     # 6. complete with a rating and a note: stamp, suggested bubbles, pinned in the showcase
     st = c.post(f"/missions/{ids[1]}/complete", json={"stars": 5, "note": "hot springs, night views", "save_pref": True, "pin": True}).json()
     assert st["trip"]["active_missions"] == [] and st["profile"]["stamps"][0]["pinned"]
-    assert {"Hot Springs", "Night Views"} <= {b["name"] for b in st["profile"]["bubbles"].values() if b["status"] == "suggested"}
+    assert {"Hot Springs", "Night Views"} <= {b["name"] for b in st["trip"]["bubbles"].values() if b["status"] == "suggested"}
 
-    # 7. keep a suggested bubble, restore the avoided one, mute one for this trip
+    # 7. keep a suggested bubble, restore the avoided one, drop one (and bring it back with Undo)
     st = c.post("/bubbles/b_hot_springs/keep").json()
-    assert st["profile"]["bubbles"]["b_hot_springs"]["status"] == "active" and st["profile"]["bubbles"]["b_hot_springs"]["theta"] == 0.4
-    assert c.post("/bubbles/b_avoid_tourist_traps/restore").json()["profile"]["bubbles"]["b_avoid_tourist_traps"]["status"] == "active"
-    assert "b_museum_days" not in c.post("/bubbles/b_museum_days/mute").json()["trip"]["enabled_bubble_ids"]
+    assert st["trip"]["bubbles"]["b_hot_springs"]["status"] == "active" and st["trip"]["bubbles"]["b_hot_springs"]["theta"] == 0.4
+    assert c.post("/bubbles/b_avoid_tourist_traps/restore").json()["trip"]["bubbles"]["b_avoid_tourist_traps"]["status"] == "active"
+    st = c.post("/bubbles/b_museum_days/drop").json()
+    assert "b_museum_days" not in st["trip"]["bubbles"] and st["trip"]["dropped"] == ["b_museum_days"]
+    assert "b_museum_days" in c.post("/undo").json()["trip"]["bubbles"]
+    c.post("/bubbles/b_museum_days/drop")  # dropped for good in this trip
 
     # 8. type new interests; the archetype only changes on its own request
     st = c.post("/dna/text", json={"text": "board games"}).json()["state"]
-    assert st["profile"]["archetype"] is None
-    assert c.post("/archetype").json()["profile"]["archetype"]["title"]
+    assert st["trip"]["archetype"] is None
+    assert c.post("/archetype").json()["trip"]["archetype"]["title"]
 
-    # 9. a new trip in another city, then back
+    # 9. a new trip starts blank (no board, a hint); a second one loads trip 1's interests; trip 1 keeps its own DNA
     st = c.post("/trips", json={"name": "Florence trip", "city": "florence"}).json()
-    assert st["trip"]["city"] == "florence" and st["profile"]["stamps"][0]["city"] == "taipei"
-    assert c.post("/trips", json={"trip_id": "trip_1"}).json()["trip"]["city"] == "taipei"
+    assert st["trip"]["city"] == "florence" and st["trip"]["bubbles"] == {} and st["board"] == [] and st["board_hint"]
+    assert st["profile"]["stamps"][0]["city"] == "taipei"  # stamps belong to the person
+    st = c.post("/trips", json={"name": "Florence again", "city": "florence", "copy_from_trip_id": "trip_1"}).json()
+    assert "b_night_markets" in st["trip"]["bubbles"] and "b_museum_days" not in st["trip"]["bubbles"]
+    c.post("/bubbles/b_night_markets/drop")  # does not apply in Florence: gone there, not disliked
+    back = c.post("/trips", json={"trip_id": "trip_1"}).json()
+    assert back["trip"]["city"] == "taipei" and "b_night_markets" in back["trip"]["bubbles"]  # the memory is intact
+    assert back["trip"]["archetype"]["title"] and st["trip"]["archetype"] is None  # the finished trip kept its saved summary
 
     # 10. Developer Mode sees everything; the log replays to exactly the live state
     t = c.get("/dev/telemetry").json()
@@ -68,4 +77,4 @@ def test_full_walkthrough():
 
     # 11. nothing learned: no LEARNER_UPDATE events, theta of typed bubbles untouched
     assert not [e for e in store.events if e.type == "LEARNER_UPDATE"]
-    assert store.state.profile.bubbles["b_night_markets"].theta == 0.8
+    assert store.state.trip.bubbles["b_night_markets"].theta == 0.8

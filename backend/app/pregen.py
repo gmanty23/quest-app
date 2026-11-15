@@ -18,7 +18,7 @@ def pregenerate(store: Store, llm: LLMService | None = None) -> bool:
         return False
     try:
         prepared = prepare_board(store, None, llm)
-    except Exception:
+    except Exception:  # includes NoInterestsError: nothing to prepare
         return False
     with store.lock:
         store.pregen = prepared

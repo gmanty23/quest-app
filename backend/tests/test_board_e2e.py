@@ -89,8 +89,8 @@ def test_anchor_gives_distances_and_tired_limits_them(client):
         assert "Press Refresh" in meta["note"]
 
 
-def test_muted_and_avoided_bubbles_never_in_prompt(client):
-    client.post("/bubbles/b_night_markets/mute")
+def test_dropped_and_avoided_bubbles_never_in_prompt(client):
+    client.post("/bubbles/b_night_markets/drop")
     j = board_of(client)
     sent = j["meta"]["sent_bubble_ids"]
     assert "b_night_markets" not in sent and "b_avoid_tourist_traps" not in sent
@@ -101,26 +101,46 @@ def test_wildcard_creates_a_suggested_bubble_on_the_board(client):
     j = board_of(client)
     wild = [c for c in j["board"] if c["candidate"]["bubble_ids"][0] not in j["meta"]["sent_bubble_ids"]]
     assert len(wild) == 1  # one exploration card with a brand-new interest (DECISIONS #41)
-    suggested = [b for b in client.get("/state").json()["profile"]["bubbles"].values() if b["status"] == "suggested"]
+    suggested = [b for b in client.get("/state").json()["trip"]["bubbles"].values() if b["status"] == "suggested"]
     assert len(suggested) == 1 and suggested[0]["origin"] == "wildcard_probe" and suggested[0]["theta"] == 0.0
     assert wild[0]["role"] == "probe" and wild[0]["why"] == f"Testing: {suggested[0]['name']}"
     assert wild[0]["candidate"]["bubble_ids"] == [suggested[0]["id"]]
 
 
-def test_wildcards_stop_at_the_cap(client, monkeypatch):
-    from app import config
-    monkeypatch.setattr(config, "MAX_SUGGESTED_BUBBLES", 2)
+def test_wildcards_are_never_deleted_to_make_room(client):
     for _ in range(6):
         board_of(client, refresh="true")
-    pending = [b for b in client.get("/state").json()["profile"]["bubbles"].values() if b["status"] == "suggested"]
-    assert len(pending) == 2
+    pending = [b["name"] for b in client.get("/state").json()["trip"]["bubbles"].values() if b["status"] == "suggested"]
+    assert len(pending) >= 4  # the mock has 5 wildcard themes; every one created is still there
+    assert not [e for e in get_store().events if e.type == "BUBBLE_STATUS_CHANGE" and e.action == "drop"]
 
 
-def test_wildcards_keep_coming_until_the_cap(client):
-    for _ in range(5):
+def test_a_dropped_wildcard_is_not_proposed_again_in_this_trip(client):
+    j = board_of(client)
+    wild = [c for c in j["board"] if c["candidate"]["bubble_ids"][0] not in j["meta"]["sent_bubble_ids"]][0]
+    bid = wild["candidate"]["bubble_ids"][0]
+    client.post(f"/bubbles/{bid}/drop")
+    for _ in range(4):
         board_of(client, refresh="true")
-    pending = [b for b in client.get("/state").json()["profile"]["bubbles"].values() if b["status"] == "suggested"]
-    assert len(pending) >= 4  # the mock has 5 wildcard themes; Keep/ignore is up to the user
+    assert bid not in client.get("/state").json()["trip"]["bubbles"]
+
+
+def test_a_blank_trip_gets_no_board_and_no_llm_call(client, mock_env):
+    client.post("/trips", json={"name": "Blank", "city": "taipei"})
+    before = (mock_env / "llm_usage.jsonl").exists()
+    j = client.get("/board", params={"refresh": "true"}).json()
+    assert j["board"] == [] and "Trip DNA" in j["meta"]["note"] and j["generated"] is False
+    assert (mock_env / "llm_usage.jsonl").exists() == before  # nothing was called
+    client.post("/dna/text", json={"text": "night markets"})
+    assert client.get("/state").json()["board_hint"] is None  # one interest is enough to start
+    assert len(client.get("/board", params={"refresh": "true"}).json()["board"]) >= 3
+
+
+def test_dropping_every_active_bubble_leaves_nothing_to_write_about(client):
+    for b in ["night_markets", "temples_shrines", "street_food", "scenic_walks", "museum_days", "hiking_trails", "local_markets", "quiet_cafes"]:
+        client.post(f"/bubbles/b_{b}/drop")
+    j = client.get("/board", params={"refresh": "true"}).json()
+    assert j["board"] == [] and "Trip DNA" in j["meta"]["note"]
 
 
 def test_pair_quests_show_two_bubble_because(client):
@@ -148,7 +168,7 @@ def test_accept_adds_active_mission_and_removes_card(client):
     st = get_store().state
     fb = [e for e in get_store().events if e.type == "FEEDBACK"][-1]
     assert fb.kind == "accept" and fb.y == 1.0 and fb.learner == "passthrough" and len(fb.shown_with) == 5
-    assert st.profile.bubbles["b_night_markets"].theta == 0.8  # no learning in the skeleton
+    assert st.trip.bubbles["b_night_markets"].theta == 0.8  # no learning in the skeleton
     assert not [e for e in get_store().events if e.type == "LEARNER_UPDATE"]
 
 
@@ -211,7 +231,7 @@ def test_board_event_logged_with_audit_and_usage(client, mock_env):
 
 def test_a_florence_trip_gets_florence_places_in_mock_mode(client):
     from app import config
-    client.post("/trips", json={"name": "Weekend", "city": "florence"})
+    client.post("/trips", json={"name": "Weekend", "city": "florence", "copy_from_trip_id": "trip_1"})
     j = client.get("/board").json()
     assert len(j["board"]) == 5
     florence = {lm["name"] for lm in config.load_city("florence")["landmarks"]}

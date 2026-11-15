@@ -14,7 +14,7 @@ class Learner(Protocol):
     def update(self, fb: Feedback, hist: History) -> None: ...
 ```
 - `cands` = the verified candidates (hard constraints already enforced, places geocoded). 5 to 8 of them, in the LLM's order.
-- `History` = `bubbles` (θ, v, d, status), `trip`, `past` (list of `(Candidate, Feedback)` from the event log, Undo-aware),
+- `History` = `bubbles` (θ, v, d, status of the **current trip's** bubbles: each trip owns its set, so a learner starts cold on a new trip unless the user loaded another trip's set), `trip`, `past` (list of `(Candidate, Feedback)` from the event log, Undo-aware),
   `rng` (a seeded `numpy` Generator: **use it, never global randomness**), `favourite_ids` / `probe_ids` of the last prompt.
 - `Feedback` = `quest_id`, `bubble_ids`, `kind` (accept | decline | rate | save | abandon), `y` (float in [0, 1] or `None` = nothing
   to learn from this), `shown_with` (quest ids on the board when the user answered).

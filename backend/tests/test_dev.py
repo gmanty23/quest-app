@@ -35,7 +35,7 @@ def test_bubble_table_math(client):
     nm = rows["b_night_markets"]
     assert (nm["theta"], nm["v"], nm["d"], nm["status"], nm["origin"]) == (0.8, 1.0, 0, "active", "user_explicit")
     assert nm["sigma_theta"] == pytest.approx(0.69, abs=1e-3)  # σ(0.8) from SKELETON_SPEC §6
-    assert nm["inv_sqrt_v"] == 1.0 and nm["enabled"] and not nm["sent"]
+    assert nm["inv_sqrt_v"] == 1.0 and not nm["sent"]
     assert rows["b_avoid_tourist_traps"]["status"] == "avoided" and rows["b_avoid_tourist_traps"]["theta"] == -1.0
     for x, want in [(0.0, 0.5), (0.6, 0.6457), (1.0, 0.7311), (1.1, 0.7503)]:
         assert sigma(x) == pytest.approx(want, abs=1e-3)
@@ -91,9 +91,9 @@ def test_learner_switch_and_adaptability(client):
 
 def test_reset_archives_and_restores_the_seed(client, mock_env):
     client.get("/board")
-    client.post("/bubbles/b_night_markets/mute")
+    client.post("/bubbles/b_night_markets/drop")
     j = client.post("/dev/reset").json()
-    assert j["board"] == [] and j["event_count"] == 0 and "b_night_markets" in j["trip"]["enabled_bubble_ids"]
+    assert j["board"] == [] and j["event_count"] == 0 and "b_night_markets" in j["trip"]["bubbles"]  # the seed is back
     archived = list((mock_env / "archive").glob("events-*.jsonl"))
     assert len(archived) == 1 and len(archived[0].read_text().splitlines()) >= 2
     assert tele(client)["n_events"] == 0

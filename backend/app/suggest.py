@@ -54,7 +54,7 @@ def maybe_suggest(store: Store, llm: LLMService | None = None, now: datetime | N
             if not should_suggest(store, now):
                 return []
             st = store.state
-            names = [b.name for b in st.profile.bubbles.values()]
+            names = [b.name for b in st.trip.bubbles.values()]
             activity = recent_activity(store)
             llm = llm or LLMService()
             res = llm.call("bubble_suggest", {

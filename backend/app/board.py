@@ -51,14 +51,14 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
     }
 
 
-def to_candidates(raw: QuestBatch, profile, wildcard_allowed: bool, wildcard: list) -> list[Candidate]:
+def to_candidates(raw: QuestBatch, trip, wildcard_allowed: bool, wildcard: list) -> list[Candidate]:
     """RawQuest -> Candidate. The first wildcard_tag becomes a NEW suggested probe bubble (appended to `wildcard`)."""
     out: list[Candidate] = []
     for q in raw.quests:
         ids, role = list(q.used_bubble_ids), q.role
         if q.wildcard_tag and wildcard_allowed:
             wid = bubble_id(q.wildcard_tag)
-            if wid in profile.bubbles:
+            if wid in trip.bubbles:
                 ids, role = [wid], "probe"  # an existing bubble: the pool check decides
             elif not wildcard:
                 wildcard.append(new_suggested(q.wildcard_tag, origin="wildcard_probe"))
@@ -85,7 +85,7 @@ def build_history(store: Store, rng: np.random.Generator, favourite_ids=(), prob
         if e.type == "FEEDBACK" and e.id not in skipped and e.quest_id in st.candidates:
             past.append((st.candidates[e.quest_id],
                          Feedback(e.quest_id, list(e.bubble_ids), e.kind, e.y, list(e.shown_with))))
-    return History(bubbles=st.profile.bubbles, trip=st.trip, past=past, rng=rng,
+    return History(bubbles=st.trip.bubbles, trip=st.trip, past=past, rng=rng,
                    favourite_ids=set(favourite_ids), probe_ids=set(probe_ids), sink=sink)
 
 
@@ -95,11 +95,18 @@ def state_fingerprint(st, learner: str) -> str:
     data = {
         "counter": st.board_counter, "learner": learner, "city": trip.city, "battery": trip.social_battery,
         "anchor": trip.anchor.model_dump() if trip.anchor else None, "constraints": [c.text for c in trip.session_constraints],
-        "enabled": sorted(trip.enabled_bubble_ids), "seen": sorted(trip.seen_places),
+        "dropped": sorted(trip.dropped), "seen": sorted(trip.seen_places),
         "visible": [c.candidate.quest_id for c in st.visible_board()], "helpful": st.profile.helpful_counts,
-        "bubbles": sorted((b.id, b.status, round(b.theta, 6), round(b.v, 6), b.d) for b in st.profile.bubbles.values()),
+        "bubbles": sorted((b.id, b.status, round(b.theta, 6), round(b.v, 6), b.d) for b in trip.bubbles.values()),
     }
     return hashlib.sha1(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
+
+
+class NoInterestsError(Exception):
+    """The current trip has no active bubbles yet: there is nothing to write quests about (no LLM call is made)."""
+
+
+NO_INTERESTS_HINT = "Add a few interests in Trip DNA first, then your guide can write quests for this trip."
 
 
 @dataclass
@@ -123,17 +130,19 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         st = store.state
         learner = make_learner(learner_name or st.trip.learner)  # KeyError for an unknown learner
         trip = st.trip.model_copy(deep=True)
-        profile = st.profile.model_copy(deep=True)
+        if not any(b.status == "active" for b in trip.bubbles.values()):
+            raise NoInterestsError(NO_INTERESTS_HINT)
+        helpful = dict(st.profile.helpful_counts)
         counter, seed = st.board_counter, int(st.seed)
         fingerprint = state_fingerprint(st, learner.name)
         replaced = [normalise_place(c.candidate.place_query) for c in st.visible_board()]  # one-round exclusion (#39)
         rng = np.random.default_rng([seed, counter])
         hist = build_history(store, rng)
-        hist.bubbles = profile.bubbles
+        hist.bubbles = trip.bubbles
         hist.trip = trip
         created = store._clock()
     t0 = time.perf_counter()  # ---- 2. slow part, no lock
-    pb = select_prompt_bubbles(profile, trip, counter)
+    pb = select_prompt_bubbles(trip, counter)
     geocoder = geocoder or make_geocoder(trip.city)
     exclude = list(dict.fromkeys(list(trip.seen_places) + replaced))
     wildcard: list = []
@@ -143,7 +152,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
     pool = Pool({b.id for b in pb.favourites}, {b.id for b in pb.probes})
     asked: list[str] = list(exclude)
     for attempt in range(1 + config.MAX_BOARD_RETRIES):
-        variables = prompt_variables(trip.city, pb, trip, profile.helpful_counts, asked)
+        variables = prompt_variables(trip.city, pb, trip, helpful, asked)
         ctx = {
             "city": trip.city, "seed": seed * 1000 + counter * 10 + attempt,
             "favourites": [{"id": b.id, "name": b.name} for b in pb.favourites],
@@ -151,11 +160,11 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
             "avoid_themes": pb.avoid_themes, "do_not_reuse": asked,
             "constraints": [c.model_dump() for c in trip.session_constraints],
             "social_battery": trip.social_battery, "wildcard_allowed": pb.wildcard_allowed,
-            "existing_names": [b.name for b in profile.bubbles.values()],
+            "existing_names": [b.name for b in trip.bubbles.values()],
         }
         res = llm.call("quest_batch", variables, ctx)
         cost += res.cost_usd
-        cands = [c for c in to_candidates(res.output, profile, pb.wildcard_allowed, wildcard)  # type: ignore[arg-type]
+        cands = [c for c in to_candidates(res.output, trip, pb.wildcard_allowed, wildcard)  # type: ignore[arg-type]
                  if c.place_query]
         if wildcard:
             pool.probe_ids.add(wildcard[0].id)
@@ -169,7 +178,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
 
     hist.favourite_ids, hist.probe_ids = set(pool.favourite_ids), set(pool.probe_ids)
     if wildcard:
-        hist.bubbles = {**profile.bubbles, wildcard[0].id: wildcard[0]}
+        hist.bubbles = {**trip.bubbles, wildcard[0].id: wildcard[0]}
     scores = learner.score(survivors, hist)
     cards = learner.select(survivors, scores, hist)
     events: list = []

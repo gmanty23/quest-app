@@ -39,7 +39,7 @@ Open the PDF only for visual details (badge art, spacing). **Everything in the P
 - **Our comment:** trip DNA as idea bubbles that can be deselected; old trips visible; more input by voice or text.
 - **Keep:**
   - Slider → `POST /settings {battery}`.
-  - × → `POST /bubbles/{id}/mute` (per trip; muted pills greyed, tap to unmute).
+  - × → `POST /bubbles/{id}/drop` (removes the bubble from THIS trip, no negative meaning; Undo toast). Each trip owns its set; a new trip is blank or loads another trip's set (DECISIONS #56–#57).
   - Text → `POST /dna/text` (`bubble_extract`). "Update DNA" only submits text.
   - Create/Load → `POST /trips` (city picked from `data/cities/*` + a name).
 - **Change/add:**

@@ -37,7 +37,7 @@ def test_dna_text_adds_merges_and_avoids(client):
     j = r.json()
     assert j["added"] == ["Hiking Trails"] or "Hiking Trails" in j["added"] or "Hiking Trails" in j["merged"]
     assert "Street Food" in j["merged"] and j["avoided"] == ["Avoid Crowded Malls"]
-    bubbles = j["state"]["profile"]["bubbles"]
+    bubbles = j["state"]["trip"]["bubbles"]
     assert bubbles["b_avoid_crowded_malls"]["status"] == "avoided" and bubbles["b_avoid_crowded_malls"]["origin"] == "user_explicit"
     assert [e.source for e in events("BUBBLE_EXTRACTED")]
 
@@ -45,19 +45,23 @@ def test_dna_text_adds_merges_and_avoids(client):
 def test_dna_text_new_bubble_is_active_typed(client):
     j = client.post("/dna/text", json={"text": "board games, ramen"}).json()
     assert set(j["added"]) == {"Board Games", "Ramen"}
-    b = j["state"]["profile"]["bubbles"]["b_board_games"]
+    b = j["state"]["trip"]["bubbles"]["b_board_games"]
     assert (b["status"], b["theta"], b["origin"]) == ("active", 0.8, "user_explicit")
-    assert "b_board_games" in j["state"]["trip"]["enabled_bubble_ids"]
 
 
-def test_dna_text_retyping_an_avoided_bubble_restores_it(client):
-    client.post("/bubbles/b_museum_days/mute")
+def test_dna_text_retyping_an_existing_bubble_is_a_merge_and_does_not_duplicate(client):
     j = client.post("/dna/text", json={"text": "museum days"}).json()
-    assert "Museum Days" in j["merged"]
-    store = get_store()
-    store.state.profile.bubbles["b_avoid_tourist_traps"].status  # exists, avoided
+    assert "Museum Days" in j["merged"] and j["added"] == []
     j = client.post("/dna/text", json={"text": "avoid tourist traps"}).json()
     assert j["added"] == [] and j["avoided"] == []  # already avoided: nothing duplicated
+
+
+def test_typing_a_dropped_bubble_brings_it_back(client):
+    client.post("/bubbles/b_museum_days/drop")
+    j = client.post("/dna/text", json={"text": "museum days"}).json()
+    assert j["added"] == ["Museum Days"]
+    b = j["state"]["trip"]["bubbles"]["b_museum_days"]
+    assert (b["status"], b["theta"]) == ("active", 0.8) and j["state"]["trip"]["dropped"] == []
 
 
 def test_dna_text_empty_is_422(client):
@@ -90,7 +94,7 @@ def test_complete_without_rating_makes_stamp_but_no_feedback(client, mission):
 
 def test_complete_note_is_mined_for_suggested_bubbles(client, mission):
     j = client.post(f"/missions/{mission}/complete", json={"stars": 4, "note": "hot springs, night views"}).json()
-    bubbles = j["profile"]["bubbles"]
+    bubbles = j["trip"]["bubbles"]
     for name in ("Hot Springs", "Night Views"):
         b = next(b for b in bubbles.values() if b["name"] == name)
         assert (b["status"], b["theta"]) == ("suggested", 0.0) and b["origin"] == "ai_inferred"
@@ -150,7 +154,7 @@ def test_ask_adds_a_note_and_a_suggested_bubble(client, mission):
     j = client.post("/field-notes/ask", json={"quest_id": mission, "question": "Who built this and why? Any good tea nearby?"}).json()
     notes = j["extra_notes"][mission]
     assert len(notes) == 1 and notes[0]["type"] == "LORE" and notes[0]["title"] and notes[0]["text"]
-    assert any(b["name"] == "Quiet Cafés" for b in j["profile"]["bubbles"].values())  # extracted bubble -> suggested path
+    assert any(b["name"] == "Quiet Cafés" for b in j["trip"]["bubbles"].values())  # extracted bubble -> suggested path
     assert events("FIELD_NOTE_ANSWERED")[0].question.startswith("Who built")
 
 
@@ -172,15 +176,15 @@ def test_ask_errors_and_helpful(client, mission):
 # ---- archetype
 def test_archetype_only_on_request_and_clears_drift_flag(client):
     st = client.get("/state").json()
-    assert st["profile"]["archetype"] is None
+    assert st["trip"]["archetype"] is None
     j = client.post("/archetype").json()
-    a = j["profile"]["archetype"]
+    a = j["trip"]["archetype"]
     assert a["title"] and len(a["title"].split()) <= 4 and a["bio"]
-    assert j["profile"]["archetype_needs_refresh"] is False
+    assert j["trip"]["archetype_needs_refresh"] is False
     client.post("/dna/text", json={"text": "board games"})
     # a new typed bubble does not change the top-3 set when ties favour the existing ones, but it may; the
     # archetype itself is never regenerated automatically:
-    assert client.get("/state").json()["profile"]["archetype"] == a
+    assert client.get("/state").json()["trip"]["archetype"] == a
     assert len(events("ARCHETYPE_UPDATED")) == 1
 
 
@@ -189,7 +193,7 @@ def test_archetype_drift_flag_is_set_when_top3_changes(client):
     store = get_store()
     from app.models import Bubble, BubbleExtractedEvent
     store.emit(BubbleExtractedEvent(source="trip_dna", bubble=Bubble(id="b_top", name="Top", theta=2.0, status="active", origin="user_explicit")))
-    assert client.get("/state").json()["profile"]["archetype_needs_refresh"] is True
+    assert client.get("/state").json()["trip"]["archetype_needs_refresh"] is True
 
 
 # ---- background bubble suggester
@@ -222,7 +226,7 @@ def test_suggester_runs_in_the_background_after_feedback(monkeypatch, client):
     for e in sug:
         assert e.bubble.status == "suggested" and e.bubble.theta == 0.0
     # it also appears in the next /state: the Trip DNA tab shows it when the user comes back
-    names = [b["name"] for b in client.get("/state").json()["profile"]["bubbles"].values() if b["status"] == "suggested"]
+    names = [b["name"] for b in client.get("/state").json()["trip"]["bubbles"].values() if b["status"] == "suggested"]
     assert all(e.bubble.name in names for e in sug)
 
 
@@ -239,18 +243,26 @@ def test_suggester_does_nothing_when_not_due_and_survives_errors(monkeypatch, cl
     assert maybe_suggest(store, llm=Boom()) == []  # a background task never raises
 
 
-def test_suggested_bubbles_cap_drops_the_oldest(monkeypatch, client):
+def test_there_is_no_cap_suggestions_never_disappear_on_their_own(client):
     from app.bubbles import add_suggested
-    monkeypatch.setattr(config, "MAX_SUGGESTED_BUBBLES", 3)
     store = get_store()
-    for n in ("Alpha One", "Beta Two", "Gamma Three", "Delta Four"):
-        assert add_suggested(store, n, "test")
-    names = [b.name for b in store.state.profile.bubbles.values() if b.status == "suggested"]
-    assert names == ["Beta Two", "Gamma Three", "Delta Four"]
-    assert add_suggested(store, "Delta Four", "test") is None  # no duplicates
+    for i in range(30):
+        assert add_suggested(store, f"Interest number {i}", "test")
+    names = [b.name for b in store.state.trip.bubbles.values() if b.status == "suggested"]
+    assert len(names) == 30 and names[0] == "Interest number 0"  # the oldest is still there
+    assert add_suggested(store, "Interest number 3", "test") is None  # no duplicates
     assert add_suggested(store, "x", "test") is None
-    drops = [e for e in events("BUBBLE_STATUS_CHANGE") if e.action == "drop"]
-    assert len(drops) == 1
+    assert not [e for e in events("BUBBLE_STATUS_CHANGE") if e.action == "drop"]  # nothing was deleted behind your back
+
+
+def test_suggestions_skip_what_was_dropped_from_this_trip_only(client):
+    from app.bubbles import add_suggested
+    store = get_store()
+    assert add_suggested(store, "Hot Springs", "test")
+    client.post("/bubbles/b_hot_springs/drop")
+    assert add_suggested(store, "Hot Springs", "test") is None  # dropped here: not suggested again
+    client.post("/trips", json={"name": "Other", "city": "taipei"})
+    assert add_suggested(store, "Hot Springs", "test")  # another trip has its own memory
 
 
 # ---- badge styles
@@ -272,6 +284,6 @@ def test_style_lookup():
 
 def test_state_carries_bubble_styles(client):
     st = client.get("/state").json()
-    assert set(st["bubble_styles"]) == set(st["profile"]["bubbles"])
+    assert set(st["bubble_styles"]) == set(st["trip"]["bubbles"])
     assert st["bubble_styles"]["b_night_markets"]["icon"] == "moon"
     assert all(v["icon"] in badges.ICONS for v in st["bubble_styles"].values())

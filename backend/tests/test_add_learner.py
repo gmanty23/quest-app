@@ -57,18 +57,18 @@ def test_update_gets_the_feedback_and_its_bubble_changes_are_logged_and_undoable
     client.post("/settings", json={"learner": "demo"})
     card = client.get("/board").json()["board"][0]
     qid, bid = card["candidate"]["quest_id"], card["candidate"]["bubble_ids"][0]
-    before = get_store().state.profile.bubbles[bid].theta
+    before = get_store().state.trip.bubbles[bid].theta
     client.post("/feedback", json={"quest_id": qid, "kind": "accept"})
     fb = Demo.updates[-1]
     assert (fb.quest_id, fb.kind, fb.y) == (qid, "accept", 1.0) and len(fb.shown_with) == 5
-    b = get_store().state.profile.bubbles[bid]
+    b = get_store().state.trip.bubbles[bid]
     assert b.theta == pytest.approx(before + 0.1) and b.v == pytest.approx(2.0)
     lu = [e for e in get_store().events if e.type == "LEARNER_UPDATE"]
     assert len(lu) == 1 and lu[0].caused_by == [e for e in get_store().events if e.type == "FEEDBACK"][-1].id
     store = get_store()
     assert replay(store.initial(), store.events).model_dump() == store.state.model_dump()  # replay reproduces the learning
     client.post("/undo")
-    assert get_store().state.profile.bubbles[bid].theta == pytest.approx(before)  # Undo reverts the learner's update too
+    assert get_store().state.trip.bubbles[bid].theta == pytest.approx(before)  # Undo reverts the learner's update too
     tel = client.get("/dev/telemetry").json()
     assert any(e["type"] == "LEARNER_UPDATE" and e["undone"] and e["deltas"] for e in tel["events"])
 

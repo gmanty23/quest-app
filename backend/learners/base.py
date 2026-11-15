@@ -37,7 +37,8 @@ class BoardContext:
 
 @dataclass
 class History:
-    """profile bubbles + trip + past (candidate, feedback) pairs from the event log (+ rng and board context)."""
+    """the CURRENT TRIP's bubbles (each trip owns its set, DECISIONS #56) + trip + past (candidate, feedback) pairs from the
+    event log (+ rng and board context)."""
 
     bubbles: dict[str, Bubble]
     trip: Trip

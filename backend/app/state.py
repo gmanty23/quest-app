@@ -38,7 +38,6 @@ class AppState(BaseModel):
     extra_notes: dict[str, list[FieldNote]] = {}
     feedback_count: int = 0
     last_suggest_t: str | None = None
-    top3_ids: list[str] = []
 
     @property
     def trip(self) -> Trip:
@@ -58,14 +57,13 @@ def initial_state(seed_data: dict, seed: int, city: str, now: str = "") -> AppSt
     for raw in seed_data.get("bubbles", []):
         b = Bubble(**{**raw, "created_at": raw.get("created_at", now)})
         bubbles[b.id] = b
-    profile = Profile(display_name=seed_data.get("display_name", "Alice M."), bubbles=bubbles)
+    profile = Profile(display_name=seed_data.get("display_name", "Alice M."))
     trip = Trip(
         trip_id="trip_1", name=seed_data.get("trip_name", city.title()), city=city, created_at=now,
-        enabled_bubble_ids=list(bubbles), learner=config.get_settings().default_learner,
+        bubbles=bubbles, learner=config.get_settings().default_learner,
     )
-    st = AppState(seed=seed, profile=profile, trips={trip.trip_id: trip}, current_trip_id=trip.trip_id)
-    st.top3_ids = controls.top3_ids(profile)
-    return st
+    trip.top3_ids = controls.top3_ids(trip)
+    return AppState(seed=seed, profile=profile, trips={trip.trip_id: trip}, current_trip_id=trip.trip_id)
 
 
 # ---- reducer ---------------------------------------------------------------------------------
@@ -83,6 +81,11 @@ def _see(state: AppState, quest_id: str) -> None:
             state.trip.seen_places.append(p)
 
 
+def _clear_board(state: AppState) -> None:
+    """The board belongs to the trip you are looking at: switching or creating a trip starts without one."""
+    state.board, state.board_answered, state.board_meta, state.last_board_places = [], [], {}, []
+
+
 def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch is the clearest form)
     """Pure-ish reducer: mutate `state` in place for one event and return it. Never does I/O."""
     t = ev.type
@@ -93,7 +96,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             _answer(state, ev.quest_id)
     elif t == "LEARNER_UPDATE":
         for d in ev.deltas:
-            b = prof.bubbles.get(d.bubble_id)
+            b = trip.bubbles.get(d.bubble_id)
             if not b:
                 continue
             b.theta = max(-config.THETA_CLIP, min(config.THETA_CLIP, b.theta + d.dtheta))
@@ -115,34 +118,30 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
     elif t == "CONSTRAINT_REMOVED":
         trip.session_constraints = [c for c in trip.session_constraints if c.text.lower() != ev.text.lower()]
     elif t == "BUBBLE_EXTRACTED":
-        if ev.merge_id and ev.merge_id in prof.bubbles:
-            controls.retype(prof, ev.merge_id)
+        if ev.merge_id and ev.merge_id in trip.bubbles:
+            controls.retype(trip, ev.merge_id)
         elif ev.bubble:
             b = ev.bubble.model_copy(deep=True)
-            if b.id in prof.bubbles:
+            if b.id in trip.bubbles:
                 if ev.source == "trip_dna":
-                    controls.retype(prof, b.id)
+                    controls.retype(trip, b.id)
+            elif b.id in trip.dropped and ev.source != "trip_dna":
+                pass  # dropped from this trip: only the user typing it again may bring it back
             else:
-                prof.bubbles[b.id] = b
-                if b.id not in trip.enabled_bubble_ids:
-                    trip.enabled_bubble_ids.append(b.id)
+                if b.id in trip.dropped:
+                    trip.dropped.remove(b.id)
+                trip.bubbles[b.id] = b
             if ev.source == "bubble_suggest":
                 state.last_suggest_t = ev.t
     elif t == "BUBBLE_STATUS_CHANGE":
         bid = ev.bubble_id
-        if ev.action == "mute":
-            controls.mute(trip, bid)
-        elif ev.action == "unmute":
-            controls.unmute(trip, bid)
-        elif bid in prof.bubbles:
+        if bid in trip.bubbles:  # mute / unmute are legacy (pre-v2 logs) and do nothing
             if ev.action == "keep":
-                controls.keep(prof, bid)
+                controls.keep(trip, bid)
             elif ev.action == "restore":
-                controls.restore(prof, bid)
+                controls.restore(trip, bid)
             elif ev.action == "drop":
-                del prof.bubbles[bid]
-                for tr in state.trips.values():
-                    controls.mute(tr, bid)
+                controls.drop(trip, bid)  # this trip only; never a learning signal
     elif t == "SETTING_CHANGE":
         v = ev.value
         if ev.setting == "battery":
@@ -196,21 +195,26 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
     elif t == "FIELD_NOTE_ANSWERED":
         state.extra_notes.setdefault(ev.quest_id, []).append(ev.note.model_copy())
     elif t == "ARCHETYPE_UPDATED":
-        prof.archetype = ev.archetype.model_copy()
-        prof.archetype_needs_refresh = False
-        state.top3_ids = controls.top3_ids(prof)
+        trip.archetype = ev.archetype.model_copy()
+        trip.archetype_needs_refresh = False
+        trip.top3_ids = controls.top3_ids(trip)
     elif t == "TRIP_CREATED":
-        state.trips[ev.trip.trip_id] = ev.trip.model_copy(deep=True)
-        state.current_trip_id = ev.trip.trip_id
+        new = ev.trip.model_copy(deep=True)
+        new.top3_ids = controls.top3_ids(new)
+        state.trips[new.trip_id] = new
+        state.current_trip_id = new.trip_id
+        _clear_board(state)
     elif t == "TRIP_SWITCHED":
-        if ev.trip_id in state.trips:
+        if ev.trip_id in state.trips and ev.trip_id != state.current_trip_id:
             state.current_trip_id = ev.trip_id
+            _clear_board(state)
     # UNDO is handled by replay(); applying it live triggers a full replay in Store.emit.
 
-    new_top3 = controls.top3_ids(state.profile)
-    if controls.archetype_drift(state.top3_ids, new_top3):
-        state.profile.archetype_needs_refresh = True
-    state.top3_ids = new_top3
+    trip = state.trip  # the current trip may have changed above
+    new_top3 = controls.top3_ids(trip)
+    if controls.archetype_drift(trip.top3_ids, new_top3):
+        trip.archetype_needs_refresh = True
+    trip.top3_ids = new_top3
     return state
 
 
@@ -308,7 +312,9 @@ class Store:
     def undoable_target(self) -> str | None:
         skipped = skipped_ids(self.events)
         for e in reversed(self.events):
-            if e.type == "FEEDBACK" and e.id not in skipped:
+            if e.id in skipped:
+                continue
+            if e.type == "FEEDBACK" or (e.type == "BUBBLE_STATUS_CHANGE" and e.action == "drop"):
                 return e.id
         return None
 
@@ -316,17 +322,13 @@ class Store:
         return self.undoable_target() is not None
 
     def undo(self) -> str:
-        """Undo the most recent FEEDBACK (and the events it caused). Append-only (#45)."""
+        """Undo the most recent FEEDBACK or bubble drop (and the events it caused). Append-only (#45, #58)."""
         with self.lock:
             target = self.undoable_target()
             if target is None:
                 raise NothingToUndo()
             self.emit(UndoEvent(target_id=target))
             return target
-
-    def last_feedback(self) -> FeedbackEvent | None:
-        tid = self.undoable_target()
-        return next((e for e in self.events if e.id == tid), None)  # type: ignore[return-value]
 
     def reset(self) -> Path | None:
         """Archive the event log and go back to the seed state (Developer Mode)."""

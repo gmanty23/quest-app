@@ -81,7 +81,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Post Bubble Action */
+        /**
+         * Post Bubble Action
+         * @description keep: suggested -> active. restore: avoided -> active. drop: remove from THIS trip (no negative meaning,
+         *     not a learning signal; Undo brings it back).
+         */
         post: operations["post_bubble_action_bubbles__bubble_id___action__post"];
         delete?: never;
         options?: never;
@@ -386,6 +390,26 @@ export interface components {
              * @default
              */
             created_at: string;
+            /**
+             * Theme
+             * @default other
+             */
+            theme: string;
+            /**
+             * Aliases
+             * @default []
+             */
+            aliases: string[];
+            /**
+             * Related To
+             * @default []
+             */
+            related_to: string[];
+            /**
+             * Because
+             * @default
+             */
+            because: string;
         };
         /** BubbleRow */
         BubbleRow: {
@@ -397,8 +421,6 @@ export interface components {
             status: string;
             /** Origin */
             origin: string;
-            /** Enabled */
-            enabled: boolean;
             /** Theta */
             theta: number;
             /** Sigma Theta */
@@ -653,13 +675,6 @@ export interface components {
              */
             display_name: string;
             /**
-             * Bubbles
-             * @default {}
-             */
-            bubbles: {
-                [key: string]: components["schemas"]["Bubble"];
-            };
-            /**
              * Helpful Counts
              * @default {
              *       "LORE": 0,
@@ -675,12 +690,6 @@ export interface components {
              * @default []
              */
             stamps: components["schemas"]["Stamp"][];
-            archetype?: components["schemas"]["Archetype"] | null;
-            /**
-             * Archetype Needs Refresh
-             * @default false
-             */
-            archetype_needs_refresh: boolean;
             /**
              * Constraint Library
              * @default []
@@ -795,6 +804,8 @@ export interface components {
                     [key: string]: string;
                 };
             };
+            /** Board Hint */
+            board_hint?: string | null;
         };
         /** Telemetry */
         Telemetry: {
@@ -850,10 +861,28 @@ export interface components {
              */
             created_at: string;
             /**
-             * Enabled Bubble Ids
+             * Bubbles
+             * @default {}
+             */
+            bubbles: {
+                [key: string]: components["schemas"]["Bubble"];
+            };
+            /**
+             * Dropped
              * @default []
              */
-            enabled_bubble_ids: string[];
+            dropped: string[];
+            archetype?: components["schemas"]["Archetype"] | null;
+            /**
+             * Archetype Needs Refresh
+             * @default false
+             */
+            archetype_needs_refresh: boolean;
+            /**
+             * Top3 Ids
+             * @default []
+             */
+            top3_ids: string[];
             anchor?: components["schemas"]["Anchor"] | null;
             /**
              * Session Constraints
@@ -896,8 +925,13 @@ export interface components {
             name?: string | null;
             /** City */
             city?: string | null;
+            /** Copy From Trip Id */
+            copy_from_trip_id?: string | null;
         };
-        /** TripSummary */
+        /**
+         * TripSummary
+         * @description One row of Past Trip Loadouts. Its bubbles and archetype are the trip's saved 'final DNA' (a memory).
+         */
         TripSummary: {
             /** Trip Id */
             trip_id: string;
@@ -911,6 +945,13 @@ export interface components {
             n_bubbles: number;
             /** N Stamps */
             n_stamps: number;
+            /** Archetype Title */
+            archetype_title?: string | null;
+            /**
+             * Bubble Names
+             * @default []
+             */
+            bubble_names: string[];
         };
         /** ValidationError */
         ValidationError: {
@@ -1048,7 +1089,7 @@ export interface operations {
             header?: never;
             path: {
                 bubble_id: string;
-                action: "keep" | "restore" | "mute" | "unmute";
+                action: "keep" | "restore" | "drop";
             };
             cookie?: never;
         };
