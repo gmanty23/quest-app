@@ -12,6 +12,12 @@ from .base import Feedback, History
 
 
 class Passthrough:
+    """Placeholder learner: it does NOT learn and gives NO fit estimates; it keeps the LLM's own order of quests.
+
+    Interests only change when the traveller Keeps, Restores, types or drops them. Real learning methods are plug-ins
+    (see docs/LEARNING_METHODS.md).
+    """
+
     name = "passthrough"
 
     def score(self, cands: list[Candidate], hist: History) -> dict[str, float]:

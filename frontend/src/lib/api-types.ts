@@ -605,6 +605,15 @@ export interface components {
             /** Avoided */
             avoided: string[];
         };
+        /** DropStage */
+        DropStage: {
+            /** Stage */
+            stage: string;
+            /** Label */
+            label: string;
+            /** Count */
+            count: number;
+        };
         /** EventRow */
         EventRow: {
             /** Id */
@@ -619,6 +628,16 @@ export interface components {
             undone: boolean;
             /** Summary */
             summary: string;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /**
+             * Kind
+             * @default other
+             */
+            kind: string;
             /**
              * Deltas
              * @default []
@@ -681,6 +700,22 @@ export interface components {
              * @default
              */
             neighborhood: string;
+        };
+        /**
+         * Pipeline
+         * @description The last board as a funnel: interests sent → quests written → passed the checks → shown.
+         */
+        Pipeline: {
+            /** Interests Sent */
+            interests_sent: number;
+            /** Written */
+            written: number;
+            /** Kept */
+            kept: number;
+            /** Shown */
+            shown: number;
+            /** Dropped */
+            dropped: components["schemas"]["DropStage"][];
         };
         /** Profile */
         Profile: {
@@ -860,6 +895,22 @@ export interface components {
             prompts: components["schemas"]["PromptRow"][];
             /** Pregen Ready */
             pregen_ready: boolean;
+            /**
+             * Learner Summary
+             * @default
+             */
+            learner_summary: string;
+            pipeline?: components["schemas"]["Pipeline"] | null;
+            /**
+             * Trip Name
+             * @default
+             */
+            trip_name: string;
+            /**
+             * Feedback Count
+             * @default 0
+             */
+            feedback_count: number;
         };
         /** ThemeInfo */
         ThemeInfo: {

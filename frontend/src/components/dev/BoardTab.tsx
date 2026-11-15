@@ -1,0 +1,54 @@
+import { Check, X } from "lucide-react";
+import { SOURCE_WORDS } from "@/lib/explain";
+import type { Telemetry } from "@/lib/types";
+import { Pipeline } from "./OverviewTab";
+
+type Row = Record<string, unknown>;
+
+function Entry({ r, technical }: { r: Row; technical: boolean }) {
+  const kept = r.status === "kept";
+  const km = r.distance_km != null ? `${r.distance_km} km` : null;
+  return (
+    <li className="rounded-2xl border border-border/60 bg-card p-3" data-status={String(r.status)}>
+      <p className="flex items-start gap-2 text-sm font-medium">
+        {kept ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-label="passed" /> : <X className="mt-0.5 size-4 shrink-0 text-rose-600" aria-label="dropped" />}
+        <span>{String(r.title)}</span>
+      </p>
+      <p className="mt-1 pl-6 text-xs text-muted-foreground">
+        {kept ? (
+          <>The AI proposed “{String(r.place_query)}”; found on the map as <strong>{String(r.osm_name ?? "–")}</strong>{km && <> · {km} from you</>}
+            {r.source ? <> · via {SOURCE_WORDS[String(r.source)] ?? String(r.source)}</> : null}</>
+        ) : (
+          <><strong className="text-foreground">{String(r.reason_plain)}</strong> · the AI proposed “{String(r.place_query)}”</>
+        )}
+      </p>
+      {technical && <p className="mt-1 pl-6 font-mono text-[10px] text-muted-foreground">{String(r.quest_id)} · stage {String(r.stage)}{r.reason ? ` · ${String(r.reason)}` : ""}{r.lat != null ? ` · ${r.lat}, ${r.lng}` : ""}</p>}
+    </li>
+  );
+}
+
+export function BoardTab({ t, technical }: { t: Telemetry; technical: boolean }) {
+  if (t.audit.length === 0) return <p className="text-sm text-muted-foreground">No board yet. Open the Quests tab and the first one is written.</p>;
+  const kept = t.audit.filter((a) => a.status === "kept");
+  const dropped = t.audit.filter((a) => a.status !== "kept");
+  const lb = t.last_board as Record<string, unknown>;
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="mb-2 text-sm">Board #{String(lb.board_id)} · written by the “{String(lb.learner)}” learner's pipeline</p>
+        <Pipeline t={t} />
+        {technical && <p className="mt-2 font-mono text-[10px] text-muted-foreground">{String(lb.prompt_version)} · {String(lb.latency_s)}s · ${Number(lb.cost_usd ?? 0).toFixed(4)} · scores: {JSON.stringify(lb.scores ?? {})}</p>}
+      </div>
+      <section aria-label="Passed the checks">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Passed every check ({kept.length})</h3>
+        <ul className="space-y-2">{kept.map((r, i) => <Entry key={i} r={r} technical={technical} />)}</ul>
+      </section>
+      {dropped.length > 0 && (
+        <section aria-label="Removed by the checks">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Removed by the checks ({dropped.length})</h3>
+          <ul className="space-y-2">{dropped.map((r, i) => <Entry key={i} r={r} technical={technical} />)}</ul>
+        </section>
+      )}
+    </div>
+  );
+}
