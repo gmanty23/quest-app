@@ -47,6 +47,9 @@ Each item is something I decided without asking during the unattended skeleton r
   `bubble_pairs.json`. The labelled pairs were written by me; the team should review them (and add Chinese pairs) before using them as a benchmark.
 - Bubbles v2 (B2): a user-typed synonym of an *avoided* bubble restores it (consistent with #9) even if the typed text was positive about something that merely looks the same.
 
+- Themes (#64): an LLM that deliberately answers "other" is overridden by the keyword lookup when the lookup knows the tag (harmless: themes are cosmetic). Tags in other
+  languages (e.g. "夜市") stay in Other in mock mode; only the LLM can place them.
+
 ## Blocked / stubbed
 - OpenRouter key missing: real LLM path implemented but untested (README says so).
 - Taipei landmark coordinates are from memory; `backend/scripts/check_landmarks.py` (S3) verifies them against

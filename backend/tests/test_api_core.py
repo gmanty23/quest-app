@@ -124,3 +124,12 @@ def test_undo_endpoint(client):
     assert j["board"] == [] and j["can_undo"] and j["last_feedback_id"]
     j = client.post("/undo").json()
     assert len(j["board"]) == 1 and not j["can_undo"]
+
+
+def test_state_never_contains_an_empty_theme(client):
+    from app.models import Bubble, BubbleExtractedEvent
+    get_store().emit(BubbleExtractedEvent(source="bubble_suggest", bubble=Bubble(id="b_photo", name="Photography", status="suggested", origin="ai_inferred")))
+    st = client.get("/state").json()
+    themes = {t["id"] for t in st["themes"]}
+    assert all(b["theme"] in themes for b in st["trip"]["bubbles"].values())
+    assert st["trip"]["bubbles"]["b_photo"]["theme"] == "culture" and st["bubble_styles"]["b_photo"]["theme"] == "culture"

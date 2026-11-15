@@ -392,7 +392,7 @@ export interface components {
             created_at: string;
             /**
              * Theme
-             * @default other
+             * @default
              */
             theme: string;
             /**

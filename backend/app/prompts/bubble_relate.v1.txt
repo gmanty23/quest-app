@@ -11,7 +11,7 @@ Be conservative with "same": "Night Markets" and "Night Clubs" are NOT the same;
 Tags may be in any language (for example Chinese); judge the meaning.
 </task>
 
-<themes note="pick exactly one id per tag">
+<themes note="pick exactly one id per tag; use other only if no theme fits">
 {themes}
 </themes>
 

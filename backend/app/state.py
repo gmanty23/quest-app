@@ -126,6 +126,8 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             controls.add_alias(trip, ev.merge_id, ev.alias)
         elif ev.bubble:
             b = ev.bubble.model_copy(deep=True)
+            if not b.theme or b.theme == "other":  # none recorded (old logs) or the catch-all: re-check with the keyword
+                b.theme = theme_for(b.name)  # lookup (pure, replay-safe). Themes are cosmetic: unknown tags stay "other"
             if b.id in trip.bubbles:
                 if ev.source == "trip_dna":
                     controls.retype(trip, b.id)
@@ -204,6 +206,9 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         trip.top3_ids = controls.top3_ids(trip)
     elif t == "TRIP_CREATED":
         new = ev.trip.model_copy(deep=True)
+        for nb in new.bubbles.values():
+            if not nb.theme or nb.theme == "other":
+                nb.theme = theme_for(nb.name)
         new.top3_ids = controls.top3_ids(new)
         state.trips[new.trip_id] = new
         state.current_trip_id = new.trip_id

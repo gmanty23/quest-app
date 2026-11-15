@@ -73,7 +73,15 @@ def test_one_verdict_per_tag_in_order_and_theme_is_always_valid():
     ("Night Markets", "nightlife"), ("Street Food", "food"), ("Quiet Cafés", "food"), ("Temples & Shrines", "culture"),
     ("Scenic Walks", "nature"), ("Museum Days", "culture"), ("Hiking Trails", "nature"), ("Local Markets", "shopping"),
     ("Avoid Tourist Traps", "other"), ("Hot Springs", "wellness"), ("Renaissance Architecture", "culture"),
-    ("City Views", "city"), ("Soccer & Local Teams", "other"), ("b_night_markets", "nightlife"),
+    ("City Views", "city"), ("b_night_markets", "nightlife"),
+    # tags that used to be stranded in "Other" (and one that was wrongly Shopping)
+    ("Soccer & Local Teams", "nature"), ("Photography", "culture"), ("Anime & Manga", "culture"), ("Calligraphy", "culture"),
+    ("Live Jazz", "nightlife"), ("Bookstores", "culture"), ("Cooking Classes", "food"), ("Board Games", "nightlife"),
+    ("Craft Beer", "nightlife"), ("Vintage Shops", "shopping"), ("Yoga", "wellness"), ("Youth Culture", "culture"),
+    ("Tea Culture", "food"), ("Bubble Tea", "food"), ("Street Art", "culture"), ("Temple Architecture", "culture"),
+    ("Sunrise Hikes", "nature"), ("Traditional Medicine", "wellness"), ("Night Views", "nightlife"),
+    # still unknown to the lookup: Other (the LLM places these when a key exists)
+    ("Movies Set In Taipei", "culture"), ("Origami Folding", "other"), ("Zzzz", "other"), ("夜市", "other"),
 ])
 def test_theme_lookup(name, theme):
     assert badges.theme_for(name) == theme
@@ -82,3 +90,11 @@ def test_theme_lookup(name, theme):
 def test_themes_are_a_fixed_list_with_colours():
     assert [t["id"] for t in badges.THEMES] == list(badges.THEME_IDS) and badges.THEME_IDS[-1] == "other"
     assert all(t["color"].startswith("#") and t["label"] for t in badges.THEMES) and len(badges.THEMES) == 8
+
+
+def test_the_lookup_covers_most_everyday_tags():
+    tags = ["Ramen", "Night Markets", "Hiking Trails", "Museum Days", "Bubble Tea", "Photography", "Live Jazz", "Bookstores", "Soccer",
+            "Cooking Classes", "Craft Beer", "Vintage Shops", "Hot Springs", "City Views", "Street Art", "Temple Visits", "Sunset Walks",
+            "Yoga", "Karaoke", "Anime", "Zoo", "Calligraphy", "Dumplings", "Board Games", "Skyline"]
+    other = [t for t in tags if badges.theme_for(t) == "other"]
+    assert other == [], other

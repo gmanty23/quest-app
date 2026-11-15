@@ -21,7 +21,7 @@ cd backend && uvicorn app.main:app --reload --port 8000      # API + Swagger UI 
 cd frontend && npm run dev                                    # app at http://localhost:5173
 
 # test
-cd backend && pytest -q                                       # 324 tests
+cd backend && pytest -q                                       # 350 tests
 cd frontend && npm test && npm run build                      # 78 tests + type check + production build
 ```
 Runtime data (`data/events.jsonl`, `data/user_state.json`, `data/llm_usage.jsonl`, `data/geo_cache.json`,
@@ -69,7 +69,7 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Active missions | subquest checklist (ticks stay in the browser), Complete, Abandon (optional reason that can teach the learner) | done | `ActiveMissionCard.tsx` | accept a quest |
 | Field Notes | colour-coded LORE / HINT / SURVIVAL notes, 👍 Helpful (kept in `helpful_counts`), Ask your guide | done (mock LLM) | `FieldNotesDrawer.tsx`, `/field-notes/*` | Active Missions → book button |
 | Passport | stars, note, Save to my preferences, Pin → code-drawn wax-seal stamp; journal entry; Pin to Showcase | done | `components/passport/`, `CompleteDialog.tsx` | complete a mission |
-| Similar bubbles + themes | every new bubble goes through one entry point: a **synonym** of an existing bubble is merged into it (the original keeps its name, the other name is remembered as an alias; typing it counts as re-typing the original), a **related** one becomes a suggestion linked "Because you like X", and each bubble gets one of 8 fixed **themes** (LLM `bubble_relate`; deterministic lexical fallback in mock mode, which cannot judge other languages). No embeddings yet (see `docs/DECISIONS.md` #62) | done (LLM part mock-only, prompt is a draft) | `backend/app/{bubbles,similarity,badges}.py`, `prompts/bubble_relate.v1.txt` | Trip DNA → type "evening street markets" |
+| Similar bubbles + themes | every new bubble goes through one entry point: a **synonym** of an existing bubble is merged into it (the original keeps its name, the other name is remembered as an alias; typing it counts as re-typing the original), a **related** one becomes a suggestion linked "Because you like X", and each bubble gets one of 8 fixed **themes**, only to keep the screen readable (LLM `bubble_relate` picks it; without a key a keyword lookup does, and tags it doesn't know stay in Other; old bubbles are re-themed on replay). No embeddings yet (see `docs/DECISIONS.md` #62) | done (LLM part mock-only, prompt is a draft) | `backend/app/{bubbles,similarity,badges}.py`, `prompts/bubble_relate.v1.txt` | Trip DNA → type "evening street markets" |
 | Trips with their own interests | every trip owns its bubble set and archetype (its saved final DNA); a new trip is blank or loads another trip's set (taste kept, confidence reset); switching trips never mixes them; no cap on suggested bubbles, nothing disappears on its own | done | `backend/app/{models,state,controls}.py`, `frontend/src/components/dna/TripList.tsx` | Trip DNA → Create New Trip |
 | Trip DNA | name, archetype (only on its button), pinned showcase, social battery, interests in coloured theme sections (collapsible; active, then suggestions with Keep and "Because you like X", then avoided + Restore; × drops it from this trip, Undo toast; "N suggestions to review"), free-text Update DNA, create / load trips, a memory view of each past trip's interests | done (mock LLM) | `frontend/src/pages/TripDnaPage.tsx`, `components/dna/` | Trip DNA tab |
 | Background bubble suggestions | every 3rd feedback (≥ 10 min apart) the guide adds up to 2 *suggested* bubbles; they appear when you return to Trip DNA | done (mock LLM) | `backend/app/suggest.py` | `BUBBLE_SUGGEST_MIN_MINUTES=0`, give 3 answers, open Trip DNA |
@@ -91,7 +91,7 @@ After changing the API: `cd frontend && npm run gen:api` (needs the `quest` Pyth
 backend/app/        FastAPI app: models, state (events/replay/undo), signals, controls, selection, board, flows, verifier,
                     llm (+ mock_llm, prompts/), suggest, pregen, badges, routes_*.py
 backend/learners/   Learner contract (base.py), passthrough.py (placeholder), registry (__init__.py)
-backend/tests/      324 pytest tests (+ fixtures/: the mock quest bank)
+backend/tests/      350 pytest tests (+ fixtures/: the mock quest bank)
 frontend/src/       React + Vite + Tailwind v4: pages/, components/{quests,passport,dna,dev,layout,ui}, lib/ (api, queries, icons)
 data/               cities/*.json (landmarks, viewbox), seed_state.json; runtime files are gitignored
 docs/               PROJECT_OVERVIEW, SKELETON_SPEC (source of truth), SKELETON_PLAN, DECISIONS, OPEN_QUESTIONS, POC_NOTES, PROMPTS,

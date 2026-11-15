@@ -75,8 +75,10 @@ def test_related_ai_bubble_is_a_linked_suggestion_with_a_reason_and_a_theme(tmp_
 
 def test_different_typed_bubble_is_active_with_a_theme_and_no_link(tmp_path):
     s = make(tmp_path)
-    b = register_bubbles(s, [Proposal("Board Games", typed=True)], "trip_dna").created[0]
-    assert (b.status, b.theta, b.origin, b.theme, b.related_to, b.because) == ("active", 0.8, "user_explicit", "other", [], "")
+    b = register_bubbles(s, [Proposal("Origami Folding", typed=True)], "trip_dna").created[0]
+    assert (b.status, b.theta, b.origin, b.theme, b.related_to, b.because) == ("active", 0.8, "user_explicit", "other", [], "")  # nothing fits: Other
+    g = register_bubbles(s, [Proposal("Board Games", typed=True)], "trip_dna").created[0]
+    assert g.theme == "nightlife"  # but a tag the lookup knows is not left in Other
 
 
 def test_typed_related_bubble_stays_a_typed_active_bubble(tmp_path):

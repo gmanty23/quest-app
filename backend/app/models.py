@@ -21,7 +21,7 @@ class Bubble(BaseModel):
     status: Status
     origin: Origin
     created_at: str = ""
-    theme: str = "other"  # one of badges.THEMES (assigned when the bubble is created; B2)
+    theme: str = ""  # one of badges.THEME_IDS; "" = none recorded yet (old logs): the reducer fills it from the keyword lookup
     aliases: list[str] = []  # other names that were judged to mean the same thing and were merged into this bubble
     related_to: list[str] = []  # "because you like ...": ids of the bubbles this suggestion is related to
     because: str = ""  # human-readable reason for related_to

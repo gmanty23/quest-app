@@ -241,3 +241,46 @@ def test_reset_archives_log(tmp_path):
     s.emit(HelpfulClickEvent(category="HINT"))
     arch = s.reset()
     assert arch and arch.exists() and s.events == [] and s.state.profile.helpful_counts["HINT"] == 0
+
+
+def test_bubbles_logged_before_themes_existed_get_a_theme_on_replay(tmp_path):
+    """Old event logs have bubbles without a `theme` field: they must not stay stranded in 'Other'."""
+    import json
+    d = tmp_path / "old"
+    d.mkdir()
+    old_bubble = {"id": "b_taiwanese_history", "name": "Taiwanese History", "theta": 0.0, "v": 1.0, "d": 0, "status": "suggested",
+                  "origin": "wildcard_probe", "created_at": "2026-11-15T00:00:00+00:00"}  # no "theme", "aliases", "related_to", "because"
+    lines = [
+        {"id": "e000001", "t": "x", "type": "BUBBLE_EXTRACTED", "source": "wildcard", "bubble": old_bubble},
+        {"id": "e000002", "t": "x", "type": "BUBBLE_EXTRACTED", "source": "bubble_suggest",
+         "bubble": {**old_bubble, "id": "b_zzz_tag", "name": "Zzz Tag"}},
+        {"id": "e000003", "t": "x", "type": "BUBBLE_EXTRACTED", "source": "trip_dna",
+         "bubble": {**old_bubble, "id": "b_origami", "name": "Origami", "theme": "other", "status": "active"}},  # a stored "other"
+        {"id": "e000004", "t": "x", "type": "BUBBLE_EXTRACTED", "source": "trip_dna",
+         "bubble": {**old_bubble, "id": "b_movies_set_in_taipei", "name": "Movies Set In Taipei", "theme": "other", "status": "active"}},
+    ]
+    (d / "events.jsonl").write_text("\n".join(json.dumps(x) for x in lines) + "\n")
+    s = Store(d, seed=1, city="taipei")
+    b = s.state.trip.bubbles
+    assert b["b_taiwanese_history"].theme == "culture"  # healed by the keyword lookup
+    assert b["b_zzz_tag"].theme == "other"  # nothing matches: Other, never empty
+    assert b["b_origami"].theme == "other"  # a stored "other" is re-checked; nothing matches, so it stays
+    assert b["b_movies_set_in_taipei"].theme == "culture"  # ...and one the lookup knows now is placed (B1-era default was "other")
+    assert all(x.theme for x in b.values())  # no bubble is ever left without a theme
+    assert replay(s.initial(), s.events).model_dump() == s.state.model_dump()
+
+
+def test_seed_copied_and_new_bubbles_always_have_a_theme(tmp_path):
+    from app.controls import new_suggested
+    s = store(tmp_path)
+    assert all(b.theme for b in s.state.trip.bubbles.values())
+    assert s.state.trip.bubbles["b_night_markets"].theme == "nightlife" and s.state.trip.bubbles["b_street_food"].theme == "food"
+    s.emit(BubbleExtractedEvent(source="bubble_suggest", bubble=new_suggested("Live Jazz")))  # created without a theme
+    assert s.state.trip.bubbles["b_live_jazz"].theme == "nightlife"
+    kept = controls.copy_bubbles(s.state.trip)
+    kept["b_live_jazz"].theme = "culture"  # an explicit stored theme is kept by copies
+    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", city="taipei", bubbles=kept)))
+    assert s.state.trip.bubbles["b_live_jazz"].theme == "culture"
+    legacy = Trip(trip_id="trip_3", city="taipei", bubbles={"b_x": Bubble(id="b_x", name="Photography", status="active", origin="user_explicit")})
+    s.emit(TripCreatedEvent(trip=legacy))
+    assert s.state.trip.bubbles["b_x"].theme == "culture"  # a copy of old data without themes is healed too

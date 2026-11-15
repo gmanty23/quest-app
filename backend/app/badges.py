@@ -45,12 +45,12 @@ THEME_COLOR = {t["id"]: t["color"] for t in THEMES}
 
 # keyword fallback (mock mode, LLM failure, seed bubbles); the first matching rule wins, whole words only
 THEME_RULES: list[tuple[str, str]] = [
-    ("nightlife", r"\b(night|nightlife|bars?|clubs?|karaoke|pubs?|live music)\b"),
-    ("food", r"\b(food|snacks?|dumplings?|noodles?|eats?|desserts?|gelato|ramen|dining|cafes?|café|cafés|coffee|tea|bakery|bakeries|restaurants?|brunch|street food)\b"),
-    ("wellness", r"\b(hot springs?|onsen|spa|baths?|relax\w*|yoga|massage|wellness|quiet)\b"),
-    ("shopping", r"\b(markets?|crafts?|vendors?|shop\w*|fashion|souvenirs?|boutiques?|artisans?|leather)\b"),
-    ("culture", r"\b(temples?|shrines?|museums?|arts?|galler(y|ies)|histor\w*|heritage|memorials?|colonial|religio\w*|spiritual|theat\w*|renaissance)\b"),
-    ("nature", r"\b(hik\w*|trails?|mountains?|outdoors?|nature|parks?|gardens?|walks?|walking|strolls?|scenic|zoo|animals?|wildlife|beach\w*)\b"),
+    ("nightlife", r"\b(night|nightlife|bars?|clubs?|karaoke|pubs?|live music|music|jazz|concerts?|beers?|wines?|cocktails?|sake|arcades?|games?|gaming|social)\b"),
+    ("food", r"\b(food|foods|snacks?|dumplings?|noodles?|eats?|desserts?|gelato|ramen|dining|cafes?|café|cafés|coffee|tea|bubble tea|boba|bakery|bakeries|baking|restaurants?|brunch|street food|cooking|culinary|hotpot|bbq|seafood|vegetarian|vegan)\b"),
+    ("wellness", r"\b(hot springs?|onsen|spa|baths?|relax\w*|yoga|massage|wellness|quiet|meditation|tai chi|retreats?|sauna|medicine|herbal|acupuncture)\b"),
+    ("shopping", r"\b(markets?|crafts?|vendors?|shop\w*|fashion|souvenirs?|boutiques?|artisans?|leather|vintage|thrift|antiques?|flea)\b"),
+    ("culture", r"\b(temples?|shrines?|museums?|arts?|galler(y|ies)|histor\w*|heritage|memorials?|colonial|religio\w*|spiritual|theat\w*|renaissance|culture|cultural|traditions?|folk|festivals?|photograph\w*|calligraph\w*|books?|bookstores?|bookshops?|librar\w*|anime|manga|comics?|movies?|films?|cinemas?|opera|dance|poetry|languages?)\b"),
+    ("nature", r"\b(hik\w*|trails?|mountains?|outdoors?|nature|parks?|gardens?|walks?|walking|strolls?|scenic|zoo|animals?|wildlife|beach\w*|sports?|soccer|football|baseball|basketball|cycling|biking|running|swimming|sunrises?|sunsets?|lakes?|rivers?|caves?)\b"),
     ("city", r"\b(architecture|skyline|views?|rooftops?|bridges?|squares?|streets?|neighbou?rhoods?|urban|towers?)\b"),
 ]
 
