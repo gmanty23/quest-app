@@ -71,6 +71,16 @@ export interface WhyQuest {
 const LEVELS: Record<number, string> = { 1: "Observer", 2: "Explorer", 3: "Connector" };
 const TIRED_LIMIT_KM = 1.0;
 
+/** "How far will you go?" (DECISIONS #82). Distances mirror backend config.MOBILITY_KM. */
+export type Mobility = "street" | "neighbourhood" | "city" | "region";
+export const MOBILITY_LEVELS: { id: Mobility; label: string; km: number | null; hint: string }[] = [
+  { id: "street", label: "Around the corner", km: 0.5, hint: "Quests within a short walk (about 0.5 km) of where you are." },
+  { id: "neighbourhood", label: "My neighbourhood", km: 2, hint: "Quests within about 2 km, walkable." },
+  { id: "city", label: "Anywhere in the city", km: null, hint: "Quests anywhere in the city." },
+  { id: "region", label: "Day trip", km: 40, hint: "Quests up to about 40 km away, nearby towns included." },
+];
+export const mobilityLevel = (m: string | undefined) => MOBILITY_LEVELS.find((l) => l.id === m) ?? MOBILITY_LEVELS[2];
+
 /** Everything the app can honestly say about why one card is on the board. Only re-words stored facts. */
 export function whyThisQuest(card: Card, trip: Trip, names: Record<string, string>, audit: Record<string, unknown> | undefined, learner: string): WhyQuest {
   const c = card.candidate;
@@ -83,8 +93,13 @@ export function whyThisQuest(card: Card, trip: Trip, names: Record<string, strin
   if (kinds.has("budget_only")) checks.push({ ok: c.cost_tier === "free" || c.cost_tier === "budget", text: `Within your budget-only day (cost level: ${c.cost_tier})` });
   checks.push({ ok: true, text: c.osm_name ? `A real place on the map: ${c.osm_name}${audit?.source ? ` (found via ${SOURCE_WORDS[String(audit.source)] ?? String(audit.source)})` : ""}` : `Place: ${c.place_query}` });
   if (c.distance_km != null) {
-    const limit = kinds.has("tired") || kinds.has("too_far");
-    checks.push({ ok: !limit || c.distance_km <= TIRED_LIMIT_KM, text: `${c.distance_km < 0.1 ? "<0.1" : c.distance_km.toFixed(1)} km from ${trip.anchor?.label ?? "you"}${limit ? ` (within the ${TIRED_LIMIT_KM.toFixed(1)} km limit for a tired / too-far day)` : ""}` });
+    const tired = kinds.has("tired") || kinds.has("too_far");
+    const level = mobilityLevel(trip.mobility);
+    const km = tired && (level.km == null || level.km > TIRED_LIMIT_KM) ? TIRED_LIMIT_KM : level.km;
+    const why = km == null ? "" : km === TIRED_LIMIT_KM && tired
+      ? ` (within the ${TIRED_LIMIT_KM.toFixed(1)} km limit for a tired / too-far day)`
+      : `, within your “${level.label}” range`;
+    checks.push({ ok: km == null || c.distance_km <= km, text: `${c.distance_km < 0.1 ? "<0.1" : c.distance_km.toFixed(1)} km from ${trip.anchor?.label ?? "you"}${why}` });
   } else {
     checks.push({ ok: false, text: "Distance not checked: tell the app where you are with “I'm near…”" });
   }

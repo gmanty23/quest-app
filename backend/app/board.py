@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from . import config
+from . import mobility
 from . import wildcard as wc
 from .llm import CALLS, LLMService
 from .llm_schemas import QuestBatch
@@ -45,7 +46,7 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
         "social_battery": str(trip.social_battery),
         "constraints": ", ".join(c.text for c in trip.session_constraints) or "none",
         "do_not_reuse": ", ".join(exclude) or "none",
-        "mobility": f"Anywhere in {city.title()}.",  # replaced by the trip's "How far will you go?" level (F2)
+        "mobility": mobility.sentence(trip, city.title()),  # "How far will you go?" (DECISIONS #82)
         "known_interests": "\n".join(f"    {n}" for n in known) or "    (none)",
         "wildcard_themes": wc.theme_labels(themes or []) or "any",
         "wildcard_ideas": "; ".join(ideas or []) or "none",
@@ -136,6 +137,7 @@ def state_fingerprint(st, learner: str) -> str:
     trip = st.trip
     data = {
         "counter": st.board_counter, "learner": learner, "city": trip.city, "battery": trip.social_battery,
+        "mobility": trip.mobility,
         "anchor": trip.anchor.model_dump() if trip.anchor else None, "constraints": [c.text for c in trip.session_constraints],
         "dropped": sorted(trip.dropped), "seen": sorted(trip.seen_places),
         "visible": [c.candidate.quest_id for c in st.visible_board()], "helpful": st.profile.helpful_counts,

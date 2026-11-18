@@ -89,6 +89,8 @@ BOARD_SIZE_TOTAL = BOARD_SIZE + BOARD_WILDCARD  # cards on screen
 MAX_BUBBLES_PER_QUEST = 3  # "better too many than too few" (DECISIONS #81): exploit 1-3 favourites; probe 1 probe + 0-2 favourites
 MAX_BOARD_RETRIES = 1
 TIRED_MAX_KM = 1.0
+# "How far will you go?" (DECISIONS #82): radius per level; None = the city's own search box, no km limit (today's behaviour)
+MOBILITY_KM: dict[str, float | None] = {"street": 0.5, "neighbourhood": 2.0, "city": None, "region": 40.0}
 
 # ---- Learner constants (shared by plug-ins; NOT used by the skeleton) ----------------------
 ETA = {"rigid": 0.25, "balanced": 0.35, "flexible": 0.50}

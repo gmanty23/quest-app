@@ -18,6 +18,7 @@ import httpx
 from . import config
 from .models import Anchor, Candidate, Constraint, Trip
 from .util import normalise_place
+from . import mobility
 from .wildcard import tag_conflict
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
@@ -171,8 +172,9 @@ class Geocoder:
     def _key(self, query: str) -> str:
         return f"{self.city.get('label', self.city.get('city', ''))}|{normalise_place(query)}".lower()
 
-    def geocode(self, query: str) -> GeoResult | None:
-        key = self._key(query)
+    def geocode(self, query: str, box: tuple[str, dict] | None = None) -> GeoResult | None:
+        """`box` = (name, {west, south, east, north}) from `mobility.search_box`; None = the city's own box."""
+        key = self._key(query) + (f"|{box[0]}" if box and box[0] != "city" else "")
         if not self.mock and key in self._cache:  # never query the same string twice (None = known miss)
             hit = self._cache[key]
             return GeoResult(hit["lat"], hit["lng"], hit["osm_name"], "cache") if hit else None
@@ -180,7 +182,7 @@ class Geocoder:
         if self.mock:
             return GeoResult(lm["lat"], lm["lng"], lm["name"], "landmark") if lm else None
         try:
-            found = self._nominatim(query)
+            found = self._nominatim(query, box[1] if box else None)
         except (httpx.HTTPError, ValueError):  # offline, rate-limited (429), server error: fall back, do not cache
             return GeoResult(lm["lat"], lm["lng"], lm["name"], "landmark") if lm else None
         if found:
@@ -195,13 +197,13 @@ class Geocoder:
         self._save()
         return None
 
-    def _nominatim(self, query: str) -> tuple[float, float, str] | None:
+    def _nominatim(self, query: str, vb: dict | None = None) -> tuple[float, float, str] | None:
         if self._last_request is not None:
             wait = self.min_interval - (self._clock() - self._last_request)
             if wait > 0:
                 self._sleep(wait)
         self._last_request = self._clock()
-        vb = self.city["viewbox"]
+        vb = vb or self.city["viewbox"]
         params = {
             "q": f"{query}, {self.city.get('label', '')}".strip(", "), "format": "jsonv2", "limit": "1",
             "viewbox": f"{vb['west']},{vb['north']},{vb['east']},{vb['south']}", "bounded": "1",
@@ -235,17 +237,23 @@ def _row(c: Candidate, status: str, reason: str | None = None, stage: str = "", 
     }
 
 
-def distance_filter(cands: list[Candidate], anchor: Anchor | None, constraints: list[Constraint]) -> tuple[list[Candidate], list[dict], bool]:
-    """Set distance_km from the anchor; tired / too_far → keep ≤ TIRED_MAX_KM. No anchor → skip the filter."""
+def distance_filter(cands: list[Candidate], anchor: Anchor | None, constraints: list[Constraint],
+                    limit: tuple[float | None, str] | None = None) -> tuple[list[Candidate], list[dict], bool]:
+    """Set distance_km from the anchor and drop what is too far. `limit` = (km or None, why) from "How far will you go?"
+    (`mobility.radius_km`, already capped at 1 km when tired / too far); without it, only tired / too far limit (1 km).
+    No anchor → skip the filter."""
     if anchor is None:
         return cands, [], True
-    limit = any(c.kind in ("tired", "too_far") for c in constraints)
+    if limit is None:
+        tired = any(c.kind in ("tired", "too_far") for c in constraints)
+        limit = (config.TIRED_MAX_KM, "tired / too far") if tired else (None, "")
+    km, why = limit
     ok, audit = [], []
     for c in cands:
         assert c.lat is not None and c.lng is not None
         c.distance_km = round(haversine(anchor.lat, anchor.lng, c.lat, c.lng), 2)
-        if limit and c.distance_km > config.TIRED_MAX_KM:
-            audit.append(_row(c, "dropped", f"{c.distance_km} km > {config.TIRED_MAX_KM} km (tired / too far)", stage="distance"))
+        if km is not None and c.distance_km > km:
+            audit.append(_row(c, "dropped", f"{c.distance_km} km > {km:g} km ({why})", stage="distance"))
         else:
             ok.append(c)
     return ok, audit, False
@@ -260,17 +268,18 @@ def verify(cands: list[Candidate], pool: Pool, trip: Trip, geocoder: Geocoder,
     audit += a
     stage2, a = hard_filters(stage1, trip)
     audit += a
+    box = mobility.search_box(trip, geocoder.city)  # "How far will you go?": a day trip searches a wider area
     located: list[Candidate] = []
     sources: dict[str, str] = {}
     for c in stage2:
-        g = geocoder.geocode(c.place_query)
+        g = geocoder.geocode(c.place_query, box)
         if g is None:
             audit.append(_row(c, "dropped", "place not found", stage="geocode"))
             continue
         c = c.model_copy(update={"lat": g.lat, "lng": g.lng, "osm_name": g.osm_name})
         sources[c.quest_id] = g.source
         located.append(c)
-    survivors, a, needs_anchor = distance_filter(located, trip.anchor, trip.session_constraints)
+    survivors, a, needs_anchor = distance_filter(located, trip.anchor, trip.session_constraints, mobility.radius_km(trip))
     audit += a
     for c in survivors:
         audit.append(_row(c, "kept", None, stage="ok", source=sources.get(c.quest_id)))

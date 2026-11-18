@@ -826,6 +826,8 @@ export interface components {
             battery?: (1 | 2 | 3) | null;
             /** Adaptability */
             adaptability?: ("rigid" | "balanced" | "flexible") | null;
+            /** Mobility */
+            mobility?: ("street" | "neighbourhood" | "city" | "region") | null;
             anchor?: components["schemas"]["Anchor"] | null;
             /** Learner */
             learner?: string | null;
@@ -1052,6 +1054,12 @@ export interface components {
              * @enum {integer}
              */
             social_battery: 1 | 2 | 3;
+            /**
+             * Mobility
+             * @default city
+             * @enum {string}
+             */
+            mobility: "street" | "neighbourhood" | "city" | "region";
             /**
              * Adaptability
              * @default balanced

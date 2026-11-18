@@ -89,6 +89,7 @@ class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each tr
     anchor: Anchor | None = None
     session_constraints: list[Constraint] = []
     social_battery: Literal[1, 2, 3] = 2
+    mobility: Literal["street", "neighbourhood", "city", "region"] = "city"  # "How far will you go?" (DECISIONS #82)
     adaptability: Literal["rigid", "balanced", "flexible"] = "balanced"  # used by learners later
     learner: str = "passthrough"
     seen_places: list[str] = []  # normalised place_query strings
@@ -225,7 +226,7 @@ class BubbleStatusChangeEvent(_Ev):
 
 class SettingChangeEvent(_Ev):
     type: Literal["SETTING_CHANGE"] = "SETTING_CHANGE"
-    setting: Literal["battery", "adaptability", "anchor", "learner", "city", "display_name"]
+    setting: Literal["battery", "adaptability", "anchor", "learner", "city", "display_name", "mobility"]
     value: Any = None
 
 

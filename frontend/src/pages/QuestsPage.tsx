@@ -204,6 +204,7 @@ function QuestsView({ state }: { state: StateView }) {
         }} />
       <ReplanSheet open={replan} trip={trip} library={profile.constraint_library} onOpenChange={setReplan}
         onToggle={(text, on) => settings.mutate(on ? { add_constraint: text } : { remove_constraint: text }, { onError: fail })}
+        onMobility={(m) => settings.mutate({ mobility: m }, { onError: fail })}
         onApply={() => { setReplan(false); doRefresh(); }} />
       <AnchorPicker open={anchorOpen} landmarks={state.landmarks} anchor={trip.anchor} onOpenChange={setAnchorOpen}
         onPick={(a) => { settings.mutate({ anchor: a }, { onError: fail }); setAnchorOpen(false); }} />

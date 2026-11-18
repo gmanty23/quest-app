@@ -160,6 +160,8 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             trip.social_battery = v
         elif ev.setting == "adaptability":
             trip.adaptability = v
+        elif ev.setting == "mobility":
+            trip.mobility = v
         elif ev.setting == "anchor":
             trip.anchor = Anchor(**v) if v else None
         elif ev.setting == "learner":

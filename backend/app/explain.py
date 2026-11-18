@@ -175,6 +175,9 @@ def event_label(e, n: Names) -> str:  # noqa: C901 (one flat dispatch is the cle
             return f"Social battery: {BATTERY_NAMES.get(v, v)}"
         if e.setting == "anchor":
             return f"You are near {v['label']}" if v else "Location cleared"
+        if e.setting == "mobility":
+            from .mobility import LABELS
+            return f"How far you'll go: {LABELS.get(v, v)}"
         if e.setting == "display_name":
             return f"Name changed to {v}"
         return f"{e.setting.replace('_', ' ').capitalize()}: {v}"

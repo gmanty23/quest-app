@@ -50,7 +50,7 @@ export function makeTrip(over: Partial<Trip> = {}): Trip {
   return {
     trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", bubbles: makeBubbles(), dropped: [], archetype: null,
     archetype_needs_refresh: false, top3_ids: [], anchor: null, session_constraints: [], social_battery: 2,
-    adaptability: "balanced", learner: "passthrough", seen_places: [], active_missions: [], ...over,
+    adaptability: "balanced", mobility: "city", learner: "passthrough", seen_places: [], active_missions: [], ...over,
   };
 }
 

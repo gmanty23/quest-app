@@ -37,6 +37,7 @@ async function request<T>(path: string, method = "GET", body?: unknown): Promise
 export interface SettingsPatch {
   battery?: 1 | 2 | 3;
   adaptability?: "rigid" | "balanced" | "flexible";
+  mobility?: "street" | "neighbourhood" | "city" | "region";
   anchor?: Anchor | null;
   learner?: string;
   city?: string;

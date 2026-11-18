@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/Header";
 import { Stamp } from "@/components/passport/Stamp";
 import { ArchetypeCard } from "@/components/dna/ArchetypeCard";
 import { BatterySlider } from "@/components/dna/BatterySlider";
+import { MobilitySlider } from "@/components/dna/MobilitySlider";
 import { BubblePills } from "@/components/dna/BubblePills";
 import { BubbleInfoSheet } from "@/components/dna/BubbleInfoSheet";
 import { TripList } from "@/components/dna/TripList";
@@ -123,6 +124,11 @@ export function TripDnaPage() {
         <section aria-label="Today's social battery">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Today's social battery</p>
           <BatterySlider value={t.social_battery} onChange={(v) => settings.mutate({ battery: v }, { onError: fail })} />
+        </section>
+
+        <section aria-label="How far will you go?">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">How far will you go?</p>
+          <MobilitySlider value={t.mobility} hasAnchor={t.anchor != null} onChange={(v) => settings.mutate({ mobility: v }, { onError: fail })} />
         </section>
 
         <section aria-label="Interests">

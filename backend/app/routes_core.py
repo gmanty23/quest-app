@@ -164,6 +164,7 @@ def post_trips(req: TripRequest) -> StateView:
 class SettingsRequest(BaseModel):
     battery: Literal[1, 2, 3] | None = None
     adaptability: Literal["rigid", "balanced", "flexible"] | None = None
+    mobility: Literal["street", "neighbourhood", "city", "region"] | None = None  # "How far will you go?"
     anchor: Anchor | None = None  # send null explicitly to clear
     learner: str | None = None
     city: str | None = None
@@ -187,6 +188,8 @@ def post_settings(req: SettingsRequest) -> StateView:
             store.emit(SettingChangeEvent(setting="battery", value=req.battery))
         if req.adaptability is not None:
             store.emit(SettingChangeEvent(setting="adaptability", value=req.adaptability))
+        if req.mobility is not None:
+            store.emit(SettingChangeEvent(setting="mobility", value=req.mobility))
         if "anchor" in given:
             store.emit(SettingChangeEvent(setting="anchor", value=req.anchor.model_dump() if req.anchor else None))
         if req.learner is not None:

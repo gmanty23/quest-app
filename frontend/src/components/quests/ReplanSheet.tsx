@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Chip, Sheet } from "@/components/ui/sheet";
+import { MOBILITY_LEVELS, type Mobility } from "@/lib/explain";
 import type { ConstraintEntry, Trip } from "@/lib/types";
 
 const PRESETS = ["Raining", "Tired", "Want to Shop"];
@@ -11,12 +12,13 @@ interface Props {
   trip: Trip;
   library: ConstraintEntry[];
   onToggle: (text: string, on: boolean) => void;
+  onMobility?: (m: Mobility) => void;
   onApply: () => void;
   onOpenChange: (open: boolean) => void;
 }
 
 /** "What's the situation?": constraints are toggles (open-ended); they change the board, never your tastes. */
-export function ReplanSheet({ open, trip, library, onToggle, onApply, onOpenChange }: Props) {
+export function ReplanSheet({ open, trip, library, onToggle, onMobility, onApply, onOpenChange }: Props) {
   const [custom, setCustom] = useState(false);
   const [text, setText] = useState("");
   const isOn = (t: string) => trip.session_constraints.some((c) => c.text.toLowerCase() === t.toLowerCase());
@@ -34,6 +36,16 @@ export function ReplanSheet({ open, trip, library, onToggle, onApply, onOpenChan
         ))}
         {!custom && <Chip dashed onClick={() => setCustom(true)}><Plus className="size-4" aria-hidden /> Add another reason…</Chip>}
       </div>
+      {onMobility && (
+        <div className="mt-5" role="group" aria-label="How far will you go?">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">How far will you go?</p>
+          <div className="flex flex-wrap gap-2">
+            {MOBILITY_LEVELS.map((l) => (
+              <Chip key={l.id} active={trip.mobility === l.id} onClick={() => onMobility(l.id)}>{l.label}</Chip>
+            ))}
+          </div>
+        </div>
+      )}
       {custom && (
         <form
           className="mt-4 flex gap-2"
