@@ -41,7 +41,7 @@ def test_opening_a_card_writes_the_full_mission_once(client, mock_env):
     client.post(f"/quests/{qid}/details")  # opened again: read from the event, no AI call, no new event
     assert detail_calls(mock_env) == 1 and len(get_store().events) == n_events
     ev = get_store().events[-1]
-    assert ev.type == "QUEST_DETAILS_WRITTEN" and ev.prompt_version == "quest_details.v1" and ev.model == "mock"
+    assert ev.type == "QUEST_DETAILS_WRITTEN" and ev.prompt_version == "quest_details.v2" and ev.model == "mock"
 
 
 def test_accepting_writes_the_mission_in_the_background(client, mock_env):
@@ -171,3 +171,8 @@ def test_developer_mode_lists_the_written_mission(client):
     client.post(f"/quests/{qid}/details")
     labels = [e["label"] for e in client.get("/dev/telemetry").json()["events"]]
     assert any(l.startswith("The guide wrote the full mission for") for l in labels)
+
+
+def test_the_phrase_lives_only_in_its_own_fields():  # Phase 2 fixes: v1 sometimes repeated it in the note text
+    body = load_template("quest_details")
+    assert "must NOT repeat the phrase" in body and "only says when and why to use it" in body

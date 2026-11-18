@@ -5,7 +5,7 @@ The result is stored as a QUEST_DETAILS_WRITTEN event, so it is written once per
 never calls the AI again, and a second open just reads it. A per-quest lock makes a double tap (or "open" racing the
 background call after "accept") cost one call, not two. The LLM call runs without the store lock.
 
-# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v1.txt)
+# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v2.txt)
 """
 from __future__ import annotations
 
