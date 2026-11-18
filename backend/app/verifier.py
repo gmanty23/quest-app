@@ -218,7 +218,7 @@ def _row(c: Candidate, status: str, reason: str | None = None, stage: str = "", 
     return {
         "quest_id": c.quest_id, "title": c.title, "place_query": c.place_query, "osm_name": c.osm_name,
         "lat": c.lat, "lng": c.lng, "distance_km": c.distance_km, "source": source, "status": status,
-        "reason": reason, "stage": stage,
+        "reason": reason, "stage": stage, "role": c.llm_role,
     }
 
 

@@ -15,7 +15,7 @@ HEADER1 = "# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))"
 def test_prompt_file_is_a_draft_template(call):
     lines = prompt_path(call).read_text(encoding="utf-8").splitlines()
     assert lines[0] == HEADER1
-    assert lines[1].startswith(f"# call: {call} | version: v1 | owner:") and "last reviewed: never" in lines[1]
+    assert lines[1].startswith(f"# call: {call} | version: {CALLS[call].version} | owner:") and "last reviewed: never" in lines[1]
     body = load_template(call)
     assert not body.startswith("#") and "<task>" in body or "<role>" in body
 

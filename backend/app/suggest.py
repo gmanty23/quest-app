@@ -5,6 +5,8 @@ the `bubble_suggest` LLM call adds up to 2 `suggested` bubbles. The Trip DNA tab
 """
 from __future__ import annotations
 
+import threading
+
 from datetime import datetime, timezone
 
 from . import config
@@ -47,8 +49,14 @@ def recent_activity(store: Store, limit: int = 6) -> list[str]:
     return rows[-limit:]
 
 
+_RUNNING = threading.Lock()  # one suggester at a time (it runs as a background task after every answer)
+
+
 def maybe_suggest(store: Store, llm: LLMService | None = None, now: datetime | None = None) -> list[str]:
-    """Run the suggester if due. Never raises (it is a background task). Returns the ids of the new bubbles."""
+    """Run the suggester if due. Never raises (it is a background task). Returns the ids of the new bubbles.
+    The LLM call runs without the store lock (Phase 2 P2)."""
+    if not _RUNNING.acquire(blocking=False):
+        return []
     try:
         with store.lock:
             if not should_suggest(store, now):
@@ -56,19 +64,22 @@ def maybe_suggest(store: Store, llm: LLMService | None = None, now: datetime | N
             st = store.state
             names = [b.name for b in st.trip.bubbles.values()]
             activity = recent_activity(store)
-            llm = llm or LLMService()
-            res = llm.call("bubble_suggest", {
-                "city": st.trip.city.title(),
-                "existing": "\n".join(f"    {n}" for n in names),
-                "activity": "\n".join(f"    {a}" for a in activity) or "    (nothing yet)",
-            }, {"existing_names": names, "recent_titles": [a.split(": ", 1)[-1] for a in activity],
-                "seed": int(st.seed) + st.feedback_count})
-            if not res.ok:
-                return []
-            made = register_bubbles(store, [Proposal(sb.tag) for sb in res.output.bubbles[:2]],  # type: ignore[attr-defined]
-                                    "bubble_suggest")
-            return [b.id for b in made.created]
-    except LLMConfigError:
+            city = st.trip.city
+            seed = int(st.seed) + st.feedback_count
+        llm = llm or LLMService()
+        res = llm.call("bubble_suggest", {
+            "city": city.title(),
+            "existing": "\n".join(f"    {n}" for n in names),
+            "activity": "\n".join(f"    {a}" for a in activity) or "    (nothing yet)",
+        }, {"existing_names": names, "recent_titles": [a.split(": ", 1)[-1] for a in activity], "seed": seed})
+        if not res.ok:
+            return []
+        made = register_bubbles(store, [Proposal(sb.tag) for sb in res.output.bubbles[:2]],  # type: ignore[attr-defined]
+                                "bubble_suggest")
+        return [b.id for b in made.created]
+    except LLMConfigError:  # includes LLMBudgetError: skip silently
         return []
     except Exception:  # a background task must never take the app down
         return []
+    finally:
+        _RUNNING.release()

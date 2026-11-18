@@ -7,7 +7,7 @@ Refresh generates a fresh board. It costs one extra LLM call per answer (README:
 from __future__ import annotations
 
 from . import config
-from .board import commit_board, prepare_board
+from .board import commit_board, prepare_board, state_fingerprint
 from .llm import LLMService
 from .state import Store
 
@@ -16,12 +16,18 @@ def pregenerate(store: Store, llm: LLMService | None = None) -> bool:
     """Prepare the next board and park it on the store. Never raises (it is a background task)."""
     if not config.get_settings().pregen:
         return False
-    try:
-        prepared = prepare_board(store, None, llm)
-    except Exception:  # includes NoInterestsError: nothing to prepare
-        return False
     with store.lock:
-        store.pregen = prepared
+        fp0 = state_fingerprint(store.state, store.state.trip.learner)
+    with store.board_lock:  # one generation at a time; a user Refresh waits here and then takes this board
+        with store.lock:
+            if state_fingerprint(store.state, store.state.trip.learner) != fp0:
+                return False  # a newer answer arrived while we waited: its own pre-generation prepares the board
+        try:
+            prepared = prepare_board(store, None, llm)
+        except Exception:  # includes NoInterestsError and LLMBudgetError: nothing to prepare
+            return False
+        with store.lock:
+            store.pregen = prepared
     return True
 
 

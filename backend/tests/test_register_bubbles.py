@@ -207,7 +207,7 @@ def test_judge_batches_and_keys_by_tag(tmp_path):
 def raw(tag, title="T"):
     return RawQuest(title=title, place_query="Taipei 101", neighborhood="Xinyi", used_bubble_ids=[], role="probe", why_this_fits="w",
                     indoor=True, social_level=1, cost_tier="free", badge_motto="m", main_mission="m", subquests=["a", "b", "c"],
-                    field_notes=[RawFieldNote(type="LORE", title="t", text="x")], wildcard_tag=tag)
+                    field_notes=[RawFieldNote(type="LORE", title="t", text="x"), RawFieldNote(type="HINT", title="h", text="y")], wildcard_tag=tag)
 
 
 def test_wildcard_that_is_a_synonym_is_skipped(tmp_path):
@@ -279,3 +279,15 @@ def test_non_latin_tags_get_their_own_ids_and_two_character_tags_are_allowed(tmp
     assert c["added"] == ["咖啡廳"]
     j = client.post("/bubbles/b_%E5%92%96%E5%95%A1%E5%BB%B3/drop").json()  # url-encoded id
     assert "b_咖啡廳" not in j["trip"]["bubbles"] and j["trip"]["dropped"] == ["b_咖啡廳"]
+
+
+def test_an_avoided_tag_loses_its_avoid_prefix(tmp_path):  # found in the first live run (Phase 2 P2)
+    from app.bubbles import strip_avoid
+
+    s = make(tmp_path)
+    r = register_bubbles(s, [Proposal("Avoid Crowded Malls", typed=True, avoid=True)], "trip_dna")
+    assert [b.name for b in r.created] == ["Crowded Malls"] and r.created[0].status == "avoided"
+    assert strip_avoid("No Tourist Traps") == "Tourist Traps" and strip_avoid("Nothing Fancy") == "Nothing Fancy"
+    assert strip_avoid("Avoid") == "Avoid"  # nothing left: keep as is
+    r = register_bubbles(s, [Proposal("Avoid Hiking", typed=True, avoid=False)], "trip_dna")  # not an avoid: untouched
+    assert [b.name for b in r.created] == ["Avoid Hiking"]

@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from . import controls
 from .bubbles import Proposal, register_bubbles
-from .flows import record_feedback
+from .flows import pre_classify, record_feedback
 from .llm import LLMConfigError, LLMService
 from .models import (
     ArchetypeUpdatedEvent, Archetype, BubbleExtractedEvent, FieldNote, FieldNoteAnsweredEvent, HelpfulClickEvent,
@@ -48,27 +48,28 @@ def post_dna_text(req: DnaTextRequest) -> DnaTextResult:
     added: list[str] = []
     merged: list[str] = []
     avoided: list[str] = []
+    with store.lock:  # snapshot only: the LLM call below runs without the lock (Phase 2 P2)
+        existing = [{"id": b.id, "name": b.name} for b in store.state.trip.bubbles.values()]
+    # TODO(prompt-review): DRAFT template prompts/bubble_extract.v1.txt
+    res = _llm_guard(lambda: LLMService().call("bubble_extract", {
+        "source": "trip_dna", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
+        "message": req.text,
+    }, {"existing": existing, "message": req.text, "source": "trip_dna"}))
+    proposals: list[Proposal] = []
     with store.lock:
         trip = store.state.trip
-        existing = [{"id": b.id, "name": b.name} for b in trip.bubbles.values()]
-        # TODO(prompt-review): DRAFT template prompts/bubble_extract.v1.txt
-        res = _llm_guard(lambda: LLMService().call("bubble_extract", {
-            "source": "trip_dna", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
-            "message": req.text,
-        }, {"existing": existing, "message": req.text, "source": "trip_dna"}))
-        proposals: list[Proposal] = []
         for it in res.output.bubbles:  # type: ignore[attr-defined]
             if it.merge_id and it.merge_id in trip.bubbles and not it.avoid:  # the LLM already matched an existing bubble
                 store.emit(BubbleExtractedEvent(source="trip_dna", merge_id=it.merge_id))
                 merged.append(trip.bubbles[it.merge_id].name)
             elif it.new_tag:
                 proposals.append(Proposal(it.new_tag, typed=True, avoid=it.avoid))
-        # new tags: synonyms of existing bubbles merge into them (the original name stays), the rest become typed bubbles
-        # with a theme (a bubble dropped earlier comes back when typed again)
-        r = register_bubbles(store, proposals, "trip_dna")
-        for b in r.created:
-            (avoided if b.status == "avoided" else added).append(b.name)
-        merged += [original for _, original in r.merged]
+    # new tags: synonyms of existing bubbles merge into them (the original name stays), the rest become typed bubbles
+    # with a theme (a bubble dropped earlier comes back when typed again). register_bubbles locks only around its writes.
+    r = _llm_guard(lambda: register_bubbles(store, proposals, "trip_dna"))
+    for b in r.created:
+        (avoided if b.status == "avoided" else added).append(b.name)
+    merged += [original for _, original in r.merged]
     return DnaTextResult(state=build_state_view(), added=added, merged=merged, avoided=avoided)
 
 
@@ -91,25 +92,30 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
     if req.stars is not None and not 1 <= req.stars <= 5:
         raise HTTPException(422, "stars must be 1-5")
     store = get_store()
+    llm = LLMService()
+    note = req.note.strip()
+    with store.lock:  # validate + snapshot; the LLM calls run without the lock (Phase 2 P2)
+        _active(store, quest_id)
+        existing = [{"id": b.id, "name": b.name} for b in store.state.trip.bubbles.values()]
+    proposals: list[Proposal] = []
+    if note:  # the note is always mined for suggested bubbles (DECISIONS #33)
+        res = _llm_guard(lambda: llm.call("bubble_extract", {
+            "source": "passport_note", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
+            "message": note,
+        }, {"existing": existing, "message": note, "source": "passport_note"}))
+        proposals = [Proposal(it.new_tag) for it in res.output.bubbles  # type: ignore[attr-defined]
+                     if it.new_tag and not it.avoid and not it.merge_id]
     with store.lock:
-        cand = _active(store, quest_id)
-        llm = LLMService()
-        _llm_guard(lambda: record_feedback(store, quest_id, "rate", stars=req.stars, save_pref=req.save_pref, llm=llm))
-        note = req.note.strip()
-        if note:  # the note is always mined for suggested bubbles (DECISIONS #33)
-            existing = [{"id": b.id, "name": b.name} for b in store.state.trip.bubbles.values()]
-            res = _llm_guard(lambda: llm.call("bubble_extract", {
-                "source": "passport_note", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
-                "message": note,
-            }, {"existing": existing, "message": note, "source": "passport_note"}))
-            register_bubbles(store, [Proposal(it.new_tag) for it in res.output.bubbles  # type: ignore[attr-defined]
-                                     if it.new_tag and not it.avoid and not it.merge_id], "passport_note")
+        cand = _active(store, quest_id)  # re-check: completed twice by a double click?
+        record_feedback(store, quest_id, "rate", stars=req.stars, save_pref=req.save_pref, llm=llm)  # no LLM call
         stamp = Stamp(
             quest_id=quest_id, title=cand.title, city=store.state.trip.city, stars=req.stars, note=note, pinned=req.pin,
             badge_motto=cand.badge_motto, primary_bubble_id=cand.bubble_ids[0] if cand.bubble_ids else None,
             neighborhood=cand.neighborhood, osm_name=cand.osm_name, completed_at=now_iso(),
         )
         store.emit(MissionCompletedEvent(quest_id=quest_id, stamp=stamp))  # not undoable: the stamp stays
+    if proposals:
+        _llm_guard(lambda: register_bubbles(store, proposals, "passport_note", llm))
     bg.add_task(maybe_suggest, store)
     bg.add_task(pregenerate, store)
     return build_state_view()
@@ -123,10 +129,13 @@ class AbandonRequest(BaseModel):
 @router.post("/missions/{quest_id}/abandon", response_model=StateView)
 def post_abandon(quest_id: str, req: AbandonRequest, bg: BackgroundTasks) -> StateView:
     store = get_store()
+    reason = req.reason or ("custom" if req.custom_text else None)
     with store.lock:
         _active(store, quest_id)
-        reason = req.reason or ("custom" if req.custom_text else None)
-        _llm_guard(lambda: record_feedback(store, quest_id, "abandon", reason=reason, custom_text=req.custom_text))
+    cls = _llm_guard(lambda: pre_classify(store, quest_id, "abandon", reason, req.custom_text))  # without the lock
+    with store.lock:
+        _active(store, quest_id)
+        record_feedback(store, quest_id, "abandon", reason=reason, custom_text=req.custom_text, classification=cls)
         store.emit(MissionAbandonedEvent(quest_id=quest_id))
     bg.add_task(maybe_suggest, store)
     bg.add_task(pregenerate, store)
@@ -156,28 +165,31 @@ def post_ask(req: AskRequest) -> StateView:
     if not req.question.strip():
         raise HTTPException(422, "question is empty")
     store = get_store()
-    with store.lock:
+    with store.lock:  # snapshot only: the LLM call runs without the lock (Phase 2 P2)
         st = store.state
         cand = st.candidates.get(req.quest_id)
         if cand is None:
             raise HTTPException(404, "unknown quest")
-        # TODO(prompt-review): DRAFT template prompts/field_note_answer.v1.txt
-        res = _llm_guard(lambda: LLMService().call("field_note_answer", {
-            "quest_title": cand.title, "quest_place": cand.place_query, "quest_city": st.trip.city.title(),
-            "quest_mission": cand.main_mission,
-            "helpful_counts": ", ".join(f"{k} {v}" for k, v in st.profile.helpful_counts.items()),
-            "question": req.question,
-        }, {"question": req.question, "quest": cand.model_dump(), "helpful_counts": dict(st.profile.helpful_counts),
-            "existing_names": [b.name for b in st.trip.bubbles.values()]}))
-        if not res.ok:
-            raise HTTPException(503, "The guide couldn't answer right now. Please try again.")
-        out = res.output
-        store.emit(FieldNoteAnsweredEvent(
-            quest_id=req.quest_id, question=req.question,
-            note=FieldNote(type=out.category, title=out.title, text=out.answer),  # type: ignore[attr-defined]
-        ))
-        if out.extracted_bubble:  # type: ignore[attr-defined]
-            register_bubbles(store, [Proposal(out.extracted_bubble)], "field_notes")  # type: ignore[attr-defined]
+        cand = cand.model_copy(deep=True)
+        city = st.trip.city
+        helpful = dict(st.profile.helpful_counts)
+        names = [b.name for b in st.trip.bubbles.values()]
+    # TODO(prompt-review): DRAFT template prompts/field_note_answer.v1.txt
+    res = _llm_guard(lambda: LLMService().call("field_note_answer", {
+        "quest_title": cand.title, "quest_place": cand.place_query, "quest_city": city.title(),
+        "quest_mission": cand.main_mission,
+        "helpful_counts": ", ".join(f"{k} {v}" for k, v in helpful.items()),
+        "question": req.question,
+    }, {"question": req.question, "quest": cand.model_dump(), "helpful_counts": helpful, "existing_names": names}))
+    if not res.ok:
+        raise HTTPException(503, "The guide couldn't answer right now. Please try again.")
+    out = res.output
+    store.emit(FieldNoteAnsweredEvent(
+        quest_id=req.quest_id, question=req.question,
+        note=FieldNote(type=out.category, title=out.title, text=out.answer),  # type: ignore[attr-defined]
+    ))
+    if out.extracted_bubble:  # type: ignore[attr-defined]
+        _llm_guard(lambda: register_bubbles(store, [Proposal(out.extracted_bubble)], "field_notes"))  # type: ignore[attr-defined]
     return build_state_view()
 
 
@@ -197,19 +209,20 @@ def post_helpful(req: HelpfulRequest) -> StateView:
 @router.post("/archetype", response_model=StateView)
 def post_archetype() -> StateView:
     store = get_store()
-    with store.lock:
+    with store.lock:  # snapshot only: the LLM call runs without the lock (Phase 2 P2)
         trip = store.state.trip
         prof = store.state.profile
         act = sorted((b for b in trip.bubbles.values() if b.status == "active"), key=lambda b: (-b.theta, -b.v, b.name))[:5]
         names = [b.name for b in act]
         stamps = [s.title for s in prof.stamps if s.city == trip.city]  # this trip's memories
-        # TODO(prompt-review): DRAFT template prompts/archetype.v1.txt
-        res = _llm_guard(lambda: LLMService().call("archetype", {
-            "top_bubbles": "\n".join(f"    {n}" for n in names) or "    (none yet)",
-            "stamps": "\n".join(f"    {t}" for t in stamps) or "    (none yet)",
-        }, {"top_bubbles": names, "stamps": stamps,
-            "current": trip.archetype.model_dump() if trip.archetype else None}))
-        if not res.ok:
-            raise HTTPException(503, "Couldn't update the archetype right now.")
+        current = trip.archetype.model_dump() if trip.archetype else None
+    # TODO(prompt-review): DRAFT template prompts/archetype.v1.txt
+    res = _llm_guard(lambda: LLMService().call("archetype", {
+        "top_bubbles": "\n".join(f"    {n}" for n in names) or "    (none yet)",
+        "stamps": "\n".join(f"    {t}" for t in stamps) or "    (none yet)",
+    }, {"top_bubbles": names, "stamps": stamps, "current": current}))
+    if not res.ok:
+        raise HTTPException(503, "Couldn't update the archetype right now.")
+    with store.lock:
         store.emit(ArchetypeUpdatedEvent(archetype=Archetype(title=res.output.title, bio=res.output.bio)))  # type: ignore[attr-defined]
     return build_state_view()

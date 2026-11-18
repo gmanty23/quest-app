@@ -35,6 +35,7 @@ export function Pipeline({ t }: { t: Telemetry }) {
       ) : (
         <p className="mt-3 text-xs text-muted-foreground">Nothing had to be removed: every quest the AI wrote passed the checks.</p>
       )}
+      {p.retry && <p className="mt-2 rounded-xl bg-muted/60 px-3 py-2 text-xs" data-testid="pipeline-retry">{p.retry}</p>}
     </div>
   );
 }

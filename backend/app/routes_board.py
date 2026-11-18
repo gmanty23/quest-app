@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from .board import NO_INTERESTS_HINT, NoInterestsError, build_board
 from .pregen import pregenerate, take_pregenerated
-from .flows import record_feedback
+from .flows import pre_classify, record_feedback
 from .llm import LLMConfigError
 from .models import Card, MissionAcceptedEvent
 from .routes_core import StateView, build_state_view, llm_http_error
@@ -33,11 +33,18 @@ def _view(generated: bool, pregenerated: bool = False) -> BoardView:
 @router.get("/board", response_model=BoardView)
 def get_board(refresh: bool = False, learner: str | None = None) -> BoardView:
     """Current board; generates the first board automatically. refresh=true generates a new one.
-    `learner` overrides the trip's learner for this board only."""
+    `learner` overrides the trip's learner for this board only.
+
+    Generation runs under `store.board_lock` (one board at a time) but NOT under `store.lock`, so the app stays
+    responsive while the LLM writes (Phase 2 P2)."""
     store = get_store()
     with store.lock:
         if not refresh and store.state.board_counter > 0:
             return _view(False)
+    with store.board_lock:
+        with store.lock:  # another request may have made the first board while we waited
+            if not refresh and store.state.board_counter > 0:
+                return _view(False)
         try:
             if refresh and take_pregenerated(store, learner) is not None:
                 return _view(True, True)  # prepared in the background after your last answer: no wait
@@ -48,7 +55,8 @@ def get_board(refresh: bool = False, learner: str | None = None) -> BoardView:
             raise llm_http_error(e) from None
         except KeyError as e:
             raise HTTPException(422, str(e.args[0])) from None
-    return _view(True)
+    with store.lock:
+        return _view(True)
 
 
 class FeedbackRequest(BaseModel):
@@ -61,18 +69,25 @@ class FeedbackRequest(BaseModel):
 @router.post("/feedback", response_model=StateView)
 def post_feedback(req: FeedbackRequest, bg: BackgroundTasks) -> StateView:
     store = get_store()
-    with store.lock:
+
+    def check() -> None:
         if req.quest_id not in store.state.candidates:
             raise HTTPException(404, "unknown quest")
         if req.quest_id not in {c.candidate.quest_id for c in store.state.visible_board()}:
             raise HTTPException(409, "quest is not on the current board")
-        if req.kind == "decline" and req.reason is None and not req.custom_text:
-            raise HTTPException(422, "decline needs a reason (or custom_text)")
-        reason = req.reason or ("custom" if req.custom_text else None)
-        try:
-            record_feedback(store, req.quest_id, req.kind, reason=reason, custom_text=req.custom_text)
-        except LLMConfigError as e:
-            raise llm_http_error(e) from None
+
+    if req.kind == "decline" and req.reason is None and not req.custom_text:
+        raise HTTPException(422, "decline needs a reason (or custom_text)")
+    reason = req.reason or ("custom" if req.custom_text else None)
+    with store.lock:
+        check()
+    try:  # a free-text reason is classified by the LLM BEFORE taking the lock
+        cls = pre_classify(store, req.quest_id, req.kind, reason, req.custom_text)
+    except LLMConfigError as e:
+        raise llm_http_error(e) from None
+    with store.lock:
+        check()  # the board may have changed while the LLM was thinking
+        record_feedback(store, req.quest_id, req.kind, reason=reason, custom_text=req.custom_text, classification=cls)
         if req.kind == "accept":
             store.emit(MissionAcceptedEvent(quest_id=req.quest_id))  # not undoable: the mission stays (spec §10)
     bg.add_task(maybe_suggest, store)

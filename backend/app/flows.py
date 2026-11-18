@@ -29,19 +29,40 @@ def classify_custom(llm: LLMService, cand, text: str) -> list[ReasonPart] | None
             for p in res.output.parts]  # type: ignore[attr-defined]
 
 
+UNSET = object()  # "not classified yet" (None means "the LLM failed")
+
+
+def needs_classification(kind: str, reason: str | None, custom_text: str | None) -> bool:
+    return kind in ("decline", "abandon") and reason == "custom" and bool(custom_text)
+
+
+def pre_classify(store: Store, quest_id: str, kind: str, reason: str | None, custom_text: str | None,
+                 llm: LLMService | None = None):
+    """Run the decline_reason LLM call BEFORE taking the store lock (Phase 2 P2: no LLM call under the lock).
+    Returns the classification to pass to record_feedback, or UNSET when none is needed."""
+    if not needs_classification(kind, reason, custom_text):
+        return UNSET
+    with store.lock:
+        cand = store.state.candidates[quest_id].model_copy()
+    return classify_custom(llm or LLMService(), cand, custom_text or "")
+
+
 def record_feedback(store: Store, quest_id: str, kind: str, *, reason: str | None = None, custom_text: str | None = None,
-                    stars: int | None = None, save_pref: bool = False, llm: LLMService | None = None):
-    """Returns (FEEDBACK event | None, Signal). None when there is nothing to record (rating with no stars/save)."""
+                    stars: int | None = None, save_pref: bool = False, llm: LLMService | None = None,
+                    classification=UNSET):
+    """Returns (FEEDBACK event | None, Signal). None when there is nothing to record (rating with no stars/save).
+    Routes pass `classification` from `pre_classify` so no LLM call runs under the lock; without it (tests, scripts)
+    the classification is made here."""
     from learners import make_learner
     from learners.base import Feedback
 
-    llm = llm or LLMService()
+    if classification is UNSET and needs_classification(kind, reason, custom_text):
+        classification = pre_classify(store, quest_id, kind, reason, custom_text, llm)
+    if classification is UNSET:
+        classification = None
     with store.lock:
         st = store.state
         cand = st.candidates[quest_id]
-        classification = None
-        if kind in ("decline", "abandon") and reason == "custom" and custom_text:
-            classification = classify_custom(llm, cand, custom_text)
         sig: Signal = feedback_signal(kind, reason, stars=stars, save_pref=save_pref, custom_text=custom_text,
                                       classification=classification)
         if kind in ("rate", "save") and sig.y is None:

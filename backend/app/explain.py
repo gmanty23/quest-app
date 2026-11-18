@@ -58,9 +58,23 @@ class Pipeline:
     kept: int  # passed every check
     shown: int  # cards on the board
     dropped: list[dict] = field(default_factory=list)  # [{stage, label, count}] in pipeline order, only non-zero
+    retry: str = ""  # plain sentence when the targeted retry ran ("" otherwise)
 
 
-def build_pipeline(audit: list[dict], sent_bubble_ids: list[str], shown: int) -> Pipeline:
+def retry_sentence(retry: dict | None) -> str:
+    """'Too few quests passed the checks, so the AI was asked again for 1 safe bet and 2 tests (it wrote 3).'"""
+    if not retry:
+        return ""
+    words = {"exploit": ("safe bet", "safe bets"), "probe": ("test", "tests"), "wildcard": ("new idea", "new ideas")}
+    parts = [f"{n} {words.get(r, (r, r + 's'))[0 if n == 1 else 1]}" for r, n in retry.get("missing", {}).items()]
+    asked = " and ".join(parts) or "more quests"
+    tail = f" (it wrote {retry['returned']})" if "returned" in retry else ""
+    if retry.get("ok") is False:
+        tail = " (the AI could not answer)"
+    return f"Too few quests passed the checks, so the AI was asked again for {asked}, told why the others were removed{tail}."
+
+
+def build_pipeline(audit: list[dict], sent_bubble_ids: list[str], shown: int, retry: dict | None = None) -> Pipeline:
     counts = {s: 0 for s in STAGE_ORDER}
     kept = 0
     for r in audit:
@@ -71,6 +85,7 @@ def build_pipeline(audit: list[dict], sent_bubble_ids: list[str], shown: int) ->
     return Pipeline(
         interests_sent=len(sent_bubble_ids), written=len(audit), kept=kept, shown=shown,
         dropped=[{"stage": s, "label": STAGE_LABELS[s], "count": counts[s]} for s in STAGE_ORDER if counts[s]],
+        retry=retry_sentence(retry),
     )
 
 

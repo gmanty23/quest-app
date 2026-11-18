@@ -47,10 +47,13 @@ class CallSpec:
     output: type[BaseModel]
     version: str = "v1"
     temperature: float = 0.0  # 0 for classification, 0.7 for generation (spec §9)
+    long: bool = False  # long outputs (quest writing): LLM_TIMEOUT_LONG_S and a bigger max_tokens
+    max_tokens: int = 1500
 
 
 CALLS: dict[str, CallSpec] = {
-    "quest_batch": CallSpec(QuestBatch, temperature=0.7),
+    "quest_batch": CallSpec(QuestBatch, temperature=0.7, long=True, max_tokens=8000),
+    "quest_retry": CallSpec(QuestBatch, version="v2", temperature=0.7, long=True, max_tokens=4000),
     "bubble_extract": CallSpec(BubbleExtract),
     "decline_reason": CallSpec(DeclineReason),
     "field_note_answer": CallSpec(FieldNoteAnswer, temperature=0.7),
@@ -105,13 +108,21 @@ def render(template: str, variables: dict[str, str]) -> str:
 
 
 # ---- strict JSON schema ---------------------------------------------------------------------------
+STRIPPED_KEYWORDS = ("minItems", "maxItems", "minLength", "maxLength", "minimum", "maximum", "pattern", "format")
+
 def strict_schema(model: type[BaseModel]) -> dict:
-    """Pydantic schema -> OpenAI 'strict' json_schema: every object closed and fully required, no defaults."""
+    """Pydantic schema -> OpenAI 'strict' json_schema: every object closed and fully required, no defaults.
+
+    Length / range bounds (minItems, maxLength, ...) are stripped: providers differ in which ones strict mode accepts,
+    so the schema stays minimal and the bounds are enforced by Pydantic after the reply (a violation triggers the
+    repair retry, which tells the model exactly what to fix)."""
     schema = model.model_json_schema()
 
     def fix(node: Any) -> None:
         if isinstance(node, dict):
             node.pop("default", None)
+            for k in STRIPPED_KEYWORDS:
+                node.pop(k, None)
             node.pop("title", None)  # schema-level title only; field names live under 'properties' (handled below)
             if "properties" in node:
                 node["additionalProperties"] = False
@@ -133,7 +144,7 @@ def strict_schema(model: type[BaseModel]) -> dict:
 def fallback_output(call_type: str, context: dict | None) -> BaseModel:
     """What each call returns when the LLM (and its retry) failed. Never raises."""
     ctx = context or {}
-    if call_type == "quest_batch":
+    if call_type in ("quest_batch", "quest_retry"):
         return QuestBatch(quests=[])
     if call_type == "bubble_extract":
         return BubbleExtract(bubbles=[])
@@ -258,6 +269,22 @@ def usage_summary(path: Path) -> dict:
     }
 
 
+def describe_validation(e: ValidationError, limit: int = 8) -> str:
+    """Short, model-readable list of what failed: 'quests.2.subquests: List should have at most 5 items; ...'."""
+    parts = []
+    for err in e.errors()[:limit]:
+        loc = ".".join(str(x) for x in err.get("loc", ())) or "(root)"
+        parts.append(f"{loc}: {err.get('msg', 'invalid')}")
+    more = len(e.errors()) - limit
+    return "; ".join(parts) + (f"; and {more} more" if more > 0 else "")
+
+
+def repair_message(err: str) -> str:
+    """The follow-up turn of the repair retry: what was wrong and what to send back."""
+    return ("Your JSON reply did not pass validation:\n" + err + "\n"
+            "Fix exactly these problems and send the COMPLETE corrected JSON object again (same schema, nothing else).")
+
+
 REASONING_MODEL_HINTS = ("o1", "o3", "o4", "gpt-5", "thinking", "reason", "deepseek-r1")
 
 
@@ -308,34 +335,49 @@ class LLMService:
         self._log(call_type, "mock", spec.version, pt, ct, 0.0, latency, True, 1)
         return LLMResult(out, True, call_type, "mock", spec.version, 0.0, latency, pt, ct)
 
-    # -- real path (UNTESTED until a key is available)
+    # -- real path
     def _real_call(self, call_type: str, spec: CallSpec, prompt: str, context: dict) -> LLMResult:
+        """Primary model -> (only if its reply was invalid) ONE repair retry on the same model that is told exactly what
+        was wrong -> fallback model -> safe fallback. Every attempt is one usage row (with retry_reason / error)."""
         schema = strict_schema(spec.output)
-        models = [self.s.llm_model, self.s.llm_fallback_model]  # 1 try + 1 retry on the fallback model
+        primary, fallback = self.s.llm_model, self.s.llm_fallback_model
         errors: list[str] = []
         total_cost = total_latency = 0.0
-        for attempt, model in enumerate(models, start=1):
+        attempt = 0
+        plan: list[tuple[str, str | None]] = [(primary, None)]  # (model, retry_reason)
+        repair: list[dict] | None = None
+        while plan:
+            model, retry_reason = plan.pop(0)
+            attempt += 1
             if attempt > 1:
-                self._check_budget()  # the first attempt may have used the last of the budget
+                self._check_budget()  # an earlier attempt may have used the last of the budget
+            messages = [{"role": "user", "content": prompt}] + (repair if retry_reason == "validation" and repair else [])
             t0 = time.perf_counter()
             pt = ct = 0
             rep: float | None = None
+            text = ""
+            invalid = False
             try:
-                resp = self._get_client().chat.completions.create(**self._request(model, prompt, call_type, schema, spec))
+                resp = self._get_client().chat.completions.create(**self._request(model, messages, call_type, schema, spec))
                 usage = getattr(resp, "usage", None)
                 pt = int(getattr(usage, "prompt_tokens", 0) or 0)
                 ct = int(getattr(usage, "completion_tokens", 0) or 0)
                 rep = reported_cost(usage)
                 text = resp.choices[0].message.content or ""
                 out = spec.output.model_validate(json.loads(text))
-            except (ValidationError, json.JSONDecodeError, KeyError, IndexError, AttributeError, TypeError) as e:
-                err = f"{type(e).__name__}: invalid output"
-            except Exception as e:  # network / API errors
-                err = f"{type(e).__name__}: {self._scrub(str(e))[:200]}"
+            except json.JSONDecodeError as e:
+                invalid, err = True, f"JSONDecodeError: {e.msg} at char {e.pos}"
+            except ValidationError as e:
+                invalid, err = True, "ValidationError: " + describe_validation(e)
+            except (KeyError, IndexError, AttributeError, TypeError) as e:  # a reply without the expected shape
+                err = f"{type(e).__name__}: malformed reply"
+            except Exception as e:  # network / API / timeout errors
+                err = f"{type(e).__name__}: {self._scrub(str(e))[:300]}"
             else:
                 lat = time.perf_counter() - t0
                 c = rep if rep is not None else cost_usd(model, pt, ct)
-                self._log(call_type, model, spec.version, pt, ct, c, lat, True, attempt, cost_source=self._source(model, rep))
+                self._log(call_type, model, spec.version, pt, ct, c, lat, True, attempt,
+                          cost_source=self._source(model, rep), retry_reason=retry_reason)
                 return LLMResult(out, True, call_type, model, spec.version, total_cost + c, total_latency + lat,
                                  pt, ct, attempt, errors)
             lat = time.perf_counter() - t0
@@ -344,18 +386,27 @@ class LLMService:
             total_latency += lat
             errors.append(err)
             self._log(call_type, model, spec.version, pt, ct, c, lat, False, attempt, error=err,
-                      cost_source=self._source(model, rep))
-        return LLMResult(fallback_output(call_type, context), False, call_type, models[-1], spec.version,
-                         total_cost, total_latency, 0, 0, len(models), errors)
+                      cost_source=self._source(model, rep), retry_reason=retry_reason)
+            if retry_reason is None:  # first attempt failed: decide what comes next
+                if invalid and text:
+                    repair = [{"role": "assistant", "content": text[:12000]},
+                              {"role": "user", "content": repair_message(err)}]
+                    plan.append((primary, "validation"))
+                if fallback and fallback != primary:
+                    plan.append((fallback, "fallback_model"))
+        return LLMResult(fallback_output(call_type, context), False, call_type, fallback or primary, spec.version,
+                         total_cost, total_latency, 0, 0, attempt, errors)
 
-    def _request(self, model: str, prompt: str, call_type: str, schema: dict, spec: CallSpec) -> dict:
+    def _request(self, model: str, messages: list[dict], call_type: str, schema: dict, spec: CallSpec) -> dict:
         extra: dict = {"provider": {"require_parameters": True}, "usage": {"include": True}}  # usage.cost in the reply
         if is_reasoning_model(model):
             extra["reasoning"] = {"effort": "low"}
         return {
             "model": model,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": messages,
             "temperature": spec.temperature,
+            "max_tokens": spec.max_tokens,
+            "timeout": self.s.llm_timeout_long_s if spec.long else self.s.llm_timeout_s,
             "response_format": {"type": "json_schema", "json_schema": {"name": call_type, "strict": True, "schema": schema}},
             "extra_body": extra,
         }
@@ -364,7 +415,9 @@ class LLMService:
         if self._client is None:
             from openai import OpenAI
 
-            self._client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=self.s.openrouter_api_key)
+            # max_retries=0: the SDK must not retry silently; _real_call owns every retry (and logs it)
+            self._client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=self.s.openrouter_api_key,
+                                  max_retries=0, timeout=self.s.llm_timeout_long_s)
         return self._client
 
     def _scrub(self, text: str) -> str:
@@ -378,16 +431,19 @@ class LLMService:
         return "price_table" if model in config.LLM_PRICES else "unknown_model_default"
 
     def _log(self, call_type: str, model: str, version: str, pt: int, ct: int, cost: float, latency: float,
-             ok: bool, attempt: int, error: str | None = None, cost_source: str | None = None) -> None:
+             ok: bool, attempt: int, error: str | None = None, cost_source: str | None = None,
+             retry_reason: str | None = None) -> None:
         row = {
             "t": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "call_type": call_type, "model": model,
             "prompt_version": version, "prompt_tokens": pt, "completion_tokens": ct, "cost_usd": cost,
             "latency_s": round(latency, 4), "ok": ok, "attempt": attempt,
         }
         if cost_source:
-            row["cost_source"] = cost_source  # openrouter | price_table | unknown_model_default
+            row["cost_source"] = cost_source
+        if retry_reason:
+            row["retry_reason"] = retry_reason  # validation (repair on the same model) | fallback_model  # openrouter | price_table | unknown_model_default
         if error:
-            row["error"] = self._scrub(error)
+            row["error"] = self._scrub(error)[:600]
         self.usage_path.parent.mkdir(parents=True, exist_ok=True)
         with open(self.usage_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")

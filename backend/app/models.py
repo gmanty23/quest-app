@@ -248,6 +248,7 @@ class BoardShownEvent(_Ev):
     latency_s: float = 0.0
     prompt_version: str = ""
     note: str = ""  # e.g. "only 3 valid candidates; press Refresh"
+    retry: dict | None = None  # the targeted retry, if one ran: {missing: {role: n}, dropped, ok, returned}
 
 
 class FieldNoteAnsweredEvent(_Ev):

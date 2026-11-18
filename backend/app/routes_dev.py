@@ -57,6 +57,7 @@ class Pipeline(BaseModel):
     kept: int
     shown: int
     dropped: list[DropStage]
+    retry: str = ""  # plain sentence when the board needed the targeted retry with feedback
 
 
 class PromptRow(BaseModel):
@@ -134,9 +135,9 @@ def summarize(e) -> str:
 
 
 def _pipeline(audit: list[dict], meta: dict, shown: int) -> Pipeline:
-    p = build_pipeline(audit, list(meta.get("sent_bubble_ids", [])), shown)
+    p = build_pipeline(audit, list(meta.get("sent_bubble_ids", [])), shown, meta.get("retry"))
     return Pipeline(interests_sent=p.interests_sent, written=p.written, kept=p.kept, shown=p.shown,
-                    dropped=[DropStage(**d) for d in p.dropped])
+                    dropped=[DropStage(**d) for d in p.dropped], retry=p.retry)
 
 
 @router.get("/telemetry", response_model=Telemetry)

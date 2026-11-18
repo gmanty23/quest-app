@@ -196,7 +196,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             "board_id": state.board_counter, "learner": ev.learner, "scores": dict(ev.scores),
             "sent_bubble_ids": list(ev.sent_bubble_ids), "audit": [dict(a) for a in ev.audit],
             "cost_usd": ev.cost_usd, "latency_s": ev.latency_s, "prompt_version": ev.prompt_version,
-            "note": ev.note,
+            "note": ev.note, "retry": dict(ev.retry) if ev.retry else None,
         }
     elif t == "FIELD_NOTE_ANSWERED":
         state.extra_notes.setdefault(ev.quest_id, []).append(ev.note.model_copy())
@@ -266,7 +266,8 @@ class Store:
         self.events_path = self.data_dir / "events.jsonl"
         self.state_path = self.data_dir / "user_state.json"
         self.seed, self.city = seed, city
-        self.lock = threading.RLock()
+        self.lock = threading.RLock()  # guards the state and the event log; never held during an LLM call
+        self.board_lock = threading.Lock()  # one board generation at a time (user refresh or background pre-generation)
         self._clock = clock or now_iso
         self.pregen = None  # a Prepared board waiting for Refresh (app/pregen.py); never persisted
         self.events: list = self._read_events()

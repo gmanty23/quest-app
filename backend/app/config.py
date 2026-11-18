@@ -20,7 +20,9 @@ class Settings(BaseSettings):
     llm_fallback_model: str = "openai/gpt-4.1-mini"  # same strict json_schema behaviour as the primary (Phase 2 P0)
     llm_budget_usd: float = 5.0  # cumulative spend logged in llm_usage.jsonl; real calls stop at this amount
     llm_usage_path: str = ""  # default <data_dir>/llm_usage.jsonl (the live tests point it at the real data/ file)
-    live_min_remaining_usd: float = 0.5  # `pytest -m live` and the smoke script refuse to start below this
+    live_min_remaining_usd: float = 0.5
+    llm_timeout_s: float = 30.0  # per request (classification, answers)
+    llm_timeout_long_s: float = 90.0  # per request that writes quests (long JSON output)  # `pytest -m live` and the smoke script refuse to start below this
     nominatim_user_agent: str = "quest-app-ntu-haico/0.1 (contact: your-team-email)"
     city: str = "taipei"
     default_learner: str = "passthrough"

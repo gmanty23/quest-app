@@ -34,7 +34,23 @@ class RegisterResult:
     skipped: list[str] = field(default_factory=list)  # already there, dropped from this trip, or an AI synonym
 
 
-def clean_name(name: str) -> str:
+AVOID_PREFIXES = ("avoid ", "avoiding ", "no more ", "no ", "not ", "skip ", "without ")
+
+
+def strip_avoid(name: str) -> str:
+    """'Avoid Crowded Malls' -> 'Crowded Malls'. The avoided status already says 'avoid'; the real model sometimes
+    puts the word in the tag too (found in the first live run, Phase 2 P2)."""
+    n = name.strip()
+    low = n.lower()
+    for p in AVOID_PREFIXES:
+        if low.startswith(p) and len(n) > len(p) + 1:
+            return n[len(p):].strip()
+    return n
+
+
+def clean_name(name: str, avoid: bool = False) -> str:
+    if avoid:
+        name = strip_avoid(name)
     return " ".join(name.split()[:4]).strip()
 
 
@@ -82,16 +98,26 @@ def because(trip: Trip, v: Verdict) -> str:
     return ("Because you like " + " and ".join(names)) if names else ""
 
 
-def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: LLMService | None = None) -> RegisterResult:
-    """Create / merge bubbles in the CURRENT trip. Returns what happened (for the UI toast and for tests)."""
+def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: LLMService | None = None,
+                     caused_by: str | None = None) -> RegisterResult:
+    """Create / merge bubbles in the CURRENT trip. Returns what happened (for the UI toast and for tests).
+
+    Three phases so the LLM judge never runs under the store lock (Phase 2 P2): (1) under the lock, exact / alias
+    matches and dropped tags are settled; (2) without the lock, one batched `bubble_relate` call judges the rest
+    against a snapshot of the trip; (3) under the lock again, the verdicts are applied, re-checking anything that
+    changed in between. `caused_by` links every event to the event that caused it (so Undo removes them too)."""
     out = RegisterResult()
-    with store.lock:
+    with store.lock:  # ---- 1. exact matches (cheap, no LLM)
         trip = store.state.trip
         alias_to_id = {bubble_id(a): b.id for b in trip.bubbles.values() for a in b.aliases}
         todo: list[Proposal] = []
         seen: set[str] = set()
         for p in proposals:
-            name = clean_name(p.name)
+            name = clean_name(p.name, p.avoid)
+            if p.avoid and name != clean_name(p.name):
+                hit = trip.bubbles.get(bubble_id(name))
+                if hit is not None and hit.status != "avoided":  # "Avoid Night Markets" while Night Markets is active:
+                    name = clean_name(p.name)  # keep the full name (an avoid is only compared with avoided bubbles, #42)
             slug = bubble_id(name)
             if len(name) < 2 or (len(name) < 3 and name.isascii()) or slug in seen:  # "夜市" is a fine 2-character tag
                 continue
@@ -100,7 +126,7 @@ def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: 
             target = slug if slug in trip.bubbles else alias_to_id.get(slug)
             if target:  # exact (or alias) match
                 if p.typed and not p.avoid:
-                    store.emit(BubbleExtractedEvent(source=source, merge_id=target))
+                    store.emit(BubbleExtractedEvent(source=source, merge_id=target), caused_by=caused_by)
                     out.merged.append((name, trip.bubbles[target].name))
                 else:
                     out.skipped.append(name)
@@ -109,19 +135,32 @@ def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: 
                 out.skipped.append(name)  # dropped from this trip: only the user typing it brings it back
                 continue
             todo.append(p)
-        verdicts: dict[str, Verdict] = {}
-        for avoid in (False, True):  # an "avoid X" is only compared with bubbles that are already avoided
-            batch = [p.name for p in todo if p.avoid == avoid]
-            verdicts.update(judge(trip, batch, llm, only_avoided=avoid))
+        snapshot = trip.model_copy(deep=True) if todo else None
+    if not todo:
+        return out
+    verdicts: dict[str, Verdict] = {}  # ---- 2. the LLM judge, without the lock
+    for avoid in (False, True):  # an "avoid X" is only compared with bubbles that are already avoided
+        batch = [p.name for p in todo if p.avoid == avoid]
+        verdicts.update(judge(snapshot, batch, llm, only_avoided=avoid))
+    with store.lock:  # ---- 3. apply, re-checking what may have changed meanwhile
+        trip = store.state.trip
         for p in todo:
+            slug = bubble_id(p.name)
+            if slug in trip.bubbles:  # created meanwhile (e.g. typed twice quickly): treat as an exact match
+                if p.typed and not p.avoid:
+                    store.emit(BubbleExtractedEvent(source=source, merge_id=slug), caused_by=caused_by)
+                    out.merged.append((p.name, trip.bubbles[slug].name))
+                else:
+                    out.skipped.append(p.name)
+                continue
             v = verdicts.get(p.name) or Verdict(tag=p.name, theme=badges.theme_for(p.name))
             if v.relation == "same" and v.same_as in trip.bubbles:
                 original = trip.bubbles[v.same_as]
                 if p.typed and not p.avoid:  # you said it again: counts as re-typing the original, which keeps its name
-                    store.emit(BubbleExtractedEvent(source=source, merge_id=original.id, alias=p.name))
+                    store.emit(BubbleExtractedEvent(source=source, merge_id=original.id, alias=p.name), caused_by=caused_by)
                     out.merged.append((p.name, original.name))
                 else:
-                    store.emit(BubbleExtractedEvent(source=source, alias_of=original.id, alias=p.name))
+                    store.emit(BubbleExtractedEvent(source=source, alias_of=original.id, alias=p.name), caused_by=caused_by)
                     out.skipped.append(p.name)
                 continue
             now = store._clock()
@@ -130,9 +169,10 @@ def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: 
             else:
                 b = new_suggested(p.name, origin=p.origin, now=now)
                 if v.relation == "related":
-                    b.related_to, b.because = list(v.related_to), because(trip, v)
+                    b.related_to = [r for r in v.related_to if r in trip.bubbles]
+                    b.because = because(trip, v) if b.related_to else ""
             b.theme = v.theme
-            store.emit(BubbleExtractedEvent(source=source, bubble=b))
+            store.emit(BubbleExtractedEvent(source=source, bubble=b), caused_by=caused_by)
             out.created.append(b)
     return out
 

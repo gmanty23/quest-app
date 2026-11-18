@@ -25,7 +25,7 @@ function telemetry(over: Partial<Telemetry> = {}): Telemetry {
       { id: "b_avoid_x", name: "Avoid Crowds", status: "avoided", origin: "user_explicit", theta: -1, sigma_theta: 0.27, v: 1, inv_sqrt_v: 1, d: 0, sent: false, theme: "other", related_to: [], aliases: [] },
     ],
     last_board: { board_id: 3, learner: "passthrough", cost_usd: 0, latency_s: 0.01, prompt_version: "quest_batch.v1", scores: {} },
-    pipeline: { interests_sent: 5, written: 8, kept: 6, shown: 5, dropped: [{ stage: "geocode", label: "place not found on the map", count: 1 }, { stage: "distance", label: "too far for today", count: 1 }] },
+    pipeline: { interests_sent: 5, written: 8, kept: 6, shown: 5, dropped: [{ stage: "geocode", label: "place not found on the map", count: 1 }, { stage: "distance", label: "too far for today", count: 1 }], retry: "" },
     audit: [
       { quest_id: "q1", title: "Lanterns of Shilin", place_query: "Shilin Night Market", osm_name: "Shilin Night Market", distance_km: 0.4, status: "kept", stage: "ok", source: "landmark", reason: null, reason_plain: "Passed every check", lat: 25.08, lng: 121.52 },
       { quest_id: "q2", title: "Ghost Tour", place_query: "Atlantis", osm_name: null, distance_km: null, status: "dropped", stage: "geocode", source: null, reason: "place not found", reason_plain: "The place wasn't found on the map" },
@@ -133,9 +133,17 @@ describe("Overview", () => {
   });
 
   it("says when nothing had to be removed and when there is no board yet", async () => {
-    A.telemetry.mockResolvedValue(telemetry({ pipeline: { interests_sent: 5, written: 5, kept: 5, shown: 5, dropped: [] } }));
+    A.telemetry.mockResolvedValue(telemetry({ pipeline: { interests_sent: 5, written: 5, kept: 5, shown: 5, dropped: [], retry: "" } }));
     const d = await openDrawer();
     expect(await within(d).findByText(/Nothing had to be removed/)).toBeInTheDocument();
+    expect(within(d).queryByTestId("pipeline-retry")).toBeNull();
+  });
+
+  it("explains a retry with feedback when the first batch was short", async () => {
+    const retry = "Too few quests passed the checks, so the AI was asked again for 1 safe bet, told why the others were removed (it wrote 1).";
+    A.telemetry.mockResolvedValue(telemetry({ pipeline: { interests_sent: 5, written: 9, kept: 5, shown: 5, dropped: [], retry } }));
+    const d = await openDrawer();
+    expect(await within(d).findByTestId("pipeline-retry")).toHaveTextContent("asked again for 1 safe bet");
   });
 
   it("no board yet", async () => {

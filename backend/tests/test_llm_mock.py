@@ -123,7 +123,7 @@ def test_archetype_and_suggest():
 
 @pytest.mark.parametrize("call", sorted(CALLS))
 def test_every_call_validates_and_logs_usage(call, mock_env):
-    ctx = {"quest_batch": qb_ctx(), "bubble_extract": {"existing": [], "message": "cafes"},
+    ctx = {"quest_batch": qb_ctx(), "quest_retry": qb_ctx(want={"exploit": 1, "probe": 1}), "bubble_extract": {"existing": [], "message": "cafes"},
            "decline_reason": {"text": "too far"}, "field_note_answer": {"question": "why?", "quest": {}, "helpful_counts": {}},
            "archetype": {"top_bubbles": ["x"], "stamps": []}, "bubble_suggest": {"existing_names": []},
            "bubble_relate": {"tags": ["Hot Springs"], "existing": []}}[call]
@@ -132,5 +132,5 @@ def test_every_call_validates_and_logs_usage(call, mock_env):
     res = svc().call(call, variables, ctx)
     assert res.ok and res.model == "mock" and res.cost_usd == 0.0
     rows = read_usage(mock_env / "llm_usage.jsonl")
-    assert rows[-1]["call_type"] == call and rows[-1]["prompt_version"] == "v1" and rows[-1]["model"] == "mock"
+    assert rows[-1]["call_type"] == call and rows[-1]["prompt_version"] == CALLS[call].version and rows[-1]["model"] == "mock"
     assert {"prompt_tokens", "completion_tokens", "cost_usd", "latency_s"} <= set(rows[-1])

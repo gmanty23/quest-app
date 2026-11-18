@@ -1,6 +1,7 @@
-"""Board generation: bubble selection -> quest_batch -> raw->Candidate -> verify -> (1 retry) -> learner -> BOARD_SHOWN.
+"""Board generation: bubble selection -> quest_batch -> raw->Candidate -> verify -> (1 targeted retry with feedback)
+-> learner -> BOARD_SHOWN.
 
-# TODO(prompt-review): the quest_batch variables below fill a DRAFT template (prompts/quest_batch.v1.txt)
+# TODO(prompt-review): the variables below fill DRAFT templates (prompts/quest_batch.v1.txt, prompts/quest_retry.v2.txt)
 """
 from __future__ import annotations
 
@@ -49,6 +50,48 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
         "constraints": ", ".join(c.text for c in trip.session_constraints) or "none",
         "do_not_reuse": ", ".join(exclude) or "none",
         "wildcard_instruction": WILDCARD_ON.format(city=city.title()) if pb.wildcard_allowed else WILDCARD_OFF,
+    }
+
+
+def shortfall(survivors: list[Candidate]) -> dict[str, int]:
+    """How many verified quests each board role still lacks ({} = the board can be filled)."""
+    have = {r: sum(1 for c in survivors if c.llm_role == r) for r in ("exploit", "probe")}
+    need = {"exploit": config.BOARD_EXPLOIT, "probe": config.BOARD_PROBE}
+    return {r: need[r] - have[r] for r in need if have[r] < need[r]}
+
+
+# How to avoid each kind of drop next time (shown to the model in the retry; plain, specific, short).
+FIX_HINTS = {
+    "place not found": "Use the exact, well-known name of a real place in the city, the way a map search writes it.",
+    "place already seen": "Choose places that are not in the do-not-reuse list.",
+    "duplicate place in batch": "Every quest needs its own place.",
+    "needs 1-2 bubble ids": "Each exploit quest uses 1 or 2 favourite ids; each probe quest exactly 1 probe id.",
+    "bubble id not in the prompt pool": "Use only the bubble ids listed under favourites and probes, spelled exactly.",
+    "probe must use exactly 1 probe bubble": "A probe quest uses exactly ONE id from the probes list.",
+    "exploit must use favourites only": "An exploit quest uses only ids from the favourites list.",
+    "social level": "Keep social_level at or below the social battery.",
+    "raining": "It is raining: write indoor quests only (indoor = true).",
+    "budget only": "Budget only: cost_tier must be free or budget.",
+    "km >": "The traveller is tired or far away: pick places close to the neighbourhood they are in.",
+}
+
+
+def _hint_for(reason: str) -> str | None:
+    return next((h for k, h in FIX_HINTS.items() if reason.startswith(k) or k in reason), None)
+
+
+def retry_variables(audit: list[dict], missing: dict[str, int]) -> dict[str, str]:
+    """Extra variables of quest_retry.v2: the drops with their reasons, how to fix them, and what is still missing."""
+    dropped = [a for a in audit if a.get("status") == "dropped"]
+    lines = [f'    - "{a["title"]}" at {a["place_query"]} ({a.get("role") or "?"}): {a["reason"]}' for a in dropped]
+    hints = list(dict.fromkeys(h for a in dropped if (h := _hint_for(a.get("reason") or ""))))
+    wanted = [f"- {n} quest{'s' if n != 1 else ''} with role \"{r}\"" +
+              (" (each uses 1 or 2 favourite ids)" if r == "exploit" else " (each uses exactly 1 probe id)")
+              for r, n in missing.items()]
+    return {
+        "dropped": "\n".join(lines) or "    (none were removed; we just need more)",
+        "fix_hints": "\n".join(f"- {h}" for h in hints) or "- Follow the rules below.",
+        "wanted": "\n".join(wanted),
     }
 
 
@@ -163,30 +206,42 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
     cost = 0.0
     pool = Pool({b.id for b in pb.favourites}, {b.id for b in pb.probes})
     asked: list[str] = list(exclude)
+    retry_info: dict | None = None
+    ctx_base = {
+        "city": trip.city,
+        "favourites": [{"id": b.id, "name": b.name} for b in pb.favourites],
+        "probes": [{"id": b.id, "name": b.name} for b in pb.probes],
+        "avoid_themes": pb.avoid_themes,
+        "constraints": [c.model_dump() for c in trip.session_constraints],
+        "social_battery": trip.social_battery,
+        "existing_names": [b.name for b in trip.bubbles.values()], "dropped_slugs": list(trip.dropped),
+    }
     for attempt in range(1 + config.MAX_BOARD_RETRIES):
         variables = prompt_variables(trip.city, pb, trip, helpful, asked)
-        ctx = {
-            "city": trip.city, "seed": seed * 1000 + counter * 10 + attempt,
-            "favourites": [{"id": b.id, "name": b.name} for b in pb.favourites],
-            "probes": [{"id": b.id, "name": b.name} for b in pb.probes],
-            "avoid_themes": pb.avoid_themes, "do_not_reuse": asked,
-            "constraints": [c.model_dump() for c in trip.session_constraints],
-            "social_battery": trip.social_battery, "wildcard_allowed": pb.wildcard_allowed,
-            "existing_names": [b.name for b in trip.bubbles.values()], "dropped_slugs": list(trip.dropped),
-        }
-        res = llm.call("quest_batch", variables, ctx)
+        ctx = {**ctx_base, "seed": seed * 1000 + counter * 10 + attempt, "do_not_reuse": asked}
+        if attempt == 0:
+            ctx["wildcard_allowed"] = pb.wildcard_allowed
+            res = llm.call("quest_batch", variables, ctx)
+        else:  # retry WITH FEEDBACK: tell the model what the checks removed and ask only for what is missing
+            assert retry_info is not None
+            variables.update(retry_variables(audit, retry_info["missing"]))
+            ctx.update({"wildcard_allowed": False, "want": dict(retry_info["missing"])})
+            res = llm.call("quest_retry", variables, ctx)
+            retry_info.update(ok=res.ok, returned=len(res.output.quests))  # type: ignore[attr-defined]
         cost += res.cost_usd
-        cands = [c for c in to_candidates(res.output, trip, pb.wildcard_allowed, wildcard, llm)  # type: ignore[arg-type]
+        cands = [c for c in to_candidates(res.output, trip, pb.wildcard_allowed and attempt == 0, wildcard, llm)  # type: ignore[arg-type]
                  if c.place_query]
         if wildcard:
             pool.probe_ids.add(wildcard[0].id)
         have = {normalise_place(c.place_query) for c in survivors}
         vr = verify([c for c in cands if normalise_place(c.place_query) not in have], pool, trip, geocoder, set(exclude))
         survivors += vr.survivors
-        audit += vr.audit
-        if len(survivors) >= config.BOARD_SIZE:
-            break
+        audit += [{**row, "attempt": attempt + 1} for row in vr.audit]
         asked = list(dict.fromkeys(asked + [normalise_place(c.place_query) for c in cands]))
+        missing = shortfall(survivors)
+        if not missing or attempt == config.MAX_BOARD_RETRIES:
+            break
+        retry_info = {"missing": missing, "dropped": sum(1 for a in audit if a["status"] == "dropped")}
 
     hist.favourite_ids, hist.probe_ids = set(pool.favourite_ids), set(pool.probe_ids)
     if wildcard:
@@ -200,7 +255,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
     events.append(BoardShownEvent(
         learner=learner.name, cards=cards, candidates=survivors, scores=scores,
         sent_bubble_ids=[b.id for b in pb.favourites + pb.probes], audit=audit, cost_usd=round(cost, 8),
-        latency_s=round(time.perf_counter() - t0, 4), prompt_version="quest_batch.v1", note=note,
+        latency_s=round(time.perf_counter() - t0, 4), prompt_version="quest_batch.v1", note=note, retry=retry_info,
     ))
     record = {
         "city": trip.city, "board_id": counter + 1, "created": created, "seed": seed, "learner": learner.name,

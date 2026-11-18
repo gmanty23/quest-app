@@ -36,9 +36,9 @@ def test_dna_text_adds_merges_and_avoids(client):
     assert r.status_code == 200
     j = r.json()
     assert j["added"] == ["Hiking Trails"] or "Hiking Trails" in j["added"] or "Hiking Trails" in j["merged"]
-    assert "Street Food" in j["merged"] and j["avoided"] == ["Avoid Crowded Malls"]
+    assert "Street Food" in j["merged"] and j["avoided"] == ["Crowded Malls"]  # the "Avoid" prefix is stripped (Phase 2 P2)
     bubbles = j["state"]["trip"]["bubbles"]
-    assert bubbles["b_avoid_crowded_malls"]["status"] == "avoided" and bubbles["b_avoid_crowded_malls"]["origin"] == "user_explicit"
+    assert bubbles["b_crowded_malls"]["status"] == "avoided" and bubbles["b_crowded_malls"]["origin"] == "user_explicit"
     assert [e.source for e in events("BUBBLE_EXTRACTED")]
 
 

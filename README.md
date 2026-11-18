@@ -43,9 +43,9 @@ cd frontend && npm run dev                                   # the app at http:/
 Test (run both before every push; they take about 10 seconds):
 
 ```bash
-cd backend && pytest -q                                       # 420 tests (no network; live tests are skipped)
+cd backend && pytest -q                                       # 438 tests (no network; live tests are skipped)
 cd backend && pytest -m live -s                              # opt-in: REAL OpenRouter calls, prints their cost
-cd frontend && npm test && npm run build                      # 128 tests + type check + production build
+cd frontend && npm test && npm run build                      # 129 tests + type check + production build
 ```
 
 | `backend/.env` variable | Default | Meaning |
@@ -55,6 +55,7 @@ cd frontend && npm test && npm run build                      # 128 tests + type
 | `OPENROUTER_API_KEY` | empty | never commit it; `.env` is gitignored |
 | `LLM_MODEL` / `LLM_FALLBACK_MODEL` | `openai/gpt-4o-mini` / `openai/gpt-4.1-mini` | model and fallback for real mode |
 | `LLM_BUDGET_USD` | `5.0` | real calls are refused once the total cost in `data/llm_usage.jsonl` reaches it (the app shows "LLM budget of $5.00 reached; raise LLM_BUDGET_USD in backend/.env"; Reset does not clear the spend) |
+| `LLM_TIMEOUT_S` / `LLM_TIMEOUT_LONG_S` | `30` / `90` | per-request timeout in seconds (the long one for quest writing); a timeout goes straight to the fallback model |
 | `LIVE_MIN_REMAINING_USD` | `0.5` | `pytest -m live` (and later the smoke script) refuse to start below this remaining budget |
 | `CITY` | `taipei` | city of the first trip (`data/cities/<city>.json`) |
 | `DEFAULT_LEARNER` | `passthrough` | learner of new trips (any name in `backend/learners/__init__.py`) |
@@ -177,13 +178,15 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Feedback signals | accept → y = 1; "not interested" → y = 0; rating → (stars − 1) / 4, "Save to my preferences" → y = 1 (one event); situational reasons → no y, a constraint instead | done | `backend/app/signals.py` | decline with different reasons |
 | Open-ended constraints | known kinds (raining, tired, too far, budget) are hard filters in code; any other text is a soft hint to the LLM; used ones are remembered as "Frequent constraints" | done | `signals.py`, `verifier.py`, `ReplanSheet.tsx` | Replan |
 | Explicit user controls | Keep (θ ≥ 0.4), Restore (θ = 0.2), **Drop** (remove from this trip, no negative meaning, undoable), typed interests (θ = 0.8), negative interests → avoided | done | `backend/app/controls.py` | Trip DNA pills |
-| LLM service | 7 calls; strict JSON schema, Pydantic validation, 1 retry on the fallback model, safe fallbacks, usage log | **mock-only** (the real OpenRouter path is implemented, **untested until a key is available**) | `backend/app/{llm,llm_schemas,mock_llm}.py` | `pytest tests/test_llm_*.py`; `LLM_MOCK=0` without a key → "OpenRouter key not set — use LLM_MOCK=1" |
+| LLM service | 8 calls; strict JSON schema (length bounds checked by Pydantic, not sent to the provider); an invalid reply gets ONE **repair retry on the same model that is told the exact validation errors**, then the fallback model, then a safe fallback; per-request timeout (30 s / 90 s for quest writing), `max_tokens`, no hidden SDK retries; usage log with `retry_reason`, error detail and cost source | done: **real path tested** with `openai/gpt-4o-mini` (18 Nov 2026, Phase 2 P2; first live run: every call valid on the first try, $0.0016) | `backend/app/{llm,llm_schemas,mock_llm}.py` | `pytest tests/test_llm_*.py`; `pytest -m live -s` |
+| Board retry with feedback | if the first batch leaves the board short (fewer than 3 exploit / 2 probe verified quests), ONE `quest_retry` call asks only for the missing quests and lists every dropped quest with its reason and a fix hint ("place not found", "social level 3 > battery 2", "raining: outdoor quest"…); audit rows carry `attempt` and `role`; Developer Mode says it in plain words | done (Phase 2 P2) | `backend/app/board.py`, `prompts/quest_retry.v2.txt` | `pytest tests/test_board_retry.py`; Developer Mode → Overview |
+| No AI call under the lock | every route and background task snapshots the state, calls the AI without the store lock, then writes events; one board is generated at a time (`board_lock`), so a slow real call never freezes the app | done (Phase 2 P2) | `routes_*.py`, `bubbles.py`, `flows.py`, `pregen.py`, `suggest.py` | `pytest tests/test_no_lock_during_llm.py` |
 | LLM budget guard | every real request is checked against `LLM_BUDGET_USD` (all-time `cost_usd` in `llm_usage.jsonl`, read incrementally); over budget → no request, HTTP 402 with a clear message shown in the app; the background suggester and pre-generation skip silently; cost = OpenRouter's reported `usage.cost`, else the price table, else a conservative default (never $0) | done (Phase 2 P1) | `backend/app/llm.py`, `config.py` | Developer Mode → System → AI budget; `pytest tests/test_budget.py` |
-| Live tests | opt-in `live` pytest marker: real OpenRouter calls with a temporary state but the real usage log (spend counts); skipped unless `pytest -m live`; refuses to start below `LIVE_MIN_REMAINING_USD`; prints the run's cost | harness done (P1); the real checks arrive in P2/P4 | `backend/tests/live/` | `cd backend && pytest -m live -s` |
+| Live tests | opt-in `live` pytest marker: real OpenRouter calls with a temporary state but the real usage log (spend counts); skipped unless `pytest -m live`; refuses to start below `LIVE_MIN_REMAINING_USD`; prints the run's cost | done: board, decline reason, Field Notes answer, interest extraction + similarity judge (about $0.002 per run); quest details arrive in P4 | `backend/tests/live/` | `cd backend && pytest -m live -s` |
 | Prompt templates | 7 versioned DRAFT templates, indexed in `docs/PROMPTS.md` | **placeholder** (drafts pending review) | `backend/app/prompts/*.v1.txt` | `grep -rn "TODO(prompt-review)" backend` |
 | Mock quest banks | 42 Taipei + 13 Florence quest templates that the mock `quest_batch` maps to the prompt's interests | mock-only | `backend/tests/fixtures/mock_quests_<city>.json` | create a Florence trip |
 | Verifier | interest rules, hard filters (Social Battery, raining → indoor, budget), geocoding (Nominatim viewbox, 1 request/s, cache, landmark fallback), Haversine from the anchor (tired / too far ≤ 1 km) | done (Nominatim path tested with mocked HTTP only) | `backend/app/verifier.py` | Developer Mode → Last board |
-| Board | top-3 favourites + 2 most uncertain probes (avoided → `<avoid_themes>`) → quest_batch → verify (1 retry) → learner → 5 cards; a wildcard probe creates a *suggested* interest | done (mock LLM) | `backend/app/{board,selection,flows}.py` | `GET /board`, Quests tab |
+| Board | top-3 favourites + 2 most uncertain probes (avoided → `<avoid_themes>`) → quest_batch → verify (1 targeted retry with feedback) → learner → 5 cards; a wildcard probe creates a *suggested* interest | done (tested with the real AI) | `backend/app/{board,selection,flows}.py` | `GET /board`, Quests tab |
 | Learner interface + `passthrough` | the team contract (`score` / `select` / `update`), registry `LEARNERS`, placeholder learner | **placeholder: no learning** | `backend/learners/` | `pytest tests/test_learner_contract.py` |
 | Background pre-generation | after each answer the next board is prepared in the background and served instantly on Refresh; dropped if the situation changed | done (`PREGEN=0` turns it off) | `backend/app/pregen.py` | answer a card, press Refresh (`pregenerated: true` in `GET /board`) |
 | Candidate pool (evaluation hook) | every verified candidate set is saved to `data/candidate_pool/<city>/<n>.json` | done | `backend/app/board.py` | generate a board, look in `data/candidate_pool/` |
@@ -235,10 +238,10 @@ eval/               stub: the hooks the evaluation harness will use
 | `docs/SKELETON_PLAN.md` · `docs/BUBBLES_V2_PLAN.md` · `docs/NIGHT_REPORT.md` · `docs/KICKOFF_PROMPTS.md` | history of how the skeleton was built (read only if curious) |
 
 ## Going real (Phase 2 in progress: `docs/PHASE2_PLAN.md`)
-The key exists (in `backend/.env`, never committed). Real calls are capped by `LLM_BUDGET_USD` (default $5). Put the key in `backend/.env`, set `LLM_MOCK=0` (and `GEO_MOCK=0` for Nominatim; set `NOMINATIM_USER_AGENT` to a real contact), run one board, check `data/llm_usage.jsonl` for cost, then update this README ("real path: tested"). Budget: US$80 course credit, target ≤ US$40.
+The key exists (in `backend/.env`, never committed). Real calls are capped by `LLM_BUDGET_USD` (default $5). Put the key in `backend/.env`, set `LLM_MOCK=0` (and `GEO_MOCK=0` for Nominatim; set `NOMINATIM_USER_AGENT` to a real contact: with `GEO_MOCK=1` only the city's landmark list resolves, so real quests at other places are dropped as "place not found"), then `cd backend && pytest -m live -s` (prints its cost) and look at `data/llm_usage.jsonl`. Real path: **tested** on 18 Nov 2026 (P2). Budget: US$80 course credit, target ≤ US$40.
 
 ## Known limits
-- The OpenRouter path is implemented but **untested** (no key). All 7 prompts are **drafts**; the offline similarity fallback cannot judge other languages (only the LLM can).
+- The OpenRouter path works (Phase 2 P2) but one board takes about **20 s** with `gpt-4o-mini` (the batch writes full missions for 8 quests; P4 splits it into short cards + details on demand). All prompts are **drafts**; the offline similarity fallback cannot judge other languages (only the LLM can).
 - Nominatim says a place exists and where, **not** its opening hours or prices. Taipei landmark coordinates were written from memory (not verified yet).
 - The mock quest banks are small (Taipei 42, Florence 13): after many refreshes quests repeat or become generic ("A Taste of …").
 - Fit estimates (when a learner provides them) are estimates, not calibrated probabilities, and are labelled so in the UI.

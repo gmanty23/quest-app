@@ -2,6 +2,8 @@ import json
 import math
 
 import pytest
+
+from app.llm import CALLS
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -26,8 +28,8 @@ def test_telemetry_shape_on_a_fresh_state(client):
     assert j["llm_mock"] and j["geo_mock"] and j["model"] == "mock"
     assert j["last_board"] == {} and j["audit"] == [] and j["events"] == [] and j["n_events"] == 0
     assert j["llm_spend"]["n_calls"] == 0 and j["llm_spend"]["total_cost_usd"] == 0
-    assert {p["call"] for p in j["prompts"]} == {"quest_batch", "bubble_extract", "decline_reason", "field_note_answer", "archetype", "bubble_suggest", "bubble_relate"}
-    assert all(p["status"] == "draft" and p["version"] == "v1" for p in j["prompts"])
+    assert {p["call"] for p in j["prompts"]} == {"quest_batch", "bubble_extract", "decline_reason", "field_note_answer", "archetype", "bubble_suggest", "bubble_relate", "quest_retry"}
+    assert all(p["status"] == "draft" and p["version"] == CALLS[p["call"]].version for p in j["prompts"])
 
 
 def test_bubble_table_math(client):

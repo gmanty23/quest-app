@@ -1,41 +1,46 @@
-"""Raw LLM output models (one per call). Kept strict-JSON-schema friendly: no defaults, no numeric bounds.
+"""Raw LLM output models (one per call). Kept strict-JSON-schema friendly: no defaults.
 
 Every field is required; optional values are `X | None` (the LLM must send null). See llm.strict_schema().
+Length bounds (Field(min_length=..., max_length=...)) are checked by Pydantic AFTER the reply and stripped from the
+schema sent to the provider; a violation triggers the repair retry that tells the model what to fix (Phase 2 P2).
+Bounds are deliberately looser than the prompt's targets: they catch broken output, not style.
 """
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+Text = Annotated[str, Field(min_length=1)]
 
 NoteType = Literal["LORE", "HINT", "SURVIVAL"]
 
 
 class RawFieldNote(BaseModel):
     type: NoteType
-    title: str
-    text: str
+    title: Text
+    text: Text
 
 
 class RawQuest(BaseModel):
-    title: str
-    place_query: str  # a real, geocodable place name in the city
+    title: Text
+    place_query: Text  # a real, geocodable place name in the city
     neighborhood: str
-    used_bubble_ids: list[str]  # 1-2 favourites (exploit) or exactly 1 probe bubble; [] only with wildcard_tag
+    used_bubble_ids: Annotated[list[str], Field(max_length=2)]  # 1-2 favourites (exploit) or exactly 1 probe bubble; [] only with wildcard_tag
     role: Literal["exploit", "probe"]
     why_this_fits: str
     indoor: bool
     social_level: Literal[1, 2, 3]
     cost_tier: Literal["free", "budget", "mid", "high"]
     badge_motto: str
-    main_mission: str
-    subquests: list[str]
-    field_notes: list[RawFieldNote]
+    main_mission: Text
+    subquests: Annotated[list[str], Field(min_length=2, max_length=5)]  # the prompt asks for 3
+    field_notes: Annotated[list[RawFieldNote], Field(min_length=2, max_length=6)]  # the prompt asks for 3
     wildcard_tag: str | None  # a brand-new interest, only on at most one probe quest (DECISIONS #41)
 
 
 class QuestBatch(BaseModel):
-    quests: list[RawQuest]
+    quests: Annotated[list[RawQuest], Field(max_length=12)]  # quest_batch asks for 8; quest_retry for the missing ones
 
 
 class ExtractedBubble(BaseModel):
@@ -45,7 +50,7 @@ class ExtractedBubble(BaseModel):
 
 
 class BubbleExtract(BaseModel):
-    bubbles: list[ExtractedBubble]
+    bubbles: Annotated[list[ExtractedBubble], Field(max_length=8)]  # the prompt asks for at most 5
 
 
 class DeclinePart(BaseModel):
@@ -56,19 +61,19 @@ class DeclinePart(BaseModel):
 
 
 class DeclineReason(BaseModel):
-    parts: list[DeclinePart]
+    parts: Annotated[list[DeclinePart], Field(min_length=1, max_length=4)]
 
 
 class FieldNoteAnswer(BaseModel):
     category: NoteType
-    title: str
-    answer: str
+    title: Text
+    answer: Text
     extracted_bubble: str | None
 
 
 class ArchetypeOut(BaseModel):
-    title: str  # <= 4 words
-    bio: str  # 2 sentences
+    title: Text  # <= 4 words
+    bio: Text  # 2 sentences
 
 
 class SuggestedBubble(BaseModel):

@@ -93,8 +93,14 @@ class MockLLM:
                 s -= 3
             return s
 
+        retry = bool(ctx.get("want"))  # quest_retry: the "model" was told what the checks removed and why
+
         def take(theme: str | None, name: str) -> dict | None:
             pool = [t for t in templates if t["theme"] == theme and normalise_place(t["place_query"]) not in used] if theme else []
+            if retry:  # it learned from the feedback: never repeat a hard-filter violation if anything else fits
+                pool = [t for t in pool if pref(t) >= 0]
+                if not pool:
+                    pool = [t for t in templates if normalise_place(t["place_query"]) not in used and pref(t) >= 0]
             generic = False
             if not pool:
                 pool = [t for t in templates if normalise_place(t["place_query"]) not in used]
@@ -121,7 +127,9 @@ class MockLLM:
 
         favs, probes = ctx.get("favourites", []), ctx.get("probes", [])
         quests: list[dict] = []
-        n_exploit, n_probe = config.N_CANDIDATES_EXPLOIT, config.N_CANDIDATES_PROBE
+        want = ctx.get("want")  # quest_retry: only the missing ones
+        n_exploit = want.get("exploit", 0) if want else config.N_CANDIDATES_EXPLOIT
+        n_probe = want.get("probe", 0) if want else config.N_CANDIDATES_PROBE
         if favs:
             for i in range(n_exploit):
                 a = favs[i % len(favs)]
@@ -156,6 +164,10 @@ class MockLLM:
                 if t is not None:
                     quests.append(make(t, "probe", [p["id"]], f"Testing whether {p['name']} is for you."))
         return {"quests": quests}
+
+    def _quest_retry(self, ctx: dict) -> dict:
+        """The targeted retry: same bank, only the roles and counts in ctx['want'], never a wildcard."""
+        return self._quest_batch({**ctx, "wildcard_allowed": False})
 
     # ---- bubble_extract -----------------------------------------------------------------------------------
     def _bubble_extract(self, ctx: dict) -> dict:

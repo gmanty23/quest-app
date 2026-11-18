@@ -121,6 +121,9 @@ export interface paths {
          * Get Board
          * @description Current board; generates the first board automatically. refresh=true generates a new one.
          *     `learner` overrides the trip's learner for this board only.
+         *
+         *     Generation runs under `store.board_lock` (one board at a time) but NOT under `store.lock`, so the app stays
+         *     responsive while the LLM writes (Phase 2 P2).
          */
         get: operations["get_board_board_get"];
         put?: never;
@@ -716,6 +719,11 @@ export interface components {
             shown: number;
             /** Dropped */
             dropped: components["schemas"]["DropStage"][];
+            /**
+             * Retry
+             * @default
+             */
+            retry: string;
         };
         /** Profile */
         Profile: {
