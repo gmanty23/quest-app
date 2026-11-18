@@ -69,7 +69,8 @@ class SourceRef(BaseModel):
     id: str
     title: str
     url: str
-    kind: str = "wikipedia"
+    kind: str = "wikipedia"  # wikipedia | web | event (an event happening today, DECISIONS #87)
+    text: str = ""  # web / event only: what the source said (event dates and times exactly as its page states them)
 
 
 class MissionDetails(BaseModel):

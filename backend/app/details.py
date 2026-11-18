@@ -96,7 +96,10 @@ def gather_sources(card_refs, place: str, city: str, interests: list[str]) -> li
     words = {w for i in interests for w in i.lower().split() if len(w) > 3}
     cited = []
     for ref in card_refs:
-        a = r.article(ref.title) if ref.kind == "wikipedia" else None
+        if ref.kind != "wikipedia":  # a web fact or today's event: its words travelled with the card
+            cited.append(research.Source("", ref.title, ref.url, ref.text, ref.kind, "card"))
+            continue
+        a = r.article(ref.title)
         if a:
             cited.append(research.Source("", a.title, a.url, research.pick_text(a, words), "wikipedia", "card"))
     try:

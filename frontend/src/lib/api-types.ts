@@ -871,6 +871,11 @@ export interface components {
              * @default wikipedia
              */
             kind: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
         };
         /** Stamp */
         Stamp: {

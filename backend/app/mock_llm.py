@@ -265,6 +265,13 @@ class MockLLM:
         city = str(ctx.get("city", self.s.city)).title()
         return {"items": [{"interest": n, "queries": [f"{n} {city}"]} for n in ctx.get("interests", [])]}
 
+    # ---- web_research / events_today (G2): mock mode never searches the web, so these say "nothing found" ------------
+    def _web_research(self, ctx: dict) -> dict:
+        return {"facts": []}
+
+    def _events_today(self, ctx: dict) -> dict:
+        return {"events": []}
+
     # ---- quest_details (Phase 2 P4) --------------------------------------------------------------------------
     def _quest_details(self, ctx: dict) -> dict:
         """The full mission from the bank template of the same place (or a generic one), deterministic per quest id.

@@ -43,7 +43,10 @@ class Source:
     about: str = ""  # the interest (bubble id) or place it was found for
 
     def ref(self) -> dict:
-        return {"id": self.id, "title": self.title, "url": self.url, "kind": self.kind}
+        out = {"id": self.id, "title": self.title, "url": self.url, "kind": self.kind}
+        if self.kind != "wikipedia":  # web facts and events are not re-fetched later: keep their words with the reference
+            out["text"] = self.text
+        return out
 
 
 @dataclass
@@ -248,21 +251,129 @@ def interest_queries(r: Research, llm, city: str, interests: list[tuple[str, str
 
 
 def interest_sources(r: Research, llm, city: str, interests: list[tuple[str, str]], per_interest: int = 3) -> list[Source]:
-    """Sources for the board's interests, all lookups in ONE parallel, time-budgeted batch, numbered [S1]…"""
-    queries = interest_queries(r, llm, city, interests)
-    jobs, owners = [], []
-    for bid, name in interests:
-        for q in queries.get(bid, []):
-            words = {w for w in re.findall(r"[a-z]+", name.lower()) if len(w) > 3}
-            jobs.append(lambda q=q, w=words, b=bid: r.sources_for_queries([q], w, b))
-            owners.append(bid)
-    groups: dict[str, list[Source]] = {bid: [] for bid, _ in interests}
-    for bid, found in zip(owners, r.run_budgeted(jobs)):
-        groups[bid].extend(found or [])
-    return number([g[:per_interest] for g in groups.values()])
+    """Wikipedia sources for the board's interests, numbered [S1]… (see `gather_board` for the full batch)."""
+    return gather_board(r, llm, {"label": city.title()}, interests, web=False, per_interest=per_interest)[0]
 
 
 def place_sources(r: Research, place: str, city: str, keywords: set[str], already: set[str]) -> list[Source]:
     """The quest's own place on Wikipedia (for quest_details), minus articles the card already cited."""
     found = r.sources_for_queries([f"{place} {city.title()}", place], keywords, place, per_query=1)
     return [s for s in found if s.title not in already][:2]
+
+
+# ---- G2: web facts and today's events (RESEARCH=web, DECISIONS #87) ------------------------------------------------
+def local_today(city_cfg: dict, now=None):
+    """Today's date in the city (events are 'today' for the traveller, not for the server)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    tz = ZoneInfo(city_cfg.get("timezone") or "UTC")
+    return (now or datetime.now(tz)).astimezone(tz).date()
+
+
+def _host(url: str) -> str:
+    m = re.match(r"https?://([^/]+)", url)
+    return m.group(1).removeprefix("www.") if m else url
+
+
+def _verified(items: list, url_of: Callable, citations: list[dict]) -> list:
+    """Keep only items whose url the web search really returned (no invented links). No citations → nothing is kept."""
+    real = {c["url"].rstrip("/") for c in citations}
+    return [it for it in items if url_of(it).rstrip("/") in real]
+
+
+def web_sources(r: Research, llm, city: str, interests: list[tuple[str, str]], today) -> list[Callable[[], list[Source]]]:
+    """One job per interest: a live web search (cached per city, interest and day). Jobs cache their own result, so a
+    search that outlives a board's time budget still serves the next board."""
+    def job(bid: str, name: str) -> list[Source]:
+        key = f"web|{city.lower()}|{name.lower()}|{today.isoformat()}"
+        hit = r._get(key, None)
+        if hit is None:
+            res = llm.call("web_research", {"city": city.title(), "interest": name},  # TODO(prompt-review): web_research.v1
+                           {"city": city, "interest": name})
+            titles = {c["url"].rstrip("/"): c["title"] for c in res.citations}
+            facts = _verified(list(res.output.facts), lambda f: f.url, res.citations) if res.ok else []  # type: ignore[attr-defined]
+            hit = [{"title": titles.get(f.url.rstrip("/"), _host(f.url)), "url": f.url, "text": f.text} for f in facts]
+            r._put(key, hit)
+        return [Source("", h["title"], h["url"], h["text"][:SOURCE_CHARS], "web", bid) for h in hit]
+    return [lambda b=bid, n=name: job(b, n) for bid, name in interests]
+
+
+def parse_day(s: str | None):
+    from datetime import date
+
+    if not s:
+        return None
+    try:
+        return date.fromisoformat(s.strip()[:10])
+    except ValueError:
+        return None
+
+
+def is_today(start: str | None, end: str | None, today) -> bool:
+    """Code decides 'today' (never the model): start ≤ today ≤ end (end = start for one day); no valid start → not kept."""
+    a = parse_day(start)
+    b = parse_day(end) or a
+    return a is not None and b is not None and a <= today <= b and (b - a).days <= 400
+
+
+def todays_events(r: Research, llm, city_cfg: dict, interests: list[str], today) -> list[dict]:
+    """Today's events in the city from one live web search (cached for the day), filtered in code."""
+    city = city_cfg.get("label") or city_cfg.get("city", "")
+    key = f"events|{city.lower()}|{today.isoformat()}"
+    hit = r._get(key, None)
+    if hit is None:
+        res = llm.call("events_today", {  # TODO(prompt-review): DRAFT template prompts/events_today.v1.txt
+            "city": city, "today": today.isoformat(), "weekday": today.strftime("%A"), "interests": ", ".join(interests) or "any",
+        }, {"city": city, "today": today.isoformat(), "interests": interests})
+        evs = _verified(list(res.output.events), lambda e: e.url, res.citations) if res.ok else []  # type: ignore[attr-defined]
+        hit = [e.model_dump() for e in evs if e.venue.strip() and is_today(e.start_date, e.end_date, today)]
+        r._put(key, hit)
+    return hit
+
+
+def event_sources(events: list[dict]) -> list[Source]:
+    """Today's events as [E#] sources for the quest writer."""
+    out = []
+    for i, e in enumerate(events[:8], start=1):
+        when = e["start_date"] if not e.get("end_date") or e["end_date"] == e["start_date"] else f"{e['start_date']} to {e['end_date']}"
+        text = f"{e['name']} at {e['venue']} ({e.get('category') or 'event'}); dates {when}; times: {e.get('time_text') or 'see the page'}"
+        out.append(Source(f"E{i}", e["name"], e["url"], text, "event", "today"))
+    return out
+
+
+def gather_board(r: Research, llm, city_cfg: dict, interests: list[tuple[str, str]], web: bool,
+                 per_interest: int = 3) -> tuple[list[Source], list[Source]]:
+    """Everything a board's quest writer gets, in ONE parallel, time-budgeted batch: Wikipedia for each interest, and
+    with RESEARCH=web also a web search per interest and today's events. → ([S#] sources, [E#] events)."""
+    city = city_cfg.get("label") or city_cfg.get("city", "")
+    queries = interest_queries(r, llm, city, interests)
+    jobs, owners = [], []
+    for bid, name in interests:
+        words = {w for w in re.findall(r"[a-z]+", name.lower()) if len(w) > 3}
+        for q in queries.get(bid, []):
+            jobs.append(lambda q=q, w=words, b=bid: r.sources_for_queries([q], w, b))
+            owners.append(bid)
+    events_at = None
+    if web and llm is not None:
+        today = local_today(city_cfg)
+        for bid, j in zip([b for b, _ in interests], web_sources(r, llm, city, interests, today)):
+            jobs.append(j)
+            owners.append(bid)
+        events_at = len(jobs)
+        jobs.append(lambda: todays_events(r, llm, city_cfg, [n for _, n in interests], today))
+    results = r.run_budgeted(jobs)
+    groups: dict[str, list[Source]] = {bid: [] for bid, _ in interests}
+    events: list[dict] = []
+    for i, res in enumerate(results):
+        if i == events_at:
+            events = res or []
+        elif res:
+            groups[owners[i]].extend(res)
+    return number([g[:per_interest] for g in groups.values()]), event_sources(events)
+
+
+def render_events(events: list[Source]) -> str:
+    if not events:
+        return "    (none found for today)"
+    return "\n".join(f'    [{e.id}] {e.text} ({e.url})' for e in events)

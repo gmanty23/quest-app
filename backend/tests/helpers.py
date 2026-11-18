@@ -13,7 +13,7 @@ def qb_vars(**over) -> dict:
         "avoid_themes": "Tourist Traps", "helpful_counts": "LORE 0, HINT 0, SURVIVAL 0", "social_battery": "2",
         "constraints": "none", "do_not_reuse": "none", "known_interests": "    Night Markets", "wildcard_themes": "Wellness & Relax",
         "wildcard_ideas": "none", "mobility": "Anywhere in Taipei.",
-        "research": "    (no sources found)",
+        "research": "    (no sources found)", "events_today": "    (none found for today)",
     }
     v.update(over)
     return v

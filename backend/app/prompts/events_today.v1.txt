@@ -1,0 +1,15 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: events_today | version: v1 | owner: ? | last reviewed: never
+# Phase 2 G2 (DECISIONS #87): live web search for today's events. Code keeps only events whose dates include today and
+# whose page the search returned; dates and times are copied from the pages, never guessed.
+<task>
+Today is {today} ({weekday}) in {city}. Search the web for public events happening in {city} TODAY: exhibitions, concerts,
+festivals, markets, film screenings, temple fairs, sports, talks. Prefer events connected to these interests: {interests}.
+Return up to 12 events. For each:
+- name; venue (a place name a map search can find, "" if the page does not say); url (the event page you found);
+- start_date and end_date as YYYY-MM-DD exactly as the page states them (end_date null for one day; null if the page does
+  not give a date) — never guess a date;
+- time_text: the times exactly as the page says them, or "";
+- category: one word (music, exhibition, festival, market, film, sport, talk, other).
+Only events the pages describe. If you find none for today, return an empty list.
+</task>

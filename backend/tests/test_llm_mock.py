@@ -136,6 +136,8 @@ def test_archetype_and_suggest():
 def test_every_call_validates_and_logs_usage(call, mock_env):
     ctx = {"quest_batch": qb_ctx(), "quest_retry": qb_ctx(want={"exploit": 1, "probe": 1}),
            "research_queries": {"city": "taipei", "interests": ["Night Markets"]},
+           "web_research": {"city": "taipei", "interest": "Night Markets"},
+           "events_today": {"city": "Taipei", "today": "2026-11-19", "interests": []},
            "quest_details": {"quest": {"quest_id": "q1", "place_query": "Longshan Temple", "hook": "h"}, "city": "taipei",
                              "interests": ["Temples & Shrines"]}, "bubble_extract": {"existing": [], "message": "cafes"},
            "decline_reason": {"text": "too far"}, "field_note_answer": {"question": "why?", "quest": {}, "helpful_counts": {}},

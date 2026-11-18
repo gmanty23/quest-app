@@ -131,3 +131,30 @@ class ResearchQueries(BaseModel):
     """Phase 2, DECISIONS #85: turn each interest into good encyclopedia searches (language work; code does the lookups)."""
 
     items: Annotated[list[ResearchQuery], Field(max_length=10)]
+
+
+class WebFact(BaseModel):
+    text: Text  # one specific fact, in the source's words as far as possible
+    url: Text  # the page it comes from (code keeps it only if the web search really returned that page)
+
+
+class WebFacts(BaseModel):
+    """Phase 2 G2, DECISIONS #87: specific facts about an interest in a city, from a live web search."""
+
+    facts: Annotated[list[WebFact], Field(max_length=5)]
+
+
+class EventItem(BaseModel):
+    name: Text
+    venue: str  # a place name a map search can find; "" when the page does not say
+    start_date: str | None  # YYYY-MM-DD as the page says it; null when it does not say
+    end_date: str | None  # YYYY-MM-DD; null for a one-day event
+    time_text: str  # opening / start times exactly as the page states them, or ""
+    url: Text
+    category: str  # e.g. music, exhibition, festival, market, film, sport
+
+
+class EventsToday(BaseModel):
+    """Phase 2 G2, DECISIONS #87: events from a live web search. Code keeps only today's, with a real page."""
+
+    events: Annotated[list[EventItem], Field(max_length=12)]

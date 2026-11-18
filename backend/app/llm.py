@@ -20,7 +20,7 @@ from pydantic import BaseModel, ValidationError
 from . import config
 from .llm_schemas import (
     ArchetypeOut, BubbleExtract, BubbleRelate, BubbleSuggest, DeclinePart, DeclineReason, FieldNoteAnswer, QuestBatch,
-    QuestDetails, ResearchQueries,
+    EventsToday, QuestDetails, ResearchQueries, WebFacts,
 )
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
@@ -51,14 +51,17 @@ class CallSpec:
     long: bool = False  # long outputs (quest writing): LLM_TIMEOUT_LONG_S and a bigger max_tokens
     max_tokens: int = 1500
     model_setting: str | None = None  # a Settings field naming this call's primary model (default: LLM_MODEL)
+    web_results: int = 0  # > 0: OpenRouter's web search plugin (Exa engine) with this many results (DECISIONS #87)
 
 
 CALLS: dict[str, CallSpec] = {
-    "quest_batch": CallSpec(QuestBatch, version="v5", temperature=0.7, long=True, max_tokens=5000),  # short cards + angle
-    "quest_retry": CallSpec(QuestBatch, version="v6", temperature=0.7, long=True, max_tokens=2500),
+    "quest_batch": CallSpec(QuestBatch, version="v6", temperature=0.7, long=True, max_tokens=5000),  # short cards + angle
+    "quest_retry": CallSpec(QuestBatch, version="v7", temperature=0.7, long=True, max_tokens=2500),
     "quest_details": CallSpec(QuestDetails, version="v3", temperature=0.5, long=True, max_tokens=3500,
                               model_setting="llm_mission_model"),  # on open / accept, grounded in sources (#85, #86)
     "research_queries": CallSpec(ResearchQueries, temperature=0.0, max_tokens=600),  # interest -> Wikipedia searches
+    "web_research": CallSpec(WebFacts, temperature=0.0, max_tokens=900, web_results=3),  # G2: live web facts per interest
+    "events_today": CallSpec(EventsToday, temperature=0.0, max_tokens=1800, web_results=5),  # G2: today's events
     "bubble_extract": CallSpec(BubbleExtract),
     "decline_reason": CallSpec(DeclineReason),
     "field_note_answer": CallSpec(FieldNoteAnswer, version="v2", temperature=0.7),
@@ -81,6 +84,7 @@ class LLMResult:
     completion_tokens: int = 0
     attempts: int = 1
     errors: list[str] = field(default_factory=list)
+    citations: list[dict] = field(default_factory=list)  # web search: the pages the search really returned {url, title, content}
 
 
 # ---- prompt templates -----------------------------------------------------------------------------
@@ -153,6 +157,10 @@ def fallback_output(call_type: str, context: dict | None) -> BaseModel:
         return QuestBatch(quests=[])
     if call_type == "research_queries":  # research falls back to "<interest> <city>"
         return ResearchQueries(items=[])
+    if call_type == "web_research":
+        return WebFacts(facts=[])
+    if call_type == "events_today":
+        return EventsToday(events=[])
     if call_type == "quest_details":  # never shown: the route answers 503 when ok is False
         return QuestDetails.model_construct(lore="", main_mission="", subquests=[], field_notes=[])
     if call_type == "bubble_extract":
@@ -278,6 +286,24 @@ def usage_summary(path: Path) -> dict:
     }
 
 
+def citations_of(message: Any) -> list[dict]:
+    """OpenRouter web search: message.annotations[] = {type: url_citation, url_citation: {url, title, content}}."""
+    raw = getattr(message, "annotations", None)
+    if raw is None:
+        extra = getattr(message, "model_extra", None) or {}
+        raw = extra.get("annotations") if isinstance(extra, dict) else None
+    out = []
+    for a in raw or []:
+        a = a if isinstance(a, dict) else getattr(a, "model_dump", lambda: {})()
+        c = a.get("url_citation") or {}
+        if c.get("url"):
+            out.append({"url": c["url"], "title": c.get("title") or c["url"], "content": (c.get("content") or "")[:1500]})
+    return out
+
+
+WEB_SEARCH_USD = 0.007  # added when OpenRouter does not report the request's cost itself (Exa, up to 10 results)
+
+
 def describe_validation(e: ValidationError, limit: int = 8) -> str:
     """Short, model-readable list of what failed: 'quests.2.subquests: List should have at most 5 items; ...'."""
     parts = []
@@ -366,6 +392,7 @@ class LLMService:
             pt = ct = 0
             rep: float | None = None
             text = ""
+            cites: list[dict] = []
             invalid = False
             try:
                 resp = self._get_client().chat.completions.create(**self._request(model, messages, call_type, schema, spec))
@@ -374,6 +401,7 @@ class LLMService:
                 ct = int(getattr(usage, "completion_tokens", 0) or 0)
                 rep = reported_cost(usage)
                 text = resp.choices[0].message.content or ""
+                cites = citations_of(resp.choices[0].message)
                 out = spec.output.model_validate(json.loads(text))
             except json.JSONDecodeError as e:
                 invalid, err = True, f"JSONDecodeError: {e.msg} at char {e.pos}"
@@ -385,11 +413,11 @@ class LLMService:
                 err = f"{type(e).__name__}: {self._scrub(str(e))[:300]}"
             else:
                 lat = time.perf_counter() - t0
-                c = rep if rep is not None else cost_usd(model, pt, ct)
+                c = rep if rep is not None else cost_usd(model, pt, ct) + (WEB_SEARCH_USD if spec.web_results else 0.0)
                 self._log(call_type, model, spec.version, pt, ct, c, lat, True, attempt,
                           cost_source=self._source(model, rep), retry_reason=retry_reason)
                 return LLMResult(out, True, call_type, model, spec.version, total_cost + c, total_latency + lat,
-                                 pt, ct, attempt, errors)
+                                 pt, ct, attempt, errors, cites)
             lat = time.perf_counter() - t0
             c = rep if rep is not None else cost_usd(model, pt, ct)
             total_cost += c
@@ -409,6 +437,8 @@ class LLMService:
 
     def _request(self, model: str, messages: list[dict], call_type: str, schema: dict, spec: CallSpec) -> dict:
         extra: dict = {"provider": {"require_parameters": True}, "usage": {"include": True}}  # usage.cost in the reply
+        if spec.web_results:  # live web search; Exa pinned for a predictable price ($0.007 per search, checked 19 Nov 2026)
+            extra["plugins"] = [{"id": "web", "engine": "exa", "max_results": spec.web_results}]
         if is_reasoning_model(model):
             extra["reasoning"] = {"effort": "low"}
         return {

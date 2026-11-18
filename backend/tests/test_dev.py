@@ -28,7 +28,7 @@ def test_telemetry_shape_on_a_fresh_state(client):
     assert j["llm_mock"] and j["geo_mock"] and j["model"] == "mock"
     assert j["last_board"] == {} and j["audit"] == [] and j["events"] == [] and j["n_events"] == 0
     assert j["llm_spend"]["n_calls"] == 0 and j["llm_spend"]["total_cost_usd"] == 0
-    assert {p["call"] for p in j["prompts"]} == {"quest_batch", "bubble_extract", "decline_reason", "field_note_answer", "archetype", "bubble_suggest", "bubble_relate", "quest_retry", "quest_details", "research_queries"}
+    assert {p["call"] for p in j["prompts"]} == {"quest_batch", "bubble_extract", "decline_reason", "field_note_answer", "archetype", "bubble_suggest", "bubble_relate", "quest_retry", "quest_details", "research_queries", "web_research", "events_today"}
     assert all(p["status"] == "draft" and p["version"] == CALLS[p["call"]].version for p in j["prompts"])
 
 
@@ -54,7 +54,7 @@ def test_telemetry_after_a_board(client):
     assert len(kept) >= 5 and {"place_query", "osm_name", "distance_km", "source", "reason"} <= set(kept[0])
     assert any(e["type"] == "BOARD_SHOWN" and "6 cards" in e["summary"] for e in j["events"])
     spend = j["llm_spend"]
-    assert spend["n_calls"] >= 1 and "quest_batch" in spend["by_call"] and "quest_batch.v5" in spend["prompt_versions"]
+    assert spend["n_calls"] >= 1 and "quest_batch" in spend["by_call"] and "quest_batch.v6" in spend["prompt_versions"]
 
 
 def test_event_stream_marks_undone_events_and_shows_deltas(client):

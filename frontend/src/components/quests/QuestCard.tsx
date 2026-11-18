@@ -76,6 +76,17 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
       ) : (
         <p className="mt-3 text-sm" data-testid="hook">{c.hook}</p>
       )}
+      {(() => {
+        const ev = (c.sources ?? []).find((s) => s.kind === "event");
+        return ev ? (
+          <p className="mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100" data-testid="event">
+            <span className="mr-1.5 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-white">Today</span>
+            <a href={ev.url} target="_blank" rel="noreferrer" className="font-medium underline-offset-2 hover:underline">{ev.title}</a>
+            {ev.text ? <span> · {ev.text}</span> : null}
+            <span className="block text-[10px] opacity-80">Dates and times from the event page: check it before going.</span>
+          </p>
+        ) : null;
+      })()}
       {c.angle && (
         <p className="mt-2 text-xs italic text-muted-foreground" data-testid="angle">
           <Link2 className="mr-1 inline size-3" aria-hidden />{c.angle}
@@ -123,7 +134,7 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
                       <li key={s.id}>
                         <span className="text-muted-foreground">[{s.id}] </span>
                         <a href={s.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">{s.title}</a>
-                        <span className="text-muted-foreground"> · {s.kind === "web" ? "web" : "Wikipedia"}</span>
+                        <span className="text-muted-foreground"> · {s.kind === "web" ? "web" : s.kind === "event" ? "event page" : "Wikipedia"}</span>
                       </li>
                     ))}
                   </ul>

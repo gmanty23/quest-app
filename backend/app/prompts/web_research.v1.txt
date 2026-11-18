@@ -1,0 +1,11 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: web_research | version: v1 | owner: ? | last reviewed: never
+# Phase 2 G2 (DECISIONS #87): live web search (OpenRouter web plugin). Code keeps only facts whose url the search returned.
+<task>
+Search the web for specific, real things in {city} connected to this interest of a traveller: "{interest}".
+Return up to 5 facts that would help a local guide plan a short outing: a real place and why it is connected to the interest
+(e.g. a film shot there and the scene, a historic event, a dish invented there, a famous shop, a festival).
+- Each fact: one or two sentences, specific (names, titles, years) and taken from a page you found; give that page's url.
+- Only facts the pages say. Do not add opening hours or prices. Do not invent anything.
+- If the pages say nothing useful, return an empty list.
+</task>

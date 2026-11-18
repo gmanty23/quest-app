@@ -1,6 +1,7 @@
 {
  "city": "Taipei",
  "country": "Taiwan",
+ "timezone": "Asia/Taipei",
  "label": "Taipei",
  "center": {
   "lat": 25.0478,

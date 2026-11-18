@@ -9,8 +9,8 @@ import { QuestCard } from "./QuestCard";
 vi.mock("@/lib/api", () => ({ api: { ask: vi.fn(), helpful: vi.fn() }, ApiError: class extends Error {}, API_URL: "" }));
 
 const SOURCES = [
-  { id: "S1", title: "Monga (film)", url: "https://en.wikipedia.org/wiki/Monga_(film)", kind: "wikipedia" },
-  { id: "S2", title: "Bopiliao Historic Block", url: "https://en.wikipedia.org/wiki/Bopiliao_Historic_Block", kind: "wikipedia" },
+  { id: "S1", title: "Monga (film)", url: "https://en.wikipedia.org/wiki/Monga_(film)", kind: "wikipedia", text: "" },
+  { id: "S2", title: "Bopiliao Historic Block", url: "https://en.wikipedia.org/wiki/Bopiliao_Historic_Block", kind: "wikipedia", text: "" },
 ];
 
 describe("Grounded missions (DECISIONS #85)", () => {
@@ -22,6 +22,17 @@ describe("Grounded missions (DECISIONS #85)", () => {
     await userEvent.click(screen.getByRole("button", { name: /Story & mission/ }));
     expect(screen.getByRole("link", { name: "Monga (film)" })).toHaveAttribute("href", SOURCES[0].url);
     expect(screen.getByTestId("ai-written")).toHaveTextContent("from the sources above");
+  });
+
+  it("marks a quest built on today's event, with its page and times", () => {
+    const card = makeCard(1);
+    card.candidate = { ...card.candidate, sources: [{ id: "E1", title: "Lantern show", url: "https://events.example.tw/lantern", kind: "event", text: "times: 18:00-22:00" }] };
+    render(<QuestCard card={card} bubbleNames={{}} bubbleStyles={{}} onAccept={() => {}} onDecline={() => {}} />);
+    const ev = screen.getByTestId("event");
+    expect(ev).toHaveTextContent("Today");
+    expect(ev).toHaveTextContent("18:00-22:00");
+    expect(screen.getByRole("link", { name: "Lantern show" })).toHaveAttribute("href", "https://events.example.tw/lantern");
+    expect(ev).toHaveTextContent("check it before going");
   });
 
   it("links a Field Note to the source of its facts", async () => {
