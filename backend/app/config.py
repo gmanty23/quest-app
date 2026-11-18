@@ -23,7 +23,11 @@ class Settings(BaseSettings):
     live_min_remaining_usd: float = 0.5
     llm_timeout_s: float = 30.0  # per request (classification, answers)
     llm_timeout_long_s: float = 90.0  # per request that writes quests (long JSON output)  # `pytest -m live` and the smoke script refuse to start below this
-    nominatim_user_agent: str = "quest-app-ntu-haico/0.1 (contact: your-team-email)"
+    nominatim_user_agent: str = "quest-app-ntu-haico/0.1 (contact: your-team-email)"  # also sent to Photon
+    geocoder: str = "photon"  # photon (parallel, Nominatim as fallback) | nominatim (DECISIONS #83)
+    photon_url: str = "https://photon.komoot.io"
+    geo_parallel: int = Field(default=4, ge=1, le=8)  # Photon requests at once (its terms: "please be fair")
+    geo_fallback_budget_s: float = 6.0  # max seconds of (sequential) Nominatim fallback per board
     city: str = "taipei"
     default_learner: str = "passthrough"
     llm_mock: bool = True

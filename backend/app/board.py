@@ -27,7 +27,9 @@ from .verifier import Geocoder, Pool, verify
 
 def make_geocoder(trip_city: str) -> Geocoder:
     s = config.get_settings()
-    return Geocoder(config.load_city(trip_city), s.data_path / "geo_cache.json", s.nominatim_user_agent, mock=s.geo_mock)
+    return Geocoder(config.load_city(trip_city), s.data_path / "geo_cache.json", s.nominatim_user_agent, mock=s.geo_mock,
+                    provider=s.geocoder, photon_url=s.photon_url, parallel=s.geo_parallel,
+                    fallback_budget_s=s.geo_fallback_budget_s)
 
 
 def _lines(bubbles) -> str:
@@ -63,6 +65,7 @@ def shortfall(survivors: list[Candidate]) -> dict[str, int]:
 # How to avoid each kind of drop next time (shown to the model in the retry; plain, specific, short).
 FIX_HINTS = {
     "place not found": "Use the exact, well-known name of a real place in the city, the way a map search writes it.",
+    "too broad": "Name one specific venue (a building, temple, museum, park, market or street), not a district, city or area.",
     "place already seen": "Choose places that are not in the do-not-reuse list.",
     "duplicate place in batch": "Every quest needs its own place.",
     "no interest matches this quest": "List the interest ids each quest is about in used_bubble_ids: exploit 1-3 favourite ids, "

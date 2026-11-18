@@ -32,6 +32,10 @@ PINNED_ENV = {
     "BUBBLE_SUGGEST_EVERY": "3",
     "BUBBLE_SUGGEST_MIN_MINUTES": "10",
     "NOMINATIM_USER_AGENT": "quest-app-tests/0.1",
+    "GEOCODER": "photon",
+    "PHOTON_URL": "https://photon.invalid",  # never reached: GEO_MOCK=1 in tests
+    "GEO_PARALLEL": "4",
+    "GEO_FALLBACK_BUDGET_S": "6",
 }
 
 
@@ -48,6 +52,8 @@ def mock_env(monkeypatch, tmp_path):
     monkeypatch.setenv("DATA_DIR", str(data))
     config.get_settings.cache_clear()
     state.reset_store()
+    from app import verifier
+    verifier._PHOTON_DOWN_UNTIL.clear()  # the geocoder's circuit breaker is process-wide: never leak it between tests
     yield data
     state.reset_store()
     config.get_settings.cache_clear()

@@ -73,7 +73,7 @@ flowchart TD
 |---|---|---|
 | **Long-term** | the append-only event log (`data/events.jsonl`) and the per-trip interest bubbles rebuilt from it | state = `replay(seed, events)`; Undo is an event; a written mission is an event, so replay never calls the AI again |
 | **Working** | the prompt: K = 5 interests (3 favourites + 2 probes), avoided themes, active constraints, places not to reuse, helpful-note counts | chosen by code each time; the LLM sees nothing else of the history |
-| **External** | the geocoder (OpenStreetMap Nominatim + `geo_cache.json` + the city's landmark list); later a discovery list or web search for wildcards (`wildcard.wildcard_ideas()`, empty today) | facts about the world come from here, not from the LLM's memory |
+| **External** | the geocoder (OpenStreetMap via Photon in parallel, Nominatim as the fallback, `geo_cache.json`, the city's landmark list; areas rejected in code); later a discovery list or web search for wildcards (`wildcard.wildcard_ideas()`, empty today) | facts about the world come from here, not from the LLM's memory |
 | **Episodic for evaluation** | every verified candidate set (`data/candidate_pool/`) | lets the harness replay the same candidates to every learner |
 
 ## 4. Reflection

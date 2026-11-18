@@ -17,7 +17,7 @@ DECLINE_WORDS = {"not_interested": "not interested", "too_far": "too far", "too_
 STAGE_LABELS = {
     "business": "broke the interest rules",
     "hard_filter": "broke a hard rule (battery, rain or budget)",
-    "geocode": "place not found on the map",
+    "geocode": "place not found on the map, or only a whole area",
     "distance": "too far for today",
 }
 STAGE_ORDER = ["business", "hard_filter", "geocode", "distance"]
@@ -40,10 +40,16 @@ def plain_reason(reason: str | None, status: str = "dropped") -> str:
         return "You've already seen this place"
     if reason == "duplicate place in batch":
         return "Same place as another quest in this batch"
+    if reason.startswith("too broad"):
+        return "It named a whole area, not a place you can go to"
+    if reason == "no interest matches this quest":
+        return "It wasn't about any of your interests"
     if reason == "place not found":
         return "The place wasn't found on the map"
-    m = re.match(r"([\d.]+) km > ([\d.]+) km", reason)
+    m = re.match(r"([\d.]+) km > ([\d.]+) km(?: \((.*)\))?", reason)
     if m:
+        if m.group(3) and "range" in m.group(3):  # "How far will you go?" (DECISIONS #82)
+            return f"{m.group(1)} km away: outside {m.group(3)} (limit {m.group(2)} km)"
         return f"{m.group(1)} km away: too far for today (limit {m.group(2)} km)"
     if any(k in reason for k in ("bubble ids", "prompt pool", "probe must", "exploit must")):
         return "The AI didn't follow the rules for which interests a quest may use"

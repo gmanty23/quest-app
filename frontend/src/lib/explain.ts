@@ -34,7 +34,8 @@ export function confidenceWords(dots: number): string {
 
 export const SOURCE_WORDS: Record<string, string> = {
   landmark: "the built-in landmark list",
-  nominatim: "an OpenStreetMap search",
+  nominatim: "an OpenStreetMap search (Nominatim)",
+  photon: "an OpenStreetMap search (Photon)",
   cache: "an earlier saved lookup",
 };
 

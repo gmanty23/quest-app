@@ -122,7 +122,7 @@ def test_geocoder_nominatim_request_and_cache(city, tmp_path):
     req = calls[0]
     assert req.headers["user-agent"] == "test-agent/1.0"
     q = dict(req.url.params)
-    assert q["bounded"] == "1" and q["viewbox"] == "121.45,25.21,121.67,24.95" and q["limit"] == "1"
+    assert q["bounded"] == "1" and q["viewbox"] == "121.45,25.21,121.67,24.95" and q["limit"] == "5"  # the best of 5 (DECISIONS #83)
     assert "Longshan Temple" in q["q"]
     # same string again (and a normalised variant): cache hit, no HTTP, and it survives a new Geocoder
     assert g.geocode("longshan temple!").source == "cache" and len(calls) == 1
