@@ -6,6 +6,7 @@ real model, so the rest of the app cannot tell the difference (the UI shows a MO
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from functools import lru_cache
@@ -120,10 +121,9 @@ class MockLLM:
         def make(t: dict, role: str, ids: list[str], why: str, new_tag: str | None = None) -> dict:
             return {
                 "title": t["title"], "place_query": t["place_query"], "neighborhood": t["neighborhood"],
-                "used_bubble_ids": ids, "role": role, "why_this_fits": why, "indoor": t["indoor"],
+                "used_bubble_ids": ids, "role": role, "hook": f"{why} {t['main_mission']}", "indoor": t["indoor"],
                 "social_level": t["social_level"], "cost_tier": t["cost_tier"], "badge_motto": t["badge_motto"],
-                "main_mission": t["main_mission"], "subquests": list(t["subquests"]),
-                "field_notes": [dict(n) for n in t["field_notes"]], "new_tag": new_tag,
+                "new_tag": new_tag,
             }
 
         favs, probes = ctx.get("favourites", []), ctx.get("probes", [])
@@ -247,6 +247,37 @@ class MockLLM:
                 break
         title = (base["title"] if base else "A local tip")[:48]
         return {"category": cat, "title": title, "answer": answer[:400], "extracted_bubble": extracted}
+
+    # ---- quest_details (Phase 2 P4) --------------------------------------------------------------------------
+    def _quest_details(self, ctx: dict) -> dict:
+        """The full mission from the bank template of the same place (or a generic one), deterministic per quest id.
+        A variable number of notes (the real model writes 2-12): the template's 3 + 0-3 extras, one with a phrase."""
+        quest = ctx.get("quest", {})
+        bank = _bank(ctx.get("city") or self.s.city)
+        place = quest.get("place_query", "this place")
+        t = next((x for x in bank["templates"] if normalise_place(x["place_query"]) == normalise_place(place)), None)
+        interests = ctx.get("interests") or ["your interests"]
+        seed = int(hashlib.sha1(str(quest.get("quest_id", place)).encode()).hexdigest()[:8], 16)
+        rng = np.random.default_rng(seed)
+        lore = (f"{place} has been part of {str(ctx.get('city') or self.s.city).title()}'s daily life for a long time, and many "
+                f"visitors find it shows the city at its most genuine. It fits {' and '.join(interests)}: "
+                f"{quest.get('hook') or 'there is a lot to notice if you take your time'} (Simulated story: mock mode.)")
+        mission = t["main_mission"] if t else f"Spend an hour around {place} looking for one detail that surprises you."
+        subs = list(t["subquests"]) if t else ["Walk around once without a plan", "Pick one detail and look closer",
+                                                "Note what surprised you"]
+        notes = [dict(n, phrase_zh=None, phrase_pinyin=None, phrase_en=None) for n in (t["field_notes"] if t else [
+            {"type": "LORE", "title": "A place with layers", "text": "Places like this often changed use over the years; look for old signs."},
+            {"type": "HINT", "title": "Go slow", "text": "Small details usually tell the best story."}])]
+        extras = [
+            {"type": "SURVIVAL", "title": "Say thank you", "text": "A quick thank-you goes a long way with stall keepers.",
+             "phrase_zh": "謝謝", "phrase_pinyin": "xièxie", "phrase_en": "Thank you"},
+            {"type": "HINT", "title": "Look up", "text": "Upper floors and rooftops often keep older details than the street level.",
+             "phrase_zh": None, "phrase_pinyin": None, "phrase_en": None},
+            {"type": "SURVIVAL", "title": "Ask the price politely", "text": "Prices may not be shown; asking is normal. Check locally.",
+             "phrase_zh": "請問多少錢？", "phrase_pinyin": "qǐngwèn duōshǎo qián?", "phrase_en": "Excuse me, how much is it?"},
+        ]
+        notes += extras[: int(rng.integers(0, len(extras) + 1))]
+        return {"lore": lore, "main_mission": mission, "subquests": subs, "field_notes": notes}
 
     # ---- archetype ---------------------------------------------------------------------------------------------
     def _archetype(self, ctx: dict) -> dict:

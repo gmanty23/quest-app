@@ -119,6 +119,8 @@ def summarize(e) -> str:
         return f"{e.quest_id} stars={e.stamp.stars}"
     if t == "STAMP_PIN_CHANGE":
         return f"{e.quest_id} pinned={e.pinned}"
+    if t == "QUEST_DETAILS_WRITTEN":
+        return f"{e.quest_id}: {len(e.details.field_notes)} notes by {e.model} (${e.cost_usd})"
     if t == "FIELD_NOTE_ANSWERED":
         return f"{e.quest_id}: {e.question[:60]}"
     if t == "HELPFUL_CLICK":

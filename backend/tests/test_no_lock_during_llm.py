@@ -55,13 +55,15 @@ def test_every_llm_call_runs_without_the_store_lock(probe, monkeypatch):
     c.post("/dna/text", json={"text": "I love hot springs and quiet tea houses"})  # bubble_extract + bubble_relate
     c.post("/field-notes/ask", json={"quest_id": ids[1], "question": "Any good coffee nearby?"})  # field_note_answer
     c.post("/archetype")  # archetype
+    c.post(f"/quests/{ids[2]}/details")  # quest_details (the accept above also wrote ids[1]'s in the background)
     c.post(f"/missions/{ids[1]}/complete", json={"stars": 5, "note": "loved the old shophouses and tea"})  # bubble_extract
     c.get("/board", params={"refresh": "true"})
     ids2 = [x["candidate"]["quest_id"] for x in c.get("/board").json()["board"]]
     c.post("/feedback", json={"quest_id": ids2[0], "kind": "accept"})
     c.post(f"/missions/{ids2[0]}/abandon", json={"custom_text": "it started to rain"})  # decline_reason
     calls = {t for t, _ in probe}
-    assert {"quest_batch", "decline_reason", "bubble_extract", "bubble_relate", "field_note_answer", "archetype"} <= calls
+    assert {"quest_batch", "decline_reason", "bubble_extract", "bubble_relate", "field_note_answer", "archetype",
+            "quest_details"} <= calls
     held = [t for t, free in probe if not free]
     assert held == [], f"LLM calls made while holding the store lock: {held}"
 

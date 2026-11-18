@@ -56,6 +56,19 @@ class FieldNote(BaseModel):
     type: NoteType
     title: str
     text: str
+    # SURVIVAL language help (Phase 2 P4): a short phrase in Traditional Chinese, its pinyin and its English meaning
+    phrase_zh: str | None = None
+    phrase_pinyin: str | None = None
+    phrase_en: str | None = None
+
+
+class MissionDetails(BaseModel):
+    """The full mission written by quest_details (Phase 2 P4). Stored in a QUEST_DETAILS_WRITTEN event."""
+
+    lore: str
+    main_mission: str
+    subquests: list[str] = []
+    field_notes: list[FieldNote] = []
 
 
 class Archetype(BaseModel):
@@ -91,7 +104,10 @@ class Candidate(BaseModel):  # validated LLM quest
     llm_role: Literal["exploit", "probe", "wildcard"]
     new_tag: str | None = None  # wildcard only: the brand-new interest this quest tests
     summary: str = ""
-    main_mission: str
+    hook: str = ""  # stage 1: the short card text (Phase 2 P4)
+    lore: str = ""  # stage 2: the story paragraph, filled when the details are written
+    has_details: bool = False  # True once QUEST_DETAILS_WRITTEN filled lore / main_mission / subquests / field_notes
+    main_mission: str = ""  # stage 2 (old boards: written by quest_batch v1/v2)
     subquests: list[str] = []
     indoor: bool = False
     social_level: Literal[1, 2, 3] = 2
@@ -256,6 +272,18 @@ class BoardShownEvent(_Ev):
     retry: dict | None = None  # the targeted retry, if one ran: {missing: {role: n}, dropped, ok, returned}
 
 
+class QuestDetailsWrittenEvent(_Ev):
+    """The full mission of one quest, written once (on open or accept). Replay applies it; it never calls the AI again."""
+
+    type: Literal["QUEST_DETAILS_WRITTEN"] = "QUEST_DETAILS_WRITTEN"
+    quest_id: str
+    details: MissionDetails
+    prompt_version: str = ""
+    model: str = ""
+    cost_usd: float = 0.0
+    latency_s: float = 0.0
+
+
 class FieldNoteAnsweredEvent(_Ev):
     type: Literal["FIELD_NOTE_ANSWERED"] = "FIELD_NOTE_ANSWERED"
     quest_id: str
@@ -289,6 +317,7 @@ Event = Annotated[
         BubbleStatusChangeEvent, SettingChangeEvent, HelpfulClickEvent, MissionAcceptedEvent,
         MissionAbandonedEvent, MissionCompletedEvent, StampPinChangeEvent, BoardShownEvent,
         FieldNoteAnsweredEvent, ArchetypeUpdatedEvent, TripCreatedEvent, TripSwitchedEvent, UndoEvent,
+        QuestDetailsWrittenEvent,
     ],
     Field(discriminator="type"),
 ]

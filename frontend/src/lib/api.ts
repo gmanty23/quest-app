@@ -66,6 +66,7 @@ export const api = {
   helpful: (category: NoteType, quest_id?: string) =>
     request<StateView>("/field-notes/helpful", "POST", { category, quest_id }),
   archetype: () => request<StateView>("/archetype", "POST"),
+  details: (quest_id: string) => request<StateView>(`/quests/${encodeURIComponent(quest_id)}/details`, "POST"),
   telemetry: () => request<Telemetry>("/dev/telemetry"),
   reset: () => request<StateView>("/dev/reset", "POST"),
 };

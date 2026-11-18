@@ -34,6 +34,8 @@ export const usePin = () => useStateMutation((v: { id: string; pinned: boolean }
 export const useAsk = () => useStateMutation((v: { quest_id: string; question: string }) => api.ask(v.quest_id, v.question));
 export const useHelpful = () => useStateMutation((v: { category: NoteType; quest_id?: string }) => api.helpful(v.category, v.quest_id));
 export const useArchetype = () => useStateMutation(() => api.archetype());
+/** Two-stage missions (Phase 2 P4): write the full mission of one quest (once; later calls read the stored one). */
+export const useDetails = () => useStateMutation((quest_id: string) => api.details(quest_id));
 
 /** Trip DNA text: the result carries a summary (added / merged / avoided) next to the new state. */
 export function useDnaText() {

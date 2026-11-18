@@ -23,24 +23,41 @@ class RawFieldNote(BaseModel):
 
 
 class RawQuest(BaseModel):
+    """A SHORT quest card (stage 1 of the two-stage generation, Phase 2 P4). The full mission is `QuestDetails`."""
+
     title: Text
     place_query: Text  # a real, geocodable place name in the city
     neighborhood: str
     used_bubble_ids: Annotated[list[str], Field(max_length=2)]  # 1-2 favourites (exploit), exactly 1 probe bubble, [] for a wildcard
     role: Literal["exploit", "probe", "wildcard"]
-    why_this_fits: str
+    hook: Text  # 1-2 vivid sentences
     indoor: bool
     social_level: Literal[1, 2, 3]
     cost_tier: Literal["free", "budget", "mid", "high"]
     badge_motto: str
-    main_mission: Text
-    subquests: Annotated[list[str], Field(min_length=2, max_length=5)]  # the prompt asks for 3
-    field_notes: Annotated[list[RawFieldNote], Field(min_length=2, max_length=6)]  # the prompt asks for 3
     new_tag: str | None  # wildcard quests only: the brand-new interest (2-4 words) the quest tests (Phase 2 P3)
 
 
 class QuestBatch(BaseModel):
-    quests: Annotated[list[RawQuest], Field(max_length=12)]  # quest_batch asks for 8; quest_retry for the missing ones
+    quests: Annotated[list[RawQuest], Field(max_length=12)]  # quest_batch asks for 10; quest_retry for the missing ones
+
+
+class DetailNote(BaseModel):
+    type: NoteType
+    title: Text
+    text: Text
+    phrase_zh: str | None  # SURVIVAL language help: Traditional Chinese
+    phrase_pinyin: str | None
+    phrase_en: str | None
+
+
+class QuestDetails(BaseModel):
+    """The full mission (stage 2, Phase 2 P4): written once per quest, when the traveller opens or accepts it."""
+
+    lore: Text
+    main_mission: Text
+    subquests: Annotated[list[Text], Field(min_length=2, max_length=6)]  # the prompt asks for 3-5
+    field_notes: Annotated[list[DetailNote], Field(min_length=2, max_length=12)]  # as many as useful
 
 
 class ExtractedBubble(BaseModel):

@@ -34,12 +34,14 @@ reference/lovable-poc/  READ-ONLY Lovable POC export (visual reference). Never e
 docs/screenshots/poc-screens.pdf   POC screenshots with the team's comments
 backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at OpenRouter), httpx
   app/main.py            FastAPI app; routes in routes_core / routes_board / routes_flows / routes_dev
-  app/models.py          Pydantic data model (Bubble, Trip, Candidate, Card, Stamp, the 18 Event types, ...)
+  app/models.py          Pydantic data model (Bubble, Trip, Candidate, Card, Stamp, the 19 Event types, ...)
   app/state.py           reducer, replay, append-only Undo, Store (events.jsonl + user_state.json cache)
   app/signals.py         feedback → y / session constraints (no learning)
   app/controls.py        Keep / Restore / Drop / copy-a-trip's-interests (explicit user controls)
   app/selection.py       prompt bubbles (3 favourites + 2 probes) and the shared select_exploit_probe board helper
-  app/board.py           prepare/commit a board, wildcard bubble, candidate pool;  app/flows.py: the feedback flow
+  app/board.py           prepare/commit a board, targeted retry, candidate pool;  app/flows.py: the feedback flow (+ wildcard answers)
+  app/wildcard.py        the "Something new" card: tag checks, theme rotation, wildcard_ideas() extension point
+  app/details.py         two-stage missions: quest_details on open / accept, stored as an event
   app/verifier.py        interest rules, hard filters, Nominatim geocoding, Haversine, caches
   app/llm.py             OpenRouter client, strict schemas, retry/fallback, usage log;  app/mock_llm.py: offline fixtures
   app/bubbles.py + similarity.py   the single entry point for creating interests (same / related / different, themes)
@@ -88,7 +90,7 @@ README.md   install, how it works, what the team does next, feature list with st
 - **Randomness is seeded** (`numpy.random.Generator`) so runs are reproducible.
 - **The Learner interface in `backend/learners/base.py` is a team contract.** Do not change its
   signature without asking and recording it in `docs/DECISIONS.md`.
-- **Board = 5 cards: 3 exploit + 2 probe. LLM generates 8 candidates.** Bubbles per prompt K = 5 (3 + 2).
+- **Board = 6 cards: the learner's 3 exploit + 2 probe, plus 1 wildcard added by the skeleton after `select`. LLM generates 10 short candidates (5 + 3 + 2).** Bubbles per prompt K = 5 (3 + 2). (Phase 2, DECISIONS #74.)
 - **City is configuration** (`CITY` env + `data/cities/<city>.json`). The demo city is Taipei; Florence is kept as a second city.
 - **Bubbles, the archetype and θ/v are per trip** (`Trip.bubbles`); dropping a bubble is not a dislike and not a learning signal.
 - **Secrets:** never commit `.env` or keys. Keep `.env.example` up to date.

@@ -219,6 +219,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/quests/{quest_id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Quest Details
+         * @description Write the full mission (lore, main mission, sub-quests, field notes) of one quest, once. A second call (or a call
+         *     after the accept already wrote it) costs nothing and returns the stored mission.
+         */
+        post: operations["post_quest_details_quests__quest_id__details_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/field-notes/ask": {
         parameters: {
             query?: never;
@@ -484,7 +505,25 @@ export interface components {
              * @default
              */
             summary: string;
-            /** Main Mission */
+            /**
+             * Hook
+             * @default
+             */
+            hook: string;
+            /**
+             * Lore
+             * @default
+             */
+            lore: string;
+            /**
+             * Has Details
+             * @default false
+             */
+            has_details: boolean;
+            /**
+             * Main Mission
+             * @default
+             */
             main_mission: string;
             /**
              * Subquests
@@ -681,6 +720,12 @@ export interface components {
             title: string;
             /** Text */
             text: string;
+            /** Phrase Zh */
+            phrase_zh?: string | null;
+            /** Phrase Pinyin */
+            phrase_pinyin?: string | null;
+            /** Phrase En */
+            phrase_en?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1417,6 +1462,37 @@ export interface operations {
             path: {
                 quest_id: string;
                 action: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StateView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_quest_details_quests__quest_id__details_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quest_id: string;
             };
             cookie?: never;
         };

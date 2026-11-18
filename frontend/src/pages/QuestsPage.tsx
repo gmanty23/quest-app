@@ -15,7 +15,7 @@ import { ReplanSheet } from "@/components/quests/ReplanSheet";
 import { Button } from "@/components/ui/button";
 import { cityLabel } from "@/lib/format";
 import {
-  useAbandon, useAppState, useComplete, useFeedback, useRefreshBoard, useSettings, useUndo,
+  useAbandon, useAppState, useComplete, useDetails, useFeedback, useRefreshBoard, useSettings, useUndo,
 } from "@/lib/queries";
 import type { Candidate, ReasonChoice, StateView } from "@/lib/types";
 
@@ -52,6 +52,7 @@ function QuestsView({ state }: { state: StateView }) {
   const complete = useComplete();
   const abandon = useAbandon();
   const refresh = useRefreshBoard();
+  const details = useDetails();
   const booted = useRef(false);
 
   const { trip, profile } = state;
@@ -143,6 +144,7 @@ function QuestsView({ state }: { state: StateView }) {
                 {selected.kind === "discovery" ? (
                   <QuestCard card={state.board.find((c) => c.candidate.quest_id === selected.id)!} bubbleNames={names} bubbleStyles={styles}
                     anchorLabel={trip.anchor?.label} busy={feedback.isPending} onWhy={() => setWhyId(selected.id)}
+                    loadDetails={() => details.mutateAsync(selected.id)}
                     onAccept={() => accept(selected.id)} onDecline={() => { setDeclining(selected.id); setSelected(null); }} />
                 ) : (
                   <Button className="h-12 w-full rounded-2xl" onClick={() => { setMode("active"); setSelected(null); }}><Check aria-hidden /> View Mission Details</Button>
@@ -155,7 +157,7 @@ function QuestsView({ state }: { state: StateView }) {
             {state.board.map((card) => (
               <QuestCard key={card.candidate.quest_id} card={card} bubbleNames={names} bubbleStyles={styles}
                 anchorLabel={trip.anchor?.label} busy={feedback.isPending} onSetAnchor={() => setAnchorOpen(true)}
-                onWhy={() => setWhyId(card.candidate.quest_id)}
+                onWhy={() => setWhyId(card.candidate.quest_id)} loadDetails={() => details.mutateAsync(card.candidate.quest_id)}
                 onAccept={() => accept(card.candidate.quest_id)} onDecline={() => setDeclining(card.candidate.quest_id)} />
             ))}
             {state.board.length === 0 && !state.board_hint && (
@@ -169,6 +171,7 @@ function QuestsView({ state }: { state: StateView }) {
         <div className="space-y-4 px-6 pb-32">
           {state.active_missions.map((m) => (
             <ActiveMissionCard key={m.quest_id} candidate={m} bubbleNames={names} bubbleStyles={styles} anchorLabel={trip.anchor?.label}
+              loadDetails={() => details.mutateAsync(m.quest_id)}
               onComplete={() => setCompleting(m.quest_id)} onAbandon={() => setAbandoning(m.quest_id)} onNotes={() => setNotesFor(m.quest_id)} />
           ))}
           {state.active_missions.length === 0 && (

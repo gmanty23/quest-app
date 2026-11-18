@@ -50,6 +50,13 @@ export function FieldNotesDrawer({ candidate, extraNotes, onOpenChange }: Props)
               {open && (
                 <div className="space-y-3 px-4 pb-4 text-sm text-muted-foreground">
                   <p>{n.text}</p>
+                  {n.phrase_zh && (
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-xl bg-muted/60 px-3 py-2 text-xs" data-testid="phrase">
+                      <dt className="text-muted-foreground">中文</dt><dd lang="zh-Hant" className="text-base text-foreground">{n.phrase_zh}</dd>
+                      <dt className="text-muted-foreground">pinyin</dt><dd>{n.phrase_pinyin}</dd>
+                      <dt className="text-muted-foreground">means</dt><dd>{n.phrase_en}</dd>
+                    </dl>
+                  )}
                   <button
                     type="button" aria-pressed={liked.has(k)}
                     disabled={liked.has(k)}
@@ -66,8 +73,13 @@ export function FieldNotesDrawer({ candidate, extraNotes, onOpenChange }: Props)
             </div>
           );
         })}
-        {notes.length === 0 && <p className="text-sm text-muted-foreground"><BookOpen className="mr-1 inline size-4" aria-hidden />No notes yet. Ask your guide below.</p>}
+        {notes.length === 0 && <p className="text-sm text-muted-foreground"><BookOpen className="mr-1 inline size-4" aria-hidden />No notes yet. Open “Story &amp; mission” on the card, or ask your guide below.</p>}
       </div>
+      {notes.length > 0 && (
+        <p className="mt-3 text-[11px] text-muted-foreground" data-testid="notes-ai-written">
+          All notes are written by the AI guide. They avoid exact hours and prices on purpose; check details locally.
+        </p>
+      )}
       <form onSubmit={submit} className="mt-4 flex items-center gap-2 rounded-full border border-border bg-background py-1.5 pl-4 pr-1.5">
         <input
           value={question} onChange={(e) => setQuestion(e.target.value)} aria-label="Ask your guide"

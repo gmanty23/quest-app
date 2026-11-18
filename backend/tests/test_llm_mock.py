@@ -29,7 +29,7 @@ def test_quest_batch_shape():
         assert q.used_bubble_ids in (["b_museum_days"], ["b_hiking_trails"]) and q.new_tag is None
     assert all(q.used_bubble_ids == [] and q.new_tag for q in wi)
     assert len({q.place_query for q in qs}) == 10  # every quest at a different place
-    assert all(len(q.subquests) == 3 and {n.type for n in q.field_notes} == {"LORE", "HINT", "SURVIVAL"} for q in qs)
+    assert all(q.hook and q.badge_motto for q in qs)  # short cards: the mission comes later (quest_details)
 
 
 def test_quest_places_are_known_landmarks():
@@ -134,7 +134,9 @@ def test_archetype_and_suggest():
 
 @pytest.mark.parametrize("call", sorted(CALLS))
 def test_every_call_validates_and_logs_usage(call, mock_env):
-    ctx = {"quest_batch": qb_ctx(), "quest_retry": qb_ctx(want={"exploit": 1, "probe": 1}), "bubble_extract": {"existing": [], "message": "cafes"},
+    ctx = {"quest_batch": qb_ctx(), "quest_retry": qb_ctx(want={"exploit": 1, "probe": 1}),
+           "quest_details": {"quest": {"quest_id": "q1", "place_query": "Longshan Temple", "hook": "h"}, "city": "taipei",
+                             "interests": ["Temples & Shrines"]}, "bubble_extract": {"existing": [], "message": "cafes"},
            "decline_reason": {"text": "too far"}, "field_note_answer": {"question": "why?", "quest": {}, "helpful_counts": {}},
            "archetype": {"top_bubbles": ["x"], "stamps": []}, "bubble_suggest": {"existing_names": []},
            "bubble_relate": {"tags": ["Hot Springs"], "existing": []}}[call]

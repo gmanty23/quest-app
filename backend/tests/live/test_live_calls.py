@@ -6,6 +6,8 @@ deliberately loose on content (a real model varies); the printed report shows wh
 """
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from app.board import build_board
@@ -56,6 +58,8 @@ def test_live_field_note_answer(mock_env):
     res = LLMService().call("field_note_answer", {
         "quest_title": "Incense and Lanterns", "quest_place": "Longshan Temple", "quest_city": "Taipei",
         "quest_mission": "Watch a prayer ritual and find the dragon pillars.",
+        "quest_lore": "Founded in 1738 by settlers from Fujian, the temple has been rebuilt many times and is still a busy place of worship.",
+        "quest_notes": "Dragon pillars; Incense etiquette",
         "helpful_counts": "LORE 1, HINT 0, SURVIVAL 2", "question": "How should I behave inside? Any phrase I should know?",
     }, {"question": "How should I behave inside?", "quest": {}, "helpful_counts": {}})
     out = res.output
@@ -79,3 +83,27 @@ def test_live_bubble_extract_and_relate(mock_env):
     show("bubble_relate", [(t, v.relation, v.same_as, v.related_to, v.theme, v.reason) for t, v in verdicts.items()])
     rows = [r for r in last_rows(3) if r["call_type"] == "bubble_relate"]
     assert rows and rows[-1]["ok"], "bubble_relate fell back to the lexical judge"
+
+
+SPECIFICS = re.compile(r"\b\d{1,2}(:\d{2})?\s?(am|pm)\b|NT\$\s?\d|\$\s?\d|\b\d{2,4}-\d{3,4}-\d{3,4}\b", re.I)
+
+
+def test_live_quest_details(mock_env):
+    """Stage 2 for real: a board of short cards, then the full mission of the first card (2 real calls)."""
+    from app.details import ensure_details
+
+    store = get_store()
+    ev = build_board(store)
+    card = ev.cards[0].candidate
+    show("short card", [(card.title, card.place_query), ("hook", card.hook)])
+    out = ensure_details(store, card.quest_id)
+    assert out is not None, "the details were not written"
+    d = out.details
+    show("details", [("model", out.model, "$", out.cost_usd, "latency", out.latency_s), ("lore", d.lore),
+                     ("mission", d.main_mission), *[("step", s) for s in d.subquests],
+                     *[(n.type, n.title, n.text, n.phrase_zh, n.phrase_pinyin, n.phrase_en) for n in d.field_notes]])
+    assert d.lore and d.main_mission and 2 <= len(d.subquests) <= 6 and 2 <= len(d.field_notes) <= 12
+    assert {n.type for n in d.field_notes} >= {"LORE", "SURVIVAL"} or len(d.field_notes) >= 3
+    flagged = [n.text for n in d.field_notes if SPECIFICS.search(n.text)] + ([d.lore] if SPECIFICS.search(d.lore) else [])
+    print("    possible invented specifics (hours / prices / phone):", flagged or "none")
+    assert ensure_details(store, card.quest_id) is None  # cached: a second open makes no call

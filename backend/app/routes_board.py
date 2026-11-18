@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from .board import NO_INTERESTS_HINT, NoInterestsError, build_board
 from .pregen import pregenerate, take_pregenerated
+from .details import details_in_background
 from .flows import pre_classify, record_feedback, resolve_wildcard
 from .llm import LLMConfigError
 from .models import Card, MissionAcceptedEvent
@@ -92,6 +93,8 @@ def post_feedback(req: FeedbackRequest, bg: BackgroundTasks) -> StateView:
                         wildcard=wild)
         if req.kind == "accept":
             store.emit(MissionAcceptedEvent(quest_id=req.quest_id))  # not undoable: the mission stays (spec §10)
+    if req.kind == "accept":  # write the full mission now, so it is ready when the traveller opens it (Phase 2 P4)
+        bg.add_task(details_in_background, store, req.quest_id)
     bg.add_task(maybe_suggest, store)
     bg.add_task(pregenerate, store)  # after the suggester: a new suggested bubble changes the board's inputs
     return build_state_view()

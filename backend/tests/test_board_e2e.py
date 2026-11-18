@@ -33,7 +33,8 @@ def test_board_has_six_cards_three_exploit_two_probe_one_wildcard_no_estimates(c
     for c in cards:
         cand = c["candidate"]
         assert cand["lat"] and cand["lng"] and cand["osm_name"] and cand["distance_km"] is None  # no anchor yet
-        assert len(cand["subquests"]) == 3 and len(cand["field_notes"]) == 3
+        assert cand["hook"] and not cand["has_details"] and cand["main_mission"] == ""  # a short card (two-stage, P4)
+        assert cand["subquests"] == [] and cand["field_notes"] == []
     meta = j["meta"]
     assert meta["learner"] == "passthrough" and meta["scores"] == {} and meta["board_id"] == 1
     assert len(meta["sent_bubble_ids"]) == 5 and meta["audit"]
@@ -197,7 +198,7 @@ def test_feedback_errors(client):
 def test_board_event_logged_with_audit_and_usage(client, mock_env):
     board_of(client)
     ev = [e for e in get_store().events if e.type == "BOARD_SHOWN"][0]
-    assert ev.prompt_version == "quest_batch.v2" and ev.latency_s >= 0 and ev.audit
+    assert ev.prompt_version == "quest_batch.v3" and ev.latency_s >= 0 and ev.audit
     usage = (mock_env / "llm_usage.jsonl").read_text().splitlines()
     assert len(usage) >= 1 and '"quest_batch"' in usage[0]
 

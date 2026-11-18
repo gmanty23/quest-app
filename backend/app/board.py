@@ -17,7 +17,7 @@ from . import config
 from . import wildcard as wc
 from .llm import CALLS, LLMService
 from .llm_schemas import QuestBatch
-from .models import BoardShownEvent, Candidate, FieldNote
+from .models import BoardShownEvent, Candidate
 from .selection import PromptBubbles, select_prompt_bubbles
 from .state import Store, skipped_ids
 from .util import make_quest_id, normalise_place
@@ -95,7 +95,7 @@ def retry_variables(audit: list[dict], missing: dict[str, int]) -> dict[str, str
 
 
 def to_candidates(raw: QuestBatch) -> list[Candidate]:
-    """RawQuest -> Candidate. Wildcards keep no bubble ids and carry their new_tag; nothing is created here (a bubble
+    """RawQuest (a short card) -> Candidate. Wildcards keep no bubble ids and carry their new_tag; nothing is created here (a bubble
     is created only when the traveller answers the wildcard card, Phase 2 P3)."""
     out: list[Candidate] = []
     for q in raw.quests:
@@ -103,11 +103,9 @@ def to_candidates(raw: QuestBatch) -> list[Candidate]:
         out.append(Candidate(
             quest_id=make_quest_id(q.title, q.place_query), title=q.title, place_query=q.place_query,
             neighborhood=q.neighborhood, bubble_ids=list(q.used_bubble_ids), llm_role=q.role,
-            new_tag=(q.new_tag or "").strip() or None if wild else None, summary=q.why_this_fits,
-            main_mission=q.main_mission, subquests=list(q.subquests), indoor=q.indoor, social_level=q.social_level,
-            cost_tier=q.cost_tier, badge_motto=q.badge_motto,
-            field_notes=[FieldNote(type=n.type, title=n.title, text=n.text) for n in q.field_notes],
-        ))
+            new_tag=(q.new_tag or "").strip() or None if wild else None, hook=q.hook, indoor=q.indoor,
+            social_level=q.social_level, cost_tier=q.cost_tier, badge_motto=q.badge_motto,
+        ))  # the mission, sub-quests and field notes are written later by quest_details (Phase 2 P4)
     return out
 
 

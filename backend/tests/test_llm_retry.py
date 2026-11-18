@@ -75,20 +75,21 @@ def test_count_bounds_are_enforced_by_validation_not_by_the_schema(real):
     import json as _json
 
     from app.llm import strict_schema
-    from app.llm_schemas import QuestBatch
+    from app.llm import load_template, placeholders
+    from app.llm_schemas import QuestBatch, QuestDetails
 
-    sent = _json.dumps(strict_schema(QuestBatch))
-    assert "minItems" not in sent and "maxItems" not in sent and "minLength" not in sent
-    quest = {"title": "t", "place_query": "Taipei 101", "neighborhood": "Xinyi", "used_bubble_ids": ["b_x"], "role": "exploit",
-             "why_this_fits": "w", "indoor": True, "social_level": 1, "cost_tier": "free", "badge_motto": "m",
-             "main_mission": "m", "subquests": ["only one"], "field_notes": [], "new_tag": None}
-    good = {**quest, "subquests": ["a", "b", "c"],
-            "field_notes": [{"type": "LORE", "title": "t", "text": "x"}, {"type": "HINT", "title": "t", "text": "y"}]}
-    c = FakeClient([_json.dumps({"quests": [quest]}), _json.dumps({"quests": [good]})])
-    res = LLMService(client=c).call("quest_batch", __import__("tests.helpers", fromlist=["x"]).qb_vars(), {})
+    for model in (QuestBatch, QuestDetails):
+        sent = _json.dumps(strict_schema(model))
+        assert "minItems" not in sent and "maxItems" not in sent and "minLength" not in sent
+    note = {"type": "LORE", "title": "t", "text": "x", "phrase_zh": None, "phrase_pinyin": None, "phrase_en": None}
+    bad = {"lore": "story", "main_mission": "m", "subquests": ["only one"], "field_notes": [note]}
+    good = {**bad, "subquests": ["a", "b", "c"], "field_notes": [note, {**note, "type": "HINT"}]}
+    c = FakeClient([_json.dumps(bad), _json.dumps(good)])
+    variables = {p: "x" for p in placeholders(load_template("quest_details"))}
+    res = LLMService(client=c).call("quest_details", variables, {})
     assert res.ok and res.attempts == 2
     fix = c.calls[1]["messages"][2]["content"]
-    assert "quests.0.subquests" in fix and "quests.0.field_notes" in fix
+    assert "subquests: List should have at least 2 items" in fix and "field_notes: List should have at least 2 items" in fix
 
 
 def test_requests_carry_a_timeout_and_max_tokens_and_the_sdk_does_not_retry(real):
@@ -97,16 +98,14 @@ def test_requests_carry_a_timeout_and_max_tokens_and_the_sdk_does_not_retry(real
     LLMService(client=c).call("quest_batch", __import__("tests.helpers", fromlist=["x"]).qb_vars(), {})
     s = config.get_settings()
     assert c.calls[0]["timeout"] == s.llm_timeout_s and c.calls[0]["max_tokens"] == 1500
-    assert c.calls[1]["timeout"] == s.llm_timeout_long_s and c.calls[1]["max_tokens"] == 9000
+    assert c.calls[1]["timeout"] == s.llm_timeout_long_s and c.calls[1]["max_tokens"] == 4000
     svc = LLMService()
     assert svc._get_client().max_retries == 0  # no hidden SDK retries: every retry is ours and logged
 
 
 def _good_batch() -> str:
     q = {"title": "t", "place_query": "Taipei 101", "neighborhood": "Xinyi", "used_bubble_ids": ["b_x"], "role": "exploit",
-         "why_this_fits": "w", "indoor": True, "social_level": 1, "cost_tier": "free", "badge_motto": "m",
-         "main_mission": "m", "subquests": ["a", "b", "c"],
-         "field_notes": [{"type": "LORE", "title": "t", "text": "x"}, {"type": "HINT", "title": "t", "text": "y"}],
+         "hook": "h", "indoor": True, "social_level": 1, "cost_tier": "free", "badge_motto": "m",
          "new_tag": None}
     return json.dumps({"quests": [q]})
 

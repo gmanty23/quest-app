@@ -23,6 +23,7 @@ interface Props {
   onComplete: () => void;
   onAbandon: () => void;
   onNotes: () => void;
+  loadDetails?: () => Promise<unknown>;
 }
 
 /** An accepted mission: subquest checklist (ticks live in localStorage only), Complete, Abandon, Field Notes. */
@@ -51,6 +52,9 @@ export function ActiveMissionCard({ candidate: c, onComplete, onAbandon, onNotes
       }
     >
       <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Subquests</p>
+      {(c.subquests ?? []).length === 0 && (
+        <p className="mt-1 text-xs text-muted-foreground" data-testid="no-steps">The steps appear when the full mission is written: open “Story &amp; mission”.</p>
+      )}
       <ul className="mt-1 divide-y divide-border/60">
         {(c.subquests ?? []).map((s) => (
           <li key={s}>

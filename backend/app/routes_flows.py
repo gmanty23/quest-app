@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from . import controls
 from .bubbles import Proposal, register_bubbles
+from .details import DetailsUnavailable, ensure_details
 from .flows import UNSET, pre_classify, record_feedback, resolve_wildcard
 from .llm import LLMConfigError, LLMService
 from .models import (
@@ -158,6 +159,21 @@ def post_stamp_pin(quest_id: str, action: str) -> StateView:
     return build_state_view()
 
 
+# ---- the full mission (two-stage generation, Phase 2 P4) ----------------------------------------------
+@router.post("/quests/{quest_id}/details", response_model=StateView)
+def post_quest_details(quest_id: str) -> StateView:
+    """Write the full mission (lore, main mission, sub-quests, field notes) of one quest, once. A second call (or a call
+    after the accept already wrote it) costs nothing and returns the stored mission."""
+    store = get_store()
+    try:
+        _llm_guard(lambda: ensure_details(store, quest_id))
+    except KeyError:
+        raise HTTPException(404, "unknown quest") from None
+    except DetailsUnavailable as e:
+        raise HTTPException(503, str(e)) from None
+    return build_state_view()
+
+
 # ---- Field Notes -------------------------------------------------------------------------------------
 class AskRequest(BaseModel):
     quest_id: str
@@ -175,13 +191,15 @@ def post_ask(req: AskRequest) -> StateView:
         if cand is None:
             raise HTTPException(404, "unknown quest")
         cand = cand.model_copy(deep=True)
+        notes = [n.title for n in cand.field_notes] + [n.title for n in st.extra_notes.get(req.quest_id, [])]
         city = st.trip.city
         helpful = dict(st.profile.helpful_counts)
         names = [b.name for b in st.trip.bubbles.values()]
-    # TODO(prompt-review): DRAFT template prompts/field_note_answer.v1.txt
+    # TODO(prompt-review): DRAFT template prompts/field_note_answer.v2.txt
     res = _llm_guard(lambda: LLMService().call("field_note_answer", {
         "quest_title": cand.title, "quest_place": cand.place_query, "quest_city": city.title(),
-        "quest_mission": cand.main_mission,
+        "quest_mission": cand.main_mission or cand.hook or "–", "quest_lore": cand.lore or "(not written yet)",
+        "quest_notes": "; ".join(notes) or "none",
         "helpful_counts": ", ".join(f"{k} {v}" for k, v in helpful.items()),
         "question": req.question,
     }, {"question": req.question, "quest": cand.model_dump(), "helpful_counts": helpful, "existing_names": names}))

@@ -1,0 +1,94 @@
+"""Two-stage missions, stage 2 (Phase 2 P4, DECISIONS #78): the full mission of ONE quest, written by `quest_details` when
+the traveller opens the card ("Story & mission") or accepts it.
+
+The result is stored as a QUEST_DETAILS_WRITTEN event, so it is written once per quest: replay applies the event and
+never calls the AI again, and a second open just reads it. A per-quest lock makes a double tap (or "open" racing the
+background call after "accept") cost one call, not two. The LLM call runs without the store lock.
+
+# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v1.txt)
+"""
+from __future__ import annotations
+
+import threading
+
+from .llm import CALLS, LLMConfigError, LLMService
+from .models import FieldNote, MissionDetails, QuestDetailsWrittenEvent
+from .state import Store
+
+_LOCKS: dict[str, threading.Lock] = {}
+_GUARD = threading.Lock()
+
+
+class DetailsUnavailable(RuntimeError):
+    """The AI could not write the mission right now (both models failed); nothing was stored."""
+
+
+def _lock_for(quest_id: str) -> threading.Lock:
+    with _GUARD:
+        return _LOCKS.setdefault(quest_id, threading.Lock())
+
+
+def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict] | None:
+    """Snapshot what the prompt needs (under the store lock). None when the details already exist."""
+    with store.lock:
+        st = store.state
+        c = st.candidates[quest_id]  # KeyError: unknown quest
+        if c.has_details:
+            return None
+        names = [st.trip.bubbles[b].name if b in st.trip.bubbles else b.replace("b_", "").replace("_", " ").title()
+                 for b in c.bubble_ids]
+        interests = names or ([f"{c.new_tag} (a new idea to test)"] if c.new_tag else ["their interests"])
+        variables = {
+            "city": st.trip.city.title(), "title": c.title, "place": c.osm_name or c.place_query,
+            "neighborhood": c.neighborhood or "–", "hook": c.hook or c.summary or "–", "indoor": "yes" if c.indoor else "no",
+            "social_level": str(c.social_level), "cost_tier": c.cost_tier, "interests": ", ".join(interests),
+            "social_battery": str(st.trip.social_battery),
+            "helpful_counts": ", ".join(f"{k} {v}" for k, v in st.profile.helpful_counts.items()),
+        }
+        context = {"quest": c.model_dump(), "city": st.trip.city, "interests": interests}
+    return variables, context
+
+
+def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -> QuestDetailsWrittenEvent | None:
+    """Write the full mission of `quest_id` if it is not written yet. Returns the new event, or None if it already existed.
+    Raises KeyError (unknown quest), LLMConfigError / LLMBudgetError (no key, budget spent), DetailsUnavailable."""
+    with _lock_for(quest_id):  # one call per quest, however many requests arrive
+        snap = _variables(store, quest_id)
+        if snap is None:
+            return None
+        variables, context = snap
+        res = (llm or LLMService()).call("quest_details", variables, context)  # no store lock held here
+        if not res.ok:
+            raise DetailsUnavailable("The guide couldn't write this mission right now. Please try again.")
+        out = res.output
+        details = MissionDetails(
+            lore=out.lore.strip(), main_mission=out.main_mission.strip(),  # type: ignore[attr-defined]
+            subquests=[s.strip() for s in out.subquests if s.strip()],  # type: ignore[attr-defined]
+            field_notes=[FieldNote(type=n.type, title=n.title, text=n.text,
+                                   **_phrase(n)) for n in out.field_notes],  # type: ignore[attr-defined]
+        )
+        with store.lock:
+            if store.state.candidates[quest_id].has_details:  # written meanwhile by another path: keep that one
+                return None
+            return store.emit(QuestDetailsWrittenEvent(
+                quest_id=quest_id, details=details, prompt_version=f"quest_details.{CALLS['quest_details'].version}",
+                model=res.model, cost_usd=res.cost_usd, latency_s=round(res.latency_s, 3),
+            ))
+
+
+def _phrase(n) -> dict:
+    """Language help only on SURVIVAL notes, and only when all three parts are there (code decides, not the prompt)."""
+    parts = [(getattr(n, k) or "").strip() for k in ("phrase_zh", "phrase_pinyin", "phrase_en")]
+    if n.type != "SURVIVAL" or not all(parts):
+        return {}
+    return dict(zip(("phrase_zh", "phrase_pinyin", "phrase_en"), parts))
+
+
+def details_in_background(store: Store, quest_id: str) -> bool:
+    """After an accept: write the mission so it is ready when the traveller opens it. Never raises."""
+    try:
+        return ensure_details(store, quest_id) is not None
+    except (LLMConfigError, DetailsUnavailable, KeyError):  # includes LLMBudgetError: skip silently
+        return False
+    except Exception:  # a background task must never take the app down
+        return False

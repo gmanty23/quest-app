@@ -8,7 +8,9 @@
 > describes the skeleton *before* Phase 2. Since then the real OpenRouter path runs (budget guard, repair + funnel retry with
 > feedback, no LLM call under the lock), and the board has **6 cards**: the learner's 3 exploit + 2 probe, plus a "Something new"
 > wildcard added by the skeleton after `select` (`quest_batch.v2` writes 10 quests: 5 + 3 + 2). Probes no longer test brand-new
-> interests; the `wildcard_tag` on a probe described below is gone. The Learner signatures are unchanged.
+> interests; the `wildcard_tag` on a probe described below is gone. The Learner signatures are unchanged. Missions are written
+> in two stages (P4): the board has short cards (a hook), and `quest_details` writes the full mission on open / accept, stored
+> as a 19th event type, `QUEST_DETAILS_WRITTEN`.
 
 ## 0. How to use this file (instructions for the Claude session that receives it)
 

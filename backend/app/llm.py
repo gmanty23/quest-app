@@ -20,6 +20,7 @@ from pydantic import BaseModel, ValidationError
 from . import config
 from .llm_schemas import (
     ArchetypeOut, BubbleExtract, BubbleRelate, BubbleSuggest, DeclinePart, DeclineReason, FieldNoteAnswer, QuestBatch,
+    QuestDetails,
 )
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
@@ -52,11 +53,12 @@ class CallSpec:
 
 
 CALLS: dict[str, CallSpec] = {
-    "quest_batch": CallSpec(QuestBatch, version="v2", temperature=0.7, long=True, max_tokens=9000),
-    "quest_retry": CallSpec(QuestBatch, version="v3", temperature=0.7, long=True, max_tokens=4000),
+    "quest_batch": CallSpec(QuestBatch, version="v3", temperature=0.7, long=True, max_tokens=4000),  # short cards (P4)
+    "quest_retry": CallSpec(QuestBatch, version="v4", temperature=0.7, long=True, max_tokens=2000),
+    "quest_details": CallSpec(QuestDetails, version="v1", temperature=0.7, long=True, max_tokens=3000),  # on open / accept
     "bubble_extract": CallSpec(BubbleExtract),
     "decline_reason": CallSpec(DeclineReason),
-    "field_note_answer": CallSpec(FieldNoteAnswer, temperature=0.7),
+    "field_note_answer": CallSpec(FieldNoteAnswer, version="v2", temperature=0.7),
     "archetype": CallSpec(ArchetypeOut, temperature=0.7),
     "bubble_suggest": CallSpec(BubbleSuggest, temperature=0.7),
     "bubble_relate": CallSpec(BubbleRelate),  # classification: temperature 0
@@ -146,6 +148,8 @@ def fallback_output(call_type: str, context: dict | None) -> BaseModel:
     ctx = context or {}
     if call_type in ("quest_batch", "quest_retry"):
         return QuestBatch(quests=[])
+    if call_type == "quest_details":  # never shown: the route answers 503 when ok is False
+        return QuestDetails.model_construct(lore="", main_mission="", subquests=[], field_notes=[])
     if call_type == "bubble_extract":
         return BubbleExtract(bubbles=[])
     if call_type == "decline_reason":

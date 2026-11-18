@@ -124,7 +124,7 @@ def event_kind(e) -> str:
         "FEEDBACK": "feedback", "LEARNER_UPDATE": "feedback", "CONSTRAINT_ADDED": "constraint", "CONSTRAINT_REMOVED": "constraint",
         "BUBBLE_EXTRACTED": "interest", "BUBBLE_STATUS_CHANGE": "interest", "SETTING_CHANGE": "setting", "BOARD_SHOWN": "board",
         "MISSION_ACCEPTED": "mission", "MISSION_ABANDONED": "mission", "MISSION_COMPLETED": "mission", "STAMP_PIN_CHANGE": "mission",
-        "HELPFUL_CLICK": "note", "FIELD_NOTE_ANSWERED": "note", "ARCHETYPE_UPDATED": "interest", "TRIP_CREATED": "trip",
+        "HELPFUL_CLICK": "note", "FIELD_NOTE_ANSWERED": "note", "QUEST_DETAILS_WRITTEN": "note", "ARCHETYPE_UPDATED": "interest", "TRIP_CREATED": "trip",
         "TRIP_SWITCHED": "trip", "UNDO": "undo",
     }.get(e.type, "other")
 
@@ -193,6 +193,9 @@ def event_label(e, n: Names) -> str:  # noqa: C901 (one flat dispatch is the cle
     if t == "FIELD_NOTE_ANSWERED":
         q = e.question if len(e.question) <= 60 else e.question[:57] + "…"
         return f"You asked the guide: “{q}”"
+    if t == "QUEST_DETAILS_WRITTEN":
+        k = len(e.details.field_notes)
+        return f"The guide wrote the full mission for {n.quest(e.quest_id)} ({len(e.details.subquests)} steps, {k} field note{'s' if k != 1 else ''})"
     if t == "ARCHETYPE_UPDATED":
         return f"Archetype updated: “{e.archetype.title}”"
     if t == "TRIP_CREATED":

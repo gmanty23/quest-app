@@ -204,6 +204,15 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             "cost_usd": ev.cost_usd, "latency_s": ev.latency_s, "prompt_version": ev.prompt_version,
             "note": ev.note, "retry": dict(ev.retry) if ev.retry else None,
         }
+    elif t == "QUEST_DETAILS_WRITTEN":  # stage 2 of the mission (Phase 2 P4): fill the candidate everywhere it is shown
+        d = ev.details
+        fill = {"lore": d.lore, "main_mission": d.main_mission, "subquests": list(d.subquests),
+                "field_notes": [n.model_copy() for n in d.field_notes], "has_details": True}
+        if ev.quest_id in state.candidates:
+            state.candidates[ev.quest_id] = state.candidates[ev.quest_id].model_copy(update=fill)
+        for card in state.board:
+            if card.candidate.quest_id == ev.quest_id:
+                card.candidate = card.candidate.model_copy(update=fill)
     elif t == "FIELD_NOTE_ANSWERED":
         state.extra_notes.setdefault(ev.quest_id, []).append(ev.note.model_copy())
     elif t == "ARCHETYPE_UPDATED":

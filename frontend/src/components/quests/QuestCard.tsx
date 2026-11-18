@@ -14,12 +14,33 @@ interface CommonProps {
   onSetAnchor?: () => void;
   headerAction?: ReactNode;
   children?: ReactNode;
+  /** Two-stage missions (Phase 2 P4): asks the backend to write the full mission; resolves when it is in the state. */
+  loadDetails?: () => Promise<unknown>;
 }
 
 /** The shared look of a mission card (board and active missions): title, tags, main mission, Story & Context. */
-export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel, onSetAnchor, headerAction, children, topExtra, className }: CommonProps & { topExtra?: ReactNode; className?: string }) {
+export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel, onSetAnchor, headerAction, children, topExtra, className, loadDetails }: CommonProps & { topExtra?: ReactNode; className?: string }) {
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const km = kmLabel(c.distance_km, anchorLabel);
+  const ready = c.has_details || (!c.hook && !!c.main_mission); // old boards (before P4) carry the mission already
+
+  function fetchDetails() {
+    if (ready || !loadDetails || loading) return;
+    setLoading(true);
+    setError(null);
+    loadDetails()
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "The guide couldn't write this mission right now."))
+      .finally(() => setLoading(false));
+  }
+
+  function toggle() {
+    const next = !open;
+    setOpen(next);
+    if (next) fetchDetails();
+  }
+
   return (
     <article className={`glass shadow-soft rounded-3xl border border-border/60 p-5 ${className ?? ""}`}>
       <div className="flex items-start justify-between gap-3">
@@ -48,25 +69,49 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
           </button>
         ) : null}
       </p>
-      <p className="mt-3 text-sm">
-        <span className="font-semibold">Main Mission:</span> {c.main_mission}
-      </p>
+      {ready && c.main_mission ? (
+        <p className="mt-3 text-sm">
+          <span className="font-semibold">Main Mission:</span> {c.main_mission}
+        </p>
+      ) : (
+        <p className="mt-3 text-sm" data-testid="hook">{c.hook}</p>
+      )}
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
         className="mt-3 flex w-full items-center justify-between rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm font-semibold"
       >
-        <span className="flex items-center gap-2"><ScrollText className="size-4 text-primary" aria-hidden />Story &amp; Context</span>
+        <span className="flex items-center gap-2"><ScrollText className="size-4 text-primary" aria-hidden />Story &amp; mission</span>
         <ChevronDown className={`size-4 text-primary transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
-        <div className="mt-2 space-y-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm">
-          {c.summary && <p>{c.summary}</p>}
-          {c.subquests && c.subquests.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-              {c.subquests.map((s) => <li key={s}>{s}</li>)}
-            </ul>
+        <div className="mt-2 space-y-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm" data-testid="story">
+          {loading && (
+            <div role="status" aria-label="Writing the full mission" className="space-y-2">
+              <p className="text-xs text-muted-foreground">Your guide is writing the full mission…</p>
+              <div className="h-3 w-full animate-pulse rounded bg-muted" />
+              <div className="h-3 w-5/6 animate-pulse rounded bg-muted" />
+              <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
+            </div>
+          )}
+          {error && (
+            <p role="alert" className="text-xs text-destructive">
+              {error} <button type="button" className="font-semibold underline" onClick={fetchDetails}>Try again</button>
+            </p>
+          )}
+          {!loading && !ready && !error && !loadDetails && <p className="text-xs text-muted-foreground">The full mission is written when you open or accept the quest.</p>}
+          {ready && (
+            <>
+              {(c.lore || c.summary) && <p>{c.lore || c.summary}</p>}
+              {c.lore && c.main_mission && <p><span className="font-semibold">Main Mission:</span> {c.main_mission}</p>}
+              {c.subquests && c.subquests.length > 0 && (
+                <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                  {c.subquests.map((s) => <li key={s}>{s}</li>)}
+                </ul>
+              )}
+              {c.has_details && <p className="text-[11px] text-muted-foreground" data-testid="ai-written">Written by the AI guide: details may be wrong, check locally.</p>}
+            </>
           )}
         </div>
       )}

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { makeCard } from "@/test/fixtures";
@@ -53,12 +53,41 @@ describe("QuestCard", () => {
     expect(screen.getByText(/0.4 km from Taipei 101/)).toBeInTheDocument();
   });
 
-  it("expands Story & Context with the summary and the subquests", async () => {
+  it("expands Story & mission with the lore, the mission and the subquests, marked as AI-written", async () => {
     setup(makeCard(1));
-    expect(screen.queryByText("Step A1")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /Story & Context/ }));
-    expect(screen.getByText("Summary 1")).toBeInTheDocument();
+    expect(screen.queryByText("Lore 1")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Story & mission/ }));
+    expect(screen.getByText("Lore 1")).toBeInTheDocument();
     expect(screen.getByText("Step A1")).toBeInTheDocument();
+    expect(screen.getByTestId("ai-written")).toHaveTextContent("Written by the AI guide");
+  });
+
+  it("a short card shows its hook and writes the full mission only when opened", async () => {
+    const short = makeCard(1);
+    short.candidate = { ...short.candidate, has_details: false, lore: "", main_mission: "", subquests: [], field_notes: [] };
+    let resolve: () => void = () => {};
+    const loadDetails = vi.fn(() => new Promise<void>((r) => { resolve = r; }));
+    setup(short, { loadDetails });
+    expect(screen.getByTestId("hook")).toHaveTextContent("Hook 1");
+    expect(screen.queryByText(/Main Mission/)).not.toBeInTheDocument();
+    expect(loadDetails).not.toHaveBeenCalled(); // nothing is written until you open it
+    await userEvent.click(screen.getByRole("button", { name: /Story & mission/ }));
+    expect(loadDetails).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status", { name: "Writing the full mission" })).toBeInTheDocument();
+    resolve();
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+  });
+
+  it("says when the mission could not be written and offers to try again", async () => {
+    const short = makeCard(1);
+    short.candidate = { ...short.candidate, has_details: false, main_mission: "" };
+    const loadDetails = vi.fn().mockRejectedValueOnce(new Error("LLM budget of $5.00 reached; raise LLM_BUDGET_USD in backend/.env"))
+      .mockResolvedValueOnce(undefined);
+    setup(short, { loadDetails });
+    await userEvent.click(screen.getByRole("button", { name: /Story & mission/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("LLM budget of $5.00 reached");
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(loadDetails).toHaveBeenCalledTimes(2);
   });
 
   it("calls Accept and Decline", async () => {
