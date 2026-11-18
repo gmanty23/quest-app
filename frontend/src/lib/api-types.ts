@@ -413,6 +413,11 @@ export interface components {
              * @default
              */
             because: string;
+            /**
+             * Probe Hold
+             * @default false
+             */
+            probe_hold: boolean;
         };
         /** BubbleRow */
         BubbleRow: {
@@ -471,7 +476,9 @@ export interface components {
              * Llm Role
              * @enum {string}
              */
-            llm_role: "exploit" | "probe";
+            llm_role: "exploit" | "probe" | "wildcard";
+            /** New Tag */
+            new_tag?: string | null;
             /**
              * Summary
              * @default
@@ -527,7 +534,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "exploit" | "probe";
+            role: "exploit" | "probe" | "wildcard";
             /** P */
             p?: number | null;
             /** U */

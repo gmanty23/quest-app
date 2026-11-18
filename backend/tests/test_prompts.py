@@ -36,8 +36,8 @@ def test_render_fills_and_rejects_missing():
 def test_every_prompt_is_indexed_in_prompts_md():
     index = (REPO / "docs" / "PROMPTS.md").read_text(encoding="utf-8")
     files = sorted(p.name for p in (Path(llm.__file__).parent / "prompts").glob("*.txt"))
-    assert files == sorted(prompt_path(c).name for c in CALLS)
-    for f in files:
+    assert set(prompt_path(c).name for c in CALLS) <= set(files)  # every current version exists
+    for f in files:  # superseded versions stay on disk (evaluation runs stay comparable) and stay indexed
         assert f"`{f}`" in index, f
     assert "draft" in index
 

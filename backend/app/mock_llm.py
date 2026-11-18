@@ -15,6 +15,7 @@ import numpy as np
 
 from . import config
 from .signals import KEYWORDS, constraint_from_text
+from .similarity import is_same
 from .util import normalise_place, slugify
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
@@ -116,13 +117,13 @@ class MockLLM:
                 t["main_mission"] = f"Spend an hour around {t['place_query']} looking for anything that fits '{name}'."
             return t
 
-        def make(t: dict, role: str, ids: list[str], why: str, wildcard: str | None = None) -> dict:
+        def make(t: dict, role: str, ids: list[str], why: str, new_tag: str | None = None) -> dict:
             return {
                 "title": t["title"], "place_query": t["place_query"], "neighborhood": t["neighborhood"],
                 "used_bubble_ids": ids, "role": role, "why_this_fits": why, "indoor": t["indoor"],
                 "social_level": t["social_level"], "cost_tier": t["cost_tier"], "badge_motto": t["badge_motto"],
                 "main_mission": t["main_mission"], "subquests": list(t["subquests"]),
-                "field_notes": [dict(n) for n in t["field_notes"]], "wildcard_tag": wildcard,
+                "field_notes": [dict(n) for n in t["field_notes"]], "new_tag": new_tag,
             }
 
         favs, probes = ctx.get("favourites", []), ctx.get("probes", [])
@@ -130,6 +131,7 @@ class MockLLM:
         want = ctx.get("want")  # quest_retry: only the missing ones
         n_exploit = want.get("exploit", 0) if want else config.N_CANDIDATES_EXPLOIT
         n_probe = want.get("probe", 0) if want else config.N_CANDIDATES_PROBE
+        n_wild = want.get("wildcard", 0) if want else config.N_CANDIDATES_WILDCARD
         if favs:
             for i in range(n_exploit):
                 a = favs[i % len(favs)]
@@ -140,34 +142,34 @@ class MockLLM:
                 ids = [a["id"]] + ([b["id"]] if b else [])
                 names = " + ".join([a["name"]] + ([b["name"]] if b else []))
                 quests.append(make(t, "exploit", ids, f"You like {names}."))
-        wildcard_done = False
         for i in range(n_probe):
-            if ctx.get("wildcard_allowed") and i == 0 and not wildcard_done:  # the wildcard probe is listed first
-                existing = {slugify(n) for n in ctx.get("existing_names", [])} | {x[2:] if x.startswith("b_") else x for x in ctx.get("dropped_slugs", [])}
-                for theme in bank["wildcards"]:
-                    label = bank["themes"][theme]["label"]
-                    if slugify(label) in existing:
-                        continue
-                    if not any(t["theme"] == theme and normalise_place(t["place_query"]) not in used and pref(t) >= 0
-                               for t in templates):
-                        continue  # nothing in this theme fits today's hints: try the next theme
-                    t = take(theme, label)
-                    if t:
-                        quests.append(make(t, "probe", [], f"A brand-new angle: {label}.", wildcard=label))
-                        wildcard_done = True
-                    break
-                if wildcard_done:
-                    continue
             if probes:
                 p = probes[i % len(probes)]
                 t = take(theme_for(p["name"], bank), p["name"])
                 if t is not None:
                     quests.append(make(t, "probe", [p["id"]], f"Testing whether {p['name']} is for you."))
+        # wildcards: a NEW interest from the bank's wildcard themes, never one the traveller already has / dropped
+        known = list(ctx.get("existing_names", [])) + [x[2:].replace("_", " ") for x in ctx.get("dropped_slugs", [])]
+        themes = list(bank["wildcards"])
+        start = int(rng.integers(len(themes))) if themes else 0
+        for theme in themes[start:] + themes[:start]:
+            if n_wild <= 0:
+                break
+            label = bank["themes"][theme]["label"]
+            if any(slugify(label) == slugify(k) or is_same(label, k) for k in known):
+                continue
+            if not any(t["theme"] == theme and normalise_place(t["place_query"]) not in used and pref(t) >= 0 for t in templates):
+                continue  # nothing in this theme fits today's hints: try the next theme
+            t = take(theme, label)
+            if t:
+                quests.append(make(t, "wildcard", [], f"Something new: {label}.", new_tag=label))
+                known.append(label)
+                n_wild -= 1
         return {"quests": quests}
 
     def _quest_retry(self, ctx: dict) -> dict:
-        """The targeted retry: same bank, only the roles and counts in ctx['want'], never a wildcard."""
-        return self._quest_batch({**ctx, "wildcard_allowed": False})
+        """The targeted retry: same bank, only the roles and counts in ctx['want']."""
+        return self._quest_batch(ctx)
 
     # ---- bubble_extract -----------------------------------------------------------------------------------
     def _bubble_extract(self, ctx: dict) -> dict:
@@ -265,7 +267,7 @@ class MockLLM:
 
     # ---- bubble_relate ------------------------------------------------------------------------------------------
     def _bubble_relate(self, ctx: dict) -> dict:
-        from .similarity import relate
+        from .similarity import relate, is_same
 
         return {"items": [v.as_item() for v in relate(ctx.get("tags", []), ctx.get("existing", []))]}
 

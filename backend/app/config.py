@@ -77,12 +77,15 @@ RESTORE_THETA = 0.20
 RETYPED_FLOOR = 0.80
 K_FAV = 3
 K_PROBE = 2
-N_CANDIDATES = 8
+N_CANDIDATES = 10  # quest_batch.v2: 5 exploit + 3 probe + 2 wildcard (Phase 2 P3)
 N_CANDIDATES_EXPLOIT = 5
 N_CANDIDATES_PROBE = 3
+N_CANDIDATES_WILDCARD = 2
 BOARD_EXPLOIT = 3
 BOARD_PROBE = 2
-BOARD_SIZE = BOARD_EXPLOIT + BOARD_PROBE
+BOARD_SIZE = BOARD_EXPLOIT + BOARD_PROBE  # what a learner picks (the Learner contract, unchanged)
+BOARD_WILDCARD = 1  # added by the skeleton after learner.select, the same for every learner
+BOARD_SIZE_TOTAL = BOARD_SIZE + BOARD_WILDCARD  # cards on screen
 MAX_BOARD_RETRIES = 1
 TIRED_MAX_KM = 1.0
 

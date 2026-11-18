@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from . import controls
 from .bubbles import Proposal, register_bubbles
-from .flows import pre_classify, record_feedback
+from .flows import UNSET, pre_classify, record_feedback, resolve_wildcard
 from .llm import LLMConfigError, LLMService
 from .models import (
     ArchetypeUpdatedEvent, Archetype, BubbleExtractedEvent, FieldNote, FieldNoteAnsweredEvent, HelpfulClickEvent,
@@ -97,6 +97,7 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
     with store.lock:  # validate + snapshot; the LLM calls run without the lock (Phase 2 P2)
         _active(store, quest_id)
         existing = [{"id": b.id, "name": b.name} for b in store.state.trip.bubbles.values()]
+    wild = _llm_guard(lambda: resolve_wildcard(store, quest_id, "rate", None, None, UNSET, req.stars, req.save_pref, llm))
     proposals: list[Proposal] = []
     if note:  # the note is always mined for suggested bubbles (DECISIONS #33)
         res = _llm_guard(lambda: llm.call("bubble_extract", {
@@ -107,7 +108,8 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
                      if it.new_tag and not it.avoid and not it.merge_id]
     with store.lock:
         cand = _active(store, quest_id)  # re-check: completed twice by a double click?
-        record_feedback(store, quest_id, "rate", stars=req.stars, save_pref=req.save_pref, llm=llm)  # no LLM call
+        record_feedback(store, quest_id, "rate", stars=req.stars, save_pref=req.save_pref, llm=llm,  # no LLM call
+                        wildcard=wild)
         stamp = Stamp(
             quest_id=quest_id, title=cand.title, city=store.state.trip.city, stars=req.stars, note=note, pinned=req.pin,
             badge_motto=cand.badge_motto, primary_bubble_id=cand.bubble_ids[0] if cand.bubble_ids else None,
@@ -133,9 +135,11 @@ def post_abandon(quest_id: str, req: AbandonRequest, bg: BackgroundTasks) -> Sta
     with store.lock:
         _active(store, quest_id)
     cls = _llm_guard(lambda: pre_classify(store, quest_id, "abandon", reason, req.custom_text))  # without the lock
+    wild = _llm_guard(lambda: resolve_wildcard(store, quest_id, "abandon", reason, req.custom_text, cls))
     with store.lock:
         _active(store, quest_id)
-        record_feedback(store, quest_id, "abandon", reason=reason, custom_text=req.custom_text, classification=cls)
+        record_feedback(store, quest_id, "abandon", reason=reason, custom_text=req.custom_text, classification=cls,
+                        wildcard=wild)
         store.emit(MissionAbandonedEvent(quest_id=quest_id))
     bg.add_task(maybe_suggest, store)
     bg.add_task(pregenerate, store)

@@ -24,10 +24,10 @@ beforeEach(() => {
 const withMission = () => makeState({ board: [], active_missions: [makeCandidate(1)], trip: makeTrip({ active_missions: ["q1"] }) });
 
 describe("QuestsPage", () => {
-  it("shows five cards, their roles and the mock-mode badge", async () => {
+  it("shows six cards: 3 safe bets, 2 tests and one 'Something new', and the mock-mode badge", async () => {
     renderWithProviders(<QuestsPage />);
-    expect(await screen.findAllByTestId("role")).toHaveLength(5);
-    expect(screen.getAllByTestId("role").map((r) => r.textContent)).toEqual(["exploit", "exploit", "exploit", "probe", "probe"]);
+    expect(await screen.findAllByTestId("role")).toHaveLength(6);
+    expect(screen.getAllByTestId("role").map((r) => r.textContent)).toEqual(["exploit", "exploit", "exploit", "probe", "probe", "Something new"]);
     expect(screen.getByTestId("mock-badge")).toBeInTheDocument();
     expect(A.getBoard).not.toHaveBeenCalled(); // a board already exists
   });
@@ -40,17 +40,17 @@ describe("QuestsPage", () => {
   });
 
   it("declines with a reason chip, then Undo calls the backend", async () => {
-    const after = makeState({ board: [2, 3, 4, 5].map((i) => makeCard(i)), can_undo: true });
+    const after = makeState({ board: [2, 3, 4, 5, 6].map((i) => makeCard(i)), can_undo: true });
     A.feedback.mockResolvedValue(after);
     A.undo.mockResolvedValue(makeState());
     renderWithProviders(<QuestsPage />);
     await userEvent.click((await screen.findAllByRole("button", { name: /Decline/ }))[0]);
     await userEvent.click(screen.getByRole("button", { name: "Too far" }));
     expect(A.feedback).toHaveBeenCalledWith("q1", "decline", "too_far", undefined);
-    await waitFor(() => expect(screen.getAllByTestId("role")).toHaveLength(4));
+    await waitFor(() => expect(screen.getAllByTestId("role")).toHaveLength(5));
     await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
     expect(A.undo).toHaveBeenCalled();
-    await waitFor(() => expect(screen.getAllByTestId("role")).toHaveLength(5));
+    await waitFor(() => expect(screen.getAllByTestId("role")).toHaveLength(6));
   });
 
   it("sends free-text decline reasons as custom", async () => {
@@ -190,12 +190,20 @@ describe("QuestsPage: Why this quest?", () => {
     expect(within(d).getByTestId("why-estimate")).toHaveTextContent("The “bandit” learner estimates a 61% fit. It is an estimate, not a calibrated probability.");
   });
 
+  it("the 'Something new' card explains that it tests a new idea and what an answer does", async () => {
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click((await screen.findAllByRole("button", { name: "Why this quest?" }))[5]);
+    const d = await screen.findByRole("dialog");
+    expect(within(d).getByText(/Something new: a test of an idea you have never mentioned \(“Hot Springs”\)/)).toBeInTheDocument();
+    expect(within(d).getByText(/Hot Springs \(new\)/)).toBeInTheDocument();
+  });
+
   it("with an anchor it names the distance, and every board card has the button", async () => {
     const s = makeState({ trip: makeTrip({ anchor: { lat: 25, lng: 121, label: "Taipei 101" } }) });
     s.board[0].candidate.distance_km = 0.4;
     A.getState.mockResolvedValue(s);
     renderWithProviders(<QuestsPage />);
-    expect(await screen.findAllByRole("button", { name: "Why this quest?" })).toHaveLength(5);
+    expect(await screen.findAllByRole("button", { name: "Why this quest?" })).toHaveLength(6);
     await userEvent.click(screen.getAllByRole("button", { name: "Why this quest?" })[0]);
     expect(within(await screen.findByRole("dialog")).getByText("0.4 km from Taipei 101")).toBeInTheDocument();
   });

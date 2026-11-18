@@ -20,15 +20,16 @@ def board_of(client, **params):
     return r.json()
 
 
-def test_board_has_five_cards_three_exploit_two_probe_no_estimates(client):
+def test_board_has_six_cards_three_exploit_two_probe_one_wildcard_no_estimates(client):
     j = board_of(client)
     cards = j["board"]
-    assert j["generated"] and len(cards) == 5
-    assert [c["role"] for c in cards] == ["exploit"] * 3 + ["probe"] * 2
+    assert j["generated"] and len(cards) == 6
+    assert [c["role"] for c in cards] == ["exploit"] * 3 + ["probe"] * 2 + ["wildcard"]
     assert all(c["p"] is None and c["u"] is None for c in cards)
     assert cards[0]["why"].startswith("Because: ") and cards[3]["why"].startswith("Testing: ")
+    assert cards[5]["why"].startswith("Something new: ") and cards[5]["candidate"]["bubble_ids"] == []
     places = [c["candidate"]["place_query"] for c in cards]
-    assert len(set(places)) == 5
+    assert len(set(places)) == 6
     for c in cards:
         cand = c["candidate"]
         assert cand["lat"] and cand["lng"] and cand["osm_name"] and cand["distance_km"] is None  # no anchor yet
@@ -68,7 +69,7 @@ def test_same_seed_same_board(tmp_path, mock_env):
 def test_raining_gives_only_indoor_quests(client):
     client.post("/settings", json={"add_constraint": "It is raining"})
     cards = board_of(client)["board"]
-    assert len(cards) == 5 and all(c["candidate"]["indoor"] for c in cards)
+    assert len([c for c in cards if c["role"] != "wildcard"]) == 5 and all(c["candidate"]["indoor"] for c in cards)
 
 
 def test_low_social_battery_is_enforced(client):
@@ -85,7 +86,7 @@ def test_anchor_gives_distances_and_tired_limits_them(client):
     tired = board_of(client, refresh="true")["board"]
     assert all(c["candidate"]["distance_km"] <= 1.0 for c in tired)  # may be fewer than 5: the board says so
     meta = client.get("/board").json()["meta"]
-    if len(tired) < 5:
+    if len([c for c in tired if c["role"] != "wildcard"]) < 5:
         assert "Press Refresh" in meta["note"]
 
 
@@ -95,34 +96,6 @@ def test_dropped_and_avoided_bubbles_never_in_prompt(client):
     sent = j["meta"]["sent_bubble_ids"]
     assert "b_night_markets" not in sent and "b_avoid_tourist_traps" not in sent
     assert all("b_night_markets" not in c["candidate"]["bubble_ids"] for c in j["board"])
-
-
-def test_wildcard_creates_a_suggested_bubble_on_the_board(client):
-    j = board_of(client)
-    wild = [c for c in j["board"] if c["candidate"]["bubble_ids"][0] not in j["meta"]["sent_bubble_ids"]]
-    assert len(wild) == 1  # one exploration card with a brand-new interest (DECISIONS #41)
-    suggested = [b for b in client.get("/state").json()["trip"]["bubbles"].values() if b["status"] == "suggested"]
-    assert len(suggested) == 1 and suggested[0]["origin"] == "wildcard_probe" and suggested[0]["theta"] == 0.0
-    assert wild[0]["role"] == "probe" and wild[0]["why"] == f"Testing: {suggested[0]['name']}"
-    assert wild[0]["candidate"]["bubble_ids"] == [suggested[0]["id"]]
-
-
-def test_wildcards_are_never_deleted_to_make_room(client):
-    for _ in range(6):
-        board_of(client, refresh="true")
-    pending = [b["name"] for b in client.get("/state").json()["trip"]["bubbles"].values() if b["status"] == "suggested"]
-    assert len(pending) >= 4  # the mock has 5 wildcard themes; every one created is still there
-    assert not [e for e in get_store().events if e.type == "BUBBLE_STATUS_CHANGE" and e.action == "drop"]
-
-
-def test_a_dropped_wildcard_is_not_proposed_again_in_this_trip(client):
-    j = board_of(client)
-    wild = [c for c in j["board"] if c["candidate"]["bubble_ids"][0] not in j["meta"]["sent_bubble_ids"]][0]
-    bid = wild["candidate"]["bubble_ids"][0]
-    client.post(f"/bubbles/{bid}/drop")
-    for _ in range(4):
-        board_of(client, refresh="true")
-    assert bid not in client.get("/state").json()["trip"]["bubbles"]
 
 
 def test_a_blank_trip_gets_no_board_and_no_llm_call(client, mock_env):
@@ -167,7 +140,7 @@ def test_accept_adds_active_mission_and_removes_card(client):
     assert j["trip"]["active_missions"] == [qid] and len(j["trip"]["seen_places"]) == 1
     st = get_store().state
     fb = [e for e in get_store().events if e.type == "FEEDBACK"][-1]
-    assert fb.kind == "accept" and fb.y == 1.0 and fb.learner == "passthrough" and len(fb.shown_with) == 5
+    assert fb.kind == "accept" and fb.y == 1.0 and fb.learner == "passthrough" and len(fb.shown_with) == 6
     assert st.trip.bubbles["b_night_markets"].theta == 0.8  # no learning in the skeleton
     assert not [e for e in get_store().events if e.type == "LEARNER_UPDATE"]
 
@@ -183,7 +156,7 @@ def test_decline_reasons(client):
     assert [e for e in get_store().events if e.type == "FEEDBACK"][-1].y is None
     j = client.post("/feedback", json={"quest_id": ids[2], "kind": "decline", "reason": "battery"}).json()
     assert j["trip"]["social_battery"] == 1
-    assert len(j["board"]) == 2 and len(j["trip"]["seen_places"]) == 3
+    assert len(j["board"]) == 3 and len(j["trip"]["seen_places"]) == 3
 
 
 def test_decline_custom_text_is_classified(client):
@@ -224,7 +197,7 @@ def test_feedback_errors(client):
 def test_board_event_logged_with_audit_and_usage(client, mock_env):
     board_of(client)
     ev = [e for e in get_store().events if e.type == "BOARD_SHOWN"][0]
-    assert ev.prompt_version == "quest_batch.v1" and ev.latency_s >= 0 and ev.audit
+    assert ev.prompt_version == "quest_batch.v2" and ev.latency_s >= 0 and ev.audit
     usage = (mock_env / "llm_usage.jsonl").read_text().splitlines()
     assert len(usage) >= 1 and '"quest_batch"' in usage[0]
 
@@ -233,7 +206,7 @@ def test_a_florence_trip_gets_florence_places_in_mock_mode(client):
     from app import config
     client.post("/trips", json={"name": "Weekend", "city": "florence", "copy_from_trip_id": "trip_1"})
     j = client.get("/board").json()
-    assert len(j["board"]) == 5
+    assert len(j["board"]) == 6
     florence = {lm["name"] for lm in config.load_city("florence")["landmarks"]}
     assert {c["candidate"]["place_query"] for c in j["board"]} <= florence
     assert j["board"][0]["candidate"]["osm_name"] in florence

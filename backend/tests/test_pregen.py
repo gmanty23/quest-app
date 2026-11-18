@@ -31,7 +31,7 @@ def test_a_board_is_prepared_in_the_background_after_an_answer_and_served_on_ref
     n_events = len(store.events)
     before = usage_lines(mock_env)
     r = client.get("/board", params={"refresh": "true"}).json()
-    assert r["generated"] and r["pregenerated"] and len(r["board"]) == 5
+    assert r["generated"] and r["pregenerated"] and len(r["board"]) == 6
     assert usage_lines(mock_env) == before  # served instantly: no new LLM call
     assert len(store.events) > n_events and store.pregen is None
     assert client.get("/state").json()["board_meta"]["board_id"] == 2
@@ -63,7 +63,7 @@ def test_a_changed_situation_invalidates_the_prepared_board(client, mock_env):
     before = usage_lines(mock_env)
     r = client.get("/board", params={"refresh": "true"}).json()
     assert r["generated"] and not r["pregenerated"] and usage_lines(mock_env) > before
-    assert len(r["board"]) == 5 and all(c["candidate"]["indoor"] for c in r["board"])
+    assert len(r["board"]) == 6 and all(c["candidate"]["indoor"] for c in r["board"])
 
 
 def test_answering_again_replaces_the_prepared_board(client):

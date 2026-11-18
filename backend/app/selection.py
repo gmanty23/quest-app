@@ -17,7 +17,6 @@ class PromptBubbles:
     favourites: list[Bubble]
     probes: list[Bubble]
     avoid_themes: list[str]
-    wildcard_allowed: bool
 
 
 def _rotate(bubble_id: str, counter: int) -> int:
@@ -29,17 +28,17 @@ def select_prompt_bubbles(trip: Trip, board_counter: int = 0) -> PromptBubbles:
     """favourites = top-3 active bubbles of THIS trip by theta; probes = top-2 of the rest (not avoided) by 1/sqrt(v).
 
     Ties: theta/v first, then a rotation by board counter (so repeated boards do not always use the same
-    bubbles while nothing learns), then name. Avoided bubbles go to avoid_themes. A wildcard is always allowed
-    (no cap on suggestions, DECISIONS #56).
+    bubbles while nothing learns), then name. Avoided bubbles go to avoid_themes. Bubbles on `probe_hold` (a declined
+    wildcard, DECISIONS #76) are never probes. New interests are tested only by the wildcard card (Phase 2 P3).
     """
     enabled = list(trip.bubbles.values())
     active = [b for b in enabled if b.status == "active"]
     favs = sorted(active, key=lambda b: (-b.theta, -b.v, _rotate(b.id, board_counter), b.name))[: config.K_FAV]
     fav_ids = {b.id for b in favs}
-    rest = [b for b in enabled if b.status != "avoided" and b.id not in fav_ids]
+    rest = [b for b in enabled if b.status != "avoided" and b.id not in fav_ids and not b.probe_hold]
     probes = sorted(rest, key=lambda b: (-1 / math.sqrt(b.v), -b.theta, _rotate(b.id, board_counter), b.name))[: config.K_PROBE]
     avoid = [b.name for b in enabled if b.status == "avoided"]
-    return PromptBubbles(favs, probes, avoid, wildcard_allowed=True)
+    return PromptBubbles(favs, probes, avoid)
 
 
 def select_exploit_probe(

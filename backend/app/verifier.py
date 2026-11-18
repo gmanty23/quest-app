@@ -18,6 +18,7 @@ import httpx
 from . import config
 from .models import Anchor, Candidate, Constraint, Trip
 from .util import normalise_place
+from .wildcard import tag_conflict
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 EARTH_RADIUS_KM = 6371.0
@@ -39,11 +40,13 @@ class Pool:
     """The bubble ids that were in the prompt."""
 
     favourite_ids: set[str]
-    probe_ids: set[str]  # includes a wildcard bubble created for this board
+    probe_ids: set[str]
+    trip: Trip | None = None  # for the wildcard rule: a new_tag must be new for this trip
 
 
 def business_checks(cands: list[Candidate], pool: Pool, seen_places: set[str]) -> tuple[list[Candidate], list[dict]]:
-    """§8.1: 1-2 known bubble ids; exploit uses only favourites; probe uses exactly 1 probe bubble; place not
+    """§8.1: 1-2 known bubble ids; exploit uses only favourites; probe uses exactly 1 probe bubble; a wildcard uses no
+    bubble and a new_tag that is new for this trip (Phase 2 P3); place not
     seen before and not repeated inside the batch."""
     ok: list[Candidate] = []
     audit: list[dict] = []
@@ -52,7 +55,12 @@ def business_checks(cands: list[Candidate], pool: Pool, seen_places: set[str]) -
         reason = None
         ids = c.bubble_ids
         place = normalise_place(c.place_query)
-        if not 1 <= len(ids) <= 2:
+        if c.llm_role == "wildcard":
+            if ids:
+                reason = "wildcard must not use existing bubbles"
+            elif pool.trip is not None and (why := tag_conflict(c.new_tag, pool.trip)):
+                reason = why
+        elif not 1 <= len(ids) <= 2:
             reason = "needs 1-2 bubble ids"
         elif any(i not in pool.favourite_ids | pool.probe_ids for i in ids):
             reason = "bubble id not in the prompt pool"
@@ -60,6 +68,8 @@ def business_checks(cands: list[Candidate], pool: Pool, seen_places: set[str]) -
             reason = "probe must use exactly 1 probe bubble"
         elif c.llm_role == "exploit" and not all(i in pool.favourite_ids for i in ids):
             reason = "exploit must use favourites only"
+        if reason:
+            pass
         elif place in seen_places:
             reason = "place already seen"
         elif place in in_batch:

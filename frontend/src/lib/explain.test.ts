@@ -131,7 +131,9 @@ describe("aboutBubble", () => {
   });
 
   it("wildcards, avoided interests, aliases and related interests", () => {
-    expect(lines(makeBubble("b_w", "Hot Springs", { origin: "wildcard_probe", status: "suggested" }))[0]).toBe("The guide proposed this as a new idea to test.");
+    expect(lines(makeBubble("b_w", "Hot Springs", { origin: "wildcard_probe", status: "suggested" }))[0]).toBe("It came from a “Something new” card you answered.");
+    expect(lines(makeBubble("b_h", "Hot Springs", { origin: "wildcard_probe", status: "suggested", probe_hold: true })))
+      .toContain("You said you weren't interested, so the guide keeps it as a note and won't test it again for now.");
     expect(lines(makeBubble("b_a", "Avoid Crowds", { status: "avoided", theta: -1 }))).toContain("The guide will not write quests about this. Restore it to undo that.");
     expect(lines(makeBubble("b_n", "Night Markets", { aliases: ["Evening Markets"] }))).toContain("Also called: Evening Markets.");
     expect(lines(makeBubble("b_r", "X", { related_to: ["b_museum_days", "b_gone"] }))).toContain("Related to: Museum Days.");

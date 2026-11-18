@@ -52,8 +52,8 @@ class CallSpec:
 
 
 CALLS: dict[str, CallSpec] = {
-    "quest_batch": CallSpec(QuestBatch, temperature=0.7, long=True, max_tokens=8000),
-    "quest_retry": CallSpec(QuestBatch, version="v2", temperature=0.7, long=True, max_tokens=4000),
+    "quest_batch": CallSpec(QuestBatch, version="v2", temperature=0.7, long=True, max_tokens=9000),
+    "quest_retry": CallSpec(QuestBatch, version="v3", temperature=0.7, long=True, max_tokens=4000),
     "bubble_extract": CallSpec(BubbleExtract),
     "decline_reason": CallSpec(DeclineReason),
     "field_note_answer": CallSpec(FieldNoteAnswer, temperature=0.7),

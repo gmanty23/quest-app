@@ -35,6 +35,14 @@ describe("QuestCard", () => {
     expect(screen.getAllByTestId("why")[1]).toHaveTextContent("Testing: Museum Days");
   });
 
+  it("styles the wildcard as 'Something new' with its new interest and no bubble chips", () => {
+    setup(makeCard(6));
+    expect(screen.getByTestId("role")).toHaveTextContent("Something new");
+    expect(screen.getByTestId("why")).toHaveTextContent("A test of a new idea: Hot Springs");
+    expect(screen.getByTestId("new-tag")).toHaveTextContent("Hot Springs · new");
+    expect(screen.getByRole("article")).toHaveClass("border-dashed");
+  });
+
   it("asks you to set where you are until there is a distance", async () => {
     const { onSetAnchor } = setup(makeCard(1));
     await userEvent.click(screen.getByRole("button", { name: /Set where you are/ }));

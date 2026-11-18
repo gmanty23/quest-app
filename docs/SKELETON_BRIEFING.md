@@ -3,6 +3,12 @@
 > Written 16 Nov 2026 for the HAICO Milestone 3 team (3 students, NTU CSIE 5648). Everything here was checked against the repository
 > (code, tests, a real mock-mode run) when this file was generated; numbers in the algorithm sections were recomputed with a script.
 > This file is **self-contained**: a reader (or an AI session) with no access to the repo can use it.
+>
+> **Phase 2 update (18 Nov 2026, branch `task/phase2-real-ai`, see `docs/PHASE2_PLAN.md` and DECISIONS #66–#76):** this briefing
+> describes the skeleton *before* Phase 2. Since then the real OpenRouter path runs (budget guard, repair + funnel retry with
+> feedback, no LLM call under the lock), and the board has **6 cards**: the learner's 3 exploit + 2 probe, plus a "Something new"
+> wildcard added by the skeleton after `select` (`quest_batch.v2` writes 10 quests: 5 + 3 + 2). Probes no longer test brand-new
+> interests; the `wildcard_tag` on a probe described below is gone. The Learner signatures are unchanged.
 
 ## 0. How to use this file (instructions for the Claude session that receives it)
 

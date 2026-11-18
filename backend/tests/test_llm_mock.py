@@ -17,16 +17,18 @@ def quests(**over):
 
 def test_quest_batch_shape():
     qs = quests()
-    assert len(qs) == 8
+    assert len(qs) == 10
     ex = [q for q in qs if q.role == "exploit"]
     pr = [q for q in qs if q.role == "probe"]
-    assert (len(ex), len(pr)) == (5, 3)
+    wi = [q for q in qs if q.role == "wildcard"]
+    assert (len(ex), len(pr), len(wi)) == (5, 3, 2)
     allowed_fav = {"b_night_markets", "b_temples_shrines", "b_street_food"}
     for q in ex:
         assert 1 <= len(q.used_bubble_ids) <= 2 and set(q.used_bubble_ids) <= allowed_fav
     for q in pr:
-        assert q.used_bubble_ids in (["b_museum_days"], ["b_hiking_trails"]) and q.wildcard_tag is None
-    assert len({q.place_query for q in qs}) == 8  # every quest at a different place
+        assert q.used_bubble_ids in (["b_museum_days"], ["b_hiking_trails"]) and q.new_tag is None
+    assert all(q.used_bubble_ids == [] and q.new_tag for q in wi)
+    assert len({q.place_query for q in qs}) == 10  # every quest at a different place
     assert all(len(q.subquests) == 3 and {n.type for n in q.field_notes} == {"LORE", "HINT", "SURVIVAL"} for q in qs)
 
 
@@ -50,11 +52,20 @@ def test_do_not_reuse_and_raining_hints():
     assert sum(q.indoor for q in rainy) >= sum(q.indoor for q in first)
 
 
-def test_wildcard_probe():
-    qs = quests(wildcard_allowed=True)
-    wild = [q for q in qs if q.wildcard_tag]
-    assert len(wild) == 1 and wild[0].role == "probe" and wild[0].used_bubble_ids == []
-    assert wild[0].wildcard_tag not in qb_ctx()["existing_names"]
+def test_wildcards_are_new_and_different():
+    qs = quests()
+    wild = [q for q in qs if q.role == "wildcard"]
+    assert len(wild) == 2 and len({q.new_tag for q in wild}) == 2
+    assert not {q.new_tag for q in wild} & set(qb_ctx()["existing_names"])
+    known = qb_ctx()["existing_names"] + [q.new_tag for q in wild]  # the traveller now "has" these
+    again = quests(existing_names=known)
+    assert not {q.new_tag for q in again if q.role == "wildcard"} & set(known)
+
+
+def test_retry_writes_only_what_is_asked():
+    qs = svc().call("quest_retry", {p: "x" for p in __import__("app.llm", fromlist=["x"]).placeholders(
+        __import__("app.llm", fromlist=["x"]).load_template("quest_retry"))}, qb_ctx(want={"wildcard": 1})).output.quests
+    assert [q.role for q in qs] == ["wildcard"]
 
 
 def test_unknown_bubble_gets_generic_quest():

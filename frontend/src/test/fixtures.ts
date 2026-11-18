@@ -9,12 +9,19 @@ export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candida
       { type: "LORE", title: `Lore ${i}`, text: `Lore text ${i}` },
       { type: "HINT", title: `Hint ${i}`, text: `Hint text ${i}` },
       { type: "SURVIVAL", title: `Survival ${i}`, text: `Survival text ${i}` },
-    ], lat: 25.03 + i / 1000, lng: 121.5, distance_km: null, osm_name: `OSM ${i}`, ...over,
+    ], lat: 25.03 + i / 1000, lng: 121.5, distance_km: null, osm_name: `OSM ${i}`, new_tag: null, ...over,
   };
 }
 
+/** Cards 1-3 exploit, 4-5 probe, 6 the wildcard ("Something new"), like a real board (Phase 2 P3). */
 export function makeCard(i: number, over: Partial<Card> = {}): Card {
-  const role = i <= 3 ? "exploit" : "probe";
+  const role = i <= 3 ? "exploit" : i <= 5 ? "probe" : "wildcard";
+  if (role === "wildcard") {
+    return {
+      candidate: makeCandidate(i, { llm_role: "wildcard", bubble_ids: [], new_tag: "Hot Springs" }),
+      role, p: null, u: null, why: "Something new: Hot Springs", ...over,
+    };
+  }
   return {
     candidate: makeCandidate(i, { llm_role: role, bubble_ids: [role === "exploit" ? "b_night_markets" : "b_museum_days"] }),
     role, p: null, u: null, why: role === "exploit" ? "Because: Night Markets" : "Testing: Museum Days", ...over,
@@ -22,7 +29,7 @@ export function makeCard(i: number, over: Partial<Card> = {}): Card {
 }
 
 export function makeBubble(id: string, name: string, over: Partial<Bubble> = {}): Bubble {
-  return { id, name, theta: 0.8, v: 1, d: 0, status: "active", origin: "user_explicit", created_at: "", theme: "other", aliases: [], related_to: [], because: "", ...over };
+  return { id, name, theta: 0.8, v: 1, d: 0, status: "active", origin: "user_explicit", created_at: "", theme: "other", aliases: [], related_to: [], because: "", probe_hold: false, ...over };
 }
 
 export const THEMES = [
@@ -62,7 +69,7 @@ export function makeState(over: Partial<StateView> = {}): StateView {
       constraint_library: [],
     },
     trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 3, n_stamps: 0, archetype_title: null, bubble_names: ["Night Markets", "Museum Days"] }],
-    board: [1, 2, 3, 4, 5].map((i) => makeCard(i)), board_meta: { board_id: 1, learner: "passthrough" },
+    board: [1, 2, 3, 4, 5, 6].map((i) => makeCard(i)), board_meta: { board_id: 1, learner: "passthrough" },
     active_missions: [], extra_notes: {}, cities: ["florence", "taipei"],
     landmarks: [{ name: "Taipei 101", lat: 25.0339, lng: 121.5645, neighborhood: "Xinyi" }, { name: "Longshan Temple", lat: 25.0372, lng: 121.4999, neighborhood: "Wanhua" }],
     city_center: { lat: 25.0478, lng: 121.517, label: "Taipei" }, llm_mock: true, geo_mock: true, can_undo: false,

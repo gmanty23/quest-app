@@ -13,7 +13,13 @@ class Learner(Protocol):
     def select(self, cands: list[Candidate], scores: dict[str, float], hist: History) -> list[Card]: ...  # up to 5 cards
     def update(self, fb: Feedback, hist: History) -> None: ...
 ```
-- `cands` = the verified candidates (hard constraints already enforced, places geocoded). 5 to 8 of them, in the LLM's order.
+- `cands` = the verified exploit / probe candidates (hard constraints already enforced, places geocoded), up to 8, in the LLM's order.
+- **The wildcard card (Phase 2, DECISIONS #74–#76).** The board has 6 cards: your 5 (3 exploit + 2 probe) and a 6th, "Something
+  new", that the skeleton adds after `select`, identical for every learner. You never see wildcard candidates in `score` /
+  `select`, and probes only use existing bubbles. You DO get the feedback: an accept, a "not interested" or a rating on the
+  wildcard creates a suggested bubble (origin `wildcard_probe`) first, so `fb.bubble_ids` is `[that bubble]` and `fb.y` is 1 / 0 /
+  the rating; a situational decline gives `bubble_ids = []` and `y = None`. A "not interested" bubble has `probe_hold = True`:
+  the prompt never uses it as a probe until your `LEARNER_UPDATE` (or Keep / Restore / re-typing) touches it, which clears the hold.
 - `History` = `bubbles` (θ, v, d, status of the **current trip's** bubbles: each trip owns its set, so a learner starts cold on a new trip unless the user loaded another trip's set), `trip`, `past` (list of `(Candidate, Feedback)` from the event log, Undo-aware),
   `rng` (a seeded `numpy` Generator: **use it, never global randomness**), `favourite_ids` / `probe_ids` of the last prompt.
 - `Feedback` = `quest_id`, `bubble_ids`, `kind` (accept | decline | rate | save | abandon), `y` (float in [0, 1] or `None` = nothing

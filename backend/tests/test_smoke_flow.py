@@ -16,15 +16,15 @@ def test_full_walkthrough():
     # 2. tell the guide where we are, then get the first board
     c.post("/settings", json={"anchor": {"lat": 25.0339, "lng": 121.5645, "label": "Taipei 101"}})
     board = c.get("/board").json()["board"]
-    assert len(board) == 5 and [x["role"] for x in board] == ["exploit"] * 3 + ["probe"] * 2
+    assert len(board) == 6 and [x["role"] for x in board] == ["exploit"] * 3 + ["probe"] * 2 + ["wildcard"]
     assert all(x["candidate"]["distance_km"] is not None and x["p"] is None for x in board)
     ids = [x["candidate"]["quest_id"] for x in board]
 
     # 3. decline "too far": a constraint appears; Undo removes it and brings the card back
     st = c.post("/feedback", json={"quest_id": ids[0], "kind": "decline", "reason": "too_far"}).json()
-    assert [x["text"] for x in st["trip"]["session_constraints"]] == ["Too far"] and len(st["board"]) == 4
+    assert [x["text"] for x in st["trip"]["session_constraints"]] == ["Too far"] and len(st["board"]) == 5
     st = c.post("/undo").json()
-    assert st["trip"]["session_constraints"] == [] and len(st["board"]) == 5
+    assert st["trip"]["session_constraints"] == [] and len(st["board"]) == 6
 
     # 4. accept one: it becomes an active mission (and stays one after Undo)
     st = c.post("/feedback", json={"quest_id": ids[1], "kind": "accept"}).json()

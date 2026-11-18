@@ -43,9 +43,9 @@ cd frontend && npm run dev                                   # the app at http:/
 Test (run both before every push; they take about 10 seconds):
 
 ```bash
-cd backend && pytest -q                                       # 438 tests (no network; live tests are skipped)
+cd backend && pytest -q                                       # 449 tests (no network; live tests are skipped)
 cd backend && pytest -m live -s                              # opt-in: REAL OpenRouter calls, prints their cost
-cd frontend && npm test && npm run build                      # 129 tests + type check + production build
+cd frontend && npm test && npm run build                      # 132 tests + type check + production build
 ```
 
 | `backend/.env` variable | Default | Meaning |
@@ -186,11 +186,12 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Prompt templates | 7 versioned DRAFT templates, indexed in `docs/PROMPTS.md` | **placeholder** (drafts pending review) | `backend/app/prompts/*.v1.txt` | `grep -rn "TODO(prompt-review)" backend` |
 | Mock quest banks | 42 Taipei + 13 Florence quest templates that the mock `quest_batch` maps to the prompt's interests | mock-only | `backend/tests/fixtures/mock_quests_<city>.json` | create a Florence trip |
 | Verifier | interest rules, hard filters (Social Battery, raining → indoor, budget), geocoding (Nominatim viewbox, 1 request/s, cache, landmark fallback), Haversine from the anchor (tired / too far ≤ 1 km) | done (Nominatim path tested with mocked HTTP only) | `backend/app/verifier.py` | Developer Mode → Last board |
-| Board | top-3 favourites + 2 most uncertain probes (avoided → `<avoid_themes>`) → quest_batch → verify (1 targeted retry with feedback) → learner → 5 cards; a wildcard probe creates a *suggested* interest | done (tested with the real AI) | `backend/app/{board,selection,flows}.py` | `GET /board`, Quests tab |
+| Board | top-3 favourites + 2 most uncertain probes (avoided → `<avoid_themes>`) → quest_batch (10 quests: 5 exploit, 3 probe, 2 wildcard) → verify (1 targeted retry with feedback) → learner picks 5 → + 1 wildcard = **6 cards**; probes use only existing interests | done (real AI tested in P2; 6-card board mock-tested, P3) | `backend/app/{board,selection,flows}.py` | `GET /board`, Quests tab |
 | Learner interface + `passthrough` | the team contract (`score` / `select` / `update`), registry `LEARNERS`, placeholder learner | **placeholder: no learning** | `backend/learners/` | `pytest tests/test_learner_contract.py` |
 | Background pre-generation | after each answer the next board is prepared in the background and served instantly on Refresh; dropped if the situation changed | done (`PREGEN=0` turns it off) | `backend/app/pregen.py` | answer a card, press Refresh (`pregenerated: true` in `GET /board`) |
 | Candidate pool (evaluation hook) | every verified candidate set is saved to `data/candidate_pool/<city>/<n>.json` | done | `backend/app/board.py` | generate a board, look in `data/candidate_pool/` |
-| Quest board UI | 5 cards, role, fit estimate or an honest "no estimate", Story & Context, Accept / Decline with a reason sheet, Refresh, Undo toast | done | `frontend/src/pages/QuestsPage.tsx`, `components/quests/` | Quests tab |
+| Wildcard card ("Something new") | the 6th card tests a brand-new interest (`new_tag`), the same for every learner (added after `select`; learners never see wildcard candidates). Code aims the 2 wildcards at 2 rotating themes, rejects tags you already have / avoid / dropped (slug or synonym), picks one with the seeded rng; if none survives, the retry asks for 1; else 5 cards + a note. **Answering it:** accept → a *suggested* interest (origin `wildcard_probe`) + the learner gets y = 1 for it; "not interested" → the same interest is created, y = 0, and it is **on hold** (never used as a probe until a learner / Keep / Restore / re-typing touches it) and never proposed again; situational reasons → nothing created. All by events, so Undo removes the interest too. Extension point for a discovery list / web search: `wildcard.wildcard_ideas()` | done (Phase 2 P3; mock-tested, real AI in P5) | `backend/app/{wildcard,board,flows}.py`, `QuestCard.tsx` | Quests tab: the amber dashed card; `pytest tests/test_wildcard.py` |
+| Quest board UI | 6 cards (the 6th, "Something new", in amber with a dashed border and a ✨ map pin), role, fit estimate or an honest "no estimate", Story & Context, Accept / Decline with a reason sheet, Refresh, Undo toast | done | `frontend/src/pages/QuestsPage.tsx`, `components/quests/` | Quests tab |
 | "I'm near…" + map | pick a landmark or tap the map; Discovery vs Active pins (react-leaflet + OSM tiles, tiles need internet) | done | `AnchorPicker.tsx`, `QuestMap.tsx` | map toggle in the header |
 | Active missions | subquest checklist (ticks stay in the browser), Complete, Abandon (optional reason that can teach the learner) | done | `ActiveMissionCard.tsx` | accept a quest |
 | Field Notes | colour-coded LORE / HINT / SURVIVAL notes, 👍 Helpful (kept in `helpful_counts`), Ask your guide | done (mock LLM) | `FieldNotesDrawer.tsx`, `/field-notes/*` | Active Missions → book button |

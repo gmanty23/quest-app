@@ -26,8 +26,8 @@ class RawQuest(BaseModel):
     title: Text
     place_query: Text  # a real, geocodable place name in the city
     neighborhood: str
-    used_bubble_ids: Annotated[list[str], Field(max_length=2)]  # 1-2 favourites (exploit) or exactly 1 probe bubble; [] only with wildcard_tag
-    role: Literal["exploit", "probe"]
+    used_bubble_ids: Annotated[list[str], Field(max_length=2)]  # 1-2 favourites (exploit), exactly 1 probe bubble, [] for a wildcard
+    role: Literal["exploit", "probe", "wildcard"]
     why_this_fits: str
     indoor: bool
     social_level: Literal[1, 2, 3]
@@ -36,7 +36,7 @@ class RawQuest(BaseModel):
     main_mission: Text
     subquests: Annotated[list[str], Field(min_length=2, max_length=5)]  # the prompt asks for 3
     field_notes: Annotated[list[RawFieldNote], Field(min_length=2, max_length=6)]  # the prompt asks for 3
-    wildcard_tag: str | None  # a brand-new interest, only on at most one probe quest (DECISIONS #41)
+    new_tag: str | None  # wildcard quests only: the brand-new interest (2-4 words) the quest tests (Phase 2 P3)
 
 
 class QuestBatch(BaseModel):

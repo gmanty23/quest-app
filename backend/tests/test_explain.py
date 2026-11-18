@@ -196,7 +196,7 @@ def test_telemetry_has_readable_events_pipeline_and_summary(client):
     assert {e["kind"] for e in j["events"]} >= {"feedback", "constraint", "board", "interest"}
     assert all(e["summary"] for e in j["events"])  # the technical summary is still there
     p = j["pipeline"]
-    assert p["interests_sent"] == 5 and p["shown"] == 5 and p["written"] == p["kept"] + sum(d["count"] for d in p["dropped"])
+    assert p["interests_sent"] == 5 and p["shown"] == 6 and p["written"] == p["kept"] + sum(d["count"] for d in p["dropped"])
     assert all(a["reason_plain"] for a in j["audit"])
 
 

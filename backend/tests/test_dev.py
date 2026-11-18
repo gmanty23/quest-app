@@ -52,9 +52,9 @@ def test_telemetry_after_a_board(client):
     assert j["last_board"]["board_id"] == 1 and j["last_board"]["learner"] == "passthrough"
     kept = [a for a in j["audit"] if a["status"] == "kept"]
     assert len(kept) >= 5 and {"place_query", "osm_name", "distance_km", "source", "reason"} <= set(kept[0])
-    assert any(e["type"] == "BOARD_SHOWN" and "5 cards" in e["summary"] for e in j["events"])
+    assert any(e["type"] == "BOARD_SHOWN" and "6 cards" in e["summary"] for e in j["events"])
     spend = j["llm_spend"]
-    assert spend["n_calls"] >= 1 and "quest_batch" in spend["by_call"] and "quest_batch.v1" in spend["prompt_versions"]
+    assert spend["n_calls"] >= 1 and "quest_batch" in spend["by_call"] and "quest_batch.v2" in spend["prompt_versions"]
 
 
 def test_event_stream_marks_undone_events_and_shows_deltas(client):

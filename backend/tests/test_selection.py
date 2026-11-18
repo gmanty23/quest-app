@@ -61,9 +61,11 @@ def test_probes_tie_break_theta_then_rotation_and_determinism():
     assert all(select_prompt_bubbles(t2, n).favourites[0].id == "b_a" for n in range(12))
 
 
-def test_wildcards_are_always_allowed_no_cap_on_suggestions():
-    many = [b(f"s{i}", 0.0, status="suggested") for i in range(40)]
-    assert select_prompt_bubbles(setup(b("a"), *many)).wildcard_allowed is True
+def test_a_bubble_on_probe_hold_is_never_a_probe():  # a declined wildcard (DECISIONS #76)
+    held = b("held", 0.0, status="suggested")
+    held.probe_hold = True
+    r = select_prompt_bubbles(setup(b("a"), held, b("other", 0.0, status="suggested")))
+    assert "b_held" not in ids(r.probes) and "b_other" in ids(r.probes)
 
 
 def test_few_bubbles():

@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Info, MapPin, ScrollText, X } from "lucide-react";
+import { Check, ChevronDown, Info, MapPin, ScrollText, Sparkles, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { fitLabel, kmLabel } from "@/lib/format";
@@ -17,11 +17,11 @@ interface CommonProps {
 }
 
 /** The shared look of a mission card (board and active missions): title, tags, main mission, Story & Context. */
-export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel, onSetAnchor, headerAction, children, topExtra }: CommonProps & { topExtra?: ReactNode }) {
+export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel, onSetAnchor, headerAction, children, topExtra, className }: CommonProps & { topExtra?: ReactNode; className?: string }) {
   const [open, setOpen] = useState(false);
   const km = kmLabel(c.distance_km, anchorLabel);
   return (
-    <article className="glass shadow-soft rounded-3xl border border-border/60 p-5">
+    <article className={`glass shadow-soft rounded-3xl border border-border/60 p-5 ${className ?? ""}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {topExtra}
@@ -33,6 +33,11 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
         {c.bubble_ids.map((id) => (
           <BubbleChip key={id} name={bubbleNames[id] ?? id} style={styleFor(bubbleStyles, id)} />
         ))}
+        {c.llm_role === "wildcard" && c.new_tag && c.bubble_ids.length === 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-amber-400 px-2.5 py-0.5 text-xs text-amber-700 dark:text-amber-300" data-testid="new-tag">
+            <Sparkles className="size-3" aria-hidden />{c.new_tag} · new
+          </span>
+        )}
       </div>
       <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
         <MapPin className="size-3.5" aria-hidden />
@@ -80,6 +85,7 @@ interface QuestCardProps extends Omit<CommonProps, "candidate" | "headerAction" 
 
 /** A board card: role label, Because/Testing badge, fit estimate (or an honest "no estimate"), Accept / Decline. */
 export function QuestCard({ card, busy, onAccept, onDecline, onWhy, ...rest }: QuestCardProps) {
+  const wild = card.role === "wildcard";
   return (
     <CardShell
       candidate={card.candidate}
@@ -92,10 +98,15 @@ export function QuestCard({ card, busy, onAccept, onDecline, onWhy, ...rest }: Q
       ) : undefined}
       topExtra={
         <p className="mb-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-          <span className="rounded-full bg-primary px-2 py-0.5 text-primary-foreground" data-testid="role">{card.role}</span>
-          <span className="normal-case tracking-normal text-muted-foreground" data-testid="why">{card.why}</span>
+          <span className={`rounded-full px-2 py-0.5 ${wild ? "bg-amber-500 text-white" : "bg-primary text-primary-foreground"}`} data-testid="role">
+            {wild ? <><Sparkles className="mr-1 inline size-3" aria-hidden />Something new</> : card.role}
+          </span>
+          <span className="normal-case tracking-normal text-muted-foreground" data-testid="why">
+            {wild ? `A test of a new idea: ${card.candidate.new_tag ?? ""}` : card.why}
+          </span>
         </p>
       }
+      className={wild ? "border-2 border-dashed border-amber-400/80" : undefined}
     >
       <p className="mt-3 text-xs text-muted-foreground" data-testid="fit" title="A fit estimate, not a calibrated probability">
         {fitLabel(card.p)}

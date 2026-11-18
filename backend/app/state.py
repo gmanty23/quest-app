@@ -105,6 +105,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             b.d = 0 if d.reset_d else max(0, b.d + d.dd)
             if d.status:
                 b.status = d.status
+            b.probe_hold = False  # a learner has taken it into account (DECISIONS #76)
     elif t == "CONSTRAINT_ADDED":
         c = ev.constraint
         if c.text.lower() not in {x.text.lower() for x in trip.session_constraints}:
@@ -124,6 +125,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         elif ev.merge_id and ev.merge_id in trip.bubbles:
             controls.retype(trip, ev.merge_id)
             controls.add_alias(trip, ev.merge_id, ev.alias)
+            trip.bubbles[ev.merge_id].probe_hold = False  # typed again by the user
         elif ev.bubble:
             b = ev.bubble.model_copy(deep=True)
             if not b.theme or b.theme == "other":  # none recorded (old logs) or the catch-all: re-check with the keyword
@@ -137,6 +139,8 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
                 if b.id in trip.dropped:
                     trip.dropped.remove(b.id)
                 trip.bubbles[b.id] = b
+                if ev.source == "wildcard_decline":  # a declined wildcard: a suggestion, but not probed (DECISIONS #76)
+                    b.probe_hold = True
             if ev.source == "bubble_suggest":
                 state.last_suggest_t = ev.t
     elif t == "BUBBLE_STATUS_CHANGE":
@@ -144,8 +148,10 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         if bid in trip.bubbles:  # mute / unmute are legacy (pre-v2 logs) and do nothing
             if ev.action == "keep":
                 controls.keep(trip, bid)
+                trip.bubbles[bid].probe_hold = False
             elif ev.action == "restore":
                 controls.restore(trip, bid)
+                trip.bubbles[bid].probe_hold = False
             elif ev.action == "drop":
                 controls.drop(trip, bid)  # this trip only; never a learning signal
     elif t == "SETTING_CHANGE":

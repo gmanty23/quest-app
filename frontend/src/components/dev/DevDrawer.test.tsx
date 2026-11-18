@@ -254,6 +254,17 @@ describe("Last board", () => {
     expect(within(d).queryByText(/stage geocode/)).not.toBeInTheDocument();
   });
 
+  it("tags each quest with its role, including 'something new' and quests from the retry", async () => {
+    const audit = [
+      { quest_id: "q1", title: "Lanterns", place_query: "Shilin Night Market", osm_name: "Shilin", distance_km: null, status: "kept", stage: "ok", source: "landmark", reason: null, reason_plain: "ok", role: "exploit", attempt: 1 },
+      { quest_id: "q9", title: "Steam", place_query: "Beitou", osm_name: "Beitou", distance_km: null, status: "kept", stage: "ok", source: "landmark", reason: null, reason_plain: "ok", role: "wildcard", attempt: 2 },
+    ];
+    A.telemetry.mockResolvedValue(telemetry({ audit }));
+    const d = await openDrawer("Last board");
+    const roles = await within(d).findAllByTestId("audit-role");
+    expect(roles.map((r) => r.textContent)).toEqual(["safe bet", "something new · retry"]);
+  });
+
   it("Technical adds stage codes, raw reasons and prompt version", async () => {
     const d = await openDrawer("Last board");
     await userEvent.click(within(d).getByRole("button", { name: "Technical" }));

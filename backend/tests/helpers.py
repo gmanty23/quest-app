@@ -11,7 +11,8 @@ def qb_vars(**over) -> dict:
         "favourites": "b_night_markets: Night Markets\nb_temples_shrines: Temples & Shrines\nb_street_food: Street Food",
         "probes": "b_museum_days: Museum Days\nb_hiking_trails: Hiking Trails",
         "avoid_themes": "Tourist Traps", "helpful_counts": "LORE 0, HINT 0, SURVIVAL 0", "social_battery": "2",
-        "constraints": "none", "do_not_reuse": "none", "wildcard_instruction": "",
+        "constraints": "none", "do_not_reuse": "none", "known_interests": "    Night Markets", "wildcard_themes": "Wellness & Relax",
+        "wildcard_ideas": "none",
     }
     v.update(over)
     return v
@@ -23,7 +24,7 @@ def qb_ctx(**over) -> dict:
         "favourites": [{"id": "b_night_markets", "name": "Night Markets"}, {"id": "b_temples_shrines", "name": "Temples & Shrines"},
                        {"id": "b_street_food", "name": "Street Food"}],
         "probes": [{"id": "b_museum_days", "name": "Museum Days"}, {"id": "b_hiking_trails", "name": "Hiking Trails"}],
-        "avoid_themes": [], "do_not_reuse": [], "constraints": [], "social_battery": 2, "wildcard_allowed": False,
+        "avoid_themes": [], "do_not_reuse": [], "constraints": [], "social_battery": 2,
         "existing_names": ["Night Markets", "Temples & Shrines", "Street Food", "Museum Days", "Hiking Trails"],
     }
     c.update(over)

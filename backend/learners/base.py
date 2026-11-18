@@ -2,7 +2,10 @@
 and recording it in docs/DECISIONS.md.
 
 A learner reads the bubble state and past feedback through `History`, scores candidates, picks the 5 cards
-and updates itself on feedback. Learners that change bubble state do it ONLY through
+(3 exploit + 2 probe) and updates itself on feedback. The board shows a 6th card, the "Something new" wildcard: the
+skeleton adds it AFTER `select`, the same for every learner, and learners never see wildcard candidates (DECISIONS
+#74). A learner DOES receive the feedback on a wildcard: `fb.bubble_ids` is then the bubble created from the
+wildcard's new interest (a suggested bubble, origin `wildcard_probe`; DECISIONS #75). Learners that change bubble state do it ONLY through
 `hist.apply_bubble_deltas(...)`, which writes a LEARNER_UPDATE event (so Undo and replay work for every learner).
 """
 from __future__ import annotations
@@ -72,6 +75,6 @@ class Learner(Protocol):
 
     def score(self, cands: list[Candidate], hist: History) -> dict[str, float]: ...  # quest_id -> p ({} allowed)
 
-    def select(self, cands: list[Candidate], scores: dict[str, float], hist: History) -> list[Card]: ...  # 5 cards
+    def select(self, cands: list[Candidate], scores: dict[str, float], hist: History) -> list[Card]: ...  # 5 cards (+ the skeleton's wildcard)
 
     def update(self, fb: Feedback, hist: History) -> None: ...

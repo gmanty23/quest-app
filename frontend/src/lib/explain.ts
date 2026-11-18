@@ -51,7 +51,8 @@ export const GLOSSARY: { term: string; plain: string }[] = [
   { term: "Fit estimate (σ(θ))", plain: "The same number as a percentage. It is an estimate, not a calibrated probability." },
   { term: "Confidence (v)", plain: "How much evidence backs the liking. It starts empty; a learning method fills it as you accept, decline and rate quests." },
   { term: "Declines in a row (d)", plain: "How many times in a row you said 'not interested' to a quest built only on this interest. A learner can use it to stop suggesting it." },
-  { term: "Sent to the AI", plain: "This interest was in the last request the app made to the quest-writing AI (3 favourites + 2 to test)." },
+  { term: "Sent to the AI", plain: "This interest was in the last request the app made to the quest-writing AI (3 favourites + 2 to test; the 6th card, “Something new”, tests an idea that is not one of your interests yet)." },
+  { term: "Something new (wildcard)", plain: "One card per board tests a brand-new idea. Accepting it, or saying you're not interested, saves it as a suggested interest; a declined one is not tested again for now." },
 ];
 
 // ---- "Why this quest?" and interest info (user-facing transparency) --------------------------------------------------
@@ -91,19 +92,26 @@ export function whyThisQuest(card: Card, trip: Trip, names: Record<string, strin
 
   const role = card.role === "exploit"
     ? "A safe bet: it is built from interests you told the guide about."
-    : "A test: it explores something the guide is not sure you like yet, so your answer teaches it something.";
+    : card.role === "wildcard"
+      ? `Something new: a test of an idea you have never mentioned (“${c.new_tag ?? "a new interest"}”). If you accept it, or say you're not interested, it is saved as a suggested interest so the guide remembers your answer. It is the same for every learning method.`
+      : "A test: it explores something the guide is not sure you like yet, so your answer teaches it something.";
   const estimate = card.p == null
     ? `No fit estimate yet: the “${learner}” learner ${learner === "passthrough" ? "is a placeholder that does not predict anything. A learning method will fill this in" : "gave no estimate for this quest"}.`
     : `The “${learner}” learner estimates a ${Math.round(card.p * 100)}% fit. It is an estimate, not a calibrated probability.`;
-  return { role, interests: c.bubble_ids.map((id) => names[id] ?? id.replace(/^b_/, "").replace(/_/g, " ")), checks, estimate };
+  const interests = card.role === "wildcard" && c.new_tag
+    ? [`${c.new_tag} (new)`]
+    : c.bubble_ids.map((id) => names[id] ?? id.replace(/^b_/, "").replace(/_/g, " "));
+  if (card.role === "wildcard") checks.push({ ok: true, text: "A new idea: not one of your interests, not one you avoid or removed" });
+  return { role, interests, checks, estimate };
 }
 
 /** Plain sentences about one interest bubble. */
 export function aboutBubble(b: Bubble, opts: { sent: boolean; names: Record<string, string>; themeLabel?: string }): string[] {
   const out: string[] = [];
   out.push(b.origin === "user_explicit" ? "You told the guide about this interest."
-    : b.origin === "wildcard_probe" ? "The guide proposed this as a new idea to test."
+    : b.origin === "wildcard_probe" ? "It came from a “Something new” card you answered."
     : "The guide suggested this interest.");
+  if (b.probe_hold) out.push("You said you weren't interested, so the guide keeps it as a note and won't test it again for now.");
   if (b.because) out.push(b.because + ".");
   if (b.status === "suggested") out.push("It is only a suggestion: press ✓ to keep it, or × to drop it from this trip.");
   if (b.status === "avoided") out.push("The guide will not write quests about this. Restore it to undo that.");

@@ -158,6 +158,10 @@ def event_label(e, n: Names) -> str:  # noqa: C901 (one flat dispatch is the cle
         b = e.bubble
         if e.source == "trip_dna":
             return f"You added “{b.name}”" + (" to avoid" if b.status == "avoided" else "")
+        if e.source == "wildcard" and e.caused_by:  # Phase 2 P3: created by your answer on a "something new" card
+            return f"New interest “{b.name}” from the “something new” card you accepted"
+        if e.source == "wildcard_decline":
+            return f"New interest “{b.name}” recorded from the “something new” card you declined (kept, not tested again for now)"
         origin = {"wildcard": "as something new to test", "passport_note": "from your note", "field_notes": "from your question"}.get(e.source, "")
         because = f" ({b.because})" if b.because else ""
         return f"The guide suggested “{b.name}”{because}" + (f" {origin}" if origin else "")

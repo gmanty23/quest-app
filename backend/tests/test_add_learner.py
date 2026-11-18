@@ -46,11 +46,13 @@ def test_the_new_learner_is_selectable_and_listed(client):
 def test_its_scores_reach_the_cards_and_the_event_log(client):
     client.post("/settings", json={"learner": "demo"})
     j = client.get("/board").json()
-    assert j["meta"]["learner"] == "demo" and len(j["board"]) == 5
-    assert all(0 < c["p"] < 1 for c in j["board"])  # estimates now exist: the UI shows "Fit estimate NN%"
+    assert j["meta"]["learner"] == "demo" and len(j["board"]) == 6  # the learner's 5 + the skeleton's wildcard
+    learner_cards = [c for c in j["board"] if c["role"] != "wildcard"]
+    assert len(learner_cards) == 5 and all(0 < c["p"] < 1 for c in learner_cards)  # "Fit estimate NN%"
+    assert j["board"][-1]["role"] == "wildcard" and j["board"][-1]["p"] is None  # the wildcard is never scored
     exploit = [c["p"] for c in j["board"] if c["role"] == "exploit"]
     assert exploit == sorted(exploit, reverse=True)  # the helper ranked exploit cards by the learner's scores
-    assert set(j["meta"]["scores"]) >= {c["candidate"]["quest_id"] for c in j["board"]}
+    assert set(j["meta"]["scores"]) >= {c["candidate"]["quest_id"] for c in learner_cards}
 
 
 def test_update_gets_the_feedback_and_its_bubble_changes_are_logged_and_undoable(client):
@@ -60,7 +62,7 @@ def test_update_gets_the_feedback_and_its_bubble_changes_are_logged_and_undoable
     before = get_store().state.trip.bubbles[bid].theta
     client.post("/feedback", json={"quest_id": qid, "kind": "accept"})
     fb = Demo.updates[-1]
-    assert (fb.quest_id, fb.kind, fb.y) == (qid, "accept", 1.0) and len(fb.shown_with) == 5
+    assert (fb.quest_id, fb.kind, fb.y) == (qid, "accept", 1.0) and len(fb.shown_with) == 6
     b = get_store().state.trip.bubbles[bid]
     assert b.theta == pytest.approx(before + 0.1) and b.v == pytest.approx(2.0)
     lu = [e for e in get_store().events if e.type == "LEARNER_UPDATE"]

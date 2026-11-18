@@ -25,6 +25,9 @@ class Bubble(BaseModel):
     aliases: list[str] = []  # other names that were judged to mean the same thing and were merged into this bubble
     related_to: list[str] = []  # "because you like ...": ids of the bubbles this suggestion is related to
     because: str = ""  # human-readable reason for related_to
+    # a wildcard the traveller declined as "not interested": kept as a suggestion (evidence for learners) but NOT used as
+    # a probe until a learner update, Keep, Restore or re-typing touches it (Phase 2 P3, DECISIONS #76)
+    probe_hold: bool = False
 
 
 class Anchor(BaseModel):
@@ -84,8 +87,9 @@ class Candidate(BaseModel):  # validated LLM quest
     title: str
     place_query: str
     neighborhood: str = ""
-    bubble_ids: list[str]  # 1 or 2
-    llm_role: Literal["exploit", "probe"]
+    bubble_ids: list[str]  # 1 or 2 (exploit / probe); [] for a wildcard
+    llm_role: Literal["exploit", "probe", "wildcard"]
+    new_tag: str | None = None  # wildcard only: the brand-new interest this quest tests
     summary: str = ""
     main_mission: str
     subquests: list[str] = []
@@ -102,7 +106,7 @@ class Candidate(BaseModel):  # validated LLM quest
 
 class Card(BaseModel):
     candidate: Candidate
-    role: Literal["exploit", "probe"]
+    role: Literal["exploit", "probe", "wildcard"]  # wildcard: added by the skeleton after learner.select (Phase 2 P3)
     p: float | None = None  # fit estimate 0..1; None when the learner has none (passthrough)
     u: float | None = None  # uncertainty, if the learner has one
     why: str  # "Because: A + B" / "Testing: C"; built in code
@@ -187,7 +191,7 @@ class ConstraintRemovedEvent(_Ev):
 
 class BubbleExtractedEvent(_Ev):
     type: Literal["BUBBLE_EXTRACTED"] = "BUBBLE_EXTRACTED"
-    source: str  # trip_dna | passport_note | field_notes | decline | bubble_suggest | wildcard
+    source: str  # trip_dna | passport_note | field_notes | bubble_suggest | wildcard | wildcard_decline
     bubble: Bubble | None = None  # a new bubble
     merge_id: str | None = None  # an existing bubble re-typed by the user
     alias: str | None = None  # a name judged to mean the same as the target bubble: remembered there, no bubble is created
@@ -248,6 +252,7 @@ class BoardShownEvent(_Ev):
     latency_s: float = 0.0
     prompt_version: str = ""
     note: str = ""  # e.g. "only 3 valid candidates; press Refresh"
+    wildcard_note: str = ""  # why the board has no wildcard card ("" when it has one)
     retry: dict | None = None  # the targeted retry, if one ran: {missing: {role: n}, dropped, ok, returned}
 
 

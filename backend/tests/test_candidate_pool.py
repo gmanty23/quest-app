@@ -24,7 +24,7 @@ def test_every_board_saves_its_validated_candidates(tmp_path):
     assert rec["learner"] == "passthrough" and rec["social_battery"] == 2 and rec["anchor"] is None
     cands = [Candidate(**c) for c in rec["candidates"]]  # they validate against the model
     assert [c.quest_id for c in cands] == [c.quest_id for c in ev.candidates]
-    assert 5 <= len(cands) <= 8 and all(c.lat and c.lng and c.osm_name for c in cands)
+    assert 5 <= len(cands) <= 10 and all(c.lat and c.lng and c.osm_name for c in cands)
     assert set(rec["sent_bubbles"]) == set(ev.sent_bubble_ids)
 
 

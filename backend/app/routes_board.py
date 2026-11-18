@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from .board import NO_INTERESTS_HINT, NoInterestsError, build_board
 from .pregen import pregenerate, take_pregenerated
-from .flows import pre_classify, record_feedback
+from .flows import pre_classify, record_feedback, resolve_wildcard
 from .llm import LLMConfigError
 from .models import Card, MissionAcceptedEvent
 from .routes_core import StateView, build_state_view, llm_http_error
@@ -81,13 +81,15 @@ def post_feedback(req: FeedbackRequest, bg: BackgroundTasks) -> StateView:
     reason = req.reason or ("custom" if req.custom_text else None)
     with store.lock:
         check()
-    try:  # a free-text reason is classified by the LLM BEFORE taking the lock
+    try:  # a free-text reason is classified, and a wildcard's new interest judged, by the LLM BEFORE taking the lock
         cls = pre_classify(store, req.quest_id, req.kind, reason, req.custom_text)
+        wild = resolve_wildcard(store, req.quest_id, req.kind, reason, req.custom_text, cls)
     except LLMConfigError as e:
         raise llm_http_error(e) from None
     with store.lock:
         check()  # the board may have changed while the LLM was thinking
-        record_feedback(store, req.quest_id, req.kind, reason=reason, custom_text=req.custom_text, classification=cls)
+        record_feedback(store, req.quest_id, req.kind, reason=reason, custom_text=req.custom_text, classification=cls,
+                        wildcard=wild)
         if req.kind == "accept":
             store.emit(MissionAcceptedEvent(quest_id=req.quest_id))  # not undoable: the mission stays (spec §10)
     bg.add_task(maybe_suggest, store)

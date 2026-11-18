@@ -5,6 +5,8 @@ import { Pipeline } from "./OverviewTab";
 
 type Row = Record<string, unknown>;
 
+const ROLE_WORDS: Record<string, string> = { exploit: "safe bet", probe: "test", wildcard: "something new" };
+
 function Entry({ r, technical }: { r: Row; technical: boolean }) {
   const kept = r.status === "kept";
   const km = r.distance_km != null ? `${r.distance_km} km` : null;
@@ -13,6 +15,9 @@ function Entry({ r, technical }: { r: Row; technical: boolean }) {
       <p className="flex items-start gap-2 text-sm font-medium">
         {kept ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-label="passed" /> : <X className="mt-0.5 size-4 shrink-0 text-rose-600" aria-label="dropped" />}
         <span>{String(r.title)}</span>
+        {r.role ? <span className={`ml-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${r.role === "wildcard" ? "bg-amber-100 text-amber-900" : "bg-muted text-muted-foreground"}`} data-testid="audit-role">
+          {ROLE_WORDS[String(r.role)] ?? String(r.role)}{r.attempt === 2 ? " · retry" : ""}
+        </span> : null}
       </p>
       <p className="mt-1 pl-6 text-xs text-muted-foreground">
         {kept ? (

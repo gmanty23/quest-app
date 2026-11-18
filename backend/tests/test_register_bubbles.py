@@ -4,7 +4,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import config
-from app.board import to_candidates
 from app.bubbles import Proposal, add_suggested, judge, register_bubbles
 from app.llm import LLMService
 from app.llm_schemas import QuestBatch, RawFieldNote, RawQuest
@@ -203,36 +202,6 @@ def test_judge_batches_and_keys_by_tag(tmp_path):
     assert judge(s.state.trip, []) == {}
 
 
-# ---- wildcards
-def raw(tag, title="T"):
-    return RawQuest(title=title, place_query="Taipei 101", neighborhood="Xinyi", used_bubble_ids=[], role="probe", why_this_fits="w",
-                    indoor=True, social_level=1, cost_tier="free", badge_motto="m", main_mission="m", subquests=["a", "b", "c"],
-                    field_notes=[RawFieldNote(type="LORE", title="t", text="x"), RawFieldNote(type="HINT", title="h", text="y")], wildcard_tag=tag)
-
-
-def test_wildcard_that_is_a_synonym_is_skipped(tmp_path):
-    s = make(tmp_path)
-    w = []
-    out = to_candidates(QuestBatch(quests=[raw("Evening Street Markets")]), s.state.trip, True, w)
-    assert out == [] and w == []
-
-
-def test_wildcard_dropped_from_this_trip_is_skipped(tmp_path):
-    from app.models import BubbleStatusChangeEvent
-    s = make(tmp_path)
-    s.emit(BubbleStatusChangeEvent(bubble_id="b_museum_days", action="drop"))
-    assert to_candidates(QuestBatch(quests=[raw("Museum Days")]), s.state.trip, True, []) == []
-
-
-def test_wildcard_gets_theme_and_because(tmp_path):
-    s = make(tmp_path)
-    w = []
-    out = to_candidates(QuestBatch(quests=[raw("Night Clubs")]), s.state.trip, True, w)
-    assert len(out) == 1 and out[0].bubble_ids == ["b_night_clubs"] and out[0].llm_role == "probe"
-    b = w[0]
-    assert (b.theme, b.related_to, b.because, b.origin) == ("nightlife", ["b_night_markets"], "Because you like Night Markets", "wildcard_probe")
-
-
 # ---- through the API
 @pytest.fixture
 def client():
@@ -254,14 +223,6 @@ def test_state_carries_themes_and_per_bubble_theme_colours(client):
     assert s["b_night_markets"]["theme"] == "nightlife" and s["b_night_markets"]["theme_color"] == "#4c3a8a"
     assert s["b_street_food"]["theme"] == "food" and s["b_avoid_tourist_traps"]["theme"] == "other"
     assert st["trip"]["bubbles"]["b_temples_shrines"]["theme"] == "culture"
-
-
-def test_suggestions_arrive_with_theme_and_because_in_state(client):
-    for i in range(3):
-        qid = client.get("/board", params={"refresh": "true"}).json()["board"][0]["candidate"]["quest_id"]
-    wild = [b for b in client.get("/state").json()["trip"]["bubbles"].values() if b["origin"] == "wildcard_probe"]
-    assert wild and all(b["theme"] in {t["id"] for t in client.get("/state").json()["themes"]} for b in wild)
-    assert any(b["because"].startswith("Because you like ") for b in wild)
 
 
 def test_telemetry_shows_theme_links_and_aliases(client):

@@ -99,13 +99,15 @@ def because(trip: Trip, v: Verdict) -> str:
 
 
 def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: LLMService | None = None,
-                     caused_by: str | None = None) -> RegisterResult:
+                     caused_by: str | None = None, verdicts: dict[str, Verdict] | None = None) -> RegisterResult:
     """Create / merge bubbles in the CURRENT trip. Returns what happened (for the UI toast and for tests).
 
     Three phases so the LLM judge never runs under the store lock (Phase 2 P2): (1) under the lock, exact / alias
     matches and dropped tags are settled; (2) without the lock, one batched `bubble_relate` call judges the rest
     against a snapshot of the trip; (3) under the lock again, the verdicts are applied, re-checking anything that
-    changed in between. `caused_by` links every event to the event that caused it (so Undo removes them too)."""
+    changed in between. `caused_by` links every event to the event that caused it (so Undo removes them too).
+    `verdicts` (tag -> Verdict) are judgements made earlier, outside the lock (the wildcard answer flow): those tags
+    are not judged again, so this function can then be called while the caller holds the lock."""
     out = RegisterResult()
     with store.lock:  # ---- 1. exact matches (cheap, no LLM)
         trip = store.state.trip
@@ -138,9 +140,10 @@ def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: 
         snapshot = trip.model_copy(deep=True) if todo else None
     if not todo:
         return out
-    verdicts: dict[str, Verdict] = {}  # ---- 2. the LLM judge, without the lock
+    given = dict(verdicts or {})
+    verdicts = dict(given)  # ---- 2. the LLM judge, without the lock
     for avoid in (False, True):  # an "avoid X" is only compared with bubbles that are already avoided
-        batch = [p.name for p in todo if p.avoid == avoid]
+        batch = [p.name for p in todo if p.avoid == avoid and p.name not in given]
         verdicts.update(judge(snapshot, batch, llm, only_avoided=avoid))
     with store.lock:  # ---- 3. apply, re-checking what may have changed meanwhile
         trip = store.state.trip
