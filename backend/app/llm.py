@@ -20,7 +20,7 @@ from pydantic import BaseModel, ValidationError
 from . import config
 from .llm_schemas import (
     ArchetypeOut, BubbleExtract, BubbleRelate, BubbleSuggest, DeclinePart, DeclineReason, FieldNoteAnswer, QuestBatch,
-    QuestDetails,
+    QuestDetails, ResearchQueries,
 )
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
@@ -50,12 +50,15 @@ class CallSpec:
     temperature: float = 0.0  # 0 for classification, 0.7 for generation (spec §9)
     long: bool = False  # long outputs (quest writing): LLM_TIMEOUT_LONG_S and a bigger max_tokens
     max_tokens: int = 1500
+    model_setting: str | None = None  # a Settings field naming this call's primary model (default: LLM_MODEL)
 
 
 CALLS: dict[str, CallSpec] = {
-    "quest_batch": CallSpec(QuestBatch, version="v4", temperature=0.7, long=True, max_tokens=4000),  # short cards (P4, fixes)
-    "quest_retry": CallSpec(QuestBatch, version="v5", temperature=0.7, long=True, max_tokens=2000),
-    "quest_details": CallSpec(QuestDetails, version="v2", temperature=0.7, long=True, max_tokens=3000),  # on open / accept
+    "quest_batch": CallSpec(QuestBatch, version="v5", temperature=0.7, long=True, max_tokens=5000),  # short cards + angle
+    "quest_retry": CallSpec(QuestBatch, version="v6", temperature=0.7, long=True, max_tokens=2500),
+    "quest_details": CallSpec(QuestDetails, version="v3", temperature=0.5, long=True, max_tokens=3500,
+                              model_setting="llm_mission_model"),  # on open / accept, grounded in sources (#85, #86)
+    "research_queries": CallSpec(ResearchQueries, temperature=0.0, max_tokens=600),  # interest -> Wikipedia searches
     "bubble_extract": CallSpec(BubbleExtract),
     "decline_reason": CallSpec(DeclineReason),
     "field_note_answer": CallSpec(FieldNoteAnswer, version="v2", temperature=0.7),
@@ -148,6 +151,8 @@ def fallback_output(call_type: str, context: dict | None) -> BaseModel:
     ctx = context or {}
     if call_type in ("quest_batch", "quest_retry"):
         return QuestBatch(quests=[])
+    if call_type == "research_queries":  # research falls back to "<interest> <city>"
+        return ResearchQueries(items=[])
     if call_type == "quest_details":  # never shown: the route answers 503 when ok is False
         return QuestDetails.model_construct(lore="", main_mission="", subquests=[], field_notes=[])
     if call_type == "bubble_extract":
@@ -344,7 +349,8 @@ class LLMService:
         """Primary model -> (only if its reply was invalid) ONE repair retry on the same model that is told exactly what
         was wrong -> fallback model -> safe fallback. Every attempt is one usage row (with retry_reason / error)."""
         schema = strict_schema(spec.output)
-        primary, fallback = self.s.llm_model, self.s.llm_fallback_model
+        primary = (getattr(self.s, spec.model_setting, "") if spec.model_setting else "") or self.s.llm_model
+        fallback = self.s.llm_fallback_model
         errors: list[str] = []
         total_cost = total_latency = 0.0
         attempt = 0

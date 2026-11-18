@@ -5,14 +5,15 @@ The result is stored as a QUEST_DETAILS_WRITTEN event, so it is written once per
 never calls the AI again, and a second open just reads it. A per-quest lock makes a double tap (or "open" racing the
 background call after "accept") cost one call, not two. The LLM call runs without the store lock.
 
-# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v2.txt)
+# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v3.txt)
 """
 from __future__ import annotations
 
 import threading
 
 from .llm import CALLS, LLMConfigError, LLMService
-from .models import FieldNote, MissionDetails, QuestDetailsWrittenEvent
+from . import research
+from .models import FieldNote, MissionDetails, QuestDetailsWrittenEvent, SourceRef
 from .state import Store
 
 _LOCKS: dict[str, threading.Lock] = {}
@@ -28,8 +29,9 @@ def _lock_for(quest_id: str) -> threading.Lock:
         return _LOCKS.setdefault(quest_id, threading.Lock())
 
 
-def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict] | None:
-    """Snapshot what the prompt needs (under the store lock). None when the details already exist."""
+def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict, list] | None:
+    """Snapshot what the prompt needs (under the store lock), then fetch the sources (without it).
+    None when the details already exist."""
     with store.lock:
         st = store.state
         c = st.candidates[quest_id]  # KeyError: unknown quest
@@ -46,7 +48,13 @@ def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict] | Non
             "helpful_counts": ", ".join(f"{k} {v}" for k, v in st.profile.helpful_counts.items()),
         }
         context = {"quest": c.model_dump(), "city": st.trip.city, "interests": interests}
-    return variables, context
+        variables["angle"] = c.angle or "(none given: find the real connection in the sources, or keep it general)"
+        card_refs = list(c.sources)
+    # live sources (no store lock): the card's cited articles + the place itself on Wikipedia (DECISIONS #85)
+    srcs = gather_sources(card_refs, c.osm_name or c.place_query, variables["city"], interests)
+    variables["sources"] = research.render(srcs)
+    context["sources"] = [s.ref() for s in srcs]
+    return variables, context, srcs
 
 
 def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -> QuestDetailsWrittenEvent | None:
@@ -56,7 +64,8 @@ def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -
         snap = _variables(store, quest_id)
         if snap is None:
             return None
-        variables, context = snap
+        variables, context, srcs = snap
+        valid = {s.id for s in srcs}
         res = (llm or LLMService()).call("quest_details", variables, context)  # no store lock held here
         if not res.ok:
             raise DetailsUnavailable("The guide couldn't write this mission right now. Please try again.")
@@ -65,7 +74,9 @@ def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -
             lore=out.lore.strip(), main_mission=out.main_mission.strip(),  # type: ignore[attr-defined]
             subquests=[s.strip() for s in out.subquests if s.strip()],  # type: ignore[attr-defined]
             field_notes=[FieldNote(type=n.type, title=n.title, text=n.text,
+                                   source_ids=[i.strip("[] ") for i in n.source_ids if i.strip("[] ") in valid],
                                    **_phrase(n)) for n in out.field_notes],  # type: ignore[attr-defined]
+            sources=[SourceRef(**s.ref()) for s in srcs],
         )
         with store.lock:
             if store.state.candidates[quest_id].has_details:  # written meanwhile by another path: keep that one
@@ -74,6 +85,25 @@ def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -
                 quest_id=quest_id, details=details, prompt_version=f"quest_details.{CALLS['quest_details'].version}",
                 model=res.model, cost_usd=res.cost_usd, latency_s=round(res.latency_s, 3),
             ))
+
+
+def gather_sources(card_refs, place: str, city: str, interests: list[str]) -> list:
+    """The sources a mission is written from, numbered [S1]…: the articles the card cited, then the place itself.
+    Empty when research is off (mock mode, RESEARCH=off) or nothing was found within the time budget."""
+    r = research.make_research()
+    if r is None:
+        return []
+    words = {w for i in interests for w in i.lower().split() if len(w) > 3}
+    cited = []
+    for ref in card_refs:
+        a = r.article(ref.title) if ref.kind == "wikipedia" else None
+        if a:
+            cited.append(research.Source("", a.title, a.url, research.pick_text(a, words), "wikipedia", "card"))
+    try:
+        found = research.place_sources(r, place, city, words, {s.title for s in cited})
+    except Exception:  # a failed lookup just means fewer sources
+        found = []
+    return research.number([cited, found])
 
 
 def _phrase(n) -> dict:

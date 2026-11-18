@@ -41,7 +41,7 @@ def test_opening_a_card_writes_the_full_mission_once(client, mock_env):
     client.post(f"/quests/{qid}/details")  # opened again: read from the event, no AI call, no new event
     assert detail_calls(mock_env) == 1 and len(get_store().events) == n_events
     ev = get_store().events[-1]
-    assert ev.type == "QUEST_DETAILS_WRITTEN" and ev.prompt_version == "quest_details.v2" and ev.model == "mock"
+    assert ev.type == "QUEST_DETAILS_WRITTEN" and ev.prompt_version == "quest_details.v3" and ev.model == "mock"
 
 
 def test_accepting_writes_the_mission_in_the_background(client, mock_env):

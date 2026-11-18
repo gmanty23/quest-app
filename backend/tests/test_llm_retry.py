@@ -81,7 +81,8 @@ def test_count_bounds_are_enforced_by_validation_not_by_the_schema(real):
     for model in (QuestBatch, QuestDetails):
         sent = _json.dumps(strict_schema(model))
         assert "minItems" not in sent and "maxItems" not in sent and "minLength" not in sent
-    note = {"type": "LORE", "title": "t", "text": "x", "phrase_zh": None, "phrase_pinyin": None, "phrase_en": None}
+    note = {"type": "LORE", "title": "t", "text": "x", "phrase_zh": None, "phrase_pinyin": None, "phrase_en": None,
+            "source_ids": []}
     bad = {"lore": "story", "main_mission": "m", "subquests": ["only one"], "field_notes": [note]}
     good = {**bad, "subquests": ["a", "b", "c"], "field_notes": [note, {**note, "type": "HINT"}]}
     c = FakeClient([_json.dumps(bad), _json.dumps(good)])
@@ -98,14 +99,14 @@ def test_requests_carry_a_timeout_and_max_tokens_and_the_sdk_does_not_retry(real
     LLMService(client=c).call("quest_batch", __import__("tests.helpers", fromlist=["x"]).qb_vars(), {})
     s = config.get_settings()
     assert c.calls[0]["timeout"] == s.llm_timeout_s and c.calls[0]["max_tokens"] == 1500
-    assert c.calls[1]["timeout"] == s.llm_timeout_long_s and c.calls[1]["max_tokens"] == 4000
+    assert c.calls[1]["timeout"] == s.llm_timeout_long_s and c.calls[1]["max_tokens"] == 5000
     svc = LLMService()
     assert svc._get_client().max_retries == 0  # no hidden SDK retries: every retry is ours and logged
 
 
 def _good_batch() -> str:
     q = {"title": "t", "place_query": "Taipei 101", "neighborhood": "Xinyi", "used_bubble_ids": ["b_x"], "role": "exploit",
-         "hook": "h", "indoor": True, "social_level": 1, "cost_tier": "free", "badge_motto": "m",
+         "hook": "h", "angle": "", "source_ids": [], "indoor": True, "social_level": 1, "cost_tier": "free", "badge_motto": "m",
          "new_tag": None}
     return json.dumps({"quests": [q]})
 

@@ -60,6 +60,16 @@ class FieldNote(BaseModel):
     phrase_zh: str | None = None
     phrase_pinyin: str | None = None
     phrase_en: str | None = None
+    source_ids: list[str] = []  # the sources (MissionDetails.sources ids) a specific fact comes from
+
+
+class SourceRef(BaseModel):
+    """A live source a quest or mission cites (Wikipedia / web), shown to the traveller (DECISIONS #85)."""
+
+    id: str
+    title: str
+    url: str
+    kind: str = "wikipedia"
 
 
 class MissionDetails(BaseModel):
@@ -69,6 +79,7 @@ class MissionDetails(BaseModel):
     main_mission: str
     subquests: list[str] = []
     field_notes: list[FieldNote] = []
+    sources: list[SourceRef] = []  # what the mission was written from (cited [S#] in the text)
 
 
 class Archetype(BaseModel):
@@ -107,6 +118,8 @@ class Candidate(BaseModel):  # validated LLM quest
     new_tag: str | None = None  # wildcard only: the brand-new interest this quest tests
     summary: str = ""
     hook: str = ""  # stage 1: the short card text (Phase 2 P4)
+    angle: str = ""  # the specific link between the place and the interest (DECISIONS #85)
+    sources: list[SourceRef] = []  # the research sources the card's angle cites
     lore: str = ""  # stage 2: the story paragraph, filled when the details are written
     has_details: bool = False  # True once QUEST_DETAILS_WRITTEN filled lore / main_mission / subquests / field_notes
     main_mission: str = ""  # stage 2 (old boards: written by quest_batch v1/v2)
@@ -271,6 +284,7 @@ class BoardShownEvent(_Ev):
     prompt_version: str = ""
     note: str = ""  # e.g. "only 3 valid candidates; press Refresh"
     wildcard_note: str = ""  # why the board has no wildcard card ("" when it has one)
+    research: list[dict] = []  # the sources sent to quest_batch: {id, title, url, kind, about} (Developer Mode)
     retry: dict | None = None  # the targeted retry, if one ran: {missing: {role: n}, dropped, ok, returned}
 
 

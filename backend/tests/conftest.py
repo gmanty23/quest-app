@@ -36,6 +36,8 @@ PINNED_ENV = {
     "PHOTON_URL": "https://photon.invalid",  # never reached: GEO_MOCK=1 in tests
     "GEO_PARALLEL": "4",
     "GEO_FALLBACK_BUDGET_S": "6",
+    "RESEARCH": "off",  # live sources only in real mode; tests use fake transports
+    "LLM_MISSION_MODEL": "openai/gpt-4.1",
 }
 
 

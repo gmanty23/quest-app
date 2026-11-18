@@ -44,6 +44,24 @@ export function BoardTab({ t, technical }: { t: Telemetry; technical: boolean })
         <Pipeline t={t} />
         {technical && <p className="mt-2 font-mono text-[10px] text-muted-foreground">{String(lb.prompt_version)} · {String(lb.latency_s)}s · ${Number(lb.cost_usd ?? 0).toFixed(4)} · scores: {JSON.stringify(lb.scores ?? {})}</p>}
       </div>
+      <section aria-label="Research">
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          Sources the AI was given ({((lb.research as Row[] | undefined) ?? []).length})
+        </h3>
+        {((lb.research as Row[] | undefined) ?? []).length === 0 ? (
+          <p className="text-xs text-muted-foreground">None: research is off (mock mode or RESEARCH=off) or nothing was found in time. The AI wrote from its own knowledge.</p>
+        ) : (
+          <ul className="space-y-1 text-xs" data-testid="research">
+            {((lb.research as Row[]) ?? []).map((s) => (
+              <li key={String(s.id)}>
+                <span className="text-muted-foreground">[{String(s.id)}] </span>
+                <a href={String(s.url)} target="_blank" rel="noreferrer" className="text-primary hover:underline">{String(s.title)}</a>
+                {technical && <span className="font-mono text-[10px] text-muted-foreground"> · for {String(s.about)}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section aria-label="Passed the checks">
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Passed every check ({kept.length})</h3>
         <ul className="space-y-2">{kept.map((r, i) => <Entry key={i} r={r} technical={technical} />)}</ul>

@@ -239,6 +239,14 @@ describe("Simple vs Technical", () => {
 });
 
 describe("Last board", () => {
+  it("lists the sources the AI was given, or says that there were none", async () => {
+    const base = telemetry();
+    A.telemetry.mockResolvedValue(telemetry({ last_board: { ...(base.last_board as object), research: [{ id: "S1", title: "Taipei Story", url: "https://en.wikipedia.org/wiki/Taipei_Story", about: "b_movies" }] } }));
+    const d = await openDrawer("Last board");
+    expect(await within(d).findByRole("link", { name: "Taipei Story" })).toBeInTheDocument();
+    A.telemetry.mockResolvedValue(telemetry());
+  });
+
   it("lists what passed, with the real place and distance, and what was removed, in plain words", async () => {
     const d = await openDrawer("Last board");
     const ok = within(d).getByRole("region", { name: "Passed the checks" });

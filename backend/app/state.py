@@ -205,11 +205,14 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             "sent_bubble_ids": list(ev.sent_bubble_ids), "audit": [dict(a) for a in ev.audit],
             "cost_usd": ev.cost_usd, "latency_s": ev.latency_s, "prompt_version": ev.prompt_version,
             "note": ev.note, "retry": dict(ev.retry) if ev.retry else None,
+            "research": [dict(r) for r in ev.research],  # the live sources sent to the quest writer (DECISIONS #85)
         }
     elif t == "QUEST_DETAILS_WRITTEN":  # stage 2 of the mission (Phase 2 P4): fill the candidate everywhere it is shown
         d = ev.details
         fill = {"lore": d.lore, "main_mission": d.main_mission, "subquests": list(d.subquests),
                 "field_notes": [n.model_copy() for n in d.field_notes], "has_details": True}
+        if d.sources:  # the mission's [S#] numbering (the card's cited sources come first in it)
+            fill["sources"] = [x.model_copy() for x in d.sources]
         if ev.quest_id in state.candidates:
             state.candidates[ev.quest_id] = state.candidates[ev.quest_id].model_copy(update=fill)
         for card in state.board:

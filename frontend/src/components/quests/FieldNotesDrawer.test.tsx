@@ -11,8 +11,8 @@ describe("FieldNotesDrawer (Phase 2 P4)", () => {
   it("shows a phrase in Traditional Chinese with pinyin and meaning, and marks the notes as AI-written", async () => {
     const c = makeCandidate(1, {
       field_notes: [
-        { type: "LORE", title: "Old stones", text: "Built long ago.", phrase_zh: null, phrase_pinyin: null, phrase_en: null },
-        { type: "SURVIVAL", title: "Say thank you", text: "Locals appreciate it.", phrase_zh: "謝謝", phrase_pinyin: "xièxie", phrase_en: "Thank you" },
+        { type: "LORE", title: "Old stones", text: "Built long ago.", phrase_zh: null, phrase_pinyin: null, phrase_en: null, source_ids: [] },
+        { type: "SURVIVAL", title: "Say thank you", text: "Locals appreciate it.", phrase_zh: "謝謝", phrase_pinyin: "xièxie", phrase_en: "Thank you", source_ids: [] },
       ],
     });
     renderWithProviders(<FieldNotesDrawer candidate={c} extraNotes={[]} onOpenChange={() => {}} />);
@@ -27,7 +27,7 @@ describe("FieldNotesDrawer (Phase 2 P4)", () => {
   });
 
   it("shows any number of notes (2 to 12)", () => {
-    const notes = Array.from({ length: 9 }, (_, i) => ({ type: "HINT" as const, title: `Tip ${i}`, text: "t", phrase_zh: null, phrase_pinyin: null, phrase_en: null }));
+    const notes = Array.from({ length: 9 }, (_, i) => ({ type: "HINT" as const, title: `Tip ${i}`, text: "t", phrase_zh: null, phrase_pinyin: null, phrase_en: null, source_ids: [] }));
     renderWithProviders(<FieldNotesDrawer candidate={makeCandidate(1, { field_notes: notes })} extraNotes={[]} onOpenChange={() => {}} />);
     expect(screen.getAllByRole("button", { name: /Tip \d/ })).toHaveLength(9);
   });

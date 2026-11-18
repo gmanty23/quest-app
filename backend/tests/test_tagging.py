@@ -95,7 +95,7 @@ class EmptyIdsLLM:
 
 
 def _q(title, place, role, new_tag=None):
-    return {"title": title, "place_query": place, "neighborhood": "x", "used_bubble_ids": [], "role": role, "hook": "h",
+    return {"title": title, "place_query": place, "neighborhood": "x", "used_bubble_ids": [], "role": role, "hook": "h", "angle": "", "source_ids": [],
             "indoor": True, "social_level": 1, "cost_tier": "free", "badge_motto": "m", "new_tag": new_tag}
 
 

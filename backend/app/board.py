@@ -18,7 +18,8 @@ from . import mobility
 from . import wildcard as wc
 from .llm import CALLS, LLMService
 from .llm_schemas import QuestBatch
-from .models import BoardShownEvent, Candidate
+from . import research
+from .models import BoardShownEvent, Candidate, SourceRef
 from .selection import PromptBubbles, select_prompt_bubbles
 from .state import Store, skipped_ids
 from .tagging import fill_bubbles
@@ -37,7 +38,7 @@ def _lines(bubbles) -> str:
 
 
 def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int], exclude: list[str],
-                     themes: list[str] | None = None, ideas: list[str] | None = None) -> dict[str, str]:
+                     themes: list[str] | None = None, ideas: list[str] | None = None, research_text: str = "") -> dict[str, str]:
     known = wc.known_names(trip)
     return {
         "city": city.title(),
@@ -49,6 +50,7 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
         "constraints": ", ".join(c.text for c in trip.session_constraints) or "none",
         "do_not_reuse": ", ".join(exclude) or "none",
         "mobility": mobility.sentence(trip, city.title()),  # "How far will you go?" (DECISIONS #82)
+        "research": research_text or research.render([]),  # live sources for the interests (DECISIONS #85)
         "known_interests": "\n".join(f"    {n}" for n in known) or "    (none)",
         "wildcard_themes": wc.theme_labels(themes or []) or "any",
         "wildcard_ideas": "; ".join(ideas or []) or "none",
@@ -101,7 +103,8 @@ def retry_variables(audit: list[dict], missing: dict[str, int]) -> dict[str, str
     }
 
 
-def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | None = None) -> list[Candidate]:
+def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | None = None,
+                  sources: list | None = None) -> list[Candidate]:
     """RawQuest (a short card) -> Candidate. Wildcards keep no bubble ids and carry their new_tag; nothing is created here (a bubble
     is created only when the traveller answers the wildcard card, Phase 2 P3). With `pool`, every exploit / probe quest gets
     the interests its own text matches, up to 3 (`tagging.fill_bubbles`, DECISIONS #81)."""
@@ -112,13 +115,20 @@ def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | Non
             quest_id=make_quest_id(q.title, q.place_query), title=q.title, place_query=q.place_query,
             neighborhood=q.neighborhood, bubble_ids=list(q.used_bubble_ids), llm_role=q.role,
             new_tag=(q.new_tag or "").strip() or None if wild else None, hook=q.hook, indoor=q.indoor,
-            social_level=q.social_level, cost_tier=q.cost_tier, badge_motto=q.badge_motto,
+            social_level=q.social_level, cost_tier=q.cost_tier, badge_motto=q.badge_motto, angle=q.angle.strip(),
+            sources=cited(q.source_ids, sources or []),
         )  # the mission, sub-quests and field notes are written later by quest_details (Phase 2 P4)
         if pool is not None and bubbles is not None:
             ids, added = fill_bubbles(c, pool.favourite_ids, pool.probe_ids, bubbles)
             c = c.model_copy(update={"bubble_ids": ids, "inferred_bubble_ids": added})
         out.append(c)
     return out
+
+
+def cited(ids: list[str], sources: list) -> list[SourceRef]:
+    """Only the source ids that exist in this prompt (an invented [S9] is dropped), as references for the traveller."""
+    by_id = {s.id: s for s in sources}
+    return [SourceRef(**by_id[i.strip("[] ")].ref()) for i in dict.fromkeys(ids) if i.strip("[] ") in by_id]
 
 
 def build_history(store: Store, rng: np.random.Generator, favourite_ids=(), probe_ids=(), sink=None):
@@ -200,6 +210,11 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
     wild_rng = np.random.default_rng([seed, counter, 7])  # its own stream: the learner's hist.rng is untouched
     themes = wc.target_themes(trip, recent_wild, counter)
     ideas = wc.wildcard_ideas(trip, trip.city, wild_rng)
+    sources: list = []
+    r = research.make_research()
+    if r is not None:  # live Wikipedia sources for the 5 prompt interests (parallel, time-budgeted, cached)
+        sources = research.interest_sources(r, llm, trip.city, [(b.id, b.name) for b in pb.favourites + pb.probes])
+    research_text = research.render(sources, {b.id: b.name for b in pb.favourites + pb.probes})
     asked: list[str] = list(exclude)
     retry_info: dict | None = None
     ctx_base = {
@@ -215,7 +230,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         "radius_km": mobility.radius_km(trip)[0],
     }
     for attempt in range(1 + config.MAX_BOARD_RETRIES):
-        variables = prompt_variables(trip.city, pb, trip, helpful, asked, themes, ideas)
+        variables = prompt_variables(trip.city, pb, trip, helpful, asked, themes, ideas, research_text)
         ctx = {**ctx_base, "seed": seed * 1000 + counter * 10 + attempt, "do_not_reuse": asked}
         if attempt == 0:
             res = llm.call("quest_batch", variables, ctx)
@@ -226,7 +241,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
             res = llm.call("quest_retry", variables, ctx)
             retry_info.update(ok=res.ok, returned=len(res.output.quests))  # type: ignore[attr-defined]
         cost += res.cost_usd
-        cands = [c for c in to_candidates(res.output, pool, trip.bubbles) if c.place_query]  # type: ignore[arg-type]
+        cands = [c for c in to_candidates(res.output, pool, trip.bubbles, sources) if c.place_query]  # type: ignore[arg-type]
         have = {normalise_place(c.place_query) for c in survivors}
         vr = verify([c for c in cands if normalise_place(c.place_query) not in have], pool, trip, geocoder, set(exclude))
         survivors += vr.survivors
@@ -252,6 +267,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         sent_bubble_ids=[b.id for b in pb.favourites + pb.probes], audit=audit, cost_usd=round(cost, 8),
         latency_s=round(time.perf_counter() - t0, 4), prompt_version=f"quest_batch.{CALLS['quest_batch'].version}",
         note=note, wildcard_note=wildcard_note, retry=retry_info,
+        research=[{**s.ref(), "about": s.about} for s in sources],
     )]
     record = {
         "city": trip.city, "board_id": counter + 1, "created": created, "seed": seed, "learner": learner.name,

@@ -20,9 +20,13 @@ class Settings(BaseSettings):
     llm_fallback_model: str = "openai/gpt-4.1-mini"  # same strict json_schema behaviour as the primary (Phase 2 P0)
     llm_budget_usd: float = 5.0  # cumulative spend logged in llm_usage.jsonl; real calls stop at this amount
     llm_usage_path: str = ""  # default <data_dir>/llm_usage.jsonl (the live tests point it at the real data/ file)
-    live_min_remaining_usd: float = 0.5
+    live_min_remaining_usd: float = 0.5  # `pytest -m live` and the smoke script refuse to start below this
     llm_timeout_s: float = 30.0  # per request (classification, answers)
-    llm_timeout_long_s: float = 90.0  # per request that writes quests (long JSON output)  # `pytest -m live` and the smoke script refuse to start below this
+    llm_timeout_long_s: float = 90.0  # per request that writes quests (long JSON output)
+    llm_mission_model: str = "openai/gpt-4.1"  # writes the full mission (quest_details): better facts (DECISIONS #86)
+    research: str = "wikipedia"  # wikipedia | web (G2: + web search, today's events) | off. Never used in mock mode
+    research_parallel: int = Field(default=4, ge=1, le=8)
+    research_budget_s: float = 8.0  # max seconds a board waits for its sources
     nominatim_user_agent: str = "quest-app-ntu-haico/0.1 (contact: your-team-email)"  # also sent to Photon
     geocoder: str = "photon"  # photon (parallel, Nominatim as fallback) | nominatim (DECISIONS #83)
     photon_url: str = "https://photon.komoot.io"
@@ -110,6 +114,7 @@ AVOID_D = 2
 LLM_PRICES = {
     "openai/gpt-4o-mini": (0.15, 0.60),
     "openai/gpt-4.1-mini": (0.40, 1.60),
+    "openai/gpt-4.1": (2.00, 8.00),
     "anthropic/claude-haiku-5.5": (0.10, 0.50),
 }
 UNKNOWN_MODEL_PRICE = (5.00, 15.00)  # a model missing from the table is charged this (conservative), never $0

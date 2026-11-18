@@ -14,7 +14,7 @@ GOOD_PLACES = ["Taipei 101", "Longshan Temple", "National Palace Museum", "Shili
 
 def quest(title, place, ids, role, social=1, new_tag=None):
     return {"title": title, "place_query": place, "neighborhood": "x", "used_bubble_ids": ids, "role": role,
-            "hook": "h", "indoor": True, "social_level": social, "cost_tier": "free", "badge_motto": "m",
+            "hook": "h", "angle": "", "source_ids": [], "indoor": True, "social_level": social, "cost_tier": "free", "badge_motto": "m",
             "new_tag": new_tag}
 
 

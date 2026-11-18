@@ -135,7 +135,7 @@ class MockLLM:
                 "title": t["title"], "place_query": t["place_query"], "neighborhood": t["neighborhood"],
                 "used_bubble_ids": ids, "role": role, "hook": f"{why} {t['main_mission']}", "indoor": t["indoor"],
                 "social_level": t["social_level"], "cost_tier": t["cost_tier"], "badge_motto": t["badge_motto"],
-                "new_tag": new_tag,
+                "angle": f"{t['place_query']} fits: {why}", "source_ids": [], "new_tag": new_tag,
             }
 
         favs, probes = ctx.get("favourites", []), ctx.get("probes", [])
@@ -260,6 +260,11 @@ class MockLLM:
         title = (base["title"] if base else "A local tip")[:48]
         return {"category": cat, "title": title, "answer": answer[:400], "extracted_bubble": extracted}
 
+    # ---- research_queries (Phase 2, DECISIONS #85) ------------------------------------------------------------
+    def _research_queries(self, ctx: dict) -> dict:
+        city = str(ctx.get("city", self.s.city)).title()
+        return {"items": [{"interest": n, "queries": [f"{n} {city}"]} for n in ctx.get("interests", [])]}
+
     # ---- quest_details (Phase 2 P4) --------------------------------------------------------------------------
     def _quest_details(self, ctx: dict) -> dict:
         """The full mission from the bank template of the same place (or a generic one), deterministic per quest id.
@@ -277,16 +282,17 @@ class MockLLM:
         mission = t["main_mission"] if t else f"Spend an hour around {place} looking for one detail that surprises you."
         subs = list(t["subquests"]) if t else ["Walk around once without a plan", "Pick one detail and look closer",
                                                 "Note what surprised you"]
-        notes = [dict(n, phrase_zh=None, phrase_pinyin=None, phrase_en=None) for n in (t["field_notes"] if t else [
+        notes = [dict(n, phrase_zh=None, phrase_pinyin=None, phrase_en=None, source_ids=[]) for n in (t["field_notes"] if t else [
             {"type": "LORE", "title": "A place with layers", "text": "Places like this often changed use over the years; look for old signs."},
             {"type": "HINT", "title": "Go slow", "text": "Small details usually tell the best story."}])]
         extras = [
             {"type": "SURVIVAL", "title": "Say thank you", "text": "A quick thank-you goes a long way with stall keepers.",
-             "phrase_zh": "謝謝", "phrase_pinyin": "xièxie", "phrase_en": "Thank you"},
+             "phrase_zh": "謝謝", "phrase_pinyin": "xièxie", "phrase_en": "Thank you", "source_ids": []},
             {"type": "HINT", "title": "Look up", "text": "Upper floors and rooftops often keep older details than the street level.",
-             "phrase_zh": None, "phrase_pinyin": None, "phrase_en": None},
+             "phrase_zh": None, "phrase_pinyin": None, "phrase_en": None, "source_ids": []},
             {"type": "SURVIVAL", "title": "Ask the price politely", "text": "Prices may not be shown; asking is normal. Check locally.",
-             "phrase_zh": "請問多少錢？", "phrase_pinyin": "qǐngwèn duōshǎo qián?", "phrase_en": "Excuse me, how much is it?"},
+             "phrase_zh": "請問多少錢？", "phrase_pinyin": "qǐngwèn duōshǎo qián?", "phrase_en": "Excuse me, how much is it?",
+             "source_ids": []},
         ]
         notes += extras[: int(rng.integers(0, len(extras) + 1))]
         return {"lore": lore, "main_mission": mission, "subquests": subs, "field_notes": notes}

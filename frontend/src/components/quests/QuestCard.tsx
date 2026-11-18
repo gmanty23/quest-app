@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Info, MapPin, ScrollText, Sparkles, X } from "lucide-react";
+import { Check, ChevronDown, Info, Link2, MapPin, ScrollText, Sparkles, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { fitLabel, kmLabel } from "@/lib/format";
@@ -76,6 +76,11 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
       ) : (
         <p className="mt-3 text-sm" data-testid="hook">{c.hook}</p>
       )}
+      {c.angle && (
+        <p className="mt-2 text-xs italic text-muted-foreground" data-testid="angle">
+          <Link2 className="mr-1 inline size-3" aria-hidden />{c.angle}
+        </p>
+      )}
       <button
         type="button"
         aria-expanded={open}
@@ -110,7 +115,23 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
                   {c.subquests.map((s) => <li key={s}>{s}</li>)}
                 </ul>
               )}
-              {c.has_details && <p className="text-[11px] text-muted-foreground" data-testid="ai-written">Written by the AI guide: details may be wrong, check locally.</p>}
+              {c.sources && c.sources.length > 0 && (
+                <div data-testid="sources">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Sources</p>
+                  <ul className="mt-1 space-y-0.5 text-xs">
+                    {c.sources.map((s) => (
+                      <li key={s.id}>
+                        <span className="text-muted-foreground">[{s.id}] </span>
+                        <a href={s.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">{s.title}</a>
+                        <span className="text-muted-foreground"> · {s.kind === "web" ? "web" : "Wikipedia"}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {c.has_details && <p className="text-[11px] text-muted-foreground" data-testid="ai-written">
+                Written by the AI guide{c.sources && c.sources.length ? " from the sources above" : ""}: details may be wrong, check locally.
+              </p>}
             </>
           )}
         </div>

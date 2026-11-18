@@ -516,6 +516,16 @@ export interface components {
              */
             hook: string;
             /**
+             * Angle
+             * @default
+             */
+            angle: string;
+            /**
+             * Sources
+             * @default []
+             */
+            sources: components["schemas"]["SourceRef"][];
+            /**
              * Lore
              * @default
              */
@@ -731,6 +741,11 @@ export interface components {
             phrase_pinyin?: string | null;
             /** Phrase En */
             phrase_en?: string | null;
+            /**
+             * Source Ids
+             * @default []
+             */
+            source_ids: string[];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -839,6 +854,23 @@ export interface components {
             add_constraint?: string | null;
             /** Remove Constraint */
             remove_constraint?: string | null;
+        };
+        /**
+         * SourceRef
+         * @description A live source a quest or mission cites (Wikipedia / web), shown to the traveller (DECISIONS #85).
+         */
+        SourceRef: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /**
+             * Kind
+             * @default wikipedia
+             */
+            kind: string;
         };
         /** Stamp */
         Stamp: {

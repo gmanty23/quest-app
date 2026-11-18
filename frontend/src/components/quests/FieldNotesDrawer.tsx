@@ -50,6 +50,14 @@ export function FieldNotesDrawer({ candidate, extraNotes, onOpenChange }: Props)
               {open && (
                 <div className="space-y-3 px-4 pb-4 text-sm text-muted-foreground">
                   <p>{n.text}</p>
+                  {(n.source_ids ?? []).length > 0 && (
+                    <p className="text-[11px]" data-testid="note-sources">
+                      Source:{" "}
+                      {(n.source_ids ?? []).map((id) => candidate?.sources?.find((s) => s.id === id)).filter(Boolean).map((s, i) => (
+                        <span key={s!.id}>{i > 0 && ", "}<a href={s!.url} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">{s!.title}</a></span>
+                      ))}
+                    </p>
+                  )}
                   {n.phrase_zh && (
                     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-xl bg-muted/60 px-3 py-2 text-xs" data-testid="phrase">
                       <dt className="text-muted-foreground">中文</dt><dd lang="zh-Hant" className="text-base text-foreground">{n.phrase_zh}</dd>

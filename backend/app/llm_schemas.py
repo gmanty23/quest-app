@@ -36,6 +36,8 @@ class RawQuest(BaseModel):
     social_level: Literal[1, 2, 3]
     cost_tier: Literal["free", "budget", "mid", "high"]
     badge_motto: str
+    angle: str  # the specific, real link between the place and the interest (Phase 2, DECISIONS #85); "" if none
+    source_ids: Annotated[list[str], Field(max_length=4)]  # the [S#] research sources that support the angle
     new_tag: str | None  # wildcard quests only: the brand-new interest (2-4 words) the quest tests (Phase 2 P3)
 
 
@@ -50,6 +52,7 @@ class DetailNote(BaseModel):
     phrase_zh: str | None  # SURVIVAL language help: Traditional Chinese
     phrase_pinyin: str | None
     phrase_en: str | None
+    source_ids: Annotated[list[str], Field(max_length=4)]  # the [S#] sources a specific fact comes from
 
 
 class QuestDetails(BaseModel):
@@ -117,3 +120,14 @@ class RelateItem(BaseModel):
 
 class BubbleRelate(BaseModel):
     items: list[RelateItem]
+
+
+class ResearchQuery(BaseModel):
+    interest: Text
+    queries: Annotated[list[str], Field(min_length=1, max_length=3)]  # Wikipedia search queries
+
+
+class ResearchQueries(BaseModel):
+    """Phase 2, DECISIONS #85: turn each interest into good encyclopedia searches (language work; code does the lookups)."""
+
+    items: Annotated[list[ResearchQuery], Field(max_length=10)]

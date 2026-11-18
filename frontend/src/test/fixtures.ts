@@ -6,11 +6,11 @@ export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candida
     bubble_ids: ["b_night_markets"], llm_role: "exploit", summary: `Summary ${i}`, main_mission: `Do thing ${i}`,
     subquests: [`Step A${i}`, `Step B${i}`, `Step C${i}`], indoor: false, social_level: 2, cost_tier: "budget",
     badge_motto: `Motto ${i}`, field_notes: [
-      { type: "LORE", title: `Lore ${i}`, text: `Lore text ${i}` },
-      { type: "HINT", title: `Hint ${i}`, text: `Hint text ${i}` },
-      { type: "SURVIVAL", title: `Survival ${i}`, text: `Survival text ${i}` },
+      { type: "LORE", title: `Lore ${i}`, text: `Lore text ${i}`, source_ids: [] },
+      { type: "HINT", title: `Hint ${i}`, text: `Hint text ${i}`, source_ids: [] },
+      { type: "SURVIVAL", title: `Survival ${i}`, text: `Survival text ${i}`, source_ids: [] },
     ], lat: 25.03 + i / 1000, lng: 121.5, distance_km: null, osm_name: `OSM ${i}`, new_tag: null,
-    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, inferred_bubble_ids: [], ...over, // a candidate whose full mission is written (P4)
+    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, inferred_bubble_ids: [], angle: "", sources: [], ...over, // a candidate whose full mission is written (P4)
   };
 }
 
