@@ -80,6 +80,9 @@ def board_summary(ev, rows: list[dict], wall: float, label: str) -> dict:
         "cost_usd": round(sum(r.get("cost_usd", 0.0) for r in rows), 6), "calls": [r["call_type"] for r in rows],
         "failed_attempts": sum(1 for r in rows if not r.get("ok")),
         "titles": [(c.role, c.candidate.title, c.candidate.osm_name or c.candidate.place_query) for c in ev.cards],
+        "sources": dict(Counter(a.get("source") for a in ev.audit if a["status"] == "kept")),
+        "inferred": sum(1 for c in ev.cards if c.candidate.inferred_bubble_ids),
+        "interests_per_card": [len(c.candidate.bubble_ids) for c in ev.cards],
     }
 
 
@@ -101,6 +104,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--boards", type=int, default=3)
     ap.add_argument("--no-write", action="store_true", help="print only, do not write docs/LIVE_RUN_REPORT.md")
     ap.add_argument("--mock-ok", action="store_true", help="(tests only) allow LLM_MOCK=1; never writes the report")
+    ap.add_argument("--anchor", default="Taipei 101", help="set 'I'm near…' to this landmark (distances get checked); '' = none")
+    ap.add_argument("--mobility", default="city", choices=["street", "neighbourhood", "city", "region"])
     args = ap.parse_args(argv)
     if args.mock_ok:
         args.no_write = True
@@ -125,6 +130,12 @@ def main(argv: list[str] | None = None) -> int:
           f"GEO_MOCK={int(s.geo_mock)} | budget left ${before['remaining_usd']:.4f} | temp state {tmp}")
 
     store = state.get_store()
+    from app.models import Anchor, SettingChangeEvent
+    lm = next((x for x in config.load_city(s.city)["landmarks"] if x["name"] == args.anchor), None) if args.anchor else None
+    if lm:
+        store.emit(SettingChangeEvent(setting="anchor", value=Anchor(lat=lm["lat"], lng=lm["lng"], label=lm["name"]).model_dump()))
+    if args.mobility != "city":
+        store.emit(SettingChangeEvent(setting="mobility", value=args.mobility))
     win, all_win = UsageWindow(), UsageWindow()
     all_win.start()
     boards: list[dict] = []
@@ -181,7 +192,9 @@ def main(argv: list[str] | None = None) -> int:
 
     rows = all_win.rows()
     after = budget_status(config.get_settings())
-    report = render_report(s, boards, pregen, mission, per_call(rows), rows, before, after)
+    anchor = store.state.trip.anchor
+    report = render_report(s, boards, pregen, mission, per_call(rows), rows, before, after, store.state.trip.mobility,
+                           anchor.label if anchor else None)
     print("\n" + report)
     if not args.no_write:
         REPORT.write_text(report, encoding="utf-8")
@@ -189,7 +202,9 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def render_report(s, boards, pregen, mission, calls, rows, before, after) -> str:
+def render_report(s, boards, pregen, mission, calls, rows, before, after, store_mobility="city", anchor_label=None) -> str:
+    from app.llm import CALLS
+
     total = sum(r.get("cost_usd", 0.0) for r in rows)
     fresh = [b for b in boards if "pre-generated" not in b["label"]]
     L = [
@@ -201,7 +216,9 @@ def render_report(s, boards, pregen, mission, calls, rows, before, after) -> str
         "## Setup",
         f"- Models: `{s.llm_model}` (fallback `{s.llm_fallback_model}`); `GEO_MOCK={int(s.geo_mock)}` "
         f"({'landmark list only' if s.geo_mock else 'real OpenStreetMap Nominatim + cache'}); city `{s.city}`; learner `passthrough`.",
-        f"- Prompts: quest_batch.v3 (short cards), quest_retry.v4, quest_details.v1. Budget: ${before['spent_usd']:.4f} spent before, "
+        f"- Place lookup: `GEOCODER={s.geocoder}` (parallel {s.geo_parallel}, Nominatim fallback budget {s.geo_fallback_budget_s:g} s); "
+        f"\"How far will you go?\" = `{store_mobility}`; anchor = {anchor_label or 'none'}.",
+        f"- Prompts: {', '.join(f'{k}.{v.version}' for k, v in CALLS.items() if k.startswith('quest'))}. Budget: ${before['spent_usd']:.4f} spent before, "
         f"${after['spent_usd']:.4f} after, of ${after['budget_usd']:.2f} (${after['remaining_usd']:.4f} left).",
         "",
         "## Summary",
@@ -216,15 +233,16 @@ def render_report(s, boards, pregen, mission, calls, rows, before, after) -> str
     L.append(f"- **A full mission** (`quest_details`) took {mission['wall_s']} s and ${mission['cost_usd']:.4f}; opening it again took "
              f"{mission['cached_open_ms']} ms {'with NO AI call' if not mission['second_open_called_ai'] else '(it called the AI again: a bug)'}.")
     L += ["", "## Boards", "",
-          "| board | cards (exploit / probe / wildcard) | written → kept | dropped by stage | retry | wildcard | latency (LLM / rest) | cost |",
-          "|---|---|---|---|---|---|---|---|"]
+          "| board | cards (exploit / probe / wildcard) | written → kept | dropped by stage | retry | wildcard | latency (LLM / rest) | places found via | interests per card (cards with matched ones) | cost |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
     for b in boards:
         r = b["roles"]
         retry = "no" if not b["retry"] else f"asked {b['retry'].get('missing')}, got {b['retry'].get('returned')}"
         drops = ", ".join(f"{k} {v}" for k, v in b["drops"].items()) or "none"
         lat = f"{b['wall_s']} s ({b['llm_latency_s']} / {b['other_latency_s']})"
         L.append(f"| {b['label']} | {b['cards']} ({r.get('exploit', 0)} / {r.get('probe', 0)} / {r.get('wildcard', 0)}) | "
-                 f"{b['written']} → {b['kept']} | {drops} | {retry} | {b['wildcard'] or b['wildcard_note'] or '–'} | {lat} | ${b['cost_usd']:.4f} |")
+                 f"{b['written']} → {b['kept']} | {drops} | {retry} | {b['wildcard'] or b['wildcard_note'] or '–'} | {lat} | "
+                 f"{', '.join(f'{k} {v}' for k, v in b['sources'].items()) or '–'} | {b['interests_per_card']} ({b['inferred']}) | ${b['cost_usd']:.4f} |")
     L += ["", "\"rest\" = geocoding (Nominatim at ≤ 1 request/s, cached), distances, the learner and bookkeeping.", "",
           "Drop reasons:"]
     reasons = Counter()

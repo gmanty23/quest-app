@@ -85,8 +85,20 @@ class MockLLM:
         battery = int(ctx.get("social_battery", 2))
         templates = bank["templates"]
 
+        anchor, radius = ctx.get("anchor"), ctx.get("radius_km")
+        city_cfg = config.load_city(ctx.get("city") or self.s.city) if anchor and radius else None
+
+        def too_far(t: dict) -> bool:  # "How far will you go?": a well-behaved "LLM" stays in range
+            if not city_cfg:
+                return False
+            from .verifier import haversine, match_landmark
+            lm = match_landmark(city_cfg, t["place_query"])
+            return lm is not None and haversine(anchor["lat"], anchor["lng"], lm["lat"], lm["lng"]) > radius
+
         def pref(t: dict) -> float:  # a well-behaved "LLM" respects hints; the verifier enforces them anyway
             s = 0.0
+            if too_far(t):
+                s -= 8
             if "raining" in kinds and not t["indoor"]:
                 s -= 10
             if t["social_level"] > battery:

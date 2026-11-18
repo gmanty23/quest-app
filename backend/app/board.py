@@ -210,6 +210,9 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         "constraints": [c.model_dump() for c in trip.session_constraints],
         "social_battery": trip.social_battery,
         "existing_names": wc.known_names(trip), "dropped_slugs": list(trip.dropped), "wildcard_themes": themes,
+        # the mock reads these to prefer bank places inside "How far will you go?" (the real model reads {mobility})
+        "anchor": {"lat": trip.anchor.lat, "lng": trip.anchor.lng} if trip.anchor else None,
+        "radius_km": mobility.radius_km(trip)[0],
     }
     for attempt in range(1 + config.MAX_BOARD_RETRIES):
         variables = prompt_variables(trip.city, pb, trip, helpful, asked, themes, ideas)
