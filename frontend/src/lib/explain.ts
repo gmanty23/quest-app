@@ -100,7 +100,10 @@ export function whyThisQuest(card: Card, trip: Trip, names: Record<string, strin
     : `The “${learner}” learner estimates a ${Math.round(card.p * 100)}% fit. It is an estimate, not a calibrated probability.`;
   const interests = card.role === "wildcard" && c.new_tag
     ? [`${c.new_tag} (new)`]
-    : c.bubble_ids.map((id) => names[id] ?? id.replace(/^b_/, "").replace(/_/g, " "));
+    : c.bubble_ids.map((id) => {
+      const name = names[id] ?? id.replace(/^b_/, "").replace(/_/g, " ");
+      return (c.inferred_bubble_ids ?? []).includes(id) ? `${name} (matched from the quest's text)` : name;
+    });
   if (card.role === "wildcard") checks.push({ ok: true, text: "A new idea: not one of your interests, not one you avoid or removed" });
   return { role, interests, checks, estimate };
 }

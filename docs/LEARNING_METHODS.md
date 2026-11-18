@@ -3,8 +3,12 @@
 Professor's request: compare several learning methods. Every method is a plug-in implementing the
 `Learner` interface (`backend/learners/base.py`, see SKELETON_SPEC §11) and is selectable with
 `?learner=<name>` and in Developer Mode. All run through the same evaluation (EVALUATION_PLAN.md).
-Board in every method: **5 cards = 3 exploit + 2 probe**, from 8 verified candidates. Use the shared
+Board in every method: **5 cards = 3 exploit + 2 probe**, from up to 8 verified exploit / probe candidates; the skeleton
+adds a 6th "Something new" wildcard after `select` (Phase 2, DECISIONS #74). Use the shared
 helper `select_exploit_probe(cands, scores, probe_fn, rng)` unless the method needs something else.
+**k = number of interests on a quest is 1 to 3** (DECISIONS #81: exploit 1–3 favourites; probe exactly 1 probe interest + up
+to 2 favourites). Every formula below already averages over k (`1/k Σ`), so nothing changes; test vectors with k = 3 are
+welcome. Some interests were matched by code from the quest's text (`Candidate.inferred_bubble_ids`).
 
 Recipe for any new learner: 1) `backend/learners/<name>.py` with `name`, `score`, `select`, `update`;
 2) reuse the helper; 3) register in `LEARNERS`; 4) three unit tests (scores in [0,1]; 5 cards with valid

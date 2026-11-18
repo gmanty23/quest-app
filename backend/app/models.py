@@ -100,7 +100,8 @@ class Candidate(BaseModel):  # validated LLM quest
     title: str
     place_query: str
     neighborhood: str = ""
-    bubble_ids: list[str]  # 1 or 2 (exploit / probe); [] for a wildcard
+    bubble_ids: list[str]  # 1-3 (exploit / probe, DECISIONS #81); [] for a wildcard
+    inferred_bubble_ids: list[str] = []  # the ones code matched from the quest's text (the model left them out)
     llm_role: Literal["exploit", "probe", "wildcard"]
     new_tag: str | None = None  # wildcard only: the brand-new interest this quest tests
     summary: str = ""

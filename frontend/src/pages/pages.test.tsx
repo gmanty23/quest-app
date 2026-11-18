@@ -190,6 +190,15 @@ describe("QuestsPage: Why this quest?", () => {
     expect(within(d).getByTestId("why-estimate")).toHaveTextContent("The “bandit” learner estimates a 61% fit. It is an estimate, not a calibrated probability.");
   });
 
+  it("marks interests that code matched from the quest's text", async () => {
+    const s = makeState();
+    s.board[0].candidate.inferred_bubble_ids = ["b_night_markets"];
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click((await screen.findAllByRole("button", { name: "Why this quest?" }))[0]);
+    expect(within(await screen.findByRole("dialog")).getByText(/Night Markets \(matched from the quest's text\)/)).toBeInTheDocument();
+  });
+
   it("the 'Something new' card explains that it tests a new idea and what an answer does", async () => {
     renderWithProviders(<QuestsPage />);
     await userEvent.click((await screen.findAllByRole("button", { name: "Why this quest?" }))[5]);

@@ -39,8 +39,9 @@ def test_haversine_known_values():
 
 # ---- business checks
 @pytest.mark.parametrize("c,seen,reason", [
-    (cand(ids=()), set(), "needs 1-2"),
-    (cand(ids=("b_a", "b_b", "b_a")), set(), "needs 1-2"),
+    (cand(ids=()), set(), "no interest matches this quest"),
+    (cand(ids=("b_a", "b_b", "b_a", "b_b")), set(), "more than 3 interests"),
+    (cand(ids=("b_p", "b_q"), role="probe"), set(), "probe must use exactly 1"),  # two probe interests
     (cand(ids=("b_zzz",)), set(), "not in the prompt pool"),
     (cand(role="probe", ids=("b_a",)), set(), "probe must use exactly 1 probe"),
     (cand(role="probe", ids=("b_p", "b_q")), set(), "probe must use exactly 1 probe"),
@@ -217,3 +218,10 @@ def test_verify_without_anchor_flags_it(city, tmp_path):
     g, _ = geocoder(city, tmp_path, mock=True)
     res = verify([cand("a", place="Taipei 101")], POOL, trip(), g)
     assert res.needs_anchor and len(res.survivors) == 1 and res.survivors[0].distance_km is None
+
+
+def test_a_probe_may_also_carry_favourites_and_exploit_up_to_three():  # DECISIONS #81
+    pool = Pool(favourite_ids={"b_a", "b_b", "b_c"}, probe_ids={"b_p", "b_q"})
+    ok, audit = business_checks([cand("q1", ids=("b_p", "b_a"), role="probe"),
+                                 cand("q2", place="Shilin Night Market", ids=("b_a", "b_b", "b_c"))], pool, set())
+    assert [c.quest_id for c in ok] == ["q1", "q2"] and audit == []

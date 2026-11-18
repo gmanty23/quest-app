@@ -20,6 +20,7 @@ from .llm_schemas import QuestBatch
 from .models import BoardShownEvent, Candidate
 from .selection import PromptBubbles, select_prompt_bubbles
 from .state import Store, skipped_ids
+from .tagging import fill_bubbles
 from .util import make_quest_id, normalise_place
 from .verifier import Geocoder, Pool, verify
 
@@ -44,6 +45,7 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
         "social_battery": str(trip.social_battery),
         "constraints": ", ".join(c.text for c in trip.session_constraints) or "none",
         "do_not_reuse": ", ".join(exclude) or "none",
+        "mobility": f"Anywhere in {city.title()}.",  # replaced by the trip's "How far will you go?" level (F2)
         "known_interests": "\n".join(f"    {n}" for n in known) or "    (none)",
         "wildcard_themes": wc.theme_labels(themes or []) or "any",
         "wildcard_ideas": "; ".join(ideas or []) or "none",
@@ -62,9 +64,10 @@ FIX_HINTS = {
     "place not found": "Use the exact, well-known name of a real place in the city, the way a map search writes it.",
     "place already seen": "Choose places that are not in the do-not-reuse list.",
     "duplicate place in batch": "Every quest needs its own place.",
-    "needs 1-2 bubble ids": "Each exploit quest uses 1 or 2 favourite ids; each probe quest exactly 1 probe id.",
+    "no interest matches this quest": "List the interest ids each quest is about in used_bubble_ids: exploit 1-3 favourite ids, "
+                                     "probe exactly 1 probe id (+ up to 2 favourites). Never leave it empty.",
     "bubble id not in the prompt pool": "Use only the bubble ids listed under favourites and probes, spelled exactly.",
-    "probe must use exactly 1 probe bubble": "A probe quest uses exactly ONE id from the probes list.",
+    "probe must use exactly 1 probe bubble": "A probe quest uses exactly ONE id from the probes list (plus favourites if they fit).",
     "exploit must use favourites only": "An exploit quest uses only ids from the favourites list.",
     "social level": "Keep social_level at or below the social battery.",
     "raining": "It is raining: write indoor quests only (indoor = true).",
@@ -94,18 +97,23 @@ def retry_variables(audit: list[dict], missing: dict[str, int]) -> dict[str, str
     }
 
 
-def to_candidates(raw: QuestBatch) -> list[Candidate]:
+def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | None = None) -> list[Candidate]:
     """RawQuest (a short card) -> Candidate. Wildcards keep no bubble ids and carry their new_tag; nothing is created here (a bubble
-    is created only when the traveller answers the wildcard card, Phase 2 P3)."""
+    is created only when the traveller answers the wildcard card, Phase 2 P3). With `pool`, every exploit / probe quest gets
+    the interests its own text matches, up to 3 (`tagging.fill_bubbles`, DECISIONS #81)."""
     out: list[Candidate] = []
     for q in raw.quests:
         wild = q.role == "wildcard"
-        out.append(Candidate(
+        c = Candidate(
             quest_id=make_quest_id(q.title, q.place_query), title=q.title, place_query=q.place_query,
             neighborhood=q.neighborhood, bubble_ids=list(q.used_bubble_ids), llm_role=q.role,
             new_tag=(q.new_tag or "").strip() or None if wild else None, hook=q.hook, indoor=q.indoor,
             social_level=q.social_level, cost_tier=q.cost_tier, badge_motto=q.badge_motto,
-        ))  # the mission, sub-quests and field notes are written later by quest_details (Phase 2 P4)
+        )  # the mission, sub-quests and field notes are written later by quest_details (Phase 2 P4)
+        if pool is not None and bubbles is not None:
+            ids, added = fill_bubbles(c, pool.favourite_ids, pool.probe_ids, bubbles)
+            c = c.model_copy(update={"bubble_ids": ids, "inferred_bubble_ids": added})
+        out.append(c)
     return out
 
 
@@ -210,7 +218,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
             res = llm.call("quest_retry", variables, ctx)
             retry_info.update(ok=res.ok, returned=len(res.output.quests))  # type: ignore[attr-defined]
         cost += res.cost_usd
-        cands = [c for c in to_candidates(res.output) if c.place_query]  # type: ignore[arg-type]
+        cands = [c for c in to_candidates(res.output, pool, trip.bubbles) if c.place_query]  # type: ignore[arg-type]
         have = {normalise_place(c.place_query) for c in survivors}
         vr = verify([c for c in cands if normalise_place(c.place_query) not in have], pool, trip, geocoder, set(exclude))
         survivors += vr.survivors

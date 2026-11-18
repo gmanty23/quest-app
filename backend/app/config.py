@@ -86,6 +86,7 @@ BOARD_PROBE = 2
 BOARD_SIZE = BOARD_EXPLOIT + BOARD_PROBE  # what a learner picks (the Learner contract, unchanged)
 BOARD_WILDCARD = 1  # added by the skeleton after learner.select, the same for every learner
 BOARD_SIZE_TOTAL = BOARD_SIZE + BOARD_WILDCARD  # cards on screen
+MAX_BUBBLES_PER_QUEST = 3  # "better too many than too few" (DECISIONS #81): exploit 1-3 favourites; probe 1 probe + 0-2 favourites
 MAX_BOARD_RETRIES = 1
 TIRED_MAX_KM = 1.0
 

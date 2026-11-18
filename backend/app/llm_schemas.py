@@ -28,7 +28,8 @@ class RawQuest(BaseModel):
     title: Text
     place_query: Text  # a real, geocodable place name in the city
     neighborhood: str
-    used_bubble_ids: Annotated[list[str], Field(max_length=2)]  # 1-2 favourites (exploit), exactly 1 probe bubble, [] for a wildcard
+    used_bubble_ids: Annotated[list[str], Field(max_length=6)]  # exploit 1-3 favourites; probe 1 probe + 0-2 favourites; [] wildcard
+    # (code fills missing ones from the quest text and caps them at 3: app/tagging.py; the loose bound here only catches junk)
     role: Literal["exploit", "probe", "wildcard"]
     hook: Text  # 1-2 vivid sentences
     indoor: bool

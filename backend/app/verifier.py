@@ -45,7 +45,7 @@ class Pool:
 
 
 def business_checks(cands: list[Candidate], pool: Pool, seen_places: set[str]) -> tuple[list[Candidate], list[dict]]:
-    """§8.1: 1-2 known bubble ids; exploit uses only favourites; probe uses exactly 1 probe bubble; a wildcard uses no
+    """§8.1: 1-3 known bubble ids; exploit uses only favourites; probe uses exactly 1 probe bubble (+ favourites); a wildcard uses no
     bubble and a new_tag that is new for this trip (Phase 2 P3); place not
     seen before and not repeated inside the batch."""
     ok: list[Candidate] = []
@@ -60,11 +60,14 @@ def business_checks(cands: list[Candidate], pool: Pool, seen_places: set[str]) -
                 reason = "wildcard must not use existing bubbles"
             elif pool.trip is not None and (why := tag_conflict(c.new_tag, pool.trip)):
                 reason = why
-        elif not 1 <= len(ids) <= 2:
-            reason = "needs 1-2 bubble ids"
+        elif not ids:
+            reason = "no interest matches this quest"
+        elif len(ids) > config.MAX_BUBBLES_PER_QUEST:
+            reason = f"more than {config.MAX_BUBBLES_PER_QUEST} interests"
         elif any(i not in pool.favourite_ids | pool.probe_ids for i in ids):
             reason = "bubble id not in the prompt pool"
-        elif c.llm_role == "probe" and not (len(ids) == 1 and ids[0] in pool.probe_ids):
+        elif c.llm_role == "probe" and not (sum(i in pool.probe_ids for i in ids) == 1
+                                           and all(i in pool.favourite_ids | pool.probe_ids for i in ids)):
             reason = "probe must use exactly 1 probe bubble"
         elif c.llm_role == "exploit" and not all(i in pool.favourite_ids for i in ids):
             reason = "exploit must use favourites only"

@@ -494,6 +494,11 @@ export interface components {
             /** Bubble Ids */
             bubble_ids: string[];
             /**
+             * Inferred Bubble Ids
+             * @default []
+             */
+            inferred_bubble_ids: string[];
+            /**
              * Llm Role
              * @enum {string}
              */

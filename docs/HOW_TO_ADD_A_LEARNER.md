@@ -14,6 +14,9 @@ class Learner(Protocol):
     def update(self, fb: Feedback, hist: History) -> None: ...
 ```
 - `cands` = the verified exploit / probe candidates (hard constraints already enforced, places geocoded), up to 8, in the LLM's order.
+  Each carries **1 to 3 interests** (`bubble_ids`; DECISIONS #81): exploit = favourites only; probe = exactly one probe interest
+  plus up to 2 favourites. Some were matched by code from the quest's text (`inferred_bubble_ids`), so a quest's feedback
+  reaches every interest it is really about.
 - **The wildcard card (Phase 2, DECISIONS #74–#76).** The board has 6 cards: your 5 (3 exploit + 2 probe) and a 6th, "Something
   new", that the skeleton adds after `select`, identical for every learner. You never see wildcard candidates in `score` /
   `select`, and probes only use existing bubbles. You DO get the feedback: an accept, a "not interested" or a rating on the

@@ -53,8 +53,8 @@ class CallSpec:
 
 
 CALLS: dict[str, CallSpec] = {
-    "quest_batch": CallSpec(QuestBatch, version="v3", temperature=0.7, long=True, max_tokens=4000),  # short cards (P4)
-    "quest_retry": CallSpec(QuestBatch, version="v4", temperature=0.7, long=True, max_tokens=2000),
+    "quest_batch": CallSpec(QuestBatch, version="v4", temperature=0.7, long=True, max_tokens=4000),  # short cards (P4, fixes)
+    "quest_retry": CallSpec(QuestBatch, version="v5", temperature=0.7, long=True, max_tokens=2000),
     "quest_details": CallSpec(QuestDetails, version="v1", temperature=0.7, long=True, max_tokens=3000),  # on open / accept
     "bubble_extract": CallSpec(BubbleExtract),
     "decline_reason": CallSpec(DeclineReason),

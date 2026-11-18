@@ -12,7 +12,7 @@ def qb_vars(**over) -> dict:
         "probes": "b_museum_days: Museum Days\nb_hiking_trails: Hiking Trails",
         "avoid_themes": "Tourist Traps", "helpful_counts": "LORE 0, HINT 0, SURVIVAL 0", "social_battery": "2",
         "constraints": "none", "do_not_reuse": "none", "known_interests": "    Night Markets", "wildcard_themes": "Wellness & Relax",
-        "wildcard_ideas": "none",
+        "wildcard_ideas": "none", "mobility": "Anywhere in Taipei.",
     }
     v.update(over)
     return v

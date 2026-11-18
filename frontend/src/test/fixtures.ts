@@ -10,7 +10,7 @@ export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candida
       { type: "HINT", title: `Hint ${i}`, text: `Hint text ${i}` },
       { type: "SURVIVAL", title: `Survival ${i}`, text: `Survival text ${i}` },
     ], lat: 25.03 + i / 1000, lng: 121.5, distance_km: null, osm_name: `OSM ${i}`, new_tag: null,
-    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, ...over, // a candidate whose full mission is written (P4)
+    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, inferred_bubble_ids: [], ...over, // a candidate whose full mission is written (P4)
   };
 }
 
