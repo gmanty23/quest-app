@@ -11,7 +11,7 @@ from .pregen import pregenerate, take_pregenerated
 from .flows import record_feedback
 from .llm import LLMConfigError
 from .models import Card, MissionAcceptedEvent
-from .routes_core import StateView, build_state_view
+from .routes_core import StateView, build_state_view, llm_http_error
 from .state import get_store
 from .suggest import maybe_suggest
 
@@ -45,7 +45,7 @@ def get_board(refresh: bool = False, learner: str | None = None) -> BoardView:
         except NoInterestsError:
             return BoardView(board=[], meta={"note": NO_INTERESTS_HINT}, generated=False)  # no LLM call was made
         except LLMConfigError as e:
-            raise HTTPException(503, str(e)) from None
+            raise llm_http_error(e) from None
         except KeyError as e:
             raise HTTPException(422, str(e.args[0])) from None
     return _view(True)
@@ -72,7 +72,7 @@ def post_feedback(req: FeedbackRequest, bg: BackgroundTasks) -> StateView:
         try:
             record_feedback(store, req.quest_id, req.kind, reason=reason, custom_text=req.custom_text)
         except LLMConfigError as e:
-            raise HTTPException(503, str(e)) from None
+            raise llm_http_error(e) from None
         if req.kind == "accept":
             store.emit(MissionAcceptedEvent(quest_id=req.quest_id))  # not undoable: the mission stays (spec §10)
     bg.add_task(maybe_suggest, store)

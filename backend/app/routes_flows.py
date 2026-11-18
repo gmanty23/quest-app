@@ -12,7 +12,7 @@ from .models import (
     ArchetypeUpdatedEvent, Archetype, BubbleExtractedEvent, FieldNote, FieldNoteAnsweredEvent, HelpfulClickEvent,
     MissionAbandonedEvent, MissionCompletedEvent, NoteType, Stamp, StampPinChangeEvent,
 )
-from .routes_core import StateView, build_state_view
+from .routes_core import StateView, build_state_view, llm_http_error
 from .state import get_store, now_iso
 from .pregen import pregenerate
 from .suggest import maybe_suggest
@@ -25,7 +25,7 @@ def _llm_guard(fn):
     try:
         return fn()
     except LLMConfigError as e:
-        raise HTTPException(503, str(e)) from None
+        raise llm_http_error(e) from None
 
 
 # ---- Trip DNA text -------------------------------------------------------------------------------

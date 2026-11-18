@@ -891,6 +891,21 @@ export interface components {
             llm_spend: {
                 [key: string]: unknown;
             };
+            /**
+             * Budget Usd
+             * @default 0
+             */
+            budget_usd: number;
+            /**
+             * Spent Usd
+             * @default 0
+             */
+            spent_usd: number;
+            /**
+             * Remaining Usd
+             * @default 0
+             */
+            remaining_usd: number;
             /** Prompts */
             prompts: components["schemas"]["PromptRow"][];
             /** Pregen Ready */

@@ -17,7 +17,10 @@ class Settings(BaseSettings):
 
     openrouter_api_key: str = ""
     llm_model: str = "openai/gpt-4o-mini"
-    llm_fallback_model: str = "anthropic/claude-haiku-5.5"
+    llm_fallback_model: str = "openai/gpt-4.1-mini"  # same strict json_schema behaviour as the primary (Phase 2 P0)
+    llm_budget_usd: float = 5.0  # cumulative spend logged in llm_usage.jsonl; real calls stop at this amount
+    llm_usage_path: str = ""  # default <data_dir>/llm_usage.jsonl (the live tests point it at the real data/ file)
+    live_min_remaining_usd: float = 0.5  # `pytest -m live` and the smoke script refuse to start below this
     nominatim_user_agent: str = "quest-app-ntu-haico/0.1 (contact: your-team-email)"
     city: str = "taipei"
     default_learner: str = "passthrough"
@@ -33,6 +36,13 @@ class Settings(BaseSettings):
     @property
     def data_path(self) -> Path:
         p = Path(self.data_dir)
+        return p if p.is_absolute() else (BACKEND_DIR / p).resolve()
+
+    @property
+    def usage_path(self) -> Path:
+        if not self.llm_usage_path:
+            return self.data_path / "llm_usage.jsonl"
+        p = Path(self.llm_usage_path)
         return p if p.is_absolute() else (BACKEND_DIR / p).resolve()
 
     @property
@@ -83,8 +93,11 @@ PROMOTE_AT = 0.15
 AVOID_THETA = -0.5
 AVOID_D = 2
 
-# ---- LLM price table (USD per 1M tokens: prompt, completion). Prices checked 9 Nov 2026 ---
+# ---- LLM price table (USD per 1M tokens: prompt, completion). Checked 18 Nov 2026 on OpenRouter's model list ---
+# Used only when OpenRouter does not report the request's cost itself (usage.cost).
 LLM_PRICES = {
     "openai/gpt-4o-mini": (0.15, 0.60),
+    "openai/gpt-4.1-mini": (0.40, 1.60),
     "anthropic/claude-haiku-5.5": (0.10, 0.50),
 }
+UNKNOWN_MODEL_PRICE = (5.00, 15.00)  # a model missing from the table is charged this (conservative), never $0

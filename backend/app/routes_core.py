@@ -13,10 +13,16 @@ from .models import (
 )
 from .badges import THEME_COLOR, THEMES, style_for
 from .board import NO_INTERESTS_HINT
+from .llm import LLMBudgetError, LLMConfigError
 from .signals import constraint_from_text
 from .state import NothingToUndo, get_store, now_iso
 
 router = APIRouter()
+
+
+def llm_http_error(e: LLMConfigError) -> HTTPException:
+    """402 when the LLM budget is spent (the message says how to raise it), 503 for a missing key."""
+    return HTTPException(402 if isinstance(e, LLMBudgetError) else 503, str(e))
 
 
 class TripSummary(BaseModel):

@@ -37,6 +37,7 @@ function telemetry(over: Partial<Telemetry> = {}): Telemetry {
       { id: "e000002", t: "", type: "BOARD_SHOWN", caused_by: null, undone: false, summary: "5 cards", label: "Board #1: passthrough picked 5 of 6 verified quests", kind: "board", deltas: [] },
     ],
     n_events: 5, llm_spend: { total_cost_usd: 0.0123, n_calls: 4, by_call: { quest_batch: { calls: 3, cost_usd: 0.01 }, bubble_relate: { calls: 1, cost_usd: 0.0023 } }, prompt_versions: ["quest_batch.v1"] },
+    budget_usd: 5, spent_usd: 1.25, remaining_usd: 3.75,
     prompts: [{ call: "quest_batch", version: "v1", status: "draft" }], pregen_ready: false, ...over,
   };
 }
@@ -338,5 +339,19 @@ describe("System", () => {
     expect(within(calls).getByText("bubble_relate")).toBeInTheDocument();
     expect(within(d).getByText(/“Draft” means it was written by the AI assistant/)).toBeInTheDocument();
     expect(within(d).getByText("draft")).toBeInTheDocument();
+  });
+
+  it("shows the AI budget: spent of total and what is left", async () => {
+    const d = await openDrawer("System");
+    const b = await within(d).findByTestId("budget");
+    expect(b).toHaveTextContent("Spent $1.25 of $5.00");
+    expect(b).toHaveTextContent("$3.75 left");
+    expect(within(b).getByRole("meter", { name: "AI budget used" })).toHaveAttribute("aria-valuenow", "1.25");
+  });
+
+  it("warns when the AI budget is used up", async () => {
+    A.telemetry.mockResolvedValue(telemetry({ spent_usd: 5, remaining_usd: 0 }));
+    const d = await openDrawer("System");
+    expect(await within(d).findByText(/Budget reached: real AI calls are refused/)).toBeInTheDocument();
   });
 });

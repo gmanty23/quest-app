@@ -26,7 +26,7 @@ def test_valid_first_try(real):
     assert res.model == "openai/gpt-4o-mini" and res.prompt_tokens == 1000
     assert res.cost_usd == pytest.approx((1000 * 0.15 + 500 * 0.60) / 1e6)
     kw = c.calls[0]
-    assert kw["temperature"] == 0.7 and kw["extra_body"] == {"provider": {"require_parameters": True}}
+    assert kw["temperature"] == 0.7 and kw["extra_body"] == {"provider": {"require_parameters": True}, "usage": {"include": True}}
     rf = kw["response_format"]
     assert rf["type"] == "json_schema" and rf["json_schema"]["strict"] is True
     assert rf["json_schema"]["schema"]["additionalProperties"] is False
@@ -37,8 +37,8 @@ def test_valid_first_try(real):
 def test_invalid_then_valid_uses_fallback_model(real):
     c = FakeClient(['{"title": "x"}', GOOD_ARCHETYPE])
     res = LLMService(client=c).call("archetype", VARS)
-    assert res.ok and res.attempts == 2 and res.model == "anthropic/claude-haiku-5.5"
-    assert [k["model"] for k in c.calls] == ["openai/gpt-4o-mini", "anthropic/claude-haiku-5.5"]
+    assert res.ok and res.attempts == 2 and res.model == "openai/gpt-4.1-mini"
+    assert [k["model"] for k in c.calls] == ["openai/gpt-4o-mini", "openai/gpt-4.1-mini"]
     rows = read_usage(real / "llm_usage.jsonl")
     assert [(r["attempt"], r["ok"]) for r in rows] == [(1, False), (2, True)]  # one usage line per attempt
     assert usage_summary(real / "llm_usage.jsonl")["n_calls"] == 2

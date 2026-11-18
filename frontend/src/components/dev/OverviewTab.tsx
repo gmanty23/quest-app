@@ -64,6 +64,9 @@ export function OverviewTab({ t, state, technical }: { t: Telemetry; state: Stat
           <Chip>{t.n_events} things recorded</Chip>
           <Chip>{t.feedback_count} answers from you</Chip>
           <Chip>{spend.n_calls} AI call{spend.n_calls === 1 ? "" : "s"} · ${spend.total_cost_usd}</Chip>
+          <Chip tone={t.budget_usd > 0 && t.remaining_usd <= 0 ? "warn" : "muted"}>
+            Budget: ${t.spent_usd.toFixed(2)} of ${t.budget_usd.toFixed(2)} spent
+          </Chip>
           <Chip tone={t.llm_mock ? "warn" : "good"}>{t.llm_mock ? "Simulated AI (mock)" : `Real AI: ${t.model}`}</Chip>
           <Chip tone={t.geo_mock ? "warn" : "good"}>{t.geo_mock ? "Simulated map data (mock)" : "Real map search"}</Chip>
           {t.pregen_ready && <Chip tone="good">Next board is ready</Chip>}

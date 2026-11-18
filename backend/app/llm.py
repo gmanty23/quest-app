@@ -1,7 +1,7 @@
 """LLM service: OpenRouter via the openai SDK, strict json_schema, Pydantic validation, retry, fallback, usage log.
 
 SKELETON_SPEC §9. With LLM_MOCK=1 (default) no network is used: `MockLLM` answers instead.
-The real-call path is implemented but UNTESTED until an OpenRouter key is available.
+Real calls are refused once the logged spend reaches LLM_BUDGET_USD (LLMBudgetError, Phase 2 P1).
 
 # TODO(prompt-review): every prompt below is a DRAFT template in app/prompts/<call>.v1.txt
 """
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -27,6 +28,18 @@ MISSING_KEY_MESSAGE = "OpenRouter key not set — use LLM_MOCK=1"
 
 class LLMConfigError(RuntimeError):
     """Raised (not swallowed) when LLM_MOCK=0 and no key is configured."""
+
+
+class LLMBudgetError(LLMConfigError):
+    """Raised before a real call when the cumulative spend in llm_usage.jsonl reached LLM_BUDGET_USD.
+
+    A subclass of LLMConfigError on purpose: every place that already degrades gracefully without a key (background
+    suggester, pre-generation, the lexical bubble judge) does the same when the budget is spent; routes answer 402.
+    """
+
+
+def budget_message(budget: float) -> str:
+    return f"LLM budget of ${budget:.2f} reached; raise LLM_BUDGET_USD in backend/.env"
 
 
 @dataclass(frozen=True)
@@ -146,8 +159,80 @@ def fallback_output(call_type: str, context: dict | None) -> BaseModel:
 
 # ---- usage log ----------------------------------------------------------------------------------------
 def cost_usd(model: str, prompt_tokens: int, completion_tokens: int) -> float:
-    pin, pout = config.LLM_PRICES.get(model, (0.0, 0.0))
+    """Cost from the price table. An unknown model is charged the conservative UNKNOWN_MODEL_PRICE, never $0."""
+    pin, pout = config.LLM_PRICES.get(model, config.UNKNOWN_MODEL_PRICE)
     return round((prompt_tokens * pin + completion_tokens * pout) / 1_000_000, 8)
+
+
+def reported_cost(usage: Any) -> float | None:
+    """OpenRouter's own cost for the request (`usage.cost`, USD) when the response carries it."""
+    if usage is None:
+        return None
+    c = getattr(usage, "cost", None)
+    if c is None:
+        extra = getattr(usage, "model_extra", None) or {}
+        c = extra.get("cost") if isinstance(extra, dict) else None
+    if c is None and isinstance(usage, dict):
+        c = usage.get("cost")
+    try:
+        return None if c is None else max(0.0, float(c))
+    except (TypeError, ValueError):
+        return None
+
+
+class _SpendTracker:
+    """Cumulative cost_usd of a usage log, read incrementally (only the bytes appended since the last read).
+
+    Re-reading the tail on every check keeps the total right even when another process (the live tests, the smoke
+    script) appends to the same file. One tracker per file path, shared by every LLMService in the process.
+    """
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.offset = 0
+        self.total = 0.0
+        self.lock = threading.Lock()
+
+    def spent(self) -> float:
+        with self.lock:
+            if not self.path.exists():
+                self.offset, self.total = 0, 0.0
+                return 0.0
+            size = self.path.stat().st_size
+            if size < self.offset:  # truncated or replaced: start over
+                self.offset, self.total = 0, 0.0
+            if size > self.offset:
+                with open(self.path, "rb") as f:
+                    f.seek(self.offset)
+                    chunk = f.read(size - self.offset)
+                end = chunk.rfind(b"\n") + 1  # only complete lines; a half-written line is read next time
+                for line in chunk[:end].splitlines():
+                    if line.strip():
+                        try:
+                            self.total += float(json.loads(line).get("cost_usd", 0.0) or 0.0)
+                        except (ValueError, AttributeError):
+                            pass
+                self.offset += end
+            return round(self.total, 8)
+
+
+_TRACKERS: dict[Path, _SpendTracker] = {}
+_TRACKERS_LOCK = threading.Lock()
+
+
+def spent_usd(path: Path) -> float:
+    """Total cost_usd logged in this usage file (all time; /dev/reset does not clear it)."""
+    path = Path(path).resolve()
+    with _TRACKERS_LOCK:
+        tr = _TRACKERS.setdefault(path, _SpendTracker(path))
+    return tr.spent()
+
+
+def budget_status(settings: config.Settings | None = None) -> dict:
+    s = settings or config.get_settings()
+    spent = spent_usd(s.usage_path)
+    return {"budget_usd": s.llm_budget_usd, "spent_usd": round(spent, 6),
+            "remaining_usd": round(max(0.0, s.llm_budget_usd - spent), 6)}
 
 
 def read_usage(path: Path) -> list[dict]:
@@ -191,7 +276,7 @@ class LLMService:
 
     def __init__(self, settings: config.Settings | None = None, client: Any = None, usage_path: Path | None = None):
         self.s = settings or config.get_settings()
-        self.usage_path = usage_path or (self.s.data_path / "llm_usage.jsonl")
+        self.usage_path = usage_path or self.s.usage_path
         self._client = client
 
     # -- public
@@ -203,7 +288,13 @@ class LLMService:
             return self._mock_call(call_type, spec, prompt, context or {})
         if not self.s.has_key:
             raise LLMConfigError(MISSING_KEY_MESSAGE)
+        self._check_budget()
         return self._real_call(call_type, spec, prompt, context or {})
+
+    def _check_budget(self) -> None:
+        """Refuse a real request once the logged spend reached the budget (mock calls are never blocked)."""
+        if spent_usd(self.usage_path) >= self.s.llm_budget_usd:
+            raise LLMBudgetError(budget_message(self.s.llm_budget_usd))
 
     # -- mock path (no network)
     def _mock_call(self, call_type: str, spec: CallSpec, prompt: str, context: dict) -> LLMResult:
@@ -224,13 +315,17 @@ class LLMService:
         errors: list[str] = []
         total_cost = total_latency = 0.0
         for attempt, model in enumerate(models, start=1):
+            if attempt > 1:
+                self._check_budget()  # the first attempt may have used the last of the budget
             t0 = time.perf_counter()
             pt = ct = 0
+            rep: float | None = None
             try:
                 resp = self._get_client().chat.completions.create(**self._request(model, prompt, call_type, schema, spec))
                 usage = getattr(resp, "usage", None)
                 pt = int(getattr(usage, "prompt_tokens", 0) or 0)
                 ct = int(getattr(usage, "completion_tokens", 0) or 0)
+                rep = reported_cost(usage)
                 text = resp.choices[0].message.content or ""
                 out = spec.output.model_validate(json.loads(text))
             except (ValidationError, json.JSONDecodeError, KeyError, IndexError, AttributeError, TypeError) as e:
@@ -239,21 +334,22 @@ class LLMService:
                 err = f"{type(e).__name__}: {self._scrub(str(e))[:200]}"
             else:
                 lat = time.perf_counter() - t0
-                c = cost_usd(model, pt, ct)
-                self._log(call_type, model, spec.version, pt, ct, c, lat, True, attempt)
+                c = rep if rep is not None else cost_usd(model, pt, ct)
+                self._log(call_type, model, spec.version, pt, ct, c, lat, True, attempt, cost_source=self._source(model, rep))
                 return LLMResult(out, True, call_type, model, spec.version, total_cost + c, total_latency + lat,
                                  pt, ct, attempt, errors)
             lat = time.perf_counter() - t0
-            c = cost_usd(model, pt, ct)
+            c = rep if rep is not None else cost_usd(model, pt, ct)
             total_cost += c
             total_latency += lat
             errors.append(err)
-            self._log(call_type, model, spec.version, pt, ct, c, lat, False, attempt, error=err)
+            self._log(call_type, model, spec.version, pt, ct, c, lat, False, attempt, error=err,
+                      cost_source=self._source(model, rep))
         return LLMResult(fallback_output(call_type, context), False, call_type, models[-1], spec.version,
                          total_cost, total_latency, 0, 0, len(models), errors)
 
     def _request(self, model: str, prompt: str, call_type: str, schema: dict, spec: CallSpec) -> dict:
-        extra: dict = {"provider": {"require_parameters": True}}
+        extra: dict = {"provider": {"require_parameters": True}, "usage": {"include": True}}  # usage.cost in the reply
         if is_reasoning_model(model):
             extra["reasoning"] = {"effort": "low"}
         return {
@@ -275,13 +371,21 @@ class LLMService:
         key = self.s.openrouter_api_key.strip()
         return text.replace(key, "***") if key else text
 
+    @staticmethod
+    def _source(model: str, reported: float | None) -> str:
+        if reported is not None:
+            return "openrouter"
+        return "price_table" if model in config.LLM_PRICES else "unknown_model_default"
+
     def _log(self, call_type: str, model: str, version: str, pt: int, ct: int, cost: float, latency: float,
-             ok: bool, attempt: int, error: str | None = None) -> None:
+             ok: bool, attempt: int, error: str | None = None, cost_source: str | None = None) -> None:
         row = {
             "t": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "call_type": call_type, "model": model,
             "prompt_version": version, "prompt_tokens": pt, "completion_tokens": ct, "cost_usd": cost,
             "latency_s": round(latency, 4), "ok": ok, "attempt": attempt,
         }
+        if cost_source:
+            row["cost_source"] = cost_source  # openrouter | price_table | unknown_model_default
         if error:
             row["error"] = self._scrub(error)
         self.usage_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,9 @@
-"""Test setup: always mock mode, always a temp data dir (never touch the real data/)."""
+"""Test setup: always mock mode, always a temp data dir (never touch the real data/).
+
+Every setting that backend/.env could change is pinned here, so a developer's .env (real key, LLM_MOCK=0, another
+model, PREGEN=0, ...) can never change what the default test run does. Live tests (tests/live/, `pytest -m live`)
+override this fixture.
+"""
 from __future__ import annotations
 
 import shutil
@@ -11,6 +16,25 @@ from app import config, state
 REAL_DATA = config.REPO_DIR / "data"
 
 
+PINNED_ENV = {
+    "LLM_MOCK": "1",
+    "GEO_MOCK": "1",
+    "OPENROUTER_API_KEY": "",
+    "CITY": "taipei",
+    "SEED": "42",
+    "LLM_MODEL": "openai/gpt-4o-mini",
+    "LLM_FALLBACK_MODEL": "openai/gpt-4.1-mini",
+    "LLM_BUDGET_USD": "5.0",
+    "LLM_USAGE_PATH": "",
+    "LIVE_MIN_REMAINING_USD": "0.5",
+    "DEFAULT_LEARNER": "passthrough",
+    "PREGEN": "1",
+    "BUBBLE_SUGGEST_EVERY": "3",
+    "BUBBLE_SUGGEST_MIN_MINUTES": "10",
+    "NOMINATIM_USER_AGENT": "quest-app-tests/0.1",
+}
+
+
 @pytest.fixture(autouse=True)
 def mock_env(monkeypatch, tmp_path):
     data = tmp_path / "data"
@@ -19,12 +43,9 @@ def mock_env(monkeypatch, tmp_path):
     seed = REAL_DATA / "seed_state.json"
     if seed.exists():
         shutil.copy(seed, data / "seed_state.json")
-    monkeypatch.setenv("LLM_MOCK", "1")
-    monkeypatch.setenv("GEO_MOCK", "1")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    for k, v in PINNED_ENV.items():
+        monkeypatch.setenv(k, v)
     monkeypatch.setenv("DATA_DIR", str(data))
-    monkeypatch.setenv("CITY", "taipei")
-    monkeypatch.setenv("SEED", "42")
     config.get_settings.cache_clear()
     state.reset_store()
     yield data

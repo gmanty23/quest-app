@@ -43,8 +43,9 @@ cd frontend && npm run dev                                   # the app at http:/
 Test (run both before every push; they take about 10 seconds):
 
 ```bash
-cd backend && pytest -q                                       # 406 tests
-cd frontend && npm test && npm run build                      # 126 tests + type check + production build
+cd backend && pytest -q                                       # 420 tests (no network; live tests are skipped)
+cd backend && pytest -m live -s                              # opt-in: REAL OpenRouter calls, prints their cost
+cd frontend && npm test && npm run build                      # 128 tests + type check + production build
 ```
 
 | `backend/.env` variable | Default | Meaning |
@@ -52,7 +53,9 @@ cd frontend && npm test && npm run build                      # 126 tests + type
 | `LLM_MOCK` | `1` | `1` = deterministic fixtures instead of an LLM (no key needed). `0` = real OpenRouter calls (needs `OPENROUTER_API_KEY`; **untested**) |
 | `GEO_MOCK` | `1` | `1` = places resolve from the city's landmark list; `0` = OpenStreetMap Nominatim (set a real contact in `NOMINATIM_USER_AGENT`) |
 | `OPENROUTER_API_KEY` | empty | never commit it; `.env` is gitignored |
-| `LLM_MODEL` / `LLM_FALLBACK_MODEL` | `openai/gpt-4o-mini` / `anthropic/claude-haiku-5.5` | model and fallback for real mode |
+| `LLM_MODEL` / `LLM_FALLBACK_MODEL` | `openai/gpt-4o-mini` / `openai/gpt-4.1-mini` | model and fallback for real mode |
+| `LLM_BUDGET_USD` | `5.0` | real calls are refused once the total cost in `data/llm_usage.jsonl` reaches it (the app shows "LLM budget of $5.00 reached; raise LLM_BUDGET_USD in backend/.env"; Reset does not clear the spend) |
+| `LIVE_MIN_REMAINING_USD` | `0.5` | `pytest -m live` (and later the smoke script) refuse to start below this remaining budget |
 | `CITY` | `taipei` | city of the first trip (`data/cities/<city>.json`) |
 | `DEFAULT_LEARNER` | `passthrough` | learner of new trips (any name in `backend/learners/__init__.py`) |
 | `SEED` | `42` | seeds every random choice, so boards are reproducible |
@@ -175,6 +178,8 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Open-ended constraints | known kinds (raining, tired, too far, budget) are hard filters in code; any other text is a soft hint to the LLM; used ones are remembered as "Frequent constraints" | done | `signals.py`, `verifier.py`, `ReplanSheet.tsx` | Replan |
 | Explicit user controls | Keep (θ ≥ 0.4), Restore (θ = 0.2), **Drop** (remove from this trip, no negative meaning, undoable), typed interests (θ = 0.8), negative interests → avoided | done | `backend/app/controls.py` | Trip DNA pills |
 | LLM service | 7 calls; strict JSON schema, Pydantic validation, 1 retry on the fallback model, safe fallbacks, usage log | **mock-only** (the real OpenRouter path is implemented, **untested until a key is available**) | `backend/app/{llm,llm_schemas,mock_llm}.py` | `pytest tests/test_llm_*.py`; `LLM_MOCK=0` without a key → "OpenRouter key not set — use LLM_MOCK=1" |
+| LLM budget guard | every real request is checked against `LLM_BUDGET_USD` (all-time `cost_usd` in `llm_usage.jsonl`, read incrementally); over budget → no request, HTTP 402 with a clear message shown in the app; the background suggester and pre-generation skip silently; cost = OpenRouter's reported `usage.cost`, else the price table, else a conservative default (never $0) | done (Phase 2 P1) | `backend/app/llm.py`, `config.py` | Developer Mode → System → AI budget; `pytest tests/test_budget.py` |
+| Live tests | opt-in `live` pytest marker: real OpenRouter calls with a temporary state but the real usage log (spend counts); skipped unless `pytest -m live`; refuses to start below `LIVE_MIN_REMAINING_USD`; prints the run's cost | harness done (P1); the real checks arrive in P2/P4 | `backend/tests/live/` | `cd backend && pytest -m live -s` |
 | Prompt templates | 7 versioned DRAFT templates, indexed in `docs/PROMPTS.md` | **placeholder** (drafts pending review) | `backend/app/prompts/*.v1.txt` | `grep -rn "TODO(prompt-review)" backend` |
 | Mock quest banks | 42 Taipei + 13 Florence quest templates that the mock `quest_batch` maps to the prompt's interests | mock-only | `backend/tests/fixtures/mock_quests_<city>.json` | create a Florence trip |
 | Verifier | interest rules, hard filters (Social Battery, raining → indoor, budget), geocoding (Nominatim viewbox, 1 request/s, cache, landmark fallback), Haversine from the anchor (tired / too far ≤ 1 km) | done (Nominatim path tested with mocked HTTP only) | `backend/app/verifier.py` | Developer Mode → Last board |
@@ -229,8 +234,8 @@ eval/               stub: the hooks the evaluation harness will use
 | `docs/SETUP.md` | short onboarding checklist (the README is the full version) |
 | `docs/SKELETON_PLAN.md` · `docs/BUBBLES_V2_PLAN.md` · `docs/NIGHT_REPORT.md` · `docs/KICKOFF_PROMPTS.md` | history of how the skeleton was built (read only if curious) |
 
-## Going real (when the OpenRouter key arrives)
-Put the key in `backend/.env`, set `LLM_MOCK=0` (and `GEO_MOCK=0` for Nominatim; set `NOMINATIM_USER_AGENT` to a real contact), run one board, check `data/llm_usage.jsonl` for cost, then update this README ("real path: tested"). Budget: US$80 course credit, target ≤ US$40.
+## Going real (Phase 2 in progress: `docs/PHASE2_PLAN.md`)
+The key exists (in `backend/.env`, never committed). Real calls are capped by `LLM_BUDGET_USD` (default $5). Put the key in `backend/.env`, set `LLM_MOCK=0` (and `GEO_MOCK=0` for Nominatim; set `NOMINATIM_USER_AGENT` to a real contact), run one board, check `data/llm_usage.jsonl` for cost, then update this README ("real path: tested"). Budget: US$80 course credit, target ≤ US$40.
 
 ## Known limits
 - The OpenRouter path is implemented but **untested** (no key). All 7 prompts are **drafts**; the offline similarity fallback cannot judge other languages (only the LLM can).

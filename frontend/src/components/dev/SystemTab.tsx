@@ -4,6 +4,32 @@ import { useReset, useSettings, useUndo } from "@/lib/queries";
 import type { StateView, Telemetry } from "@/lib/types";
 import { Card, Chip } from "./parts";
 
+const usd = (x: number) => `$${x.toFixed(x > 0 && x < 0.01 ? 4 : 2)}`;
+
+/** Spend against LLM_BUDGET_USD (all-time, from the usage log; Reset does not clear it). */
+export function BudgetBar({ t }: { t: Telemetry }) {
+  const share = t.budget_usd > 0 ? Math.min(1, t.spent_usd / t.budget_usd) : 0;
+  const over = t.budget_usd > 0 && t.remaining_usd <= 0;
+  const color = over ? "bg-destructive" : share > 0.8 ? "bg-amber-500" : "bg-primary";
+  return (
+    <div data-testid="budget">
+      <p className="text-xs">
+        Spent {usd(t.spent_usd)} of {usd(t.budget_usd)}
+        <span className="text-muted-foreground"> · {usd(t.remaining_usd)} left</span>
+      </p>
+      <div className="mt-1 h-1.5 rounded-full bg-muted" role="meter" aria-label="AI budget used"
+        aria-valuemin={0} aria-valuemax={t.budget_usd} aria-valuenow={t.spent_usd}>
+        <div className={`h-1.5 rounded-full ${color}`} style={{ width: `${share * 100}%` }} />
+      </div>
+      <p className="mt-1 text-[11px] text-muted-foreground">
+        {over
+          ? "Budget reached: real AI calls are refused. Raise LLM_BUDGET_USD in backend/.env."
+          : "Real AI calls stop when the budget is reached (LLM_BUDGET_USD in backend/.env). Reset does not clear the spend."}
+      </p>
+    </div>
+  );
+}
+
 export function SystemTab({ t, state, technical }: { t: Telemetry; state: StateView; technical: boolean }) {
   const settings = useSettings();
   const undo = useUndo();
@@ -39,6 +65,8 @@ export function SystemTab({ t, state, technical }: { t: Telemetry; state: StateV
           <Chip tone={t.geo_mock ? "warn" : "good"}>{t.geo_mock ? "Simulated map data (landmark list)" : "Real OpenStreetMap search"}</Chip>
           <Chip tone={t.pregen_ready ? "good" : "muted"}>{t.pregen_ready ? "Next board is ready" : "No board waiting"}</Chip>
         </div>
+        <h4 className="mb-1 mt-3 text-xs font-semibold">AI budget</h4>
+        <BudgetBar t={t} />
         <h4 className="mb-1 mt-3 text-xs font-semibold">AI calls and cost</h4>
         <p className="text-xs text-muted-foreground">{spend.n_calls} call{spend.n_calls === 1 ? "" : "s"} · ${spend.total_cost_usd}{t.llm_mock ? " (the mock is free)" : ""}</p>
         <ul className="mt-2 space-y-1.5" aria-label="Calls by kind">

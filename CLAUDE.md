@@ -57,7 +57,9 @@ README.md   install, how it works, what the team does next, feature list with st
 ## Commands (keep this section updated as they are created)
 - Install Python deps (Python 3.11, any conda env or venv): `pip install -r backend/requirements.lock` (exact tested versions; `requirements.txt` is the readable list). Node ≥ 22.12 for the frontend.
 - Backend: `cd backend && uvicorn app.main:app --reload --port 8000`
-- Backend tests: `cd backend && pytest -q`
+- Backend tests: `cd backend && pytest -q` (always mock; `backend/.env` cannot change it)
+- Live tests (REAL OpenRouter calls, cost money, opt-in): `cd backend && pytest -m live -s` (prints the run's cost; refuses to start below `LIVE_MIN_REMAINING_USD`)
+- LLM budget: `LLM_BUDGET_USD` in `backend/.env` (default 5.0); spend = all-time `cost_usd` in `data/llm_usage.jsonl`
 - Frontend: `cd frontend && npm install && npm run dev`
 - Frontend tests / build: `cd frontend && npm test && npm run build`
 - Regenerate the TypeScript API types after changing a backend route: `cd frontend && npm run gen:api` (needs the Python env active)

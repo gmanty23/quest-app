@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from . import config
 from .explain import Names, build_pipeline, event_kind, event_label, learner_summary, plain_reason
-from .llm import CALLS, prompt_path, usage_summary
+from .llm import CALLS, budget_status, prompt_path, usage_summary
 from .routes_core import StateView, build_state_view
 from .state import get_store, skipped_ids
 
@@ -78,6 +78,9 @@ class Telemetry(BaseModel):
     events: list[EventRow]
     n_events: int
     llm_spend: dict
+    budget_usd: float = 0.0  # LLM_BUDGET_USD
+    spent_usd: float = 0.0  # all-time spend in the usage log (Reset does not clear it)
+    remaining_usd: float = 0.0
     prompts: list[PromptRow]
     pregen_ready: bool
     learner_summary: str = ""
@@ -171,7 +174,8 @@ def get_telemetry(limit: int = 60) -> Telemetry:
             learner=trip.learner, learners=sorted(LEARNERS), adaptability=trip.adaptability, llm_mock=s.llm_mock,
             geo_mock=s.geo_mock, model="mock" if s.llm_mock else s.llm_model, bubbles=rows,
             last_board={k: v for k, v in meta.items() if k != "audit"}, audit=audit,
-            events=events, n_events=len(store.events), llm_spend=usage_summary(s.data_path / "llm_usage.jsonl"),
+            events=events, n_events=len(store.events), llm_spend=usage_summary(s.usage_path),
+            **budget_status(s),
             prompts=prompts, pregen_ready=store.pregen is not None,
             learner_summary=learner_summary(LEARNERS[trip.learner]) if trip.learner in LEARNERS else "",
             pipeline=_pipeline(audit, meta, len(st.board)) if meta else None,
