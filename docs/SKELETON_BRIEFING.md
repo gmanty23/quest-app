@@ -59,7 +59,7 @@ active learning, few-shot learning, chain of thought and "fusional" learning (in
 
 **Status.** The **skeleton is complete**: the full app runs end to end in **mock mode** (no API key, no network). It implements **no learning method**; the only learner is `passthrough`,
 a placeholder that keeps the LLM's order, gives no estimates and updates nothing. Every learning method is a plug-in built next (section 9). Tests: 406 backend (pytest) and 126 frontend (vitest) pass; the owner has click-tested the UI in a browser.
-Not done: the real OpenRouter path has never run (no key yet); all 7 prompts are drafts; Taipei landmark coordinates are unverified; voice input and photo upload are not built.
+Not done (as of 16 Nov; Phase 2 has since run the real OpenRouter path, see the update at the top): the real OpenRouter path has never run (no key yet); all 7 prompts are drafts; Taipei landmark coordinates are unverified; voice input and photo upload are not built.
 
 ## 2. Architecture
 

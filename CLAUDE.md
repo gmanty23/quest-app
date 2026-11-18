@@ -62,16 +62,17 @@ README.md   install, how it works, what the team does next, feature list with st
 - Backend tests: `cd backend && pytest -q` (always mock; `backend/.env` cannot change it)
 - Live tests (REAL OpenRouter calls, cost money, opt-in): `cd backend && pytest -m live -s` (prints the run's cost; refuses to start below `LIVE_MIN_REMAINING_USD`)
 - LLM budget: `LLM_BUDGET_USD` in `backend/.env` (default 5.0); spend = all-time `cost_usd` in `data/llm_usage.jsonl`
+- Live smoke run (REAL calls, ~$0.004, writes `docs/LIVE_RUN_REPORT.md`): `cd backend && python scripts/live_smoke.py` (`--boards N`, `--no-write`)
 - Frontend: `cd frontend && npm install && npm run dev`
 - Frontend tests / build: `cd frontend && npm test && npm run build`
 - Regenerate the TypeScript API types after changing a backend route: `cd frontend && npm run gen:api` (needs the Python env active)
-- Real-mode switches (later, with a key): `LLM_MOCK=0`, `GEO_MOCK=0`; `PREGEN=0` turns background pre-generation off
+- Real-mode switches: `LLM_MOCK=0`, `GEO_MOCK=0` (with a real contact in `NOMINATIM_USER_AGENT`); `PREGEN=0` turns background pre-generation off
 - Mock mode (default; no API key, no network): `LLM_MOCK=1` and `GEO_MOCK=1` in `backend/.env`
 
 ## Non-negotiable rules
-- **No OpenRouter key yet.** `OPENROUTER_API_KEY` is a placeholder. Everything must run with `LLM_MOCK=1`.
-  Implement the real-call path but mark it "untested until key available" in the README. Never ask for or
-  print a key.
+- **The OpenRouter key lives only in `backend/.env`** (Phase 2). Never read, print, log or copy `.env` or the key; code reads
+  it from the environment. Everything must still run with `LLM_MOCK=1` (tests always force it; teammates develop in mock mode).
+  Real calls are capped by `LLM_BUDGET_USD`; announce the estimated cost before any real-API run.
 - **Learning lives only in plug-in learners** (one file in `backend/learners/` + one registry line; tasks T1–T7 in
   `docs/LEARNING_METHODS.md`). The skeleton itself learns nothing: feedback is logged and passed to `learner.update`,
   which is a no-op for `passthrough`. Do not put learning logic anywhere else.
