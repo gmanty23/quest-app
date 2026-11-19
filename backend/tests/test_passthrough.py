@@ -15,8 +15,8 @@ def cand(i):
     return Candidate(quest_id=f"q{i}", title="t", place_query=f"p{i}", bubble_ids=["f1"], llm_role="exploit", main_mission="m")
 
 
-def test_registry_has_passthrough_and_fewshot():
-    assert sorted(LEARNERS) == ["fewshot", "passthrough"]
+def test_registry_lists_every_learner():
+    assert sorted(LEARNERS) == ["chain_of_thoughts", "fewshot", "passthrough"]
     assert make_learner("passthrough").name == "passthrough"
 
 

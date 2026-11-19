@@ -1,4 +1,5 @@
 /** Plain-language helpers for Developer Mode and the "Why?" sheets. They only RE-WORD numbers the backend already has. */
+import { learnerLabel } from "./format";
 import type { Bubble, Card, Trip } from "./types";
 
 export const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
@@ -112,8 +113,8 @@ export function whyThisQuest(card: Card, trip: Trip, names: Record<string, strin
       ? `Something new: a test of an idea you have never mentioned (“${c.new_tag ?? "a new interest"}”). If you accept it, or say you're not interested, it is saved as a suggested interest so the guide remembers your answer. It is the same for every learning method.`
       : "A test: it explores something the guide is not sure you like yet, so your answer teaches it something.";
   const estimate = card.p == null
-    ? `No fit estimate yet: the “${learner}” learner ${learner === "passthrough" ? "is a placeholder that does not predict anything. A learning method will fill this in" : "gave no estimate for this quest"}.`
-    : `The “${learner}” learner estimates a ${Math.round(card.p * 100)}% fit. It is an estimate, not a calibrated probability.`;
+    ? `No fit estimate yet: the “${learnerLabel(learner)}” learner ${learner === "passthrough" ? "is a placeholder that does not predict anything. A learning method will fill this in" : "gave no estimate for this quest"}.`
+    : `The “${learnerLabel(learner)}” learner estimates a ${Math.round(card.p * 100)}% fit. It is an estimate, not a calibrated probability.`;
   const interests = card.role === "wildcard" && c.new_tag
     ? [`${c.new_tag} (new)`]
     : c.bubble_ids.map((id) => {

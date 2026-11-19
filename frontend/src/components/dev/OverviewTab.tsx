@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { learnerLabel } from "@/lib/format";
 import type { StateView, Telemetry } from "@/lib/types";
 import { Card, Chip } from "./parts";
 
@@ -47,7 +48,7 @@ export function OverviewTab({ t, state, technical }: { t: Telemetry; state: Stat
     <div className="space-y-3">
       <Card title="Is the AI learning?">
         <p className="text-sm font-medium" data-testid="learning-answer">
-          {placeholder ? "No: this is the placeholder learner." : `Yes, through the “${t.learner}” learner.`}
+          {placeholder ? "No: this is the placeholder learner." : `Yes, through the “${learnerLabel(t.learner)}” learner.`}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">{t.learner_summary}</p>
         {placeholder && (

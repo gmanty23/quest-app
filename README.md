@@ -44,9 +44,9 @@ cd frontend && npm run dev                                   # the app at http:/
 Test (run both before every push; they take about 10 seconds):
 
 ```bash
-cd backend && pytest -q                                       # 576 tests (no network; live tests are skipped)
+cd backend && pytest -q                                       # 591 tests (no network; live tests are skipped)
 cd backend && pytest -m live -s                              # opt-in: REAL OpenRouter calls, prints their cost
-cd frontend && npm test && npm run build                      # 150 tests + type check + production build
+cd frontend && npm test && npm run build                      # 152 tests + type check + production build
 ```
 
 | `backend/.env` variable | Default | Meaning |
@@ -198,6 +198,7 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Board | top-3 favourites + 2 most uncertain probes (avoided → `<avoid_themes>`) → quest_batch (10 quests: 5 exploit, 3 probe, 2 wildcard) → verify (1 targeted retry with feedback) → learner picks 5 → + 1 wildcard = **6 cards**; probes use only existing interests | done (real AI tested in P2; 6-card board mock-tested, P3) | `backend/app/{board,selection,flows}.py` | `GET /board`, Quests tab |
 | Learner interface + `passthrough` | the team contract (`score` / `select` / `update`), registry `LEARNERS`, placeholder learner | **placeholder: no learning** | `backend/learners/` | `pytest tests/test_learner_contract.py` |
 | Learner `fewshot` (few-shot AI ranker, T5) | the first learning method: on every board an AI model gets the trip's interests (status, strength θ, confidence) and up to **5 past missions retrieved by relevance first, recency second** (they must share an interest with the new quests; unrelated ones are never sent) with what you did (accepted / rated / declined / abandoned; situational answers like "too far" are skipped); the reply must follow the **shared ranker JSON schema** that is also printed in the prompt, scores each candidate 0–100 → **fit estimate** on the card. Exploit = highest estimates, probes = closest to 50 %. Learns only from those examples (re-read every board, so Undo just works); never changes θ. Settings `FEWSHOT_K` (5), `FEWSHOT_EXAMPLES` (`relevant` default, or `recent` = 3 liked + 2 disliked, the ablation baseline) (decisions #90, #91) | done (mock: interest-overlap rule; real path untested; prompt is a draft) | `backend/learners/fewshot.py`, `learners/llm_ranking.py` (shared schema + parsing), `app/prompts/fewshot_rank.v2.txt` | Developer Mode → System → Learner → `fewshot`, or `GET /board?refresh=true&learner=fewshot` |
+| Learner `chain_of_thoughts` (shown as "chain of thoughts"; chain-of-thought AI ranker, T6) | same inputs as `fewshot`, but the AI model must **reason before it scores**: evidence (citing missions / interests) → a ≤ 40-word picture of the traveller → scores → a one-line reason per card. One call per board (temperature 0); probes = closest to 50 %. The reason is appended to the card's line (`Because: … — another food crawl, like the ones you enjoyed`); the reasoning is shown in Developer Mode → Last board ("How the learner reasoned") (decisions #92–#94) | done (mock: fewshot rule + template reasoning; real path untested; prompt is a draft) | `backend/learners/cot.py`, `app/prompts/cot_rank.v1.txt`, `components/dev/BoardTab.tsx` | Developer Mode → System → Learner → "chain of thoughts" |
 | Background pre-generation | after each answer the next board is prepared in the background and served instantly on Refresh; dropped if the situation changed | done (`PREGEN=0` turns it off) | `backend/app/pregen.py` | answer a card, press Refresh (`pregenerated: true` in `GET /board`) |
 | Candidate pool (evaluation hook) | every verified candidate set is saved to `data/candidate_pool/<city>/<n>.json` | done | `backend/app/board.py` | generate a board, look in `data/candidate_pool/` |
 | "How far will you go?" | per trip, 4 plain levels (Around the corner ~0.5 km · My neighbourhood ~2 km · Anywhere in the city (default) · Day trip ~40 km, nearby towns allowed). Code tells the quest writer where to look, sets the place-lookup area (a day trip searches a wider box), and with "I'm near…" set drops quests beyond the level's radius ("2.6 km > 2 km (your “My neighbourhood” range)"); tired / too far still cap at 1 km. A `SETTING_CHANGE` event; a pre-generated board is dropped when it changes | done (Phase 2 fixes) | `backend/app/mobility.py`, `verifier.distance_filter`, `components/dna/MobilitySlider.tsx`, Replan sheet | Trip DNA → "How far will you go?"; `pytest tests/test_mobility.py` |
@@ -231,7 +232,7 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 backend/app/        FastAPI app: models, state (events / replay / undo), signals, controls, selection, board, flows, verifier,
                     llm (+ mock_llm, prompts/), bubbles + similarity, suggest, pregen, badges, explain, routes_*.py
 backend/learners/   the Learner contract (base.py), passthrough.py (placeholder), registry (__init__.py)
-backend/tests/      576 pytest tests (+ fixtures/: mock quest banks, labelled bubble pairs, the test seed)
+backend/tests/      591 pytest tests (+ fixtures/: mock quest banks, labelled bubble pairs, the test seed)
 frontend/src/       React + Vite + Tailwind v4: pages/, components/{quests,passport,dna,dev,layout,ui}, lib/ (api, queries, explain, icons)
 data/               cities/*.json (landmarks, viewbox), seed_state.json (a blank trip); runtime files are gitignored
 docs/               see the index below

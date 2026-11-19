@@ -287,6 +287,7 @@ class BoardShownEvent(_Ev):
     wildcard_note: str = ""  # why the board has no wildcard card ("" when it has one)
     research: list[dict] = []  # the sources sent to quest_batch: {id, title, url, kind, about} (Developer Mode)
     retry: dict | None = None  # the targeted retry, if one ran: {missing: {role: n}, dropped, ok, returned}
+    learner_notes: dict = {}  # optional `learner.notes` after score (e.g. the CoT reasoning; DECISIONS #92)
 
 
 class QuestDetailsWrittenEvent(_Ev):

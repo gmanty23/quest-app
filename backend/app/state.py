@@ -209,6 +209,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             "cost_usd": ev.cost_usd, "latency_s": ev.latency_s, "prompt_version": ev.prompt_version,
             "note": ev.note, "retry": dict(ev.retry) if ev.retry else None,
             "research": [dict(r) for r in ev.research],  # the live sources sent to the quest writer (DECISIONS #85)
+            "learner_notes": dict(ev.learner_notes),  # optional learner reasoning, e.g. CoT (DECISIONS #92)
         }
     elif t == "QUEST_DETAILS_WRITTEN":  # stage 2 of the mission (Phase 2 P4): fill the candidate everywhere it is shown
         d = ev.details

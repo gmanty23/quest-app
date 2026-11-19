@@ -56,6 +56,11 @@ class Learner(Protocol):
 - Do not write events yourself; `apply_bubble_deltas` makes them undoable. Anything kept outside the event log is not undone.
 
 ## Notes
+- **Optional `notes` attribute (DECISIONS #92).** A learner may set `self.notes = {...}` (a small JSON-able dict) in `score`;
+  the board stores it in `BOARD_SHOWN.learner_notes` and Developer Mode → Last board shows `traveller_model` and `evidence`
+  under "How the learner reasoned". It is not part of the `score / select / update` signatures; learners without it are unaffected.
+- **Shared pieces for LLM learners:** `learners/llm_ranking.py` (`output_schema_text`, `parse_scores`) and the output model
+  `RankerScores` / `CandidateScore` in `app/llm_schemas.py` (DECISIONS #91).
 - **Write the first paragraph of your learner class docstring for humans:** Developer Mode shows it under "Is the AI learning?" (`app/explain.py: learner_summary`). Cards that get a `p` show `Fit estimate NN%`; "Why this quest?" also names your learner next to the estimate.
 - LLM-based learners call `LLMService` (`backend/app/llm.py`): add a prompt file `backend/app/prompts/<call>.v1.txt` with the DRAFT
   header, register the call in `CALLS` and `llm_schemas.py`, add a mock generator in `mock_llm.py`, list it in `docs/PROMPTS.md`

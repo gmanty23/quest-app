@@ -272,7 +272,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         learner=learner.name, cards=cards, candidates=survivors, scores=scores,
         sent_bubble_ids=[b.id for b in pb.favourites + pb.probes], audit=audit, cost_usd=round(cost, 8),
         latency_s=round(time.perf_counter() - t0, 4), prompt_version=f"quest_batch.{CALLS['quest_batch'].version}",
-        note=note, wildcard_note=wildcard_note, retry=retry_info,
+        note=note, wildcard_note=wildcard_note, retry=retry_info, learner_notes=dict(getattr(learner, "notes", None) or {}),
         research=[{**s.ref(), "about": s.about} for s in sources + events],
     )]
     record = {

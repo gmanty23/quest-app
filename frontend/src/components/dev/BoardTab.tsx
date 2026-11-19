@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react";
 import { SOURCE_WORDS } from "@/lib/explain";
+import { learnerLabel } from "@/lib/format";
 import type { Telemetry } from "@/lib/types";
 import { Pipeline } from "./OverviewTab";
 
@@ -32,6 +33,24 @@ function Entry({ r, technical }: { r: Row; technical: boolean }) {
   );
 }
 
+interface Notes { traveller_model?: string; evidence?: string[] }
+
+/** What a reasoning learner (chain of thoughts) wrote before it scored this board. Nothing for other learners. */
+function Reasoning({ notes }: { notes: Notes }) {
+  if (!notes.traveller_model && !(notes.evidence ?? []).length) return null;
+  return (
+    <section aria-label="How the learner reasoned" data-testid="reasoning">
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">How the learner reasoned</h3>
+      {notes.traveller_model && <p className="mb-2 text-sm">“{notes.traveller_model}”</p>}
+      {(notes.evidence ?? []).length > 0 && (
+        <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+          {(notes.evidence ?? []).map((e, i) => <li key={i}>{e}</li>)}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function BoardTab({ t, technical }: { t: Telemetry; technical: boolean }) {
   if (t.audit.length === 0) return <p className="text-sm text-muted-foreground">No board yet. Open the Quests tab and the first one is written.</p>;
   const kept = t.audit.filter((a) => a.status === "kept");
@@ -40,10 +59,11 @@ export function BoardTab({ t, technical }: { t: Telemetry; technical: boolean })
   return (
     <div className="space-y-4">
       <div>
-        <p className="mb-2 text-sm">Board #{String(lb.board_id)} · written by the “{String(lb.learner)}” learner's pipeline</p>
+        <p className="mb-2 text-sm">Board #{String(lb.board_id)} · written by the “{learnerLabel(String(lb.learner))}” learner's pipeline</p>
         <Pipeline t={t} />
         {technical && <p className="mt-2 font-mono text-[10px] text-muted-foreground">{String(lb.prompt_version)} · {String(lb.latency_s)}s · ${Number(lb.cost_usd ?? 0).toFixed(4)} · scores: {JSON.stringify(lb.scores ?? {})}</p>}
       </div>
+      <Reasoning notes={(lb.learner_notes as Notes | undefined) ?? {}} />
       <section aria-label="Research">
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           Sources the AI was given ({((lb.research as Row[] | undefined) ?? []).length})

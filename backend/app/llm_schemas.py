@@ -174,3 +174,26 @@ class RankerScores(BaseModel):
     """Scores for the candidate quests: exactly one entry per candidate id."""
 
     scores: list[CandidateScore] = Field(description="one entry per candidate, each id exactly once")
+
+
+# ---- chain-of-thought ranker (learner `chain_of_thoughts`; DECISIONS #92-#94) ----------------------------------------------------
+# NOT a subclass of RankerScores: an inherited `scores` field would come FIRST and make the model score before it
+# reasons. It reuses CandidateScore under the same name `scores`, so the shared parse_scores works unchanged.
+class CardReason(BaseModel):
+    id: Text = Field(description="the candidate's id exactly as given in the prompt (q1, q2, ...)")
+    reason: Annotated[str, Field(min_length=1, max_length=200)] = Field(
+        description="one short sentence (at most 15 words) the traveller reads on the card: why this quest fits them "
+                    "or not; speaks to the traveller as 'you'; no ids, no scores")
+
+
+class CoTRank(BaseModel):
+    """Reason first, then score: the fields are written in this order."""
+
+    evidence: Annotated[list[str], Field(max_length=8)] = Field(
+        description="up to 5 short observations about this traveller's taste, each pointing to a mission "
+                    "(e.g. mission2) or an interest by name; only what the data shows")
+    traveller_model: Annotated[str, Field(max_length=400)] = Field(
+        description="at most 40 words: what this traveller enjoys and avoids")
+    scores: list[CandidateScore] = Field(description="one entry per candidate, each id exactly once, consistent with "
+                                                     "the evidence")
+    card_reasons: list[CardReason] = Field(description="one entry per candidate, each id exactly once")

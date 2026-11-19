@@ -24,7 +24,7 @@ The skeleton contains only the `passthrough` placeholder (no learning). Everythi
 | `bandit` A Bandit + UCB probe | weight per bubble | Python | ~1 day (maths + tests in SKELETON_SPEC §6) | $0 | skeleton |
 | `al_*` B Active-learning probes | same weights; different probe choice | Python | easy | $0 | A |
 | `fewshot` C Few-shot LLM ranker | past quests as examples in the prompt | LLM | easy–medium | ≈ $0.0004 | skeleton, API key |
-| `cot` D Chain-of-thought ranker | same + written reasoning (+ self-consistency) | LLM | easy on top of C | ≈ $0.0007–0.002 | C |
+| `chain_of_thoughts` D Chain-of-thought ranker (was `cot`) | same + written reasoning (+ self-consistency) | LLM | easy on top of C | ≈ $0.0007–0.002 | C |
 | `fusion` E Fusion | combines A with C or D | Python | medium | A + C | A, C |
 
 ## Task list (pick from here — not assigned yet)
@@ -38,7 +38,7 @@ DRAFT templates (see SKELETON_SPEC §9).
 | T3 | Baseline 0b static prior | skeleton | S | |
 | T4 | Active-learning probe strategies B (none, random, uncertainty, Thompson) + ablation run | T1, T8 | S–M | |
 | T5 | Few-shot ranker C (recent / similar examples, K values, optional calibration) | skeleton, key | M | done (no calibration yet; decision #90) |
-| T6 | Chain-of-thought ranker D (+ self-consistency N = 3) | T5 | S–M | |
+| T6 | Chain-of-thought ranker D (+ self-consistency N = 3) | T5 | S–M | done: `chain_of_thoughts` (self-consistency dropped by the owner; decisions #92–#94) |
 | T7 | Fusion E (rules 1–4, Hedge optional) | T1, T5 | M | |
 | T8 | Evaluation harness: personas, saved candidate pool loader, `eval/run.py`, metrics, plots | skeleton | L (critical path) | |
 | T9 | Generate + freeze the saved candidate pool for the demo city (needs key) | skeleton, key | S | |

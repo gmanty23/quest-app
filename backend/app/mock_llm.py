@@ -230,6 +230,20 @@ class MockLLM:
             out.append({"id": c["id"], "score": int(max(0.0, min(100.0, s)) + 0.5)})
         return {"scores": out}
 
+    # ---- cot_rank (learner `chain_of_thoughts`) -------------------------------------------------------------------------------
+    def _cot_rank(self, ctx: dict) -> dict:
+        """The fewshot rule for the scores, plus template reasoning. Deterministic."""
+        scores = self._fewshot_rank(ctx)["scores"]
+        ex = ctx.get("examples", [])
+        n_up, n_down = sum(e["liked"] for e in ex), sum(not e["liked"] for e in ex)
+        evidence = ([f"Accepted or enjoyed {n_up} related mission(s)"] if n_up else []) + \
+                   ([f"Turned down {n_down} related mission(s)"] if n_down else []) or ["No related missions yet: going by the interests"]
+        reasons = [{"id": s["id"], "reason": ("Close to what you enjoyed before." if s["score"] >= 60 else
+                                              "Not much like what you picked so far." if s["score"] < 45 else
+                                              "Could go either way for you.")} for s in scores]
+        return {"evidence": evidence, "traveller_model": "Mock traveller: likes the trip's active interests.",
+                "scores": scores, "card_reasons": reasons}
+
     # ---- decline_reason --------------------------------------------------------------------------------------
     def _decline_reason(self, ctx: dict) -> dict:
         text = ctx.get("text", "").strip()

@@ -4,6 +4,11 @@ export function initials(name: string): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
+/** A learner's id as people read it: "chain_of_thoughts" -> "chain of thoughts" (ids stay as they are in technical views). */
+export function learnerLabel(id: string): string {
+  return id.replace(/_/g, " ");
+}
+
 export function cityLabel(city: string): string {
   return city ? city[0].toUpperCase() + city.slice(1) : "";
 }
