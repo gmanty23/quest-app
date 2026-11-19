@@ -247,6 +247,24 @@ describe("Last board", () => {
     A.telemetry.mockResolvedValue(telemetry());
   });
 
+  it("shows how a reasoning learner reasoned", async () => {
+    const base = telemetry();
+    A.telemetry.mockResolvedValue(telemetry({ last_board: { ...(base.last_board as object), learner: "chain_of_thoughts",
+      learner_notes: { traveller_model: "Loves street food; skips hikes.", evidence: ["Accepted the dumpling crawl (mission1)"] } } }));
+    const d = await openDrawer("Last board");
+    const r = await within(d).findByRole("region", { name: "How the learner reasoned" });
+    expect(r).toHaveTextContent("“Loves street food; skips hikes.”");
+    expect(r).toHaveTextContent("Accepted the dumpling crawl (mission1)");
+    expect(within(d).getByText(/written by the “chain of thoughts” learner's pipeline/)).toBeInTheDocument();
+    A.telemetry.mockResolvedValue(telemetry());
+  });
+
+  it("shows no reasoning block for learners that do not reason", async () => {
+    const d = await openDrawer("Last board");
+    await within(d).findByRole("region", { name: "Passed the checks" });
+    expect(within(d).queryByRole("region", { name: "How the learner reasoned" })).toBeNull();
+  });
+
   it("lists what passed, with the real place and distance, and what was removed, in plain words", async () => {
     const d = await openDrawer("Last board");
     const ok = within(d).getByRole("region", { name: "Passed the checks" });
@@ -320,11 +338,14 @@ describe("Activity", () => {
 
 describe("System", () => {
   it("switches the learner and the adaptability through settings", async () => {
-    A.telemetry.mockResolvedValue(telemetry({ learners: ["passthrough", "bandit"] }));
+    A.telemetry.mockResolvedValue(telemetry({ learners: ["passthrough", "bandit", "chain_of_thoughts"] }));
     A.settings.mockResolvedValue(makeState());
     const d = await openDrawer("System");
     await userEvent.selectOptions(await within(d).findByLabelText("Learner"), "bandit");
     expect(A.settings).toHaveBeenLastCalledWith({ learner: "bandit" });
+    const option = within(d).getByRole("option", { name: "chain of thoughts" });  // shown with spaces, sent as the id
+    await userEvent.selectOptions(within(d).getByLabelText("Learner"), option);
+    expect(A.settings).toHaveBeenLastCalledWith({ learner: "chain_of_thoughts" });
     await userEvent.selectOptions(within(d).getByLabelText("Adaptability"), "flexible");
     expect(A.settings).toHaveBeenLastCalledWith({ adaptability: "flexible" });
     expect(within(d).getByText(/how fast a learner may change its mind/)).toBeInTheDocument();

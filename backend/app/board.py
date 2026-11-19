@@ -266,12 +266,13 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
     if wild:
         cards = list(cards) + [wc.card(wild)]
     n_learner = len(cards) - (1 if wild else 0)
+    _log_board(learner.name, len(learner_cands), scores, cards)
     note = f"Only {n_learner} valid quests found. Press Refresh to try again." if n_learner < config.BOARD_SIZE else ""
     events: list = [BoardShownEvent(
         learner=learner.name, cards=cards, candidates=survivors, scores=scores,
         sent_bubble_ids=[b.id for b in pb.favourites + pb.probes], audit=audit, cost_usd=round(cost, 8),
         latency_s=round(time.perf_counter() - t0, 4), prompt_version=f"quest_batch.{CALLS['quest_batch'].version}",
-        note=note, wildcard_note=wildcard_note, retry=retry_info,
+        note=note, wildcard_note=wildcard_note, retry=retry_info, learner_notes=dict(getattr(learner, "notes", None) or {}),
         research=[{**s.ref(), "about": s.about} for s in sources + events],
     )]
     record = {
@@ -283,6 +284,18 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         "wildcard_themes": themes,
     }
     return Prepared(events, fingerprint, learner.name, record)
+
+
+def _log_board(learner: str, n_cands: int, scores: dict, cards) -> None:
+    """What the learner did with this board, one line per card (fit estimate or '-' when there is none)."""
+    from .logs import get_logger
+
+    log = get_logger()
+    how = f"scored {len(scores)} of {n_cands} candidates" if scores else f"gave no estimates ({n_cands} candidates, AI order)"
+    log.info("board ready: learner '%s' %s", learner, how)
+    for c in cards:
+        est = f"{round(c.p * 100)}%" if c.p is not None else "-"
+        log.info("    %-8s %5s  %s", c.role, est, c.candidate.title)
 
 
 def save_candidate_pool(data_dir: Path, record: dict) -> Path:

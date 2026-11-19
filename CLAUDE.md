@@ -8,7 +8,7 @@ English only (code, comments, UI, docs).
 
 ## Current phase
 1. **Done: the SKELETON** (S0–S7 of `docs/SKELETON_SPEC.md`) **and Bubbles v2** (per-trip interests, drop, themes, similar-interest merging),
-   Developer Mode v2 and the "Why this quest?" sheets. It implements **no learning method**: only the `passthrough` placeholder learner.
+   Developer Mode v2 and the "Why this quest?" sheets. It implemented **no learning method** (only the `passthrough` placeholder); plug-ins so far: `fewshot` (T5), `chain_of_thoughts` (T6).
    The whole state on one page: `docs/SKELETON_BRIEFING.md`. Build history: `docs/SKELETON_PLAN.md`, `docs/BUBBLES_V2_PLAN.md`, `docs/NIGHT_REPORT.md` (historical).
 2. **Now: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md` (the bandit, plug-in A / T1, is the first one).
    Recipe and gotchas: `docs/HOW_TO_ADD_A_LEARNER.md`.
@@ -49,7 +49,7 @@ backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at Ope
   app/badges.py, explain.py        icons/themes lookup; plain-language labels for Developer Mode
   app/prompts/           DRAFT prompt templates (<call>.v1.txt)
   learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder; __init__.py = registry)
-  tests/                 pytest (529) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
+  tests/                 pytest (591) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
 data/       cities/, seed_state.json (committed, a blank trip); user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/ (runtime, gitignored)
 eval/       evaluation harness (stub: task T8)
 docs/       context documents (start with SKELETON_BRIEFING.md)

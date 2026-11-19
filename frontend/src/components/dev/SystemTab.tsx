@@ -1,6 +1,7 @@
 import { RotateCcw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useReset, useSettings, useUndo } from "@/lib/queries";
+import { learnerLabel } from "@/lib/format";
 import type { StateView, Telemetry } from "@/lib/types";
 import { Card, Chip } from "./parts";
 
@@ -42,7 +43,7 @@ export function SystemTab({ t, state, technical }: { t: Telemetry; state: StateV
         <div className="grid grid-cols-2 gap-3 text-xs">
           <label className="block font-medium">Learner
             <select aria-label="Learner" value={t.learner} onChange={(e) => settings.mutate({ learner: e.target.value })} className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-2">
-              {t.learners.map((l) => <option key={l} value={l}>{l}</option>)}
+              {t.learners.map((l) => <option key={l} value={l}>{learnerLabel(l)}</option>)}
             </select>
           </label>
           <label className="block font-medium">Adaptability

@@ -216,6 +216,34 @@ class MockLLM:
                 break
         return {"bubbles": out}
 
+    # ---- fewshot_rank (learner `fewshot`) -------------------------------------------------------------------
+    def _fewshot_rank(self, ctx: dict) -> dict:
+        """Deterministic stand-in: past quests sharing an interest pull the score up (liked) or down (disliked);
+        a liked interest adds 15, an avoided one takes 30."""
+        liked, avoided = set(ctx.get("liked_ids", [])), set(ctx.get("avoided_ids", []))
+        out = []
+        for c in ctx.get("candidates", []):
+            b = set(c["bubble_ids"])
+            pos = sum(1 for e in ctx.get("examples", []) if e["liked"] and b & set(e["bubble_ids"]))
+            neg = sum(1 for e in ctx.get("examples", []) if not e["liked"] and b & set(e["bubble_ids"]))
+            s = 50 + 35 * (pos - neg) / (pos + neg + 1) + (15 if b & liked else 0) - (30 if b & avoided else 0)
+            out.append({"id": c["id"], "score": int(max(0.0, min(100.0, s)) + 0.5)})
+        return {"scores": out}
+
+    # ---- cot_rank (learner `chain_of_thoughts`) -------------------------------------------------------------------------------
+    def _cot_rank(self, ctx: dict) -> dict:
+        """The fewshot rule for the scores, plus template reasoning. Deterministic."""
+        scores = self._fewshot_rank(ctx)["scores"]
+        ex = ctx.get("examples", [])
+        n_up, n_down = sum(e["liked"] for e in ex), sum(not e["liked"] for e in ex)
+        evidence = ([f"Accepted or enjoyed {n_up} related mission(s)"] if n_up else []) + \
+                   ([f"Turned down {n_down} related mission(s)"] if n_down else []) or ["No related missions yet: going by the interests"]
+        reasons = [{"id": s["id"], "reason": ("Close to what you enjoyed before." if s["score"] >= 60 else
+                                              "Not much like what you picked so far." if s["score"] < 45 else
+                                              "Could go either way for you.")} for s in scores]
+        return {"evidence": evidence, "traveller_model": "Mock traveller: likes the trip's active interests.",
+                "scores": scores, "card_reasons": reasons}
+
     # ---- decline_reason --------------------------------------------------------------------------------------
     def _decline_reason(self, ctx: dict) -> dict:
         text = ctx.get("text", "").strip()

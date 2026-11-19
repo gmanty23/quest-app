@@ -142,7 +142,11 @@ def test_every_call_validates_and_logs_usage(call, mock_env):
                              "interests": ["Temples & Shrines"]}, "bubble_extract": {"existing": [], "message": "cafes"},
            "decline_reason": {"text": "too far"}, "field_note_answer": {"question": "why?", "quest": {}, "helpful_counts": {}},
            "archetype": {"top_bubbles": ["x"], "stamps": []}, "bubble_suggest": {"existing_names": []},
-           "bubble_relate": {"tags": ["Hot Springs"], "existing": []}}[call]
+           "bubble_relate": {"tags": ["Hot Springs"], "existing": []},
+           "fewshot_rank": {"candidates": [{"id": "q1", "bubble_ids": ["b_x"]}], "examples": [], "liked_ids": ["b_x"],
+                            "avoided_ids": []},
+           "cot_rank": {"candidates": [{"id": "q1", "bubble_ids": ["b_x"]}], "examples": [], "liked_ids": ["b_x"],
+                        "avoided_ids": []}}[call]
     from app.llm import load_template, placeholders
     variables = {p: "x" for p in placeholders(load_template(call))}
     res = svc().call(call, variables, ctx)

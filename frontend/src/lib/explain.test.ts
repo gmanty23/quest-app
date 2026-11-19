@@ -105,6 +105,8 @@ describe("whyThisQuest", () => {
     expect(whyThisQuest(makeCard(1, { p: null }), makeTrip(), NAMES, undefined, "bandit").estimate).toBe("No fit estimate yet: the “bandit” learner gave no estimate for this quest.");
     expect(whyThisQuest(makeCard(1, { p: 0.734 }), makeTrip(), NAMES, undefined, "bandit").estimate)
       .toBe("The “bandit” learner estimates a 73% fit. It is an estimate, not a calibrated probability.");
+    expect(whyThisQuest(makeCard(1, { p: 0.6 }), makeTrip(), NAMES, undefined, "chain_of_thoughts").estimate)
+      .toBe("The “chain of thoughts” learner estimates a 60% fit. It is an estimate, not a calibrated probability.");
   });
 });
 

@@ -1,0 +1,32 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: fewshot_rank | version: v2 | owner: lydia | last reviewed: never
+<task>
+You predict how likely one traveller is to ACCEPT each new quest suggestion in {city}.
+A quest is a short real-world activity at one place. Learn this traveller's taste from the interests they gave and
+from how they reacted to earlier quests, then score EVERY candidate from 0 to 100:
+100 = almost certainly accepts, 0 = almost certainly declines, 50 = no evidence either way.
+</task>
+
+<interests note="every interest of this trip | status | strength from -2 (avoids) to +2 (loves), 0 = unsure | confidence = how much evidence backs the strength">
+{interests}
+</interests>
+
+<examples note="up to 5 earlier missions (mission1, mission2, ...) chosen because they share interests with these candidates, and what the traveller did: accepted, rated, declined or abandoned; oldest first; may be empty">
+{examples}
+</examples>
+
+<candidates note="id | quest | interests | setting | short description">
+{candidates}
+</candidates>
+
+<rules>
+- Return one score per candidate id (q1, q2, ...), each id exactly once.
+- Judge taste only: distance, weather and opening hours were already checked by the app; do not score them.
+- Rely on the examples where they are relevant; where they say nothing about a candidate, stay close to 50 and use the interests.
+- The candidates are in random order; their position means nothing.
+- Reply with JSON only, following output_schema exactly.
+</rules>
+
+<output_schema note="JSON schema of the reply; the app checks the reply against it">
+{output_schema}
+</output_schema>
