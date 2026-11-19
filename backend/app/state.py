@@ -23,6 +23,9 @@ from .badges import theme_for
 from .util import normalise_place
 
 _EVENT_ADAPTER = TypeAdapter(Event)
+# Used when DATA_DIR has no seed_state.json. The committed seed is a blank trip (DECISIONS #89); tests point this at
+# backend/tests/fixtures/seed_state.json (a trip with 9 interests).
+SEED_FALLBACK = config.REPO_DIR / "data" / "seed_state.json"
 
 
 class AppState(BaseModel):
@@ -296,8 +299,7 @@ class Store:
 
     # -- initial state
     def initial(self) -> AppState:
-        for base in (self.data_dir, config.REPO_DIR / "data"):
-            p = base / "seed_state.json"
+        for p in (self.data_dir / "seed_state.json", SEED_FALLBACK):
             if p.exists():
                 seed_data = json.loads(p.read_text(encoding="utf-8"))
                 break

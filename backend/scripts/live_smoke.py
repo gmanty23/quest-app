@@ -27,6 +27,7 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve().parents[1]
 REPO = BACKEND.parent
 REAL_DATA = REPO / "data"
+TEST_SEED = BACKEND / "tests" / "fixtures" / "seed_state.json"
 REAL_USAGE = REAL_DATA / "llm_usage.jsonl"
 REPORT = REPO / "docs" / "LIVE_RUN_REPORT.md"
 sys.path.insert(0, str(BACKEND))
@@ -36,9 +37,9 @@ def prepare_temp_state(real_usage: bool = True) -> Path:
     tmp = Path(tempfile.mkdtemp(prefix="quest-smoke-")) / "data"
     tmp.mkdir(parents=True)
     shutil.copytree(REAL_DATA / "cities", tmp / "cities")
-    for name in ("seed_state.json", "geo_cache.json"):  # the geocode cache is reused (read-only copy): fewer Nominatim calls
-        if (REAL_DATA / name).exists():
-            shutil.copy(REAL_DATA / name, tmp / name)
+    shutil.copy(TEST_SEED, tmp / "seed_state.json")  # a trip with interests (the committed seed is blank, DECISIONS #89)
+    if (REAL_DATA / "geo_cache.json").exists():  # the geocode cache is reused (read-only copy): fewer Nominatim calls
+        shutil.copy(REAL_DATA / "geo_cache.json", tmp / "geo_cache.json")
     os.environ["DATA_DIR"] = str(tmp)
     global REAL_USAGE
     if real_usage:

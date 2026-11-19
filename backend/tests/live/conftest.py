@@ -21,7 +21,7 @@ import pytest
 from app import config, state
 from app.llm import budget_status
 
-from ..conftest import PINNED_ENV, REAL_DATA
+from ..conftest import PINNED_ENV, REAL_DATA, TEST_SEED
 
 REAL_USAGE = REAL_DATA / "llm_usage.jsonl"
 
@@ -56,9 +56,8 @@ def mock_env(monkeypatch, tmp_path):  # overrides tests/conftest.py::mock_env fo
     data = tmp_path / "data"
     data.mkdir()
     shutil.copytree(REAL_DATA / "cities", data / "cities")
-    seed = REAL_DATA / "seed_state.json"
-    if seed.exists():
-        shutil.copy(seed, data / "seed_state.json")
+    shutil.copy(TEST_SEED, data / "seed_state.json")  # a trip with interests, so boards can be written
+    monkeypatch.setattr(state, "SEED_FALLBACK", TEST_SEED)
     for k in PINNED_ENV:
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("DATA_DIR", str(data))

@@ -76,6 +76,7 @@ Troubleshooting: *`python` not found* → activate the environment, or call `pyt
 The frontend talks to `http://localhost:8000` (override with `VITE_API_URL`). After changing a backend route run `cd frontend && npm run gen:api` (needs the Python env active) to regenerate the TypeScript types.
 
 ## Try it in 3 minutes (mock mode)
+0. A new install starts **blank** (no interests), so the Quests tab first asks for some: **Trip DNA** → type (or say) "I love night markets, temples and street food" → **Update DNA**.
 1. **Quests** tab: tap **I'm near…** and pick *Taipei 101*. The first board appears: 5 cards (3 *exploit* + 2 *probe*), each with a `Because: …` / `Testing: …` line and "No estimate (no learning method selected)". One probe card tests a brand-new interest (it also shows up as a *suggested* interest in Trip DNA).
 2. **Decline** a card → *Too far*. A `Too far` chip appears under the header; **Undo** (toast) removes it and brings the card back.
 3. **Replan** → *Raining* (or type anything, e.g. "vegetarian only") → **Replan with these**: the new board is all indoor.
@@ -190,6 +191,7 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Live tests | opt-in `live` pytest marker: real OpenRouter calls with a temporary state but the real usage log (spend counts); skipped unless `pytest -m live`; refuses to start below `LIVE_MIN_REMAINING_USD`; prints the run's cost | done: board, decline reason, Field Notes answer, interest extraction + similarity judge (about $0.002 per run); quest details arrive in P4 | `backend/tests/live/` | `cd backend && pytest -m live -s` |
 | Live smoke run | `backend/scripts/live_smoke.py` (or `python scripts/live_smoke.py` from the root): on a temporary copy of the state, 3 real boards (one of them pre-generated and served as on Refresh) and one full mission; prints and writes `docs/LIVE_RUN_REPORT.md` (cards per role, drops per stage, retries, latency LLM vs rest, tokens and cost per call type, budget left). Usage counts against the budget. About $0.004 per run | done (Phase 2 P5; run on 19 Nov 2026) | `backend/scripts/live_smoke.py` | `cd backend && python scripts/live_smoke.py [--boards 3] [--no-write]` |
 | Prompt templates | 7 versioned DRAFT templates, indexed in `docs/PROMPTS.md` | **placeholder** (drafts pending review) | `backend/app/prompts/*.v1.txt` | `grep -rn "TODO(prompt-review)" backend` |
+| Blank start | the committed seed is an empty Taipei trip ("Traveller", no interests): the app only knows what the user tells it. Tests, live tests and the smoke run use their own seed with 9 interests (decision #89) | done | `data/seed_state.json`, `backend/tests/fixtures/seed_state.json` | Developer Mode → System → Reset to seed |
 | Mock quest banks | 42 Taipei + 13 Florence quest templates that the mock `quest_batch` maps to the prompt's interests | mock-only | `backend/tests/fixtures/mock_quests_<city>.json` | create a Florence trip |
 | Verifier | interest rules (1–3 interests), hard filters (Social Battery, raining → indoor, budget), place lookup (cache → **Photon in parallel** → Nominatim within a time budget → landmark list; venues ranked before streets and transport stops; a result in English must share the query's distinctive words), **areas are not places** (a city, district or administrative area is dropped as "too broad", named neighbourhoods like Ximending stay), distance from the anchor within "How far will you go?" (tired / too far ≤ 1 km) | done (Photon / Nominatim paths tested with mocked HTTP and a live check, Phase 2 fixes) | `backend/app/verifier.py` | Developer Mode → Last board |
 | Board | top-3 favourites + 2 most uncertain probes (avoided → `<avoid_themes>`) → quest_batch (10 quests: 5 exploit, 3 probe, 2 wildcard) → verify (1 targeted retry with feedback) → learner picks 5 → + 1 wildcard = **6 cards**; probes use only existing interests | done (real AI tested in P2; 6-card board mock-tested, P3) | `backend/app/{board,selection,flows}.py` | `GET /board`, Quests tab |
@@ -227,9 +229,9 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 backend/app/        FastAPI app: models, state (events / replay / undo), signals, controls, selection, board, flows, verifier,
                     llm (+ mock_llm, prompts/), bubbles + similarity, suggest, pregen, badges, explain, routes_*.py
 backend/learners/   the Learner contract (base.py), passthrough.py (placeholder), registry (__init__.py)
-backend/tests/      406 pytest tests (+ fixtures/: mock quest banks, labelled bubble pairs)
+backend/tests/      529 pytest tests (+ fixtures/: mock quest banks, labelled bubble pairs, the test seed)
 frontend/src/       React + Vite + Tailwind v4: pages/, components/{quests,passport,dna,dev,layout,ui}, lib/ (api, queries, explain, icons)
-data/               cities/*.json (landmarks, viewbox), seed_state.json; runtime files are gitignored
+data/               cities/*.json (landmarks, viewbox), seed_state.json (a blank trip); runtime files are gitignored
 docs/               see the index below
 reference/lovable-poc/   READ-ONLY visual reference from the first prototype (its data and scripted "AI" are fake and were not copied)
 eval/               stub: the hooks the evaluation harness will use
