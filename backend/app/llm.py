@@ -20,7 +20,7 @@ from pydantic import BaseModel, ValidationError
 from . import config
 from .llm_schemas import (
     ArchetypeOut, BubbleExtract, BubbleRelate, BubbleSuggest, DeclinePart, DeclineReason, FieldNoteAnswer, QuestBatch,
-    EventsToday, QuestDetails, ResearchQueries, WebFacts,
+    EventsToday, QuestDetails, RankerScores, ResearchQueries, WebFacts,
 )
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
@@ -68,6 +68,7 @@ CALLS: dict[str, CallSpec] = {
     "archetype": CallSpec(ArchetypeOut, temperature=0.7),
     "bubble_suggest": CallSpec(BubbleSuggest, temperature=0.7),
     "bubble_relate": CallSpec(BubbleRelate),  # classification: temperature 0
+    "fewshot_rank": CallSpec(RankerScores, version="v2", temperature=0.0, max_tokens=400),  # learner `fewshot` (#90, #91)
 }
 
 
@@ -178,6 +179,8 @@ def fallback_output(call_type: str, context: dict | None) -> BaseModel:
         return ArchetypeOut(title="Curious Traveller", bio="You are still exploring. Keep going and your archetype will take shape.")
     if call_type == "bubble_suggest":
         return BubbleSuggest(bubbles=[])
+    if call_type == "fewshot_rank":  # no scores: the learner returns {} and the board keeps the LLM's order
+        return RankerScores(scores=[])
     if call_type == "bubble_relate":  # deterministic lexical judgement (the same one mock mode uses)
         from .similarity import relate
 

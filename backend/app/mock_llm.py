@@ -216,6 +216,20 @@ class MockLLM:
                 break
         return {"bubbles": out}
 
+    # ---- fewshot_rank (learner `fewshot`) -------------------------------------------------------------------
+    def _fewshot_rank(self, ctx: dict) -> dict:
+        """Deterministic stand-in: past quests sharing an interest pull the score up (liked) or down (disliked);
+        a liked interest adds 15, an avoided one takes 30."""
+        liked, avoided = set(ctx.get("liked_ids", [])), set(ctx.get("avoided_ids", []))
+        out = []
+        for c in ctx.get("candidates", []):
+            b = set(c["bubble_ids"])
+            pos = sum(1 for e in ctx.get("examples", []) if e["liked"] and b & set(e["bubble_ids"]))
+            neg = sum(1 for e in ctx.get("examples", []) if not e["liked"] and b & set(e["bubble_ids"]))
+            s = 50 + 35 * (pos - neg) / (pos + neg + 1) + (15 if b & liked else 0) - (30 if b & avoided else 0)
+            out.append({"id": c["id"], "score": int(max(0.0, min(100.0, s)) + 0.5)})
+        return {"scores": out}
+
     # ---- decline_reason --------------------------------------------------------------------------------------
     def _decline_reason(self, ctx: dict) -> dict:
         text = ctx.get("text", "").strip()

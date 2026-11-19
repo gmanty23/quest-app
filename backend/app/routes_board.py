@@ -7,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel
 
 from .board import NO_INTERESTS_HINT, NoInterestsError, build_board
+from .logs import get_logger
 from .pregen import pregenerate, take_pregenerated
 from .details import details_in_background
 from .flows import pre_classify, record_feedback, resolve_wildcard
@@ -46,9 +47,16 @@ def get_board(refresh: bool = False, learner: str | None = None) -> BoardView:
         with store.lock:  # another request may have made the first board while we waited
             if not refresh and store.state.board_counter > 0:
                 return _view(False)
+        log = get_logger()
+        with store.lock:
+            name = learner or store.state.trip.learner
+        log.info("Refresh pressed (learner '%s')" if refresh else "first board (learner '%s')", name)
         try:
             if refresh and take_pregenerated(store, learner) is not None:
+                log.info("  -> showing the board prepared in the background after your last answer (no wait)")
                 return _view(True, True)  # prepared in the background after your last answer: no wait
+            if refresh:
+                log.info("  -> no up-to-date background board: building a new one now")
             build_board(store, learner)
         except NoInterestsError:
             return BoardView(board=[], meta={"note": NO_INTERESTS_HINT}, generated=False)  # no LLM call was made

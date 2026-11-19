@@ -37,7 +37,7 @@ DRAFT templates (see SKELETON_SPEC §9).
 | T2 | Baseline 0a random board | skeleton | S | |
 | T3 | Baseline 0b static prior | skeleton | S | |
 | T4 | Active-learning probe strategies B (none, random, uncertainty, Thompson) + ablation run | T1, T8 | S–M | |
-| T5 | Few-shot ranker C (recent / similar examples, K values, optional calibration) | skeleton, key | M | |
+| T5 | Few-shot ranker C (recent / similar examples, K values, optional calibration) | skeleton, key | M | done (no calibration yet; decision #90) |
 | T6 | Chain-of-thought ranker D (+ self-consistency N = 3) | T5 | S–M | |
 | T7 | Fusion E (rules 1–4, Hedge optional) | T1, T5 | M | |
 | T8 | Evaluation harness: personas, saved candidate pool loader, `eval/run.py`, metrics, plots | skeleton | L (critical path) | |

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -34,12 +35,15 @@ class Settings(BaseSettings):
     geo_fallback_budget_s: float = 6.0  # max seconds of (sequential) Nominatim fallback per board
     city: str = "taipei"
     default_learner: str = "passthrough"
+    fewshot_k: int = Field(default=5, ge=0, le=16)  # learner `fewshot`: up to K past missions as examples (0 = zero-shot)
+    fewshot_examples: Literal["relevant", "recent"] = "relevant"  # relevant: shared interests first, recency second (#91)
     llm_mock: bool = True
     geo_mock: bool = True
     data_dir: str = "../data"
     seed: int = 42
     bubble_suggest_every: int = Field(default=3, ge=1)
     bubble_suggest_min_minutes: float = 10.0
+    log_level: str = "INFO"  # backend terminal log ("[quest] ..."): INFO = board steps, DEBUG = + prompts, WARNING = quiet
     pregen: bool = True  # pre-generate the next board in the background after accept/decline/abandon/complete
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 

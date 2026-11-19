@@ -158,3 +158,19 @@ class EventsToday(BaseModel):
     """Phase 2 G2, DECISIONS #87: events from a live web search. Code keeps only today's, with a real page."""
 
     events: Annotated[list[EventItem], Field(max_length=12)]
+
+
+# ---- shared output of every LLM-based learner (fewshot now; cot / fusion later; DECISIONS #91) -------------------
+# The same model is the API's response_format AND is printed into the prompt as {output_schema}
+# (learners/llm_ranking.output_schema_text), so the instructions and the check can never disagree.
+# Extend it by subclassing (e.g. a CoT ranker adds reasoning fields); keep `scores` as it is.
+class CandidateScore(BaseModel):
+    id: Text = Field(description="the candidate's id exactly as given in the prompt (q1, q2, ...)")
+    score: int = Field(description="integer from 0 to 100: how likely the traveller is to accept this quest; "
+                                   "50 = no evidence either way")
+
+
+class RankerScores(BaseModel):
+    """Scores for the candidate quests: exactly one entry per candidate id."""
+
+    scores: list[CandidateScore] = Field(description="one entry per candidate, each id exactly once")

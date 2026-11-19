@@ -30,7 +30,10 @@ PINNED_ENV = {
     "LLM_USAGE_PATH": "",
     "LIVE_MIN_REMAINING_USD": "0.5",
     "DEFAULT_LEARNER": "passthrough",
+    "FEWSHOT_K": "5",
+    "FEWSHOT_EXAMPLES": "relevant",
     "PREGEN": "1",
+    "LOG_LEVEL": "WARNING",  # keep test output quiet
     "BUBBLE_SUGGEST_EVERY": "3",
     "BUBBLE_SUGGEST_MIN_MINUTES": "10",
     "NOMINATIM_USER_AGENT": "quest-app-tests/0.1",

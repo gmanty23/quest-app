@@ -13,6 +13,7 @@ import numpy as np
 from .board import build_history
 from .bubbles import Proposal, Verdict, clean_name, judge, register_bubbles
 from .llm import LLMService
+from .logs import get_logger
 from .models import (
     BubbleDelta, ConstraintAddedEvent, Constraint, FeedbackEvent, LearnerUpdateEvent, ReasonPart, SettingChangeEvent,
 )
@@ -142,5 +143,6 @@ def record_feedback(store: Store, quest_id: str, kind: str, *, reason: str | Non
 
         hist = build_history(store, np.random.default_rng([int(st.seed), st.board_counter, st.feedback_count]),
                              {b.id for b in pb.favourites}, {b.id for b in pb.probes}, sink)
+        get_logger().info("answer recorded: %s on '%s' (y=%s) -> learner '%s'.update", fb_kind, cand.title, sig.y, learner.name)
         learner.update(Feedback(quest_id, list(bubble_ids), fb_kind, sig.y, list(fb.shown_with)), hist)
         return fb, sig
