@@ -1,4 +1,4 @@
-import { Mic, Pencil, Sparkles, Square } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Stamp } from "@/components/passport/Stamp";
@@ -7,12 +7,11 @@ import { BatterySlider } from "@/components/dna/BatterySlider";
 import { MobilitySlider } from "@/components/dna/MobilitySlider";
 import { BubblePills } from "@/components/dna/BubblePills";
 import { BubbleInfoSheet } from "@/components/dna/BubbleInfoSheet";
+import { InterestInput } from "@/components/dna/InterestInput";
 import { TripList } from "@/components/dna/TripList";
 import { useToast } from "@/components/Toast";
-import { Button } from "@/components/ui/button";
-import { cityLabel, initials, safeStorage } from "@/lib/format";
-import { useSpeechInput } from "@/lib/speech";
-import { stateKey, useAppState, useArchetype, useBubbleAction, useDnaText, useSettings, useTrip, useUndo } from "@/lib/queries";
+import { cityLabel, initials, safeStorage, summarize } from "@/lib/format";
+import { stateKey, useAppState, useArchetype, useBubbleAction, useSettings, useTrip, useUndo } from "@/lib/queries";
 import type { Bubble } from "@/lib/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { ErrorBox } from "./QuestsPage";
@@ -27,18 +26,16 @@ function readSeen(): string {
   }
 }
 
-export function TripDnaPage() {
+/** `onTripCreated`: the app opens the Quests tab, where the new city's first board is written. */
+export function TripDnaPage({ onTripCreated }: { onTripCreated?: () => void } = {}) {
   const { data: state, error } = useAppState();
   const qc = useQueryClient();
   const toast = useToast();
   const settings = useSettings();
   const bubble = useBubbleAction();
   const trip = useTrip();
-  const dna = useDnaText();
   const archetype = useArchetype();
   const undo = useUndo();
-  const [text, setText] = useState("");
-  const voice = useSpeechInput(setText); // dictation fills the box; the user reviews it and presses Update DNA
   const [editingName, setEditingName] = useState(false);
   const [name, setName] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -65,25 +62,6 @@ export function TripDnaPage() {
   const bubbles = Object.values(t.bubbles);
   const isNew = (b: Bubble) => !!b.created_at && !!lastSeen.current && b.created_at > lastSeen.current;
   const pinned = profile.stamps.filter((s) => s.pinned);
-
-  function submitText(e: React.FormEvent) {
-    e.preventDefault();
-    if (!text.trim()) return;
-    voice.stop();
-    setMsg(null);
-    dna.mutate(text.trim(), {
-      onSuccess: (r) => {
-        setText("");
-        const parts = [
-          r.added.length ? `Added: ${r.added.join(", ")}` : "",
-          r.merged.length ? `Updated: ${r.merged.join(", ")}` : "",
-          r.avoided.length ? `Avoiding: ${r.avoided.join(", ")}` : "",
-        ].filter(Boolean);
-        toast.show({ text: parts.join(" · ") || "Nothing new found in that text." });
-      },
-      onError: fail,
-    });
-  }
 
   return (
     <>
@@ -145,31 +123,13 @@ export function TripDnaPage() {
             })} />
         </section>
 
-        <form onSubmit={submitText} className="space-y-3">
-          <div className="relative">
-            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Tell your AI guide what you want to focus on"
-              placeholder={voice.listening ? "Listening… say what you're into" : "Tell your AI guide what you want to focus on…"}
-              className={`w-full resize-none rounded-3xl border border-border bg-background px-5 py-4 text-sm outline-none focus:ring-2 focus:ring-primary/30 ${voice.supported ? "pr-16" : ""}`} />
-            {voice.supported && (
-              <button type="button" onClick={() => (voice.listening ? voice.stop() : voice.start(text))}
-                aria-label={voice.listening ? "Stop voice input" : "Speak instead of typing"} aria-pressed={voice.listening}
-                className={`absolute bottom-3 right-3 grid size-10 place-items-center rounded-full transition ${voice.listening ? "animate-pulse bg-primary text-primary-foreground" : "bg-primary/10 text-primary hover:bg-primary/20"}`}>
-                {voice.listening ? <Square className="size-4" aria-hidden /> : <Mic className="size-5" aria-hidden />}
-              </button>
-            )}
-          </div>
-          {voice.listening && <p className="text-xs text-muted-foreground" role="status">Listening… tap ■ when you're done, then check the text.</p>}
-          {voice.error && <p className="text-xs text-destructive" role="alert">{voice.error}</p>}
-          <Button type="submit" className="h-12 w-full rounded-2xl text-base" disabled={dna.isPending || !text.trim()}>
-            <Sparkles aria-hidden /> {dna.isPending ? "Reading…" : "Update DNA"}
-          </Button>
-        </form>
+        <InterestInput onResult={(r) => toast.show({ text: summarize(r) })} onError={fail} />
 
         <BubbleInfoSheet bubble={infoId ? t.bubbles[infoId] ?? null : null} themes={state.themes} names={Object.fromEntries(Object.values(t.bubbles).map((b) => [b.id, b.name]))}
           sent={!!infoId && ((state.board_meta?.sent_bubble_ids as string[] | undefined) ?? []).includes(infoId)} onOpenChange={(o) => !o && setInfoId(null)} />
 
         <TripList state={state} onSwitch={(id) => trip.mutate({ trip_id: id }, { onError: fail })}
-          onCreate={(name, city) => trip.mutate({ name, city }, { onError: fail })} />
+          onCreate={(name, city) => trip.mutate({ name, city }, { onError: fail, onSuccess: () => onTripCreated?.() })} />
       </div>
     </>
   );

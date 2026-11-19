@@ -61,7 +61,7 @@ def initial_state(seed_data: dict, seed: int, city: str, now: str = "") -> AppSt
     for raw in seed_data.get("bubbles", []):
         b = Bubble(**{"theme": theme_for(raw["name"]), **raw, "created_at": raw.get("created_at", now)})
         bubbles[b.id] = b
-    profile = Profile(display_name=seed_data.get("display_name", "Alice M."))
+    profile = Profile(display_name=seed_data.get("display_name", "Alice M."), interests_asked=bool(bubbles))
     trip = Trip(
         trip_id="trip_1", name=seed_data.get("trip_name", city.title()), city=city, created_at=now,
         bubbles=bubbles, learner=config.get_settings().default_learner,
@@ -138,6 +138,8 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
     elif t == "CONSTRAINT_REMOVED":
         trip.session_constraints = [c for c in trip.session_constraints if c.text.lower() != ev.text.lower()]
     elif t == "BUBBLE_EXTRACTED":
+        if ev.source == "trip_dna":  # the traveller has told the guide what they like (asked once, DECISIONS #97)
+            state.profile.interests_asked = True
         if ev.alias_of and ev.alias_of in trip.bubbles:
             controls.add_alias(trip, ev.alias_of, ev.alias)  # a synonym from the AI: remember the name, change nothing else
         elif ev.merge_id and ev.merge_id in trip.bubbles:
@@ -185,7 +187,10 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         elif ev.setting == "learner":
             trip.learner = v
         elif ev.setting == "city":
-            trip.city = v
+            if v != trip.city:  # a new destination: the old city's board and "I'm near..." point no longer apply
+                trip.city, trip.anchor = v, None
+                _clear_board(state)
+            state.profile.destination_chosen = True
         elif ev.setting == "display_name":
             prof.display_name = v
     elif t == "HELPFUL_CLICK":
@@ -249,6 +254,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         new.top3_ids = controls.top3_ids(new)
         state.trips[new.trip_id] = new
         state.current_trip_id = new.trip_id
+        state.profile.destination_chosen = True
         _clear_board(state)
     elif t == "TRIP_SWITCHED":
         if ev.trip_id in state.trips and ev.trip_id != state.current_trip_id:

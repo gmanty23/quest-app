@@ -654,6 +654,26 @@ export interface components {
              */
             last_used: string;
         };
+        /**
+         * Destination
+         * @description A curated destination for the city picker (DECISIONS #96, #97).
+         */
+        Destination: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Country
+             * @default
+             */
+            country: string;
+            /**
+             * Region
+             * @default
+             */
+            region: string;
+        };
         /** DnaTextRequest */
         DnaTextRequest: {
             /** Text */
@@ -825,6 +845,16 @@ export interface components {
              * @default []
              */
             constraint_library: components["schemas"]["ConstraintEntry"][];
+            /**
+             * Destination Chosen
+             * @default false
+             */
+            destination_chosen: boolean;
+            /**
+             * Interests Asked
+             * @default false
+             */
+            interests_asked: boolean;
         };
         /** PromptRow */
         PromptRow: {
@@ -962,6 +992,21 @@ export interface components {
             themes: components["schemas"]["ThemeInfo"][];
             /** Board Hint */
             board_hint?: string | null;
+            /**
+             * Destinations
+             * @default []
+             */
+            destinations: components["schemas"]["Destination"][];
+            /**
+             * Needs Destination
+             * @default false
+             */
+            needs_destination: boolean;
+            /**
+             * Needs Interests
+             * @default false
+             */
+            needs_interests: boolean;
         };
         /** Telemetry */
         Telemetry: {

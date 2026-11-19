@@ -1,6 +1,7 @@
 """Core routes (S1): state, trips, settings, bubble controls, undo."""
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
@@ -51,6 +52,15 @@ class Landmark(BaseModel):
     neighborhood: str = ""
 
 
+class Destination(BaseModel):
+    """A curated destination for the city picker (DECISIONS #96, #97)."""
+
+    key: str
+    label: str
+    country: str = ""
+    region: str = ""
+
+
 class StateView(BaseModel):
     profile: Profile
     trip: Trip
@@ -71,6 +81,9 @@ class StateView(BaseModel):
     bubble_styles: dict[str, dict[str, str]]  # per bubble: icon, color, theme, theme_color
     themes: list[ThemeInfo]
     board_hint: str | None = None  # set when the trip has no interests yet (no board can be written)
+    destinations: list[Destination] = []  # the curated cities, for the "Where are you travelling?" picker
+    needs_destination: bool = False  # first run: show the destination picker before anything else
+    needs_interests: bool = False  # interests were never given: ask "What are you into?" (once, DECISIONS #97)
 
 
 def build_state_view() -> StateView:
@@ -118,7 +131,27 @@ def build_state_view() -> StateView:
                            for b in trip.bubbles.values()},
             themes=[ThemeInfo(**t) for t in THEMES],
             board_hint=None if any(b.status == "active" for b in trip.bubbles.values()) else NO_INTERESTS_HINT,
+            destinations=destinations(),
+            # never send an existing traveller back to the first screen: only a fresh install with nothing done yet
+            needs_destination=(not st.profile.destination_chosen and len(st.trips) == 1 and st.board_counter == 0
+                               and not st.profile.interests_asked),
+            needs_interests=not st.profile.interests_asked and not any(b.status == "active" for b in trip.bubbles.values()),
         )
+
+
+def destinations() -> list[Destination]:
+    return list(_destinations(str(config.get_settings().data_path)))
+
+
+@lru_cache(maxsize=8)
+def _destinations(data_path: str) -> tuple[Destination, ...]:
+    """The city files are committed data: read them once per data folder, not on every /state."""
+    out = []
+    for key in config.list_cities():
+        c = config.load_city(key)
+        out.append(Destination(key=key, label=c.get("label") or key.replace("_", " ").title(), country=c.get("country", ""),
+                               region=c.get("region", "")))
+    return tuple(out)
 
 
 @router.get("/state", response_model=StateView)

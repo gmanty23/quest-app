@@ -158,11 +158,14 @@ class Stamp(BaseModel):
     completed_at: str = ""
 
 
-class Profile(BaseModel):  # about the PERSON: carries across trips (bubbles and archetype are per trip now)
+class Profile(BaseModel):  # about the PERSON (the interest set is per person too, carried by the current trip: #95)
     display_name: str = "Alice M."
     helpful_counts: dict[str, int] = {"LORE": 0, "HINT": 0, "SURVIVAL": 0}
     stamps: list[Stamp] = []
     constraint_library: list[ConstraintEntry] = []
+    # first-run flow (DECISIONS #97): set by the reducer, so replay rebuilds them
+    destination_chosen: bool = False  # a city was picked (first-run screen or a trip created)
+    interests_asked: bool = False  # the traveller has given interests once (typed in Trip DNA, or the seed had some)
 
 
 class ReasonPart(BaseModel):

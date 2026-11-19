@@ -67,7 +67,7 @@ export function makeState(over: Partial<StateView> = {}): StateView {
     profile: {
       display_name: "Alice M.",
       helpful_counts: { LORE: 0, HINT: 0, SURVIVAL: 0 }, stamps: [],
-      constraint_library: [],
+      constraint_library: [], destination_chosen: true, interests_asked: true,
     },
     trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 3, n_stamps: 0, archetype_title: null, bubble_names: ["Night Markets", "Museum Days"] }],
     board: [1, 2, 3, 4, 5, 6].map((i) => makeCard(i)), board_meta: { board_id: 1, learner: "passthrough" },
@@ -76,6 +76,13 @@ export function makeState(over: Partial<StateView> = {}): StateView {
     city_center: { lat: 25.0478, lng: 121.517, label: "Taipei" }, llm_mock: true, geo_mock: true, can_undo: false,
     last_feedback_id: null, event_count: 1, learners: ["passthrough"],
     board_hint: null,
+    destinations: [
+      { key: "tainan", label: "Tainan", country: "Taiwan", region: "Taiwan" },
+      { key: "taipei", label: "Taipei", country: "Taiwan", region: "Taiwan" },
+      { key: "florence", label: "Florence", country: "Italy", region: "Europe" },
+      { key: "kyoto", label: "Kyoto", country: "Japan", region: "East Asia" },
+    ],
+    needs_destination: false, needs_interests: false,
     themes: THEMES,
     bubble_styles: { b_night_markets: { icon: "moon", color: "#4c3a8a", theme: "nightlife", theme_color: "#4c3a8a" },
       b_museum_days: { icon: "palette", color: "#a21caf", theme: "culture", theme_color: "#7c2d12" },
