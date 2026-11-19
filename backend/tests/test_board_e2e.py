@@ -99,8 +99,11 @@ def test_dropped_and_avoided_bubbles_never_in_prompt(client):
     assert all("b_night_markets" not in c["candidate"]["bubble_ids"] for c in j["board"])
 
 
-def test_a_blank_trip_gets_no_board_and_no_llm_call(client, mock_env):
-    client.post("/trips", json={"name": "Blank", "city": "taipei"})
+def test_a_traveller_without_interests_gets_no_board_and_no_llm_call(client, mock_env):
+    import json
+    from app import state as state_mod
+    (mock_env / "seed_state.json").write_text(json.dumps({"display_name": "T", "trip_name": "Taipei", "bubbles": []}))
+    state_mod.reset_store()  # a fresh traveller (the committed seed is blank, DECISIONS #89)
     before = (mock_env / "llm_usage.jsonl").exists()
     j = client.get("/board", params={"refresh": "true"}).json()
     assert j["board"] == [] and "Trip DNA" in j["meta"]["note"] and j["generated"] is False

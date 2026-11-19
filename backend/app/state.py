@@ -71,6 +71,21 @@ def initial_state(seed_data: dict, seed: int, city: str, now: str = "") -> AppSt
 
 
 # ---- reducer ---------------------------------------------------------------------------------
+def _carry_interests(src: Trip, dst: Trip) -> None:
+    """One interest set per PERSON (DECISIONS #95, replaces the per-trip sets of #56/#57). The current trip always holds
+    it; creating or switching to a trip hands it over whole (status, θ, v, d, aliases, dropped list), so typing,
+    Keep / Restore / drop and every learner update follow the traveller to every trip. A trip that is not current
+    keeps a snapshot of the set as it was when it was last used ("What this trip's DNA was")."""
+    if src is dst:
+        return
+    dst.bubbles = {k: b.model_copy(deep=True) for k, b in src.bubbles.items()}
+    for b in dst.bubbles.values():
+        if not b.theme or b.theme == "other":
+            b.theme = theme_for(b.name)
+    dst.dropped = list(src.dropped)
+
+
+
 def _answer(state: AppState, quest_id: str) -> None:
     if quest_id not in state.board_answered:
         state.board_answered.append(quest_id)
@@ -230,15 +245,14 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         trip.top3_ids = controls.top3_ids(trip)
     elif t == "TRIP_CREATED":
         new = ev.trip.model_copy(deep=True)
-        for nb in new.bubbles.values():
-            if not nb.theme or nb.theme == "other":
-                nb.theme = theme_for(nb.name)
+        _carry_interests(trip, new)  # one interest set per person (DECISIONS #95): the payload's own bubbles are ignored
         new.top3_ids = controls.top3_ids(new)
         state.trips[new.trip_id] = new
         state.current_trip_id = new.trip_id
         _clear_board(state)
     elif t == "TRIP_SWITCHED":
         if ev.trip_id in state.trips and ev.trip_id != state.current_trip_id:
+            _carry_interests(trip, state.trips[ev.trip_id])  # the trip keeps its archetype; its drift flag updates below
             state.current_trip_id = ev.trip_id
             _clear_board(state)
     # UNDO is handled by replay(); applying it live triggers a full replay in Store.emit.

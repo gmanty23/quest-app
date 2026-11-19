@@ -140,7 +140,7 @@ export function TripDnaPage() {
             onAction={(id, action) => bubble.mutate({ id, action }, {
               onError: fail,
               onSuccess: () => {
-                if (action === "drop") toast.show({ text: `Dropped ${t.bubbles[id]?.name ?? "interest"} from this trip`, actionLabel: "Undo", onAction: () => undo.mutate() });
+                if (action === "drop") toast.show({ text: `Dropped ${t.bubbles[id]?.name ?? "interest"} from your interests`, actionLabel: "Undo", onAction: () => undo.mutate() });
               },
             })} />
         </section>
@@ -169,7 +169,7 @@ export function TripDnaPage() {
           sent={!!infoId && ((state.board_meta?.sent_bubble_ids as string[] | undefined) ?? []).includes(infoId)} onOpenChange={(o) => !o && setInfoId(null)} />
 
         <TripList state={state} onSwitch={(id) => trip.mutate({ trip_id: id }, { onError: fail })}
-          onCreate={(name, city, copyFrom) => trip.mutate({ name, city, copy_from_trip_id: copyFrom }, { onError: fail })} />
+          onCreate={(name, city) => trip.mutate({ name, city }, { onError: fail })} />
       </div>
     </>
   );

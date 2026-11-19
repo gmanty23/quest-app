@@ -7,7 +7,7 @@ Human–AI Interaction & Collaboration (CSIE 5648, NTU). Team of 3. Deadline: **
 English only (code, comments, UI, docs).
 
 ## Current phase
-1. **Done: the SKELETON** (S0–S7 of `docs/SKELETON_SPEC.md`) **and Bubbles v2** (per-trip interests, drop, themes, similar-interest merging),
+1. **Done: the SKELETON** (S0–S7 of `docs/SKELETON_SPEC.md`) **and Bubbles v2** (interests, drop, themes, similar-interest merging; one interest set per traveller since #95),
    Developer Mode v2 and the "Why this quest?" sheets. It implemented **no learning method** (only the `passthrough` placeholder); plug-ins so far: `fewshot` (T5), `chain_of_thoughts` (T6).
    The whole state on one page: `docs/SKELETON_BRIEFING.md`. Build history: `docs/SKELETON_PLAN.md`, `docs/BUBBLES_V2_PLAN.md`, `docs/NIGHT_REPORT.md` (historical).
 2. **Now: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md` (the bandit, plug-in A / T1, is the first one).
@@ -93,7 +93,9 @@ README.md   install, how it works, what the team does next, feature list with st
   signature without asking and recording it in `docs/DECISIONS.md`.
 - **Board = 6 cards: the learner's 3 exploit + 2 probe, plus 1 wildcard added by the skeleton after `select`. LLM generates 10 short candidates (5 + 3 + 2).** Bubbles per prompt K = 5 (3 + 2). (Phase 2, DECISIONS #74.)
 - **City is configuration** (`CITY` env + `data/cities/<city>.json`). The demo city is Taipei; Florence is kept as a second city.
-- **Bubbles, the archetype and θ/v are per trip** (`Trip.bubbles`); dropping a bubble is not a dislike and not a learning signal.
+- **One interest set per traveller** (DECISIONS #95, replaces "per trip"): the current trip holds it in `Trip.bubbles` and it is
+  carried to every trip the traveller creates or switches to (θ/v/d/status/dropped included); the archetype stays per trip.
+  Dropping a bubble is not a dislike and not a learning signal.
 - **Secrets:** never commit `.env` or keys. Keep `.env.example` up to date.
 - **Frontend:** `reference/lovable-poc/` is a visual reference only. All its hard-coded data and scripted
   interactions (fixed missions, scripted bubbles, fake fit %, timers, mock arrays) are fake: never copy or extend

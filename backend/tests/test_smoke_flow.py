@@ -63,16 +63,15 @@ def test_full_walkthrough():
     assert st["trip"]["archetype"] is None
     assert c.post("/archetype").json()["trip"]["archetype"]["title"]
 
-    # 9. a new trip starts blank (no board, a hint); a second one loads trip 1's interests; trip 1 keeps its own DNA
+    # 9. a new trip carries the traveller's one interest set (DECISIONS #95); changes follow them back; archetypes stay
     st = c.post("/trips", json={"name": "Florence trip", "city": "florence"}).json()
-    assert st["trip"]["city"] == "florence" and st["trip"]["bubbles"] == {} and st["board"] == [] and st["board_hint"]
+    assert st["trip"]["city"] == "florence" and "b_night_markets" in st["trip"]["bubbles"] and st["board_hint"] is None
+    assert "b_museum_days" not in st["trip"]["bubbles"]  # dropped earlier: still dropped
     assert st["profile"]["stamps"][0]["city"] == "taipei"  # stamps belong to the person
-    st = c.post("/trips", json={"name": "Florence again", "city": "florence", "copy_from_trip_id": "trip_1"}).json()
-    assert "b_night_markets" in st["trip"]["bubbles"] and "b_museum_days" not in st["trip"]["bubbles"]
-    c.post("/bubbles/b_night_markets/drop")  # does not apply in Florence: gone there, not disliked
+    c.post("/bubbles/b_night_markets/drop")  # one set: dropped for the traveller, not only in Florence
     back = c.post("/trips", json={"trip_id": "trip_1"}).json()
-    assert back["trip"]["city"] == "taipei" and "b_night_markets" in back["trip"]["bubbles"]  # the memory is intact
-    assert back["trip"]["archetype"]["title"] and st["trip"]["archetype"] is None  # the finished trip kept its saved summary
+    assert back["trip"]["city"] == "taipei" and "b_night_markets" not in back["trip"]["bubbles"]
+    assert back["trip"]["archetype"]["title"] and st["trip"]["archetype"] is None  # each trip keeps its own saved summary
 
     # 10. Developer Mode sees everything; the log replays to exactly the live state
     t = c.get("/dev/telemetry").json()
@@ -84,4 +83,4 @@ def test_full_walkthrough():
 
     # 11. nothing learned: no LEARNER_UPDATE events, theta of typed bubbles untouched
     assert not [e for e in store.events if e.type == "LEARNER_UPDATE"]
-    assert store.state.trip.bubbles["b_night_markets"].theta == 0.8
+    assert store.state.trip.bubbles["b_temples_shrines"].theta == 0.8

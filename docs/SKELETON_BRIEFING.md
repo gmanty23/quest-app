@@ -47,7 +47,7 @@ They need to leave knowing: how one board is made, what every schema looks like,
 
 **Product.** An AI travel companion for people who are *already in a city* (demo city: **Taipei**; Florence is the earlier proof-of-concept city and is kept as a second city).
 It proposes small real-world **quests** ("visit the oldest pharmacy and smell three products"), learns the traveller's taste from explicit input only (no tracking, no weather API),
-and adapts. A traveller has **trips**; each trip owns a set of interest **bubbles** (short tags such as "Night Markets", "Quiet Cafés").
+and adapts. A traveller has **trips** and one set of interest **bubbles** (carried to every trip since DECISIONS #95) (short tags such as "Night Markets", "Quiet Cafés").
 
 **The five feedback channels** that teach the AI: (1) typed text in Trip DNA → bubbles; (2) accept / decline (with a reason) on the board; (3) Field Notes questions and 👍;
 (4) Replanner chips (Raining, Tired, …) → **temporary constraints only, never taste**; (5) Passport: star rating, note, "save to my preferences".
@@ -659,7 +659,7 @@ class Demo:
 
 What a plug-in gets for free: the `Fit estimate NN%` on cards (labelled an estimate, not a probability; `p = null` shows "No estimate (no learning method selected)"); the learner switch in Developer Mode and `?learner=`;
 `LEARNER_UPDATE` events with Undo, replay and a deltas view; the first paragraph of the class docstring shown under "Is the AI learning?"; "Why this quest?" naming the learner; reproducible boards (`hist.rng` is seeded from the run's seed and the board counter, so use it, never global randomness).
-**Learner state is per trip** (`History.bubbles` is the current trip's set), so each trip starts cold unless the traveller loaded another trip's set.
+**Learner state is per traveller** (DECISIONS #95): `History.bubbles` is the current trip's set, which is carried to every trip the traveller creates or switches to, so learning follows them.
 
 **Gotchas for learner authors (verified in the code):**
 1. **A new learner object is created for every board and every feedback** (`make_learner(name)` calls `LEARNERS[name]()` each time). Nothing kept in `self` survives. Persistent state can only live in the **bubbles** (θ, v, d, status, changed through `BubbleDelta`s) or be **recomputed from `hist.past`** (the Undo-aware list of `(candidate, feedback)` pairs). There is no per-learner state store yet.

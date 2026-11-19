@@ -255,14 +255,14 @@ def test_there_is_no_cap_suggestions_never_disappear_on_their_own(client):
     assert not [e for e in events("BUBBLE_STATUS_CHANGE") if e.action == "drop"]  # nothing was deleted behind your back
 
 
-def test_suggestions_skip_what_was_dropped_from_this_trip_only(client):
+def test_suggestions_skip_what_was_dropped_on_any_trip(client):
     from app.bubbles import add_suggested
     store = get_store()
     assert add_suggested(store, "Hot Springs", "test")
     client.post("/bubbles/b_hot_springs/drop")
-    assert add_suggested(store, "Hot Springs", "test") is None  # dropped here: not suggested again
+    assert add_suggested(store, "Hot Springs", "test") is None  # dropped: not suggested again
     client.post("/trips", json={"name": "Other", "city": "taipei"})
-    assert add_suggested(store, "Hot Springs", "test")  # another trip has its own memory
+    assert add_suggested(store, "Hot Springs", "test") is None  # one interest set per person (#95): still dropped
 
 
 # ---- badge styles

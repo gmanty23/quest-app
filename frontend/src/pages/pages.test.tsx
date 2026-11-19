@@ -246,7 +246,7 @@ describe("TripDnaPage", () => {
     expect(A.bubble).toHaveBeenLastCalledWith("b_avoid_tourist_traps", "restore");
   });
 
-  it("× drops a bubble from this trip and an Undo toast brings it back", async () => {
+  it("× drops a bubble from your interests and an Undo toast brings it back", async () => {
     const dropped = makeState();
     delete dropped.trip.bubbles.b_museum_days;
     dropped.trip.dropped = ["b_museum_days"];
@@ -256,7 +256,7 @@ describe("TripDnaPage", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Drop Museum Days" }));
     expect(A.bubble).toHaveBeenCalledWith("b_museum_days", "drop");
     await waitFor(() => expect(screen.queryByText("Museum Days", { selector: "span" })).not.toBeInTheDocument());
-    expect(await screen.findByText(/Dropped Museum Days from this trip/)).toBeInTheDocument();
+    expect(await screen.findByText(/Dropped Museum Days from your interests/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(A.undo).toHaveBeenCalled();
     expect(await screen.findByText("Museum Days", { selector: "span" })).toBeInTheDocument();
@@ -271,7 +271,7 @@ describe("TripDnaPage", () => {
   it("a blank trip says so instead of listing nothing", async () => {
     A.getState.mockResolvedValue(makeState({ trip: makeTrip({ bubbles: {} }) }));
     renderWithProviders(<TripDnaPage />);
-    expect(await screen.findByText(/No interests in this trip yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/No interests yet/)).toBeInTheDocument();
   });
 
   it("Update DNA sends the text and reports what was found", async () => {
@@ -383,12 +383,10 @@ describe("TripDnaPage", () => {
     await userEvent.type(screen.getByLabelText(/Name/), "Weekend");
     await userEvent.selectOptions(screen.getByLabelText(/City/), "florence");
     await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
-    expect(A.trip).toHaveBeenLastCalledWith({ name: "Weekend", city: "florence" });  // default: start blank
+    expect(A.trip).toHaveBeenLastCalledWith({ name: "Weekend", city: "florence" });  // interests come along (one set per person)
     await userEvent.click(screen.getByRole("button", { name: /Create New Trip/ }));
-    await userEvent.type(screen.getByLabelText(/Name/), "Again");
-    await userEvent.selectOptions(screen.getByLabelText("Starting interests"), "trip_2");
-    await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
-    expect(A.trip).toHaveBeenLastCalledWith({ name: "Again", city: "taipei", copy_from_trip_id: "trip_2" });
+    expect(screen.queryByLabelText("Starting interests")).toBeNull();  // nothing to choose: no "Load from"
+    expect(screen.getByText(/Your interests come with you/)).toBeInTheDocument();
   });
 
   it("shows pinned stamps in the showcase", async () => {

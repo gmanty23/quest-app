@@ -1127,8 +1127,6 @@ export interface components {
             name?: string | null;
             /** City */
             city?: string | null;
-            /** Copy From Trip Id */
-            copy_from_trip_id?: string | null;
         };
         /**
          * TripSummary

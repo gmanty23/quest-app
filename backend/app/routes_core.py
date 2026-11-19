@@ -130,7 +130,6 @@ class TripRequest(BaseModel):
     trip_id: str | None = None  # switch to this trip
     name: str | None = None  # or create a new one (blank by default)
     city: str | None = None
-    copy_from_trip_id: str | None = None  # "Load interests from…": copy that trip's bubbles (taste kept, v/d reset)
 
 
 @router.post("/trips", response_model=StateView)
@@ -147,15 +146,9 @@ def post_trips(req: TripRequest) -> StateView:
                 raise HTTPException(422, f"unknown city '{city}'")
             n = len(store.state.trips) + 1
             cur = store.state.trip
-            bubbles = {}
-            if req.copy_from_trip_id:
-                src = store.state.trips.get(req.copy_from_trip_id)
-                if src is None:
-                    raise HTTPException(404, "unknown trip to copy interests from")
-                bubbles = controls.copy_bubbles(src)  # DECISIONS #57
-            trip = Trip(
+            trip = Trip(  # the reducer hands it the traveller's interest set (one per person, DECISIONS #95)
                 trip_id=f"trip_{n}", name=(req.name or city.title()).strip(), city=city, created_at=now_iso(),
-                bubbles=bubbles, learner=cur.learner, adaptability=cur.adaptability,
+                learner=cur.learner, adaptability=cur.adaptability,
             )
             store.emit(TripCreatedEvent(trip=trip))
     return build_state_view()

@@ -81,7 +81,7 @@ describe("BubblePills", () => {
     setup([makeBubble("b_a", "Night Markets", { theme: "nightlife", aliases: ["Evening Street Markets"] })]);
     expect(screen.getByText("Night Markets").closest("span[title]")).toHaveAttribute("title", "Also known as: Evening Street Markets");
     render(<BubblePills bubbles={[]} themes={THEMES} styles={{}} isNew={() => false} onAction={() => {}} />);
-    expect(screen.getByText(/No interests in this trip yet/)).toBeInTheDocument();
+    expect(screen.getByText(/No interests yet/)).toBeInTheDocument();
   });
 });
 
