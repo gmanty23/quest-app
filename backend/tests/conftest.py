@@ -14,6 +14,8 @@ import pytest
 from app import config, state
 
 REAL_DATA = config.REPO_DIR / "data"
+# Tests start from a trip with 9 interests; the committed data/seed_state.json is a blank trip (DECISIONS #89).
+TEST_SEED = Path(__file__).resolve().parent / "fixtures" / "seed_state.json"
 
 
 PINNED_ENV = {
@@ -46,9 +48,8 @@ def mock_env(monkeypatch, tmp_path):
     data = tmp_path / "data"
     data.mkdir()
     shutil.copytree(REAL_DATA / "cities", data / "cities")
-    seed = REAL_DATA / "seed_state.json"
-    if seed.exists():
-        shutil.copy(seed, data / "seed_state.json")
+    shutil.copy(TEST_SEED, data / "seed_state.json")
+    monkeypatch.setattr(state, "SEED_FALLBACK", TEST_SEED)
     for k, v in PINNED_ENV.items():
         monkeypatch.setenv(k, v)
     monkeypatch.setenv("DATA_DIR", str(data))

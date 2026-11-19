@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeBubble, makeCandidate, makeCard, makeStamp, makeState, makeTrip } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 import { PassportPage } from "./PassportPage";
@@ -283,6 +283,57 @@ describe("TripDnaPage", () => {
     await userEvent.click(button);
     expect(A.dnaText).toHaveBeenCalledWith("I want hiking trails");
     expect(await screen.findByText("Added: Hiking Trails")).toBeInTheDocument();
+  });
+
+  describe("voice input", () => {
+    class FakeRecognition {
+      static last: FakeRecognition | null = null;
+      lang = ""; continuous = false; interimResults = false;
+      onresult: ((e: { results: { isFinal: boolean; 0: { transcript: string } }[] }) => void) | null = null;
+      onerror: ((e: { error: string }) => void) | null = null;
+      onend: (() => void) | null = null;
+      start = vi.fn();
+      stop = vi.fn(() => this.onend?.());
+      abort = vi.fn();
+      constructor() { FakeRecognition.last = this; }
+      say(...parts: string[]) { this.onresult?.({ results: parts.map((t) => ({ isFinal: true, 0: { transcript: t } })) }); }
+    }
+    const w = window as unknown as { SpeechRecognition?: unknown };
+    beforeEach(() => { w.SpeechRecognition = FakeRecognition; FakeRecognition.last = null; });
+    afterEach(() => { delete w.SpeechRecognition; });
+
+    it("speech fills the box after what was typed; the user still presses Update DNA", async () => {
+      A.dnaText.mockResolvedValue({ state: makeState(), added: ["Night Markets"], merged: [], avoided: [] });
+      renderWithProviders(<TripDnaPage />);
+      const box = await screen.findByLabelText(/Tell your AI guide/);
+      await userEvent.type(box, "I like tea.");
+      await userEvent.click(screen.getByRole("button", { name: "Speak instead of typing" }));
+      const rec = FakeRecognition.last!;
+      expect(rec.start).toHaveBeenCalled();
+      expect(rec.lang).toBe("en-US");
+      expect(screen.getByText(/Listening… tap ■/)).toBeInTheDocument();
+      act(() => rec.say("night markets", " and temples"));
+      expect(box).toHaveValue("I like tea. night markets and temples");
+      expect(A.dnaText).not.toHaveBeenCalled(); // nothing is sent until the user presses Update DNA
+      await userEvent.click(screen.getByRole("button", { name: "Stop voice input" }));
+      expect(rec.stop).toHaveBeenCalled();
+      await userEvent.click(screen.getByRole("button", { name: /Update DNA/ }));
+      expect(A.dnaText).toHaveBeenCalledWith("I like tea. night markets and temples");
+    });
+
+    it("a blocked microphone shows a plain message", async () => {
+      renderWithProviders(<TripDnaPage />);
+      await userEvent.click(await screen.findByRole("button", { name: "Speak instead of typing" }));
+      act(() => { FakeRecognition.last!.onerror?.({ error: "not-allowed" }); FakeRecognition.last!.onend?.(); });
+      expect(screen.getByRole("alert")).toHaveTextContent(/Microphone access is blocked/);
+      expect(screen.getByRole("button", { name: "Speak instead of typing" })).toBeInTheDocument();
+    });
+  });
+
+  it("no mic button when the browser has no speech recognition", async () => {
+    renderWithProviders(<TripDnaPage />);
+    await screen.findByLabelText(/Tell your AI guide/);
+    expect(screen.queryByRole("button", { name: "Speak instead of typing" })).toBeNull();
   });
 
   it("the archetype only changes when you press its button", async () => {
