@@ -1,0 +1,14 @@
+{
+  "_note": "Curated destination cities built by scripts/build_city.py (DECISIONS #96). radius_km = half the side of the city's map box around its centre; lang = the Wikipedia language of the local names kept as aliases; center (optional) overrides the map lookup. taipei and florence are hand-written and not rebuilt.",
+  "cities": [
+    {"key": "tainan", "name": "Tainan", "country": "Taiwan", "timezone": "Asia/Taipei", "region": "Taiwan", "radius_km": 6, "lang": "zh"},
+    {"key": "taichung", "name": "Taichung", "country": "Taiwan", "timezone": "Asia/Taipei", "region": "Taiwan", "radius_km": 8, "lang": "zh"},
+    {"key": "kaohsiung", "name": "Kaohsiung", "country": "Taiwan", "timezone": "Asia/Taipei", "region": "Taiwan", "radius_km": 8, "lang": "zh"},
+    {"key": "tokyo", "name": "Tokyo", "country": "Japan", "timezone": "Asia/Tokyo", "region": "East Asia", "radius_km": 12, "lang": "ja",
+     "center": {"lat": 35.6812, "lng": 139.7671}},
+    {"key": "kyoto", "name": "Kyoto", "country": "Japan", "timezone": "Asia/Tokyo", "region": "East Asia", "radius_km": 7, "lang": "ja"},
+    {"key": "seoul", "name": "Seoul", "country": "South Korea", "timezone": "Asia/Seoul", "region": "East Asia", "radius_km": 12, "lang": "ko"},
+    {"key": "hong_kong", "name": "Hong Kong", "country": "Hong Kong", "timezone": "Asia/Hong_Kong", "region": "East Asia", "radius_km": 9, "lang": "zh",
+     "center": {"lat": 22.2988, "lng": 114.1722}}
+  ]
+}

@@ -31,9 +31,37 @@ TASTE_PHRASES = ("don't like", "do not like", "not into", "boring", "hate", "dis
 @lru_cache
 def _bank(city: str) -> dict:
     p = FIXTURES / f"mock_quests_{city}.json"
-    if not p.exists():  # PROVISIONAL: no bank for this city yet -> use Taipei's (places won't resolve elsewhere)
-        p = FIXTURES / "mock_quests_taipei.json"
-    return json.loads(p.read_text(encoding="utf-8"))
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    return _landmark_bank(city)
+
+
+def _landmark_bank(city: str) -> dict:
+    """A city with no hand-written mock bank (the curated cities of DECISIONS #96): Taipei's interest themes and
+    wildcards, and one generic quest per landmark of data/cities/<city>.json, themed by keyword when its name says
+    so (a temple, a museum...). The places are the city's landmarks, so the mock geocoder finds them."""
+    base = json.loads((FIXTURES / "mock_quests_taipei.json").read_text(encoding="utf-8"))
+    try:
+        landmarks = config.load_city(city).get("landmarks", [])
+    except (FileNotFoundError, OSError):
+        return base  # unknown city: Taipei's bank (its places will not resolve there)
+    templates = []
+    for i, lm in enumerate(landmarks):
+        name = lm["name"]
+        templates.append({
+            "theme": theme_for(name, base), "title": f"An Hour at {name}"[:60], "place_query": name,
+            "neighborhood": lm.get("neighborhood", ""), "indoor": bool(lm.get("indoor")), "social_level": 1 + i % 2,
+            "cost_tier": "free" if i % 3 == 0 else "budget", "badge_motto": f"Found the quiet side of {name}"[:60],
+            "main_mission": f"Spend an hour at {name} and find one detail most visitors walk past.",
+            "subquests": [f"Walk once around {name} without a plan", "Pick one detail and look closer",
+                          "Ask someone nearby what they would not miss"],
+            "field_notes": [
+                {"type": "LORE", "title": f"About {name}"[:48], "text": f"{name} is one of the city's well-known places. (Mock note.)"},
+                {"type": "HINT", "title": "Go early", "text": "Mornings are quieter; you will notice more. (Mock note.)"},
+                {"type": "SURVIVAL", "title": "Keep it simple", "text": "Carry water and a small amount of cash. (Mock note.)"},
+            ],
+        })
+    return {"city": city, "themes": base["themes"], "wildcards": base["wildcards"], "templates": templates}
 
 
 def theme_for(name: str, bank: dict) -> str | None:

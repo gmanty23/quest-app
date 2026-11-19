@@ -68,6 +68,8 @@ README.md   install, how it works, what the team does next, feature list with st
 - Regenerate the TypeScript API types after changing a backend route: `cd frontend && npm run gen:api` (needs the Python env active)
 - Real-mode switches: `LLM_MOCK=0`, `GEO_MOCK=0` (with a real contact in `NOMINATIM_USER_AGENT`); `PREGEN=0` turns background pre-generation off
 - Mock mode (default; no API key, no network): `LLM_MOCK=1` and `GEO_MOCK=1` in `backend/.env`
+- Add or rebuild a curated city (needs network; Wikipedia + Photon, User-Agent from `NOMINATIM_USER_AGENT`):
+  add a row to `backend/scripts/cities.json`, then `python backend/scripts/build_city.py <key>` (`--dry-run` to preview, `--all`)
 
 ## Non-negotiable rules
 - **The OpenRouter key lives only in `backend/.env`** (Phase 2). Never read, print, log or copy `.env` or the key; code reads
@@ -92,7 +94,9 @@ README.md   install, how it works, what the team does next, feature list with st
 - **The Learner interface in `backend/learners/base.py` is a team contract.** Do not change its
   signature without asking and recording it in `docs/DECISIONS.md`.
 - **Board = 6 cards: the learner's 3 exploit + 2 probe, plus 1 wildcard added by the skeleton after `select`. LLM generates 10 short candidates (5 + 3 + 2).** Bubbles per prompt K = 5 (3 + 2). (Phase 2, DECISIONS #74.)
-- **City is configuration** (`CITY` env + `data/cities/<city>.json`). The demo city is Taipei; Florence is kept as a second city.
+- **City is configuration** (`data/cities/<city>.json`, `CITY` env = the fallback city of a fresh install). The curated
+  destinations are Taipei and Florence (hand-written) plus Tainan, Taichung, Kaohsiung, Tokyo, Kyoto, Seoul, Hong Kong
+  built by `backend/scripts/build_city.py` from `backend/scripts/cities.json` (DECISIONS #96); check new files by hand.
 - **One interest set per traveller** (DECISIONS #95, replaces "per trip"): the current trip holds it in `Trip.bubbles` and it is
   carried to every trip the traveller creates or switches to (θ/v/d/status/dropped included); the archetype stays per trip.
   Dropping a bubble is not a dislike and not a learning signal.

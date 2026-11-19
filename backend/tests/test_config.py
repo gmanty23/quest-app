@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from app import config
 
 
@@ -19,8 +21,32 @@ def test_spec_constants():
     assert config.ETA == {"rigid": 0.25, "balanced": 0.35, "flexible": 0.50}
 
 
+CURATED = ["florence", "hong_kong", "kaohsiung", "kyoto", "seoul", "taichung", "tainan", "taipei", "tokyo"]
+
+
+def test_curated_city_list():
+    assert config.list_cities() == CURATED
+
+
+@pytest.mark.parametrize("key", CURATED)
+def test_every_curated_city_file_is_complete_and_consistent(key):
+    """DECISIONS #96: what the pipeline needs from a city, checked for every committed file."""
+    from zoneinfo import ZoneInfo
+    c = config.load_city(key)
+    assert {"city", "country", "timezone", "label", "region", "center", "viewbox", "landmarks"} <= set(c)
+    ZoneInfo(c["timezone"])  # a real time zone ("today's events")
+    assert c["region"] in {"Taiwan", "East Asia", "Europe"}
+    vb, ctr = c["viewbox"], c["center"]
+    assert vb["south"] < ctr["lat"] < vb["north"] and vb["west"] < ctr["lng"] < vb["east"]
+    assert len(c["landmarks"]) >= 10
+    names = [lm["name"].lower() for lm in c["landmarks"]]
+    assert len(names) == len(set(names)), key
+    for lm in c["landmarks"]:
+        assert {"name", "lat", "lng", "neighborhood", "indoor", "aliases"} <= set(lm), lm
+        assert vb["south"] <= lm["lat"] <= vb["north"] and vb["west"] <= lm["lng"] <= vb["east"], lm["name"]
+
+
 def test_city_files_load():
-    assert config.list_cities() == ["florence", "taipei"]
     t = config.load_city("taipei")
     assert len(t["landmarks"]) >= 40
     vb = t["viewbox"]

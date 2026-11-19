@@ -3,6 +3,7 @@
  "country": "Taiwan",
  "timezone": "Asia/Taipei",
  "label": "Taipei",
+  "region": "Taiwan",
  "center": {
   "lat": 25.0478,
   "lng": 121.517
