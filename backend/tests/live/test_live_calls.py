@@ -107,3 +107,28 @@ def test_live_quest_details(mock_env):
     flagged = [n.text for n in d.field_notes if SPECIFICS.search(n.text)] + ([d.lore] if SPECIFICS.search(d.lore) else [])
     print("    possible invented specifics (hours / prices / phone):", flagged or "none")
     assert ensure_details(store, card.quest_id) is None  # cached: a second open makes no call
+
+
+def test_live_grounded_board_and_mission(mock_env, monkeypatch):
+    """G1 + G2 for real: Wikipedia + web sources and today's events → a board with angles → a gpt-4.1 mission with sources."""
+    from app import config as cfg
+    from app.details import ensure_details
+
+    monkeypatch.setenv("RESEARCH", "web")
+    cfg.get_settings.cache_clear()
+    store = get_store()
+    from app.bubbles import Proposal, register_bubbles
+    register_bubbles(store, [Proposal("Movies Set In Taipei", typed=True)], "trip_dna")  # the interest from manual testing
+    ev = build_board(store)
+    show("research sent", [(r["id"], r["kind"], r["title"], r["url"]) for r in ev.research])
+    show("cards", [(c.role, c.candidate.title, c.candidate.place_query, c.candidate.angle, [s.id for s in c.candidate.sources])
+                   for c in ev.cards])
+    assert ev.research, "no sources were found"
+    film = next((c for c in ev.cards if "b_movies_set_in_taipei" in c.candidate.bubble_ids), ev.cards[0])
+    out = ensure_details(store, film.candidate.quest_id)
+    d = out.details
+    show("mission", [("model", out.model, "$", out.cost_usd), ("lore", d.lore), ("mission", d.main_mission),
+                     *[("step", s) for s in d.subquests], *[(n.type, n.title, n.text, n.source_ids) for n in d.field_notes],
+                     *[("source", s.id, s.kind, s.title, s.url) for s in d.sources]])
+    assert out.model == cfg.get_settings().llm_mission_model
+    assert d.sources, "the mission was written without sources"

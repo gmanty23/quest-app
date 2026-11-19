@@ -9,7 +9,8 @@ Demo city: **Taipei** (Florence, the proof-of-concept city, is kept as a second 
 > The app runs end to end in **mock mode** (no API key, no network) with **no learning method**: the only learner is `passthrough`,
 > a placeholder that keeps the LLM's order, gives no estimates and updates nothing. The next phase is to add several learning methods
 > as plug-ins and compare them (see [What the team does next](#what-the-team-does-next)). The UI was click-tested in a browser by the project owner;
-> the real OpenRouter path has never run (no key yet) and all LLM prompts are drafts.
+> the real OpenRouter path works (live smoke run, `docs/LIVE_RUN_REPORT.md`), but all LLM prompts are still drafts being tuned on their own branch.
+> Develop in mock mode; ask the project owner for the key only when you need real calls.
 
 **Reading order for a newcomer:** this README → [`docs/SKELETON_BRIEFING.md`](docs/SKELETON_BRIEFING.md) (the whole skeleton on one page: schemas, flows, algorithms to implement) →
 [`docs/HOW_TO_ADD_A_LEARNER.md`](docs/HOW_TO_ADD_A_LEARNER.md) → [`docs/LEARNING_METHODS.md`](docs/LEARNING_METHODS.md).

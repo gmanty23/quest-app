@@ -15,6 +15,7 @@ data/user_state.json
 data/events*.jsonl
 data/llm_usage.jsonl
 data/geo_cache.json
+data/research_cache.json
 data/llm_cache/
 data/photos/
 data/archive/
