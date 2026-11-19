@@ -46,7 +46,7 @@ Test (run both before every push; they take about 10 seconds):
 ```bash
 cd backend && pytest -q                                       # 529 tests (no network; live tests are skipped)
 cd backend && pytest -m live -s                              # opt-in: REAL OpenRouter calls, prints their cost
-cd frontend && npm test && npm run build                      # 146 tests + type check + production build
+cd frontend && npm test && npm run build                      # 150 tests + type check + production build
 ```
 
 | `backend/.env` variable | Default | Meaning |
@@ -213,7 +213,8 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Background suggestions | every 3rd answer (≥ 10 min apart) the guide adds up to 2 *suggested* interests | done (mock LLM) | `backend/app/suggest.py` | `BUBBLE_SUGGEST_MIN_MINUTES=0`, give 3 answers, open Trip DNA |
 | Developer Mode | five tabs in plain language with a Simple / Technical switch: is the AI learning?, the board pipeline, Liking bars and Confidence meters, why candidates were removed, activity timeline, system status, cost, prompts; learner + adaptability switch, Undo, Reset | done | `frontend/src/components/dev/`, `backend/app/{routes_dev,explain}.py` | wrench icon; `GET /dev/telemetry` |
 | "Why this quest?" + interest info | ⓘ on each card and pill explains in plain sentences where it came from, what the checks said and what the fit estimate means | done | `frontend/src/lib/explain.ts`, `components/quests/WhySheet.tsx`, `components/dna/BubbleInfoSheet.tsx` | ⓘ on a card or pill |
-| Voice input, photo upload, opening-hours checks | not built (mic buttons and "Add Photo" are hidden) | planned | | |
+| Voice input (Trip DNA) | a mic button in the Trip DNA box: speech appears live in the box (after anything already typed), the user checks it and presses **Update DNA** as usual. Uses the browser's own speech recognition (no backend call, no key; Chrome/Edge send audio to the browser vendor's service); hidden where unsupported (Firefox). English (`en-US`) (decision #88) | done (Chrome/Edge/Safari) | `frontend/src/lib/speech.ts`, `pages/TripDnaPage.tsx` | Trip DNA → mic button (allow the microphone) |
+| Voice elsewhere, photo upload, opening-hours checks | not built (Field Notes mic and "Add Photo" are hidden) | planned | | |
 | Learning methods, evaluation harness | the next phase | planned | `backend/learners/`, `eval/` | the tasks above |
 
 ## API (Swagger at `/docs`)
