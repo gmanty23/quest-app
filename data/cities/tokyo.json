@@ -40,7 +40,15 @@
    "indoor": false,
    "aliases": [
     "浅草寺"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sensoji_2023.jpg/960px-Sensoji_2023.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Sensoji_2023.jpg",
+    "artist": "Akonnchiroll",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "article": "Sensō-ji"
+   }
   },
   {
    "name": "Meiji Shrine",
@@ -50,7 +58,15 @@
    "indoor": false,
    "aliases": [
     "明治神宮"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Meiji_Jingu_2023-3.jpg/960px-Meiji_Jingu_2023-3.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Meiji_Jingu_2023-3.jpg",
+    "artist": "Akonnchiroll",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Meiji Shrine"
+   }
   },
   {
    "name": "Nezu Shrine",
@@ -60,7 +76,15 @@
    "indoor": false,
    "aliases": [
     "根津神社"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Nezu_Shrine_2010.jpg/960px-Nezu_Shrine_2010.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Nezu_Shrine_2010.jpg",
+    "artist": "Wiiii",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Nezu Shrine"
+   }
   },
   {
    "name": "Zōjō-ji",
@@ -70,7 +94,15 @@
    "indoor": false,
    "aliases": [
     "増上寺"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Z%C5%8Dj%C5%8D-ji_20241021.jpg/960px-Z%C5%8Dj%C5%8D-ji_20241021.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Z%C5%8Dj%C5%8D-ji_20241021.jpg",
+    "artist": "This Photo was taken by Supanut Arunoprayote . Feel free to use any of my images, but please mention me as the author and may send me a message. (สามารถใช้ภาพได้อิสระ แต่กรุณาใส่เครดิตผู้ถ่ายและอาจส่ง ข้อความบอกกล่าวด้วย ) Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source. This ensures that the changes are preserved. Please if you think that any changes should be required, please inform the author. Otherwise you can upload a new image with a new name. Please use one of the templates derivative or extract .",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Zōjō-ji"
+   }
   },
   {
    "name": "Gōtoku-ji",
@@ -80,7 +112,15 @@
    "indoor": false,
    "aliases": [
     "豪徳寺"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Gotokuji.jpg/960px-Gotokuji.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Gotokuji.jpg",
+    "artist": "Akonnchiroll",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Gōtoku-ji"
+   }
   },
   {
    "name": "Kanda Shrine",
@@ -90,7 +130,15 @@
    "indoor": false,
    "aliases": [
     "神田明神"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Kanda-Myojin_2012.JPG/960px-Kanda-Myojin_2012.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Kanda-Myojin_2012.JPG",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Kanda Shrine"
+   }
   },
   {
    "name": "Hie Shrine",
@@ -100,7 +148,15 @@
    "indoor": false,
    "aliases": [
     "日枝神社"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Tokyo_Hie-Shrine_Gate.jpg/960px-Tokyo_Hie-Shrine_Gate.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tokyo_Hie-Shrine_Gate.jpg",
+    "artist": "MaedaAkihiko",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Hie Shrine"
+   }
   },
   {
    "name": "Yushima Tenmangū",
@@ -110,7 +166,15 @@
    "indoor": false,
    "aliases": [
     "湯島天満宮"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Yushima_Tenman-g%C5%AB_-_Tokyo%2C_Japan_-_DSC04975.JPG/960px-Yushima_Tenman-g%C5%AB_-_Tokyo%2C_Japan_-_DSC04975.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Yushima_Tenman-g%C5%AB_-_Tokyo,_Japan_-_DSC04975.JPG",
+    "artist": "Daderot",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "article": "Yushima Tenmangū"
+   }
   },
   {
    "name": "Sengaku-ji",
@@ -120,7 +184,15 @@
    "indoor": false,
    "aliases": [
     "泉岳寺"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Sengakuji_03.JPG/960px-Sengakuji_03.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Sengakuji_03.JPG",
+    "artist": "Reggaeman",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Sengaku-ji"
+   }
   },
   {
    "name": "Tsukiji Hongan-ji",
@@ -130,7 +202,15 @@
    "indoor": false,
    "aliases": [
     "築地本願寺"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/2019_Tsukiji_Honganji.jpg/960px-2019_Tsukiji_Honganji.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:2019_Tsukiji_Honganji.jpg",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Tsukiji Hongan-ji"
+   }
   },
   {
    "name": "Nakamise Shopping Street",
@@ -160,7 +240,15 @@
    "indoor": false,
    "aliases": [
     "新宿ゴールデン街"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/G2_Street_20090626_2.jpg/960px-G2_Street_20090626_2.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:G2_Street_20090626_2.jpg",
+    "artist": "urbz",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "article": "Shinjuku Golden Gai"
+   }
   },
   {
    "name": "Nonbei Yokocho",
@@ -191,7 +279,15 @@
    "aliases": [
     "Tsukiji fish market",
     "築地場外市場"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/2018_Tsukiji_fish_market.jpg/960px-2018_Tsukiji_fish_market.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:2018_Tsukiji_fish_market.jpg",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Tsukiji fish market"
+   }
   },
   {
    "name": "Yanaka Ginza",
@@ -222,7 +318,15 @@
    "aliases": [
     "Ameya-Yokochō",
     "アメヤ横丁"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Ueno_20241210_133139.jpg/960px-Ueno_20241210_133139.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Ueno_20241210_133139.jpg",
+    "artist": "Ka23 13",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Ameya-Yokochō"
+   }
   },
   {
    "name": "Kappabashi Kitchenware Town",
@@ -233,7 +337,15 @@
    "aliases": [
     "Kappabashi",
     "かっぱ橋道具街"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Kappabashi-dori_streetcorner_%28Kitchen_town_-_southern_end%29_Tokyo_Japan.jpg/960px-Kappabashi-dori_streetcorner_%28Kitchen_town_-_southern_end%29_Tokyo_Japan.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Kappabashi-dori_streetcorner_(Kitchen_town_-_southern_end)_Tokyo_Japan.jpg",
+    "artist": "Basile Morin",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Kappabashi-dori"
+   }
   },
   {
    "name": "Toyosu Market",
@@ -243,7 +355,15 @@
    "indoor": true,
    "aliases": [
     "豊洲市場"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Toyosu_Market_Tokyo_2.jpg/960px-Toyosu_Market_Tokyo_2.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Toyosu_Market_Tokyo_2.jpg",
+    "artist": "Arne Müseler",
+    "license": "CC BY-SA 3.0 de",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "article": "Toyosu Market"
+   }
   },
   {
    "name": "Nihonbashi Mitsukoshi Main Store",
@@ -296,7 +416,15 @@
    "aliases": [
     "Rikugi-en Gardens",
     "六義園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Rikugien-10-2009-fujishirotoge02.jpg/960px-Rikugien-10-2009-fujishirotoge02.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Rikugien-10-2009-fujishirotoge02.jpg",
+    "artist": "Nesnad",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Rikugi-en Gardens"
+   }
   },
   {
    "name": "Kiyosumi Garden",
@@ -306,7 +434,15 @@
    "indoor": false,
    "aliases": [
     "清澄庭園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Kiyosumi-1.JPG/960px-Kiyosumi-1.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Kiyosumi-1.JPG",
+    "artist": "Irina Gelbukh",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Kiyosumi Garden"
+   }
   },
   {
    "name": "Hama-rikyū Gardens",
@@ -316,7 +452,15 @@
    "indoor": false,
    "aliases": [
     "浜離宮恩賜庭園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Hamarikyu_Garden_as_seen_from_Shiodome.jpg/960px-Hamarikyu_Garden_as_seen_from_Shiodome.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Hamarikyu_Garden_as_seen_from_Shiodome.jpg",
+    "artist": "unknown author",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Hama-rikyū Gardens"
+   }
   },
   {
    "name": "Koishikawa-Kōrakuen",
@@ -326,7 +470,15 @@
    "indoor": false,
    "aliases": [
     "小石川後楽園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Koishikawa_Korakuen_060607.jpg/960px-Koishikawa_Korakuen_060607.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Koishikawa_Korakuen_060607.jpg",
+    "artist": "No machine-readable author provided. Abrahami assumed (based on copyright claims).",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "article": "Koishikawa-Kōrakuen"
+   }
   },
   {
    "name": "Chidorigafuchi",
@@ -346,7 +498,15 @@
    "indoor": false,
    "aliases": [
     "目黒川"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Meguro_River_Spring_2014%282%29.jpg/960px-Meguro_River_Spring_2014%282%29.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Meguro_River_Spring_2014(2).jpg",
+    "artist": "Aw1805",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Meguro River"
+   }
   },
   {
    "name": "Kagurazaka",
@@ -356,7 +516,15 @@
    "indoor": false,
    "aliases": [
     "神楽坂"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/KagurazakaStreet.JPG/960px-KagurazakaStreet.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:KagurazakaStreet.JPG",
+    "artist": "PHGCOM",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Kagurazaka"
+   }
   },
   {
    "name": "Yanaka Cemetery",
@@ -366,7 +534,15 @@
    "indoor": false,
    "aliases": [
     "谷中霊園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Yanaka_cemetery.jpg/960px-Yanaka_cemetery.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Yanaka_cemetery.jpg",
+    "artist": "Multa",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "article": "Yanaka Cemetery"
+   }
   },
   {
    "name": "Tokyo National Museum",
@@ -376,7 +552,15 @@
    "indoor": true,
    "aliases": [
     "東京国立博物館"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Tokyo_National_Museum%2C_Honkan_2010.jpg/960px-Tokyo_National_Museum%2C_Honkan_2010.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tokyo_National_Museum,_Honkan_2010.jpg",
+    "artist": "Wiiii",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Tokyo National Museum"
+   }
   },
   {
    "name": "National Museum of Western Art",
@@ -386,7 +570,15 @@
    "indoor": true,
    "aliases": [
     "国立西洋美術館"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/National_museum_of_western_art05s3200.jpg/960px-National_museum_of_western_art05s3200.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:National_museum_of_western_art05s3200.jpg",
+    "artist": "663highland",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "National Museum of Western Art"
+   }
   },
   {
    "name": "Mori Art Museum",
@@ -406,7 +598,15 @@
    "indoor": true,
    "aliases": [
     "すみだ北斎美術館"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/2018_Sumida_Hokusai_Museum_2.jpg/960px-2018_Sumida_Hokusai_Museum_2.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:2018_Sumida_Hokusai_Museum_2.jpg",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Sumida Hokusai Museum"
+   }
   },
   {
    "name": "Nezu Museum",
@@ -416,7 +616,15 @@
    "indoor": true,
    "aliases": [
     "根津美術館"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/2018_Nezu_Museum_1.jpg/960px-2018_Nezu_Museum_1.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:2018_Nezu_Museum_1.jpg",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Nezu Museum"
+   }
   },
   {
    "name": "teamLab Planets",
@@ -437,7 +645,15 @@
    "indoor": true,
    "aliases": [
     "日本科学未来館"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Miraikan.jpg/960px-Miraikan.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Miraikan.jpg",
+    "artist": "Jason Ruck",
+    "license": "Public domain",
+    "license_url": "",
+    "article": "Miraikan"
+   }
   },
   {
    "name": "National Museum of Nature and Science",
@@ -447,7 +663,15 @@
    "indoor": true,
    "aliases": [
     "国立科学博物館"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/NMNC01s3200.jpg/960px-NMNC01s3200.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:NMNC01s3200.jpg",
+    "artist": "663highland",
+    "license": "CC BY 2.5",
+    "license_url": "https://creativecommons.org/licenses/by/2.5",
+    "article": "National Museum of Nature and Science"
+   }
   },
   {
    "name": "Todoroki Valley Park",
@@ -490,7 +714,15 @@
    "indoor": false,
    "aliases": [
     "代々木公園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Tokyo_%E6%9D%B1%E4%BA%AC_%2851335433586%29.jpg/960px-Tokyo_%E6%9D%B1%E4%BA%AC_%2851335433586%29.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tokyo_%E6%9D%B1%E4%BA%AC_(51335433586).jpg",
+    "artist": "Melvin Loi from Macau, Macau",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "article": "Yoyogi Park"
+   }
   },
   {
    "name": "Ueno Park",
@@ -500,7 +732,15 @@
    "indoor": false,
    "aliases": [
     "上野恩賜公園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Ueno_park.jpg/960px-Ueno_park.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Ueno_park.jpg",
+    "artist": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Ueno Park"
+   }
   },
   {
    "name": "Tokyo Imperial Palace",
@@ -510,7 +750,15 @@
    "indoor": false,
    "aliases": [
     "皇居"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Seimon_Ishibashi.JPG/960px-Seimon_Ishibashi.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Seimon_Ishibashi.JPG",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Tokyo Imperial Palace"
+   }
   },
   {
    "name": "Tokyo Station",
@@ -520,7 +768,15 @@
    "indoor": false,
    "aliases": [
     "東京駅"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Tokyo-STA_Marunouchi-Entrance_2023.jpg/960px-Tokyo-STA_Marunouchi-Entrance_2023.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tokyo-STA_Marunouchi-Entrance_2023.jpg",
+    "artist": "MaedaAkihiko",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Tokyo Station"
+   }
   },
   {
    "name": "Nihonbashi Bridge",
@@ -540,7 +796,15 @@
    "indoor": false,
    "aliases": [
     "旧岩崎邸庭園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Former_Iwasaki_Family_House_and_Garden_2010.jpg/960px-Former_Iwasaki_Family_House_and_Garden_2010.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Former_Iwasaki_Family_House_and_Garden_2010.jpg",
+    "artist": "Wiiii",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Kyū-Iwasaki-tei Garden"
+   }
   },
   {
    "name": "Tokyo Skytree",
@@ -550,7 +814,15 @@
    "indoor": true,
    "aliases": [
     "東京スカイツリー"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Tokyo_Skytree_2014_%E2%85%A2.jpg/960px-Tokyo_Skytree_2014_%E2%85%A2.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2014_%E2%85%A2.jpg",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Tokyo Skytree"
+   }
   },
   {
    "name": "Tokyo Tower",
@@ -560,7 +832,15 @@
    "indoor": true,
    "aliases": [
     "東京タワー"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Tokyo_Tower_2023.jpg/960px-Tokyo_Tower_2023.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2023.jpg",
+    "artist": "Akonnchiroll",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Tokyo Tower"
+   }
   },
   {
    "name": "Shibuya Scramble Square",
@@ -571,7 +851,15 @@
    "aliases": [
     "Shibuya Sky",
     "渋谷スクランブルスクエア"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/SHIBUYA_SCRAMBLE_SQUARE_East_Tower.jpg/960px-SHIBUYA_SCRAMBLE_SQUARE_East_Tower.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:SHIBUYA_SCRAMBLE_SQUARE_East_Tower.jpg",
+    "artist": "Sakura Torch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Shibuya Scramble Square"
+   }
   },
   {
    "name": "Tokyo Metropolitan Government Building",
@@ -581,7 +869,15 @@
    "indoor": true,
    "aliases": [
     "東京都庁舎"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Tokyo_Metropolitan_Government_Building_2024.jpg/960px-Tokyo_Metropolitan_Government_Building_2024.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Government_Building_2024.jpg",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Tokyo Metropolitan Government Building"
+   }
   },
   {
    "name": "Bunkyo Civic Center",
@@ -591,7 +887,15 @@
    "indoor": true,
    "aliases": [
     "文京区役所"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Bunkyo_Civic_Center_01.jpg/960px-Bunkyo_Civic_Center_01.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Bunkyo_Civic_Center_01.jpg",
+    "artist": "Braveheart",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Bunkyo Civic Center"
+   }
   },
   {
    "name": "Spa LaQua",
@@ -631,7 +935,15 @@
    "indoor": false,
    "aliases": [
     "竹下通り"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/JRE-Harajuku-Station-07.jpg/960px-JRE-Harajuku-Station-07.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:JRE-Harajuku-Station-07.jpg",
+    "artist": "Rs1421",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Harajuku"
+   }
   },
   {
    "name": "Shibuya Crossing",
@@ -641,7 +953,15 @@
    "indoor": false,
    "aliases": [
     "渋谷スクランブル交差点"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Shibuya_Crossing%2C_Aerial.jpg/960px-Shibuya_Crossing%2C_Aerial.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Aerial.jpg",
+    "artist": "David Kernan",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Shibuya Crossing"
+   }
   },
   {
    "name": "Hachiko Memorial Statue",
@@ -662,7 +982,15 @@
    "indoor": true,
    "aliases": [
     "中野ブロードウェイ"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Nakano_broadway_entrance.JPG/960px-Nakano_broadway_entrance.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Nakano_broadway_entrance.JPG",
+    "artist": "User:Kentin",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Nakano Broadway"
+   }
   },
   {
    "name": "Akihabara Radio Kaikan",
@@ -672,7 +1000,15 @@
    "indoor": true,
    "aliases": [
     "秋葉原ラジオ会館"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Akihabara_Radio_Kaikan%2C_2010-03-06.jpg/960px-Akihabara_Radio_Kaikan%2C_2010-03-06.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Akihabara_Radio_Kaikan,_2010-03-06.jpg",
+    "artist": "street viewer",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "article": "Akihabara Radio Kaikan"
+   }
   },
   {
    "name": "Otome Road",
@@ -682,7 +1018,15 @@
    "indoor": false,
    "aliases": [
     "乙女ロード"
-   ]
+   ],
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Ikebukuro-honten.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Ikebukuro-honten.jpg",
+    "artist": "Akosygin at English Wikipedia",
+    "license": "Public domain",
+    "license_url": "",
+    "article": "Otome Road"
+   }
   },
   {
    "name": "Ueno Zoo",
@@ -692,7 +1036,15 @@
    "indoor": false,
    "aliases": [
     "恩賜上野動物園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Ueno_Zoo_2012.JPG/960px-Ueno_Zoo_2012.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Ueno_Zoo_2012.JPG",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Ueno Zoo"
+   }
   },
   {
    "name": "Shinjuku Gyoen",
@@ -703,7 +1055,15 @@
    "aliases": [
     "Shinjuku Gyo-en",
     "新宿御苑"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG/960px-Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Shinjuku Gyo-en"
+   }
   },
   {
    "name": "Sumida Aquarium",
@@ -713,7 +1073,15 @@
    "indoor": true,
    "aliases": [
     "すみだ水族館"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Tokyo_Skytree_%26_Soramachi.jpg/960px-Tokyo_Skytree_%26_Soramachi.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_%26_Soramachi.jpg",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Sumida Aquarium"
+   }
   },
   {
    "name": "Tokyo Sea Life Park",
@@ -723,7 +1091,15 @@
    "indoor": true,
    "aliases": [
     "葛西臨海水族園"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Tokyo_Sea_Life_Park_2.jpg/960px-Tokyo_Sea_Life_Park_2.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tokyo_Sea_Life_Park_2.jpg",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Tokyo Sea Life Park"
+   }
   },
   {
    "name": "Ryōgoku Kokugikan",
@@ -743,7 +1119,15 @@
    "indoor": true,
    "aliases": [
     "歌舞伎座"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/2019_Kabuki-za.jpg/960px-2019_Kabuki-za.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:2019_Kabuki-za.jpg",
+    "artist": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Kabuki-za"
+   }
   },
   {
    "name": "Asakusa Engei Hall",
@@ -763,7 +1147,15 @@
    "indoor": true,
    "aliases": [
     "国立能楽堂"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/National_Noh_Theatre.JPG/960px-National_Noh_Theatre.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:National_Noh_Theatre.JPG",
+    "artist": "Abasaa",
+    "license": "Public domain",
+    "license_url": "",
+    "article": "National Noh Theatre"
+   }
   }
  ]
 }

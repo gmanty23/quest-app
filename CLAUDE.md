@@ -49,7 +49,7 @@ backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at Ope
   app/badges.py, explain.py        icons/themes lookup; plain-language labels for Developer Mode
   app/prompts/           DRAFT prompt templates (<call>.v1.txt)
   learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder; __init__.py = registry)
-  tests/                 pytest (635) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
+  tests/                 pytest (644) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
 data/       cities/, seed_state.json (committed, a blank trip); user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/ (runtime, gitignored)
 eval/       evaluation harness (stub: task T8)
 docs/       context documents (start with SKELETON_BRIEFING.md)
@@ -71,6 +71,8 @@ README.md   install, how it works, what the team does next, feature list with st
 - Add or rebuild a curated city (needs network; Wikipedia + Photon, User-Agent from `NOMINATIM_USER_AGENT`):
   add a row to `backend/scripts/cities.json` (hand-picked `include` list, or `auto_picks` from Wikipedia's nearby search),
   then `python backend/scripts/build_city.py <key>` (`--dry-run` to preview, `--all`)
+- Add or refresh the landmark photos of a city file (also hand-written Taipei; Wikipedia + Commons, credited):
+  `python backend/scripts/build_city.py taipei tokyo --photos`
 
 ## Non-negotiable rules
 - **The OpenRouter key lives only in `backend/.env`** (Phase 2). Never read, print, log or copy `.env` or the key; code reads

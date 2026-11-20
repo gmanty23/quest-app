@@ -4,7 +4,13 @@
  "timezone": "Asia/Taipei",
  "label": "Taipei",
  "region": "Taiwan",
- "language": {"name": "Mandarin Chinese written in Traditional Chinese characters", "tag": "zh-Hant", "script_label": "中文", "romanisation": "pinyin", "romanisation_hint": "pinyin with tone marks"},
+ "language": {
+  "name": "Mandarin Chinese written in Traditional Chinese characters",
+  "tag": "zh-Hant",
+  "script_label": "中文",
+  "romanisation": "pinyin",
+  "romanisation_hint": "pinyin with tone marks"
+ },
  "guide": [
   "Neighbourhoods: Wanhua (Longshan Temple, Bopiliao, the old Mengjia port town); Dadaocheng in Datong (Dihua Street's dried-goods, fabric and tea merchants, riverside wharf); Zhongzheng (Chiang Kai-shek Memorial Hall, museums); Da'an (Yongkang Street, Shida, cafés, Da'an Forest Park); Xinyi (Taipei 101, malls, Elephant Mountain); Shilin (night market, National Palace Museum); Beitou (hot springs); Wenshan and Maokong (tea plantations, gondola).",
   "Night markets are an evening ritual (Raohe, Ningxia, Shilin, Nanjichang, Tonghua): many stalls make one dish, and a queue usually marks a local favourite.",
@@ -47,7 +53,15 @@
    "aliases": [
     "cks memorial hall",
     "liberty square"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Chiang_Kai-shek_memorial_amk.jpg/960px-Chiang_Kai-shek_memorial_amk.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Chiang_Kai-shek_memorial_amk.jpg",
+    "artist": "AngMoKio",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Chiang Kai-shek Memorial Hall"
+   }
   },
   {
    "name": "Longshan Temple",
@@ -57,8 +71,17 @@
    "indoor": false,
    "aliases": [
     "lungshan temple",
-    "mengjia longshan temple"
-   ]
+    "mengjia longshan temple",
+    "Bangka Lungshan Temple"
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Bangka_Lungshan_Temple_07.23.jpg/960px-Bangka_Lungshan_Temple_07.23.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Bangka_Lungshan_Temple_07.23.jpg",
+    "artist": "This Photo was taken by Supanut Arunoprayote . Feel free to use any of my images, but please mention me as the author and may send me a message. (สามารถใช้ภาพได้อิสระ แต่กรุณาใส่เครดิตผู้ถ่ายและอาจส่ง ข้อความบอกกล่าวด้วย ) Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source. This ensures that the changes are preserved. Please if you think that any changes should be required, please inform the author. Otherwise you can upload a new image with a new name. Please use one of the templates derivative or extract .",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Longshan Temple (Taipei)"
+   }
   },
   {
    "name": "National Palace Museum",
@@ -69,7 +92,15 @@
    "aliases": [
     "npm",
     "palace museum"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/NationalPalace_MuseumFrontView.jpg/960px-NationalPalace_MuseumFrontView.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:NationalPalace_MuseumFrontView.jpg",
+    "artist": "Peellden",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "article": "National Palace Museum"
+   }
   },
   {
    "name": "Shilin Night Market",
@@ -79,7 +110,15 @@
    "indoor": false,
    "aliases": [
     "shilin market"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Shilin_night_market_alley_2.jpg/960px-Shilin_night_market_alley_2.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Shilin_night_market_alley_2.jpg",
+    "artist": "unknown author",
+    "license": "Public domain",
+    "license_url": "",
+    "article": "Shilin Night Market"
+   }
   },
   {
    "name": "Raohe Street Night Market",
@@ -90,7 +129,15 @@
    "aliases": [
     "raohe night market",
     "raohe market"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg/960px-East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:East_Entrance_of_Raohe_Street_Night_Market_20060118_night.jpg",
+    "artist": "Fauzty",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Raohe Street Night Market"
+   }
   },
   {
    "name": "Ningxia Night Market",
@@ -100,7 +147,15 @@
    "indoor": false,
    "aliases": [
     "ningxia market"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Ningxia_Night_Market_20250520.jpg/960px-Ningxia_Night_Market_20250520.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Ningxia_Night_Market_20250520.jpg",
+    "artist": "迷惘的人生",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "article": "Ningxia Night Market"
+   }
   },
   {
    "name": "Huaxi Street Night Market",
@@ -112,7 +167,15 @@
     "snake alley",
     "huaxi night market",
     "tourist night market"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Huaxi_Street_Tourist_Night_Market_inside_P1014411_31184292664.jpg/960px-Huaxi_Street_Tourist_Night_Market_inside_P1014411_31184292664.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Huaxi_Street_Tourist_Night_Market_inside_P1014411_31184292664.jpg",
+    "artist": "吉爾 from 臺北縣, 臺灣",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "article": "Snake Alley (Taipei)"
+   }
   },
   {
    "name": "Tonghua Night Market",
@@ -123,7 +186,15 @@
    "aliases": [
     "linjiang street night market",
     "tonghua street night market"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Linjiang_Street_Night_Market.jpg/960px-Linjiang_Street_Night_Market.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Linjiang_Street_Night_Market.jpg",
+    "artist": "vixyao",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "article": "Linjiang Night Market"
+   }
   },
   {
    "name": "Shida Night Market",
@@ -134,7 +205,15 @@
    "aliases": [
     "shida market",
     "guting night market"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/%E5%B8%AB%E5%A4%A7%E5%A4%9C%E5%B8%82_-_2975218708.jpg/960px-%E5%B8%AB%E5%A4%A7%E5%A4%9C%E5%B8%82_-_2975218708.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:%E5%B8%AB%E5%A4%A7%E5%A4%9C%E5%B8%82_-_2975218708.jpg",
+    "artist": "Kinden Kuo",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "article": "Shida Night Market"
+   }
   },
   {
    "name": "Dihua Street",
@@ -145,7 +224,15 @@
    "aliases": [
     "dihua old street",
     "dihua street market"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Buildings_along_Dihua_Street_07.23_%286%29.jpg/960px-Buildings_along_Dihua_Street_07.23_%286%29.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Buildings_along_Dihua_Street_07.23_(6).jpg",
+    "artist": "This Photo was taken by Supanut Arunoprayote . Feel free to use any of my images, but please mention me as the author and may send me a message. (สามารถใช้ภาพได้อิสระ แต่กรุณาใส่เครดิตผู้ถ่ายและอาจส่ง ข้อความบอกกล่าวด้วย ) Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source. This ensures that the changes are preserved. Please if you think that any changes should be required, please inform the author. Otherwise you can upload a new image with a new name. Please use one of the templates derivative or extract .",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Dihua Street"
+   }
   },
   {
    "name": "Xiahai City God Temple",
@@ -156,7 +243,15 @@
    "aliases": [
     "city god temple",
     "taipei xiahai city god temple"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Taipei_Xia-Hai_City_God_Temple_07.23.jpg/960px-Taipei_Xia-Hai_City_God_Temple_07.23.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Taipei_Xia-Hai_City_God_Temple_07.23.jpg",
+    "artist": "This Photo was taken by Supanut Arunoprayote . Feel free to use any of my images, but please mention me as the author and may send me a message. (สามารถใช้ภาพได้อิสระ แต่กรุณาใส่เครดิตผู้ถ่ายและอาจส่ง ข้อความบอกกล่าวด้วย ) Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source. This ensures that the changes are preserved. Please if you think that any changes should be required, please inform the author. Otherwise you can upload a new image with a new name. Please use one of the templates derivative or extract .",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Taipei Xia-Hai City God Temple"
+   }
   },
   {
    "name": "Dadaocheng Wharf",
@@ -167,7 +262,15 @@
    "aliases": [
     "dadaocheng pier",
     "dadaocheng"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Taipei_Taiwan_Flood-Gate-01.jpg/960px-Taipei_Taiwan_Flood-Gate-01.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Flood-Gate-01.jpg",
+    "artist": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Dadaocheng Wharf"
+   }
   },
   {
    "name": "Bopiliao Old Street",
@@ -178,7 +281,15 @@
    "aliases": [
     "bopiliao historic block",
     "bopiliao"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/%E5%89%9D%E7%9A%AE%E5%AF%AE%E6%AD%B7%E5%8F%B2%E8%A1%97%E5%8D%8020220617.jpg/960px-%E5%89%9D%E7%9A%AE%E5%AF%AE%E6%AD%B7%E5%8F%B2%E8%A1%97%E5%8D%8020220617.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:%E5%89%9D%E7%9A%AE%E5%AF%AE%E6%AD%B7%E5%8F%B2%E8%A1%97%E5%8D%8020220617.jpg",
+    "artist": "Yu tptw",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Bopiliao Historic Block"
+   }
   },
   {
    "name": "Elephant Mountain Trailhead",
@@ -201,7 +312,15 @@
    "aliases": [
     "huashan creative park",
     "huashan 1914"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Huashan_1914%2C_Syntrend_and_Jinshan_e01_20150701.jpg/960px-Huashan_1914%2C_Syntrend_and_Jinshan_e01_20150701.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Huashan_1914,_Syntrend_and_Jinshan_e01_20150701.jpg",
+    "artist": "Wpcpey",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Huashan 1914 Creative Park"
+   }
   },
   {
    "name": "Songshan Cultural and Creative Park",
@@ -212,7 +331,15 @@
    "aliases": [
     "songyan creative park",
     "songshan creative park"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Songshan_Tobacco_Factory_Warehouses_%26_Taipei_New_Horizon_20190616.jpg/960px-Songshan_Tobacco_Factory_Warehouses_%26_Taipei_New_Horizon_20190616.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Songshan_Tobacco_Factory_Warehouses_%26_Taipei_New_Horizon_20190616.jpg",
+    "artist": "玄史生",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "article": "Songshan Cultural and Creative Park"
+   }
   },
   {
    "name": "Sun Yat-sen Memorial Hall",
@@ -222,7 +349,15 @@
    "indoor": true,
    "aliases": [
     "sun yat sen memorial hall"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/SYS_Memorial_Hall_view_from_Taipei_101_20070801.jpg/960px-SYS_Memorial_Hall_view_from_Taipei_101_20070801.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:SYS_Memorial_Hall_view_from_Taipei_101_20070801.jpg",
+    "artist": "Cary Bass",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Sun Yat-sen Memorial Hall (Taipei)"
+   }
   },
   {
    "name": "228 Peace Memorial Park",
@@ -233,7 +368,15 @@
    "aliases": [
     "228 peace park",
     "peace memorial park"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/228_Memorial_Park_Taipei.jpg/960px-228_Memorial_Park_Taipei.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:228_Memorial_Park_Taipei.jpg",
+    "artist": "The original uploader was Allentchang at English Wikipedia .",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "article": "228 Peace Memorial Park"
+   }
   },
   {
    "name": "Presidential Office Building",
@@ -242,8 +385,17 @@
    "neighborhood": "Zhongzheng",
    "indoor": false,
    "aliases": [
-    "presidential office"
-   ]
+    "presidential office",
+    "Presidential Office Building, Taipei"
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Taipei_Taiwan_Presidential-Office-Building-01.jpg/960px-Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Presidential-Office-Building-01.jpg",
+    "artist": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Presidential Office Building, Taipei"
+   }
   },
   {
    "name": "National Taiwan Museum",
@@ -253,7 +405,15 @@
    "indoor": true,
    "aliases": [
     "taiwan museum"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/National_Taiwan_Museum_front_20070912.jpg/960px-National_Taiwan_Museum_front_20070912.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:National_Taiwan_Museum_front_20070912.jpg",
+    "artist": "Taiwan Junior",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "article": "National Taiwan Museum"
+   }
   },
   {
    "name": "Ximending",
@@ -264,7 +424,15 @@
    "aliases": [
     "ximending pedestrian zone",
     "ximen"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/%E5%BE%9E%E5%B1%88%E8%87%A3%E6%B0%8F%E8%A5%BF%E9%96%80%E9%96%80%E5%B8%82%E5%88%B0%E9%8C%A2%E6%AB%83%E5%8F%B0%E5%8C%97%E4%B8%AD%E8%8F%AF%E6%96%B0%E9%A4%A8_20211204.jpg/960px-%E5%BE%9E%E5%B1%88%E8%87%A3%E6%B0%8F%E8%A5%BF%E9%96%80%E9%96%80%E5%B8%82%E5%88%B0%E9%8C%A2%E6%AB%83%E5%8F%B0%E5%8C%97%E4%B8%AD%E8%8F%AF%E6%96%B0%E9%A4%A8_20211204.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:%E5%BE%9E%E5%B1%88%E8%87%A3%E6%B0%8F%E8%A5%BF%E9%96%80%E9%96%80%E5%B8%82%E5%88%B0%E9%8C%A2%E6%AB%83%E5%8F%B0%E5%8C%97%E4%B8%AD%E8%8F%AF%E6%96%B0%E9%A4%A8_20211204.jpg",
+    "artist": "Mrmarkertw",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Ximending"
+   }
   },
   {
    "name": "Yongkang Street",
@@ -308,7 +476,15 @@
    "aliases": [
     "da'an forest park",
     "daan park"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Daan_Park_20210817.jpg/960px-Daan_Park_20210817.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Daan_Park_20210817.jpg",
+    "artist": "​臺北市政府觀光傳播局",
+    "license": "Attribution",
+    "license_url": "",
+    "article": "Daan Forest Park"
+   }
   },
   {
    "name": "Treasure Hill Artist Village",
@@ -318,8 +494,17 @@
    "indoor": false,
    "aliases": [
     "treasure hill",
-    "gongguan treasure hill"
-   ]
+    "gongguan treasure hill",
+    "Treasure Hill"
+   ],
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/%E5%AF%B6%E8%97%8F%E5%B7%96%E8%81%9A%E8%90%BD.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:%E5%AF%B6%E8%97%8F%E5%B7%96%E8%81%9A%E8%90%BD.jpg",
+    "artist": "Fcuk1203",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Treasure Hill"
+   }
   },
   {
    "name": "National Taiwan University",
@@ -343,7 +528,15 @@
     "maokong",
     "maokong tea area",
     "maokong gondola"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/%E8%B2%93%E7%A9%BA%E5%A3%BA%E7%A9%B4.JPG/960px-%E8%B2%93%E7%A9%BA%E5%A3%BA%E7%A9%B4.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:%E8%B2%93%E7%A9%BA%E5%A3%BA%E7%A9%B4.JPG",
+    "artist": "Outlookxp",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Maokong"
+   }
   },
   {
    "name": "Taipei Zoo",
@@ -353,7 +546,15 @@
    "indoor": false,
    "aliases": [
     "taipei zoo entrance"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Taipei_Zoo_Entrance.jpg/960px-Taipei_Zoo_Entrance.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Taipei_Zoo_Entrance.jpg",
+    "artist": "Yu tptw",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Taipei Zoo"
+   }
   },
   {
    "name": "Beitou Hot Spring Museum",
@@ -364,7 +565,15 @@
    "aliases": [
     "beitou museum",
     "hot spring museum"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Beitou_Hotspring_Museum_2015.jpg/960px-Beitou_Hotspring_Museum_2015.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Beitou_Hotspring_Museum_2015.jpg",
+    "artist": "Wing1990hk",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "article": "Beitou Hot Spring Museum"
+   }
   },
   {
    "name": "Thermal Valley",
@@ -375,7 +584,15 @@
    "aliases": [
     "hell valley",
     "beitou thermal valley"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/%E5%8C%97%E6%8A%95%E5%9C%B0%E7%8D%84%E8%B0%B7_Beitou_Thermal_Valley_-_panoramio.jpg/960px-%E5%8C%97%E6%8A%95%E5%9C%B0%E7%8D%84%E8%B0%B7_Beitou_Thermal_Valley_-_panoramio.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:%E5%8C%97%E6%8A%95%E5%9C%B0%E7%8D%84%E8%B0%B7_Beitou_Thermal_Valley_-_panoramio.jpg",
+    "artist": "lienyuan lee",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "article": "Thermal Valley"
+   }
   },
   {
    "name": "Yangmingshan Flower Clock",
@@ -386,7 +603,15 @@
    "aliases": [
     "yangmingshan",
     "flower clock"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Mount_Qixing_under_clear_sky_on_13th_February_2016.jpg/960px-Mount_Qixing_under_clear_sky_on_13th_February_2016.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Mount_Qixing_under_clear_sky_on_13th_February_2016.jpg",
+    "artist": "Wei-Te Wong",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "article": "Yangmingshan"
+   }
   },
   {
    "name": "Taipei Confucius Temple",
@@ -396,7 +621,15 @@
    "indoor": true,
    "aliases": [
     "confucius temple"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Taipei_Confucius_Temple_1.jpg/960px-Taipei_Confucius_Temple_1.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Taipei_Confucius_Temple_1.jpg",
+    "artist": "Dudva",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Taipei Confucius Temple"
+   }
   },
   {
    "name": "Bao-an Temple",
@@ -406,8 +639,17 @@
    "indoor": true,
    "aliases": [
     "baoan temple",
-    "dalongdong bao-an temple"
-   ]
+    "dalongdong bao-an temple",
+    "Dalongdong Baoan Temple"
+   ],
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/%E4%BF%9D%E5%AE%89%E5%AE%AE_Baoan_Temple%2C_Taipei%2C_Taiwan.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:%E4%BF%9D%E5%AE%89%E5%AE%AE_Baoan_Temple,_Taipei,_Taiwan.jpg",
+    "artist": "Daniel Aguilera Sánchez",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "article": "Dalongdong Baoan Temple"
+   }
   },
   {
    "name": "Taipei Fine Arts Museum",
@@ -418,7 +660,15 @@
    "aliases": [
     "tfam",
     "fine arts museum"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Taipei_Fine_Arts_Museum_20150919.jpg/960px-Taipei_Fine_Arts_Museum_20150919.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Taipei_Fine_Arts_Museum_20150919.jpg",
+    "artist": "翁維德 (Wei-Te Wong)",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "article": "Taipei Fine Arts Museum"
+   }
   },
   {
    "name": "Museum of Contemporary Art Taipei",
@@ -429,7 +679,15 @@
    "aliases": [
     "moca taipei",
     "moca"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/%E5%8F%B0%E5%8C%97%E7%95%B6%E4%BB%A3%E8%97%9D%E8%A1%93%E9%A4%A8.JPG/960px-%E5%8F%B0%E5%8C%97%E7%95%B6%E4%BB%A3%E8%97%9D%E8%A1%93%E9%A4%A8.JPG",
+    "page_url": "https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E5%8C%97%E7%95%B6%E4%BB%A3%E8%97%9D%E8%A1%93%E9%A4%A8.JPG",
+    "artist": "勤岸",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Museum of Contemporary Art Taipei"
+   }
   },
   {
    "name": "Lin An Tai Historical House",
@@ -439,8 +697,17 @@
    "indoor": false,
    "aliases": [
     "lin an tai house",
-    "linantai ancient house"
-   ]
+    "linantai ancient house",
+    "Lin An Tai Historical House and Museum"
+   ],
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Lin_AnTai_Old_HomeStead.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Lin_AnTai_Old_HomeStead.jpg",
+    "artist": "Udo Schoene",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Lin An Tai Historical House and Museum"
+   }
   },
   {
    "name": "Miramar Entertainment Park",
@@ -451,7 +718,15 @@
    "aliases": [
     "miramar ferris wheel",
     "miramar"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Miramar_Ferris_Wheel.jpg/960px-Miramar_Ferris_Wheel.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Miramar_Ferris_Wheel.jpg",
+    "artist": "me",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "article": "Miramar Entertainment Park"
+   }
   },
   {
    "name": "Eslite Spectrum Songyan",
@@ -473,7 +748,15 @@
    "aliases": [
     "taipei station",
     "taipei main station hall"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/TRA_Taipei_Station_and_Zhongxiao_West_Road_at_night_20210115.jpg/960px-TRA_Taipei_Station_and_Zhongxiao_West_Road_at_night_20210115.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:TRA_Taipei_Station_and_Zhongxiao_West_Road_at_night_20210115.jpg",
+    "artist": "Alexwikix",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Taipei Main Station"
+   }
   },
   {
    "name": "Zhongshan Linear Park",
@@ -495,8 +778,17 @@
    "aliases": [
     "圓山大飯店",
     "the grand hotel",
-    "yuanshan grand hotel"
-   ]
+    "yuanshan grand hotel",
+    "Grand Hotel (Taipei)"
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Yuanshan_Great_Hotel_%28Grand_Hotel%29_in_Taipei.jpg/960px-Yuanshan_Great_Hotel_%28Grand_Hotel%29_in_Taipei.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Yuanshan_Great_Hotel_(Grand_Hotel)_in_Taipei.jpg",
+    "artist": "Photographer: Mosbatho",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Grand Hotel (Taipei)"
+   }
   },
   {
    "name": "Jiantan Mountain",
@@ -508,7 +800,15 @@
     "劍潭山",
     "jiantanshan",
     "laodifang lookout"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Yuanshan_Station_20100828a.jpg/960px-Yuanshan_Station_20100828a.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Yuanshan_Station_20100828a.jpg",
+    "artist": "玄史生",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Yuanshan metro station"
+   }
   },
   {
    "name": "Millennium Hot Spring",
@@ -543,7 +843,15 @@
     "西門紅樓",
     "red house theater",
     "the red house ximending"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Bangkah_Taipei_-_Red_House_Theater_-_facade_%282025%29_-_img_07.jpg/960px-Bangkah_Taipei_-_Red_House_Theater_-_facade_%282025%29_-_img_07.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Bangkah_Taipei_-_Red_House_Theater_-_facade_(2025)_-_img_07.jpg",
+    "artist": "Chainwit.",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Red House Theater"
+   }
   },
   {
    "name": "Guanghua Digital Plaza",
@@ -565,7 +873,15 @@
    "aliases": [
     "台北地下街",
     "taipei underground mall"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Taipei_City_Mall_access_2015.jpg/960px-Taipei_City_Mall_access_2015.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Taipei_City_Mall_access_2015.jpg",
+    "artist": "Wpcpey",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Taipei City Mall"
+   }
   },
   {
    "name": "Guandu Nature Park",
@@ -576,7 +892,15 @@
    "aliases": [
     "關渡自然公園",
     "guandu wetlands"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/17747Guandu_Nature_Reserve%2C_Taipei_City%2BID2411215%2B04%2BDSC0242.jpg/960px-17747Guandu_Nature_Reserve%2C_Taipei_City%2BID2411215%2B04%2BDSC0242.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:17747Guandu_Nature_Reserve,_Taipei_City%2BID2411215%2B04%2BDSC0242.jpg",
+    "artist": "林高志",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Guandu Nature Park"
+   }
   },
   {
    "name": "Taipei Botanical Garden",
@@ -587,7 +911,15 @@
    "aliases": [
     "台北植物園",
     "taipei botanic garden"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Taipei_Botanical_Garden_Greenhouse.jpg/960px-Taipei_Botanical_Garden_Greenhouse.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Taipei_Botanical_Garden_Greenhouse.jpg",
+    "artist": "Meiguoren",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "article": "Taipei Botanical Garden"
+   }
   },
   {
    "name": "Nanjichang Night Market",
@@ -598,7 +930,15 @@
    "aliases": [
     "南機場夜市",
     "nanjichang market"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Nan_Ji_Chang_Night_Market_entrance.jpg/960px-Nan_Ji_Chang_Night_Market_entrance.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Nan_Ji_Chang_Night_Market_entrance.jpg",
+    "artist": "Yu tptw",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "article": "Nanjichang Night Market"
+   }
   },
   {
    "name": "Xingtian Temple",
@@ -609,7 +949,15 @@
    "aliases": [
     "行天宮",
     "hsing tian kong"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Xingtian_Temple_07.23.jpg/960px-Xingtian_Temple_07.23.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Xingtian_Temple_07.23.jpg",
+    "artist": "This Photo was taken by Supanut Arunoprayote . Feel free to use any of my images, but please mention me as the author and may send me a message. (สามารถใช้ภาพได้อิสระ แต่กรุณาใส่เครดิตผู้ถ่ายและอาจส่ง ข้อความบอกกล่าวด้วย ) Please do not upload an updated image here without consultation with the Author. The author would like to make corrections only at his own source. This ensures that the changes are preserved. Please if you think that any changes should be required, please inform the author. Otherwise you can upload a new image with a new name. Please use one of the templates derivative or extract .",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "article": "Xingtian Temple"
+   }
   },
   {
    "name": "Jianguo Holiday Jade Market",
@@ -632,7 +980,15 @@
    "aliases": [
     "大佳河濱公園",
     "dajia riverside"
-   ]
+   ],
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Dajia_Riverside_Park_Birdview.jpg/960px-Dajia_Riverside_Park_Birdview.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Dajia_Riverside_Park_Birdview.jpg",
+    "artist": "玄史生",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "article": "Dajia Riverside Park"
+   }
   }
  ]
 }

@@ -14,7 +14,8 @@ import threading
 from . import config
 from .llm import CALLS, LLMConfigError, LLMService
 from . import research
-from .models import FieldNote, MissionDetails, QuestDetailsWrittenEvent, SourceRef
+from .models import FieldNote, MissionDetails, PlacePhoto, QuestDetailsWrittenEvent, SourceRef
+from .util import normalise_place
 from .state import Store
 
 _LOCKS: dict[str, threading.Lock] = {}
@@ -30,8 +31,33 @@ def _lock_for(quest_id: str) -> threading.Lock:
         return _LOCKS.setdefault(quest_id, threading.Lock())
 
 
-def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict, list] | None:
-    """Snapshot what the prompt needs (under the store lock), then fetch the sources (without it).
+def landmark_photo(city_cfg: dict, names: list[str | None]) -> dict | None:
+    """The photo of the city landmark this place IS (exact name or alias, so a museum next to a shrine never gets the
+    shrine's photo). Photos live in the city files (DECISIONS #101)."""
+    wanted = {normalise_place(n) for n in names if n}
+    for lm in city_cfg.get("landmarks", []):
+        if lm.get("photo") and wanted & {normalise_place(x) for x in [lm["name"], *lm.get("aliases", [])]}:
+            return lm["photo"]
+    return None
+
+
+def research_photo(srcs: list, place: str, city_cfg: dict) -> dict | None:
+    """Real mode, a place that is not a landmark: the lead photo of the place's own Wikipedia article (the one
+    `place_sources` found), if that article is in the city."""
+    r = research.make_research()
+    if r is None:
+        return None
+    for s in srcs:
+        if s.kind == "wikipedia" and s.about == place:
+            try:
+                return r.photo(s.title, city_cfg.get("viewbox"), city_cfg.get("label", ""))
+            except Exception:  # a failed lookup just means no photo
+                return None
+    return None
+
+
+def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict, list, dict | None] | None:
+    """Snapshot what the prompt needs (under the store lock), then fetch the sources and the photo (without it).
     None when the details already exist."""
     with store.lock:
         st = store.state
@@ -57,11 +83,15 @@ def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict, list]
         context = {"quest": c.model_dump(), "city": st.trip.city, "interests": interests, "language": lang["tag"]}
         variables["angle"] = c.angle or "(none given: find the real connection in the sources, or keep it general)"
         card_refs = list(c.sources)
+        photo = landmark_photo(city_cfg, [c.osm_name, c.place_query])  # code picks the photo, never the AI (#101)
     # live sources (no store lock): the card's cited articles + the place itself on Wikipedia (DECISIONS #85)
-    srcs = gather_sources(card_refs, c.osm_name or c.place_query, variables["city"], interests)
+    place = c.osm_name or c.place_query
+    srcs = gather_sources(card_refs, place, variables["city"], interests)
     variables["sources"] = research.render(srcs)
     context["sources"] = [s.ref() for s in srcs]
-    return variables, context, srcs
+    if photo is None:
+        photo = research_photo(srcs, place, city_cfg)
+    return variables, context, srcs, photo
 
 
 def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -> QuestDetailsWrittenEvent | None:
@@ -71,7 +101,7 @@ def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -
         snap = _variables(store, quest_id)
         if snap is None:
             return None
-        variables, context, srcs = snap
+        variables, context, srcs, photo = snap
         valid = {s.id for s in srcs}
         res = (llm or LLMService()).call("quest_details", variables, context)  # no store lock held here
         if not res.ok:
@@ -84,6 +114,7 @@ def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -
                                    source_ids=[i.strip("[] ") for i in n.source_ids if i.strip("[] ") in valid],
                                    **_phrase(n, context["language"])) for n in out.field_notes],  # type: ignore[attr-defined]
             sources=[SourceRef(**s.ref()) for s in srcs],
+            photo=PlacePhoto(**photo) if photo else None,
         )
         with store.lock:
             if store.state.candidates[quest_id].has_details:  # written meanwhile by another path: keep that one

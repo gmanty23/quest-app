@@ -3,6 +3,7 @@
     python backend/scripts/build_city.py tokyo             # cities listed in backend/scripts/cities.json
     python backend/scripts/build_city.py --all
     python backend/scripts/build_city.py tokyo --dry-run   # print the landmarks, write nothing
+    python backend/scripts/build_city.py taipei tokyo --photos   # only add / refresh the landmark photos (DECISIONS #101)
 
 For each city: the centre from a map lookup (Photon, or the manifest's `center`); the map box = centre ± radius_km.
 Landmarks come from two sources (DECISIONS #99):
@@ -12,8 +13,9 @@ Landmarks come from two sources (DECISIONS #99):
   - `auto_picks` (default 30 without `include`, 0 with it): Wikipedia's nearby search over a grid covering the box,
     only real places inside the box (stations, streets, districts, schools... are filtered out by their description),
     ranked by article length (a proxy for how notable a place is), minus the titles in `exclude`.
-Each landmark gets an `indoor` flag (keyword rule unless given), a neighbourhood (reverse map lookup) and aliases.
-Facts and coordinates come from code and open data, never from the AI.
+Each landmark gets an `indoor` flag (keyword rule unless given), a neighbourhood (reverse map lookup), aliases, and a
+`photo`: the free lead image of its Wikipedia article with its Commons credit, kept only when the article is in the city
+(DECISIONS #101). Facts, coordinates and photos come from code and open data, never from the AI.
 
 Wikipedia and Photon need a User-Agent with contact details: it is read from NOMINATIM_USER_AGENT (backend/.env),
 the same setting the app's research uses. Check the result by hand (scripts/check_landmarks.py) before committing.
@@ -33,6 +35,7 @@ import httpx
 
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
+from app import photos  # noqa: E402  (pure helpers shared with the app's research)
 
 MANIFEST = Path(__file__).resolve().parent / "cities.json"
 WIKI_API = "https://en.wikipedia.org/w/api.php"
@@ -277,6 +280,53 @@ def fetch_neighborhood(c: httpx.Client, lat: float, lng: float, pause: float = 0
     return props.get("district") or props.get("locality") or props.get("county") or ""
 
 
+def landmark_titles(lm: dict) -> list[str]:
+    """Wikipedia titles to try for a landmark's photo: its name, then its Latin-script aliases (a hand-picked place
+    keeps its article title as an alias when the shown name differs, e.g. Ameyoko -> Ameya-Yokochō)."""
+    return list(dict.fromkeys([lm["name"], *[a for a in lm.get("aliases", []) if re.search(r"[A-Za-z]", a)]]))
+
+
+def fetch_photos(c: httpx.Client, titles: list[str], box: dict, city_label: str, pause: float = 0.1) -> dict[str, dict]:
+    """{title: photo} for the titles whose article is in the city and has a free lead image with a known licence."""
+    pages: dict[str, dict] = {}
+    for i in range(0, len(titles), photos.BATCH):
+        batch = titles[i:i + photos.BATCH]
+        j = _get_json(c, WIKI_API, {**photos.pageimages_params(batch), "format": "json", "formatversion": 2}, pause)
+        pages.update(photos.parse_pageimages(j or {}, batch))
+        time.sleep(pause)
+    pages = {t: p for t, p in pages.items() if photos.in_city(p, box, city_label)}
+    files = list(dict.fromkeys(p["file"] for p in pages.values()))
+    info: dict[str, dict] = {}
+    for i in range(0, len(files), photos.BATCH):
+        j = _get_json(c, WIKI_API, {**photos.imageinfo_params(files[i:i + photos.BATCH]), "format": "json",
+                                    "formatversion": 2}, pause)
+        info.update(photos.parse_imageinfo(j or {}))
+        time.sleep(pause)
+    out = {}
+    for t, p in pages.items():
+        ph = photos.make_photo(p, info.get(p["file"]))
+        if ph:
+            out[t] = ph
+    return out
+
+
+def add_photos(data: dict, c: httpx.Client, pause: float = 0.1) -> int:
+    """Give every landmark of a city file the photo of its Wikipedia article, in place (a landmark without one loses
+    an old photo). Returns how many landmarks have a photo."""
+    lms = data["landmarks"]
+    titles = list(dict.fromkeys(t for lm in lms for t in landmark_titles(lm)))
+    found = fetch_photos(c, titles, data["viewbox"], data.get("label") or data.get("city", ""), pause)
+    n = 0
+    for lm in lms:
+        ph = next((found[t] for t in landmark_titles(lm) if t in found), None)
+        if ph:
+            lm["photo"] = ph
+            n += 1
+        else:
+            lm.pop("photo", None)
+    return n
+
+
 def build_includes(entry: dict, c: httpx.Client, box: dict, pause: float = 0.1) -> list[dict]:
     """The hand-picked landmarks, in manifest order. A place found nowhere inside the box is reported and skipped."""
     includes = include_entries(entry)
@@ -309,7 +359,9 @@ def build(entry: dict, c: httpx.Client, today: str, pause: float = 0.1) -> dict:
         for p in pick_landmarks(list(pages.values()), box, entry["name"], n_auto, skip):
             rows.append(landmark_row(p, fetch_neighborhood(c, p["lat"], p["lng"], pause)))
             time.sleep(pause * 3)
-    return city_json(entry, center, box, rows, today)
+    data = city_json(entry, center, box, rows, today)
+    add_photos(data, c, pause)
+    return data
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -317,16 +369,34 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("keys", nargs="*", help="city keys from backend/scripts/cities.json")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="print the landmarks, write nothing")
+    ap.add_argument("--photos", action="store_true",
+                    help="only add or refresh the landmark photos of existing city files (any city file, hand-written too)")
     args = ap.parse_args(argv)
     from app import config  # the User-Agent with contact details lives in backend/.env
+
+    headers = {"User-Agent": config.get_settings().nominatim_user_agent}
+    out_dir = config.REPO_DIR / "data" / "cities"
+    if args.photos:
+        existing = config.list_cities(config.REPO_DIR / "data")
+        keys = existing if args.all else args.keys
+        if not keys or [k for k in keys if k not in existing]:
+            ap.error(f"unknown or no city files {keys}; known: {existing}")
+        with httpx.Client(headers=headers, timeout=30.0) as c:
+            for k in keys:
+                path = out_dir / f"{k}.json"
+                data = json.loads(path.read_text(encoding="utf-8"))
+                n = add_photos(data, c)
+                missing = [lm["name"] for lm in data["landmarks"] if "photo" not in lm]
+                print(f"{k}: {n}/{len(data['landmarks'])} landmarks have a photo; none for: {', '.join(missing)}")
+                if not args.dry_run:
+                    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return 0
 
     manifest = {e["key"]: e for e in json.loads(MANIFEST.read_text(encoding="utf-8"))["cities"]}
     keys = list(manifest) if args.all else args.keys
     unknown = [k for k in keys if k not in manifest]
     if not keys or unknown:
         ap.error(f"unknown or no city keys {unknown}; known: {sorted(manifest)}")
-    headers = {"User-Agent": config.get_settings().nominatim_user_agent}
-    out_dir = config.REPO_DIR / "data" / "cities"
     with httpx.Client(headers=headers, timeout=30.0) as c:
         for k in keys:
             data = build(manifest[k], c, date.today().isoformat())

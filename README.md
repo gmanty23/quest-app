@@ -44,7 +44,7 @@ cd frontend && npm run dev                                   # the app at http:/
 Test (run both before every push; they take about 10 seconds):
 
 ```bash
-cd backend && pytest -q                                       # 635 tests (no network; live tests are skipped)
+cd backend && pytest -q                                       # 644 tests (no network; live tests are skipped)
 cd backend && pytest -m live -s                              # opt-in: REAL OpenRouter calls, prints their cost
 cd frontend && npm test && npm run build                      # 159 tests + type check + production build
 ```
@@ -235,7 +235,7 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 backend/app/        FastAPI app: models, state (events / replay / undo), signals, controls, selection, board, flows, verifier,
                     llm (+ mock_llm, prompts/), bubbles + similarity, suggest, pregen, badges, explain, routes_*.py
 backend/learners/   the Learner contract (base.py), passthrough.py (placeholder), registry (__init__.py)
-backend/tests/      635 pytest tests (+ fixtures/: mock quest banks, labelled bubble pairs, the test seed)
+backend/tests/      644 pytest tests (+ fixtures/: mock quest banks, labelled bubble pairs, the test seed)
 frontend/src/       React + Vite + Tailwind v4: pages/, components/{quests,passport,dna,dev,layout,ui}, lib/ (api, queries, explain, icons)
 data/               cities/*.json (landmarks, viewbox), seed_state.json (a blank trip); runtime files are gitignored
 docs/               see the index below

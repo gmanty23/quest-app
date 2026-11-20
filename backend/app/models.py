@@ -76,6 +76,18 @@ class SourceRef(BaseModel):
     text: str = ""  # web / event only: what the source said (event dates and times exactly as its page states them)
 
 
+class PlacePhoto(BaseModel):
+    """A free photo of the quest's place from Wikimedia Commons, shown with its credit (DECISIONS #101). Chosen by code
+    (the city's landmark photo, or the lead image of the place's Wikipedia article), never by the AI."""
+
+    url: str  # a ~640 px thumbnail on upload.wikimedia.org
+    page_url: str  # the Commons file page (author, licence, full size)
+    artist: str = ""  # plain text
+    license: str = ""  # e.g. "CC BY-SA 4.0"
+    license_url: str = ""
+    article: str = ""  # the Wikipedia article the photo illustrates
+
+
 class MissionDetails(BaseModel):
     """The full mission written by quest_details (Phase 2 P4). Stored in a QUEST_DETAILS_WRITTEN event."""
 
@@ -84,6 +96,7 @@ class MissionDetails(BaseModel):
     subquests: list[str] = []
     field_notes: list[FieldNote] = []
     sources: list[SourceRef] = []  # what the mission was written from (cited [S#] in the text)
+    photo: PlacePhoto | None = None  # a photo of the place, chosen by code (DECISIONS #101); None in older events
 
 
 class Archetype(BaseModel):
@@ -125,6 +138,7 @@ class Candidate(BaseModel):  # validated LLM quest
     angle: str = ""  # the specific link between the place and the interest (DECISIONS #85)
     sources: list[SourceRef] = []  # the research sources the card's angle cites
     lore: str = ""  # stage 2: the story paragraph, filled when the details are written
+    photo: PlacePhoto | None = None  # stage 2: a photo of the place with its credit (DECISIONS #101)
     has_details: bool = False  # True once QUEST_DETAILS_WRITTEN filled lore / main_mission / subquests / field_notes
     main_mission: str = ""  # stage 2 (old boards: written by quest_batch v1/v2)
     subquests: list[str] = []
