@@ -26,27 +26,28 @@ def test_a_fresh_install_asks_for_a_destination_then_interests(fresh):
     j = fresh.get("/state").json()
     assert j["needs_destination"] and j["needs_interests"]
     d = {x["key"]: x for x in j["destinations"]}
-    assert len(d) == 9 and d["tainan"] == {"key": "tainan", "label": "Tainan", "country": "Taiwan", "region": "Taiwan"}
-    assert d["hong_kong"]["region"] == "East Asia" and d["florence"]["region"] == "Europe"
-    j = fresh.post("/settings", json={"city": "tainan"}).json()
-    assert not j["needs_destination"] and j["needs_interests"] and j["trip"]["city"] == "tainan"
-    assert j["landmarks"][0]["name"] and j["city_center"]["label"] == "Tainan"
+    assert set(d) == {"taipei", "tokyo"}  # DECISIONS #99
+    assert d["tokyo"] == {"key": "tokyo", "label": "Tokyo", "country": "Japan", "region": "Japan"}
+    assert d["taipei"]["region"] == "Taiwan"
+    j = fresh.post("/settings", json={"city": "tokyo"}).json()
+    assert not j["needs_destination"] and j["needs_interests"] and j["trip"]["city"] == "tokyo"
+    assert j["landmarks"][0]["name"] and j["city_center"]["label"] == "Tokyo"
     j = fresh.post("/dna/text", json={"text": "temples, night markets"}).json()["state"]
     assert not j["needs_interests"] and not j["needs_destination"]
     board = fresh.get("/board", params={"refresh": "true"}).json()["board"]
-    assert len(board) >= 5  # the first board, in Tainan
+    assert len(board) >= 5  # the first board, in Tokyo
 
 
 def test_interests_are_not_asked_again_on_a_new_trip(fresh):
-    fresh.post("/settings", json={"city": "tainan"})
+    fresh.post("/settings", json={"city": "tokyo"})
     fresh.post("/dna/text", json={"text": "temples"})
-    j = fresh.post("/trips", json={"name": "Kyoto week", "city": "kyoto"}).json()
+    j = fresh.post("/trips", json={"name": "Taipei week", "city": "taipei"}).json()
     assert not j["needs_interests"] and not j["needs_destination"] and "b_temples" in j["trip"]["bubbles"]
-    assert j["board_hint"] is None  # ready for a board in Kyoto straight away
+    assert j["board_hint"] is None  # ready for a board in Taipei straight away
 
 
 def test_text_with_no_interest_does_not_count_as_asked(fresh):
-    fresh.post("/settings", json={"city": "seoul"})
+    fresh.post("/settings", json={"city": "tokyo"})
     j = fresh.post("/dna/text", json={"text": "a"}).json()["state"]
     assert j["needs_interests"]
 
@@ -73,9 +74,22 @@ def test_an_old_log_with_a_board_skips_the_destination_screen(fresh):
 
 
 def test_flags_replay(fresh):
-    fresh.post("/settings", json={"city": "kaohsiung"})
-    fresh.post("/dna/text", json={"text": "harbours"})
+    fresh.post("/settings", json={"city": "tokyo"})
+    fresh.post("/dna/text", json={"text": "sento"})
     s = get_store()
     again = replay(s.initial(), s.events)
     assert again.profile.destination_chosen and again.profile.interests_asked
     assert again.model_dump() == s.state.model_dump()
+
+
+def test_a_trip_in_a_city_that_is_no_longer_curated_asks_for_a_destination_again(client):
+    """Old local data or CITY=florence in .env (DECISIONS #99): pick a curated city instead of crashing on load_city."""
+    from app.models import SettingChangeEvent
+    s = get_store()
+    with s.lock:
+        s.emit(SettingChangeEvent(setting="city", value="florence"))  # a city file removed since
+    j = client.get("/state").json()
+    assert j["needs_destination"] and j["landmarks"] == [] and j["city_center"] is None
+    j = client.post("/settings", json={"city": "tokyo"}).json()
+    assert not j["needs_destination"] and j["trip"]["city"] == "tokyo"
+    assert client.get("/board").json()["board"]  # the repaired trip gets a board

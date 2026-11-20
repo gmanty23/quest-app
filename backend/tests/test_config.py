@@ -21,7 +21,7 @@ def test_spec_constants():
     assert config.ETA == {"rigid": 0.25, "balanced": 0.35, "flexible": 0.50}
 
 
-CURATED = ["florence", "hong_kong", "kaohsiung", "kyoto", "seoul", "taichung", "tainan", "taipei", "tokyo"]
+CURATED = ["taipei", "tokyo"]  # DECISIONS #99
 
 
 def test_curated_city_list():
@@ -30,12 +30,12 @@ def test_curated_city_list():
 
 @pytest.mark.parametrize("key", CURATED)
 def test_every_curated_city_file_is_complete_and_consistent(key):
-    """DECISIONS #96: what the pipeline needs from a city, checked for every committed file."""
+    """DECISIONS #96, #99: what the pipeline needs from a city, checked for every committed file."""
     from zoneinfo import ZoneInfo
     c = config.load_city(key)
     assert {"city", "country", "timezone", "label", "region", "center", "viewbox", "landmarks"} <= set(c)
     ZoneInfo(c["timezone"])  # a real time zone ("today's events")
-    assert c["region"] in {"Taiwan", "East Asia", "Europe"}
+    assert c["region"] in {"Taiwan", "Japan"}
     vb, ctr = c["viewbox"], c["center"]
     assert vb["south"] < ctr["lat"] < vb["north"] and vb["west"] < ctr["lng"] < vb["east"]
     assert len(c["landmarks"]) >= 10

@@ -382,17 +382,17 @@ describe("TripDnaPage", () => {
 
   it("creates a trip with a city and loads another", async () => {
     const s = makeState();
-    s.trips.push({ trip_id: "trip_2", name: "Kyoto weekend", city: "florence", created_at: "", n_bubbles: 5, n_stamps: 2, archetype_title: "Kyoto Wanderer", bubble_names: ["Tea Houses", "Quiet Gardens"] });
+    s.trips.push({ trip_id: "trip_2", name: "Tokyo weekend", city: "tokyo", created_at: "", n_bubbles: 5, n_stamps: 2, archetype_title: "Tokyo Wanderer", bubble_names: ["Tea Houses", "Quiet Gardens"] });
     A.getState.mockResolvedValue(s);
     A.trip.mockResolvedValue(s);
     renderWithProviders(<TripDnaPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Load Kyoto weekend" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Load Tokyo weekend" }));
     expect(A.trip).toHaveBeenLastCalledWith({ trip_id: "trip_2" });
     await userEvent.click(screen.getByRole("button", { name: /Create New Trip/ }));
     await userEvent.type(screen.getByLabelText(/Name/), "Weekend");
-    await userEvent.selectOptions(screen.getByLabelText(/City/), "florence");
+    await userEvent.selectOptions(screen.getByLabelText(/City/), "tokyo");
     await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
-    expect(A.trip).toHaveBeenLastCalledWith({ name: "Weekend", city: "florence" });  // interests come along (one set per person)
+    expect(A.trip).toHaveBeenLastCalledWith({ name: "Weekend", city: "tokyo" });  // interests come along (one set per person)
     await userEvent.click(screen.getByRole("button", { name: /Create New Trip/ }));
     expect(screen.queryByLabelText("Starting interests")).toBeNull();  // nothing to choose: no "Load from"
     expect(screen.getByText(/Your interests come with you/)).toBeInTheDocument();
@@ -411,7 +411,7 @@ describe("TripDnaPage", () => {
 describe("PassportPage", () => {
   it("lists only the stamps of the current city and opens the journal entry", async () => {
     const s = makeState();
-    s.profile.stamps = [makeStamp(1), makeStamp(2, { city: "florence" })];
+    s.profile.stamps = [makeStamp(1), makeStamp(2, { city: "tokyo" })];
     A.getState.mockResolvedValue(s);
     A.pin.mockResolvedValue(s);
     renderWithProviders(<PassportPage />);

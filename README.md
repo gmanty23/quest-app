@@ -3,7 +3,7 @@
 An in-situ AI travel companion for people who are already in a city. It proposes short real-world **quests**
 ("find the oldest pharmacy and smell three products"), learns the traveller's taste from every answer, and adapts.
 Class project for Human–AI Interaction & Collaboration (CSIE 5648, NTU), team of 3, **deadline 2 Dec 2026**.
-Demo city: **Taipei** (Florence, the proof-of-concept city, is kept as a second city). Everything is in English.
+Destinations: **Taipei** and **Tokyo** (DECISIONS #99). Everything is in English.
 
 > **Status: the skeleton is complete and ready for learning plug-ins.**
 > The app runs end to end in **mock mode** (no API key, no network) with **no learning method**: the only learner is `passthrough`,
@@ -44,7 +44,7 @@ cd frontend && npm run dev                                   # the app at http:/
 Test (run both before every push; they take about 10 seconds):
 
 ```bash
-cd backend && pytest -q                                       # 625 tests (no network; live tests are skipped)
+cd backend && pytest -q                                       # 622 tests (no network; live tests are skipped)
 cd backend && pytest -m live -s                              # opt-in: REAL OpenRouter calls, prints their cost
 cd frontend && npm test && npm run build                      # 158 tests + type check + production build
 ```
@@ -77,7 +77,7 @@ Troubleshooting: *`python` not found* → activate the environment, or call `pyt
 The frontend talks to `http://localhost:8000` (override with `VITE_API_URL`). After changing a backend route run `cd frontend && npm run gen:api` (needs the Python env active) to regenerate the TypeScript types.
 
 ## Try it in 3 minutes (mock mode)
-0. A new install opens on **"Where are you travelling?"**: pick a city (Taiwan / East Asia / Europe; try *Tainan*). Then **"What are you into?"** (asked once): type or say "night markets, temples and street food" → **Start exploring**. The Quests tab opens and writes the first board in that city. (Reset to seed in Developer Mode → System to see this again.)
+0. A new install opens on **"Where are you travelling?"**: pick a city (Taipei or Tokyo; try *Tokyo*). Then **"What are you into?"** (asked once): type or say "night markets, temples and street food" → **Start exploring**. The Quests tab opens and writes the first board in that city. (Reset to seed in Developer Mode → System to see this again.)
 1. **Quests** tab: tap **I'm near…** and pick *Taipei 101*. The first board appears: 5 cards (3 *exploit* + 2 *probe*), each with a `Because: …` / `Testing: …` line and "No estimate (no learning method selected)". One probe card tests a brand-new interest (it also shows up as a *suggested* interest in Trip DNA).
 2. **Decline** a card → *Too far*. A `Too far` chip appears under the header; **Undo** (toast) removes it and brings the card back.
 3. **Replan** → *Raining* (or type anything, e.g. "vegetarian only") → **Replan with these**: the new board is all indoor.
@@ -194,8 +194,8 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | Prompt templates | 7 versioned DRAFT templates, indexed in `docs/PROMPTS.md` | **placeholder** (drafts pending review) | `backend/app/prompts/*.v1.txt` | `grep -rn "TODO(prompt-review)" backend` |
 | Blank start | the committed seed is an empty Taipei trip ("Traveller", no interests): the app only knows what the user tells it. Tests, live tests and the smoke run use their own seed with 9 interests (decision #89) | done | `data/seed_state.json`, `backend/tests/fixtures/seed_state.json` | Developer Mode → System → Reset to seed |
 | First-run destination + interests asked once | a fresh install shows "Where are you travelling?" (the curated cities, grouped by region), then "What are you into?" (the Trip DNA text + voice box), then the Quests tab with the first board. Interests are asked only once (one set per traveller, #95): a new trip goes straight to Quests. Changing a trip's city clears its board and "I'm near…" point. Existing travellers never see the first-run screens (decision #97) | done | `frontend/src/App.tsx` (gate), `pages/DestinationPage.tsx`, `pages/InterestsStep.tsx`, `components/dna/InterestInput.tsx`; `StateView.needs_destination / needs_interests / destinations` | Developer Mode → System → Reset to seed |
-| Curated destination cities | Taipei, Florence (hand-written) + Tainan, Taichung, Kaohsiung, Tokyo, Kyoto, Seoul, Hong Kong. Each city file has its centre, map box (centre ± radius), time zone, region and 30 landmarks from **Wikipedia's nearby search** (real places only: stations, streets, districts, schools, events and organisations are filtered out; ranked by article length; local-language name kept as an alias). Built by a team script, checked by a test, reviewed by hand (decision #96) | done (landmarks to spot-check) | `data/cities/*.json`, `backend/scripts/build_city.py`, `backend/scripts/cities.json` | `python backend/scripts/build_city.py tainan --dry-run` (needs network) |
-| Mock quest banks | 42 Taipei + 13 Florence quest templates (other curated cities: one generic quest per landmark, so offline boards use that city's places) that the mock `quest_batch` maps to the prompt's interests | mock-only | `backend/tests/fixtures/mock_quests_<city>.json` | create a Florence trip |
+| Curated destination cities | **Taipei** (hand-written, 42 landmarks) and **Tokyo** (72 hand-picked places: shrines and temples, yokocho alleys, markets and food streets, kissaten, gardens, museums, viewpoints, sento, youth culture, sumo and theatre). Each city file has its centre, map box (centre ± radius), time zone, region and landmarks with coordinates from Wikipedia or the map (hand-checked where they disagreed) and the local-language name as an alias. The builder script keeps Tokyo reproducible; its Wikipedia nearby search is still there for a future city. A trip in a city that is no longer curated asks for a destination again (decisions #96, #99) | done | `data/cities/*.json`, `backend/scripts/build_city.py`, `backend/scripts/cities.json` | `python backend/scripts/build_city.py tokyo --dry-run` (needs network) |
+| Mock quest banks | 42 Taipei quest templates (Tokyo, until it has its own bank: one generic quest per landmark, so offline boards use Tokyo's places) that the mock `quest_batch` maps to the prompt's interests | mock-only | `backend/tests/fixtures/mock_quests_<city>.json` | create a Tokyo trip |
 | Verifier | interest rules (1–3 interests), hard filters (Social Battery, raining → indoor, budget), place lookup (cache → **Photon in parallel** → Nominatim within a time budget → landmark list; venues ranked before streets and transport stops; a result in English must share the query's distinctive words), **areas are not places** (a city, district or administrative area is dropped as "too broad", named neighbourhoods like Ximending stay), distance from the anchor within "How far will you go?" (tired / too far ≤ 1 km) | done (Photon / Nominatim paths tested with mocked HTTP and a live check, Phase 2 fixes) | `backend/app/verifier.py` | Developer Mode → Last board |
 | Board | top-3 favourites + 2 most uncertain probes (avoided → `<avoid_themes>`) → quest_batch (10 quests: 5 exploit, 3 probe, 2 wildcard) → verify (1 targeted retry with feedback) → learner picks 5 → + 1 wildcard = **6 cards**; probes use only existing interests | done (real AI tested in P2; 6-card board mock-tested, P3) | `backend/app/{board,selection,flows}.py` | `GET /board`, Quests tab |
 | Learner interface + `passthrough` | the team contract (`score` / `select` / `update`), registry `LEARNERS`, placeholder learner | **placeholder: no learning** | `backend/learners/` | `pytest tests/test_learner_contract.py` |
@@ -234,7 +234,7 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 backend/app/        FastAPI app: models, state (events / replay / undo), signals, controls, selection, board, flows, verifier,
                     llm (+ mock_llm, prompts/), bubbles + similarity, suggest, pregen, badges, explain, routes_*.py
 backend/learners/   the Learner contract (base.py), passthrough.py (placeholder), registry (__init__.py)
-backend/tests/      625 pytest tests (+ fixtures/: mock quest banks, labelled bubble pairs, the test seed)
+backend/tests/      622 pytest tests (+ fixtures/: mock quest banks, labelled bubble pairs, the test seed)
 frontend/src/       React + Vite + Tailwind v4: pages/, components/{quests,passport,dna,dev,layout,ui}, lib/ (api, queries, explain, icons)
 data/               cities/*.json (landmarks, viewbox), seed_state.json (a blank trip); runtime files are gitignored
 docs/               see the index below
@@ -267,7 +267,7 @@ The key exists (in `backend/.env`, never committed). Real calls are capped by `L
 - With real geocoding (`GEO_MOCK=0`) a fresh board took **36–65 s** in the smoke run: ~15–22 s of AI plus 18–43 s of Nominatim (≤ 1 request/s). Pre-generation hides it after the first board (served in ms). See `docs/LIVE_RUN_REPORT.md` for the findings (empty bubble ids in some batches, too-broad geocoding results).
 - The OpenRouter path works, but one board takes about **15–17 s** with `gpt-4o-mini` even with short cards (P4 measured ~1,000 output tokens at ~65 tokens/s; a board that needs the retry takes ~25 s). Background pre-generation hides it after the first board; the full mission takes ~8 s on first open. All prompts are **drafts**; the offline similarity fallback cannot judge other languages (only the LLM can).
 - Nominatim says a place exists and where, **not** its opening hours or prices. Taipei landmark coordinates were written from memory (not verified yet).
-- The mock quest banks are small (Taipei 42, Florence 13): after many refreshes quests repeat or become generic ("A Taste of …").
+- The mock quest bank is small (Taipei 42; Tokyo generic): after many refreshes quests repeat or become generic ("A Taste of …").
 - Fit estimates (when a learner provides them) are estimates, not calibrated probabilities, and are labelled so in the UI.
 - With no learner nothing is learned: θ and v only change through explicit user controls.
 - Single user, single process (the event log is guarded by an in-process lock); the log grows with every board and Undo replays it all. No authentication.

@@ -134,9 +134,10 @@ def build_state_view() -> StateView:
             themes=[ThemeInfo(**t) for t in THEMES],
             board_hint=None if any(b.status == "active" for b in trip.bubbles.values()) else NO_INTERESTS_HINT,
             destinations=destinations(),
-            # never send an existing traveller back to the first screen: only a fresh install with nothing done yet
-            needs_destination=(not st.profile.destination_chosen and len(st.trips) == 1 and st.board_counter == 0
-                               and not st.profile.interests_asked),
+            # never send an existing traveller back to the first screen: only a fresh install with nothing done yet,
+            # or a trip whose city is no longer curated (a removed city file, an old CITY in .env; DECISIONS #99)
+            needs_destination=((not st.profile.destination_chosen and len(st.trips) == 1 and st.board_counter == 0
+                                and not st.profile.interests_asked) or trip.city not in config.list_cities()),
             needs_interests=not st.profile.interests_asked and not any(b.status == "active" for b in trip.bubbles.values()),
         )
 

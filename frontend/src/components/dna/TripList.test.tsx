@@ -6,7 +6,7 @@ import { TripList } from "./TripList";
 
 function setup() {
   const state = makeState();
-  state.trips.push({ trip_id: "trip_2", name: "Florence weekend", city: "florence", created_at: "", n_bubbles: 3, n_stamps: 1,
+  state.trips.push({ trip_id: "trip_2", name: "Tokyo weekend", city: "tokyo", created_at: "", n_bubbles: 3, n_stamps: 1,
     archetype_title: "Renaissance Wanderer", bubble_names: ["Renaissance Architecture", "Gelato", "Piazzas"] });
   state.trips.push({ trip_id: "trip_3", name: "Empty one", city: "taipei", created_at: "", n_bubbles: 0, n_stamps: 0, archetype_title: null, bubble_names: [] });
   const onSwitch = vi.fn(), onCreate = vi.fn();
@@ -17,7 +17,7 @@ function setup() {
 describe("TripList: each trip's final DNA is a memory you can revisit", () => {
   it("lists the other trips with their saved archetype", () => {
     setup();
-    expect(screen.getByRole("button", { name: "Load Florence weekend" })).toHaveTextContent("Renaissance Wanderer");
+    expect(screen.getByRole("button", { name: "Load Tokyo weekend" })).toHaveTextContent("Renaissance Wanderer");
     expect(screen.queryByRole("button", { name: "Load Taipei" })).not.toBeInTheDocument();  // the current trip is not a "past" trip
   });
 
@@ -25,7 +25,7 @@ describe("TripList: each trip's final DNA is a memory you can revisit", () => {
     setup();
     expect(screen.queryByText("Renaissance Architecture")).not.toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: /What this trip's DNA was/ })[0]);
-    const list = screen.getByRole("list", { name: "Interests of Florence weekend" });
+    const list = screen.getByRole("list", { name: "Interests of Tokyo weekend" });
     expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Renaissance Architecture", "Gelato", "Piazzas"]);
     await userEvent.click(screen.getAllByRole("button", { name: /What this trip's DNA was/ })[0]);
     expect(screen.queryByText("Renaissance Architecture")).not.toBeInTheDocument();
@@ -35,7 +35,7 @@ describe("TripList: each trip's final DNA is a memory you can revisit", () => {
     const { onSwitch } = setup();
     await userEvent.click(screen.getAllByRole("button", { name: /What this trip's DNA was/ })[1]);
     expect(screen.getByText(/No interests were saved/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Load Florence weekend" }));
+    await userEvent.click(screen.getByRole("button", { name: "Load Tokyo weekend" }));
     expect(onSwitch).toHaveBeenCalledWith("trip_2");
   });
 });

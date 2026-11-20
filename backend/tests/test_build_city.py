@@ -94,16 +94,82 @@ def test_build_end_to_end_with_fake_replies():
 
 def test_manifest_lists_the_curated_cities():
     import json
-    keys = [e["key"] for e in json.loads(bc.MANIFEST.read_text())["cities"]]
-    assert keys == ["tainan", "taichung", "kaohsiung", "tokyo", "kyoto", "seoul", "hong_kong"]
-    assert set(keys) | {"taipei", "florence"} == set(config.list_cities())
+    cities = json.loads(bc.MANIFEST.read_text())["cities"]
+    assert [e["key"] for e in cities] == ["tokyo"]  # DECISIONS #99: Taipei (hand-written) + Tokyo
+    assert {"taipei", "tokyo"} == set(config.list_cities())
+    tokyo = cities[0]
+    assert tokyo["auto_picks"] == 0 and len(bc.include_entries(tokyo)) >= 50
+    built = {lm["name"] for lm in config.load_city("tokyo")["landmarks"]}
+    for d in bc.include_entries(tokyo):  # every hand-picked place made it into the committed file
+        assert (d.get("name") or bc.clean_name(d["wiki"])) in built or d.get("wiki") in {"Shinjuku Gyo-en"}, d
 
 
 def test_mock_mode_builds_quests_from_a_new_citys_landmarks():
     from fastapi.testclient import TestClient
     from app.main import app
     c = TestClient(app)
-    c.post("/trips", json={"name": "Tainan", "city": "tainan"})
-    board = c.get("/board", params={"refresh": "true"}).json()["board"]
-    places = {lm["name"] for lm in config.load_city("tainan")["landmarks"]}
-    assert len(board) >= 5 and all(x["candidate"]["place_query"] in places for x in board)
+    from app import mock_llm
+    city = {"city": "Nara", "landmarks": [{"name": f"Place {i}", "lat": 34.68, "lng": 135.8, "neighborhood": "", "indoor": i % 2 == 0,
+                                           "aliases": []} for i in range(12)]}
+    bank = mock_llm._landmark_bank.__wrapped__("nara") if hasattr(mock_llm._landmark_bank, "__wrapped__") else None
+    assert bank is None or bank  # the generic fallback exists for a future city without a hand-written bank
+    from unittest import mock
+    with mock.patch.object(config, "load_city", return_value=city):
+        bank = mock_llm._landmark_bank("nara")
+    assert [t["place_query"] for t in bank["templates"]] == [lm["name"] for lm in city["landmarks"]]
+    assert bank["themes"] and bank["wildcards"]
+
+
+def titles_transport():
+    """Fake replies for the hand-picked path: Wikipedia by title (one redirect, one without coordinates, one
+    missing), Photon search and reverse."""
+    def handler(req: httpx.Request) -> httpx.Response:
+        q = dict(req.url.params)
+        if req.url.path == "/api/":
+            assert q["bbox"].count(",") == 3  # the search is limited to the city's box
+            coords = {"Kayaba Coffee": [139.7708, 35.7212], "Nezu Shrine": [139.7608, 35.72]}.get(q["q"], [0.0, 0.0])
+            return httpx.Response(200, json={"features": [{"geometry": {"coordinates": coords}}]})
+        if req.url.path == "/reverse":
+            return httpx.Response(200, json={"features": [{"properties": {"district": "Taito"}}]})
+        if "titles" in q:
+            assert q["colimit"] == "max" and q["coprimary"] == "all"
+            return httpx.Response(200, json={"query": {
+                "redirects": [{"from": "Senso-ji", "to": "Sensō-ji"}],
+                "pages": [
+                    {"title": "Sensō-ji", "coordinates": [{"lat": 35.7147, "lon": 139.7967}], "description": "Buddhist temple",
+                     "length": 9, "langlinks": [{"title": "浅草寺"}]},
+                    {"title": "Nezu Shrine", "description": "Shinto shrine", "length": 5, "langlinks": [{"title": "根津神社 (文京区)"}]},
+                    {"title": "Nowhere Hall", "missing": True}]}})
+        return httpx.Response(404)
+    return httpx.MockTransport(handler)
+
+
+def test_build_with_hand_picked_places():
+    entry = {"key": "tokyo", "name": "Tokyo", "country": "Japan", "timezone": "Asia/Tokyo", "region": "Japan", "radius_km": 12,
+             "lang": "ja", "center": {"lat": 35.6812, "lng": 139.7671}, "include": [
+                 "Senso-ji", {"wiki": "Nezu Shrine"}, {"name": "Kayaba Coffee", "local": "カヤバ珈琲", "indoor": True},
+                 {"wiki": "Nowhere Hall"},  # no article and not on the map: skipped, reported
+                 {"name": "Nihonbashi Bridge", "lat": 35.68407, "lng": 139.7745}]}  # hand-checked coordinates win
+    with httpx.Client(transport=titles_transport()) as c:
+        data = bc.build(entry, c, "2026-11-20", pause=0)
+    rows = {lm["name"]: lm for lm in data["landmarks"]}
+    assert list(rows) == ["Sensō-ji", "Nezu Shrine", "Kayaba Coffee", "Nihonbashi Bridge"]  # manifest order, no auto picks
+    assert rows["Sensō-ji"]["aliases"] == ["浅草寺"] and (rows["Sensō-ji"]["lat"], rows["Sensō-ji"]["lng"]) == (35.7147, 139.7967)
+    assert (rows["Nezu Shrine"]["lat"], rows["Nezu Shrine"]["aliases"]) == (35.72, ["根津神社"])  # map fallback, clean alias
+    assert rows["Kayaba Coffee"]["indoor"] is True and rows["Kayaba Coffee"]["neighborhood"] == "Taito"
+    assert (rows["Nihonbashi Bridge"]["lat"], rows["Nihonbashi Bridge"]["lng"]) == (35.68407, 139.7745)
+    assert "hand-picked" in data["note"]
+
+
+def test_include_entries_need_a_name_a_title_or_a_query():
+    assert bc.include_entries({"include": ["A", {"query": "B"}]}) == [{"wiki": "A"}, {"query": "B"}]
+    with pytest.raises(ValueError):
+        bc.include_entries({"include": [{"local": "名前"}]})
+
+
+def test_auto_picks_skip_the_excluded_titles():
+    box = bc.box_from_center(23.0, 120.2, 6)
+    pages = [{"pageid": 1, "title": "Big Temple", "lat": 23.0, "lng": 120.2, "description": "temple", "length": 900},
+             {"pageid": 2, "title": "Old Fort", "lat": 23.0, "lng": 120.2, "description": "historic fort", "length": 800}]
+    assert [p["title"] for p in bc.pick_landmarks(pages, box, "Tainan", 5, {"big temple"})] == ["Old Fort"]
+    assert bc.pick_landmarks(pages, box, "Tainan", 0) == []

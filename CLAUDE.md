@@ -49,7 +49,7 @@ backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at Ope
   app/badges.py, explain.py        icons/themes lookup; plain-language labels for Developer Mode
   app/prompts/           DRAFT prompt templates (<call>.v1.txt)
   learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder; __init__.py = registry)
-  tests/                 pytest (625) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
+  tests/                 pytest (622) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
 data/       cities/, seed_state.json (committed, a blank trip); user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/ (runtime, gitignored)
 eval/       evaluation harness (stub: task T8)
 docs/       context documents (start with SKELETON_BRIEFING.md)
@@ -69,7 +69,8 @@ README.md   install, how it works, what the team does next, feature list with st
 - Real-mode switches: `LLM_MOCK=0`, `GEO_MOCK=0` (with a real contact in `NOMINATIM_USER_AGENT`); `PREGEN=0` turns background pre-generation off
 - Mock mode (default; no API key, no network): `LLM_MOCK=1` and `GEO_MOCK=1` in `backend/.env`
 - Add or rebuild a curated city (needs network; Wikipedia + Photon, User-Agent from `NOMINATIM_USER_AGENT`):
-  add a row to `backend/scripts/cities.json`, then `python backend/scripts/build_city.py <key>` (`--dry-run` to preview, `--all`)
+  add a row to `backend/scripts/cities.json` (hand-picked `include` list, or `auto_picks` from Wikipedia's nearby search),
+  then `python backend/scripts/build_city.py <key>` (`--dry-run` to preview, `--all`)
 
 ## Non-negotiable rules
 - **The OpenRouter key lives only in `backend/.env`** (Phase 2). Never read, print, log or copy `.env` or the key; code reads
@@ -95,8 +96,9 @@ README.md   install, how it works, what the team does next, feature list with st
   signature without asking and recording it in `docs/DECISIONS.md`.
 - **Board = 6 cards: the learner's 3 exploit + 2 probe, plus 1 wildcard added by the skeleton after `select`. LLM generates 10 short candidates (5 + 3 + 2).** Bubbles per prompt K = 5 (3 + 2). (Phase 2, DECISIONS #74.)
 - **City is configuration** (`data/cities/<city>.json`, `CITY` env = the fallback city of a fresh install). The curated
-  destinations are Taipei and Florence (hand-written) plus Tainan, Taichung, Kaohsiung, Tokyo, Kyoto, Seoul, Hong Kong
-  built by `backend/scripts/build_city.py` from `backend/scripts/cities.json` (DECISIONS #96); check new files by hand.
+  destinations are **Taipei** (hand-written) and **Tokyo** (hand-picked places in `backend/scripts/cities.json`, built by
+  `backend/scripts/build_city.py`) (DECISIONS #96, #99). A trip in a city without a file asks for a destination again.
+  Check new or rebuilt files by hand.
 - **One interest set per traveller** (DECISIONS #95, replaces "per trip"): the current trip holds it in `Trip.bubbles` and it is
   carried to every trip the traveller creates or switches to (θ/v/d/status/dropped included); the archetype stays per trip.
   Dropping a bubble is not a dislike and not a learning signal.

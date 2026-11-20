@@ -148,7 +148,7 @@ def test_one_interest_set_follows_the_traveller_across_trips(tmp_path):
     s = store(tmp_path)
     s.emit(LearnerUpdateEvent(learner="x", deltas=[BubbleDelta(bubble_id="b_street_food", dtheta=0.3, dv=2.0, dd=1)]))
     learned = s.state.trip.bubbles["b_street_food"].model_dump()
-    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", name="Second", city="florence",
+    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", name="Second", city="tokyo",
                                       bubbles={"b_old_payload": Bubble(id="b_old_payload", name="Old", status="active",
                                                                        origin="user_explicit")})))  # an old-log payload
     t2 = s.state.trip

@@ -1,14 +1,19 @@
 """Team tool (needs network, NOT run in CI): build data/cities/<key>.json for a curated city (DECISIONS #96).
 
-    python backend/scripts/build_city.py tainan kyoto      # cities listed in backend/scripts/cities.json
+    python backend/scripts/build_city.py tokyo             # cities listed in backend/scripts/cities.json
     python backend/scripts/build_city.py --all
-    python backend/scripts/build_city.py tainan --dry-run  # print the landmarks, write nothing
+    python backend/scripts/build_city.py tokyo --dry-run   # print the landmarks, write nothing
 
-For each city: the centre from a map lookup (Photon, or the manifest's `center`); the map box = centre ± radius_km;
-landmarks from Wikipedia's nearby search over a grid covering the box: only real places inside the box (stations,
-streets, districts, schools... are filtered out by their description), ranked by article length (a proxy for how
-notable a place is), top 30. Each gets an `indoor` flag (keyword rule), a neighbourhood (reverse map lookup) and its
-local-language title as an alias. Facts and coordinates come from code and open data, never from the AI.
+For each city: the centre from a map lookup (Photon, or the manifest's `center`); the map box = centre ± radius_km.
+Landmarks come from two sources (DECISIONS #99):
+  - `include` (hand-picked, kept first, in order): a Wikipedia title, or an object {wiki?, name?, query?, local?,
+    aliases?, indoor?, lat?, lng?}. Coordinates: hand-checked `lat`/`lng`, else Wikipedia (primary or secondary), else
+    a map search of `query`/`name` inside the box; the local-language title (Wikipedia langlinks) or `local` becomes an alias.
+  - `auto_picks` (default 30 without `include`, 0 with it): Wikipedia's nearby search over a grid covering the box,
+    only real places inside the box (stations, streets, districts, schools... are filtered out by their description),
+    ranked by article length (a proxy for how notable a place is), minus the titles in `exclude`.
+Each landmark gets an `indoor` flag (keyword rule unless given), a neighbourhood (reverse map lookup) and aliases.
+Facts and coordinates come from code and open data, never from the AI.
 
 Wikipedia and Photon need a User-Agent with contact details: it is read from NOMINATIM_USER_AGENT (backend/.env),
 the same setting the app's research uses. Check the result by hand (scripts/check_landmarks.py) before committing.
@@ -116,14 +121,17 @@ def clean_name(title: str) -> str:
     return re.sub(r"\s*\([^)]*\)\s*$", "", title).strip()
 
 
-def pick_landmarks(pages: list[dict], box: dict, city: str, n: int = N_LANDMARKS) -> list[dict]:
+def pick_landmarks(pages: list[dict], box: dict, city: str, n: int = N_LANDMARKS, skip: set[str] | frozenset = frozenset()) -> list[dict]:
     """pages: {pageid, title, lat, lng, description, length, local}. Keep real places inside the box, one per
-    name, the n longest articles."""
-    seen: set[str] = set()
+    name, the n longest articles. `skip`: lower-case names and titles left out (the manifest's `exclude`, the includes)."""
+    seen: set[str] = {x.lower() for x in skip}
     out = []
+    if n <= 0:
+        return out
     for p in sorted(pages, key=lambda p: (-p.get("length", 0), p["title"])):
         name = clean_name(p["title"])
-        if name.lower() in seen or not in_box(p["lat"], p["lng"], box) or not is_place(p["title"], p.get("description", ""), city):
+        if (name.lower() in seen or p["title"].lower() in seen or not in_box(p["lat"], p["lng"], box)
+                or not is_place(p["title"], p.get("description", ""), city)):
             continue
         seen.add(name.lower())
         out.append(p)
@@ -138,14 +146,89 @@ def landmark_row(p: dict, neighborhood: str) -> dict:
             "neighborhood": neighborhood, "indoor": is_indoor(p["title"], p.get("description", "")), "aliases": aliases}
 
 
+def include_entries(entry: dict) -> list[dict]:
+    """The manifest's `include`, normalised: a string is a Wikipedia title; an object needs `wiki`, `query` or `name`."""
+    out = []
+    for x in entry.get("include", []):
+        d = {"wiki": x} if isinstance(x, str) else dict(x)
+        if not (d.get("wiki") or d.get("query") or d.get("name")):
+            raise ValueError(f"include entry needs wiki, query or name: {x!r}")
+        out.append(d)
+    return out
+
+
+def include_row(d: dict, wiki: dict, lat: float, lng: float, neighborhood: str) -> dict:
+    """One hand-picked landmark. `wiki`: what Wikipedia knows about d['wiki'] ({} when there is no article)."""
+    title = wiki.get("title") or d.get("wiki") or ""
+    name = d.get("name") or (clean_name(title) if title else d.get("query", ""))
+    local = d.get("local") or clean_name(wiki.get("local", ""))  # '日枝神社 (千代田区)' -> '日枝神社'
+    aliases = [a for a in dict.fromkeys([title if title and title != name else "", *d.get("aliases", []), local])
+               if a and a != name]
+    indoor = d["indoor"] if "indoor" in d else is_indoor(title or name, wiki.get("description", ""))
+    return {"name": name, "lat": round(lat, 5), "lng": round(lng, 5), "neighborhood": neighborhood, "indoor": bool(indoor),
+            "aliases": aliases}
+
+
 def city_json(entry: dict, center: dict, box: dict, landmarks: list[dict], today: str) -> dict:
     return {"city": entry["name"], "country": entry["country"], "timezone": entry["timezone"], "label": entry["name"],
             "region": entry["region"], "center": center, "viewbox": box,
-            "note": f"Generated by scripts/build_city.py on {today} (Wikipedia nearby search, map lookup); check by hand.",
+            "note": (f"Generated by scripts/build_city.py on {today} from the manifest "
+                     f"({'hand-picked places' if entry.get('include') else 'Wikipedia nearby search'}, map lookup); check by hand."),
             "landmarks": landmarks}
 
 
 # ---- network (one httpx.Client, so tests can pass a fake transport) -----------------------------------
+def _get_json(c: httpx.Client, url: str, params: dict, pause: float, tries: int = 3) -> dict | None:
+    """GET with a polite retry: Photon answers a burst with an error page, not JSON."""
+    for i in range(tries):
+        r = c.get(url, params=params)
+        if r.status_code == 200:
+            try:
+                return r.json()
+            except ValueError:
+                pass
+        time.sleep(pause * 50 * (i + 1))
+    return None
+
+
+def fetch_titles(c: httpx.Client, titles: list[str], lang: str, pause: float = 0.1) -> dict[str, dict]:
+    """Wikipedia facts for hand-picked titles: {asked title: {title, lat, lng, description, length, local}}.
+    Redirects are followed; coordinates may be the article's secondary ones; a missing article maps to {}."""
+    out: dict[str, dict] = {}
+    for i in range(0, len(titles), 50):
+        batch = titles[i:i + 50]
+        r = c.get(WIKI_API, params={"action": "query", "titles": "|".join(batch), "redirects": 1, "coprimary": "all", "colimit": "max",
+                                    "prop": "coordinates|info|description|langlinks", "lllang": lang, "lllimit": "max",
+                                    "format": "json", "formatversion": 2})
+        r.raise_for_status()
+        q = r.json()["query"]
+        moved = {x["from"]: x["to"] for x in q.get("normalized", [])}
+        moved.update({x["from"]: x["to"] for x in q.get("redirects", [])})
+        pages = {p["title"]: p for p in q.get("pages", []) if not p.get("missing")}
+        for t in batch:
+            target = moved.get(moved.get(t, t), moved.get(t, t))
+            p = pages.get(target)
+            if not p:
+                out[t] = {}
+                continue
+            co = (p.get("coordinates") or [{}])[0]
+            out[t] = {"title": p["title"], "lat": co.get("lat"), "lng": co.get("lon"), "description": p.get("description", ""),
+                      "length": p.get("length", 0), "local": (p.get("langlinks") or [{}])[0].get("title", "")}
+        time.sleep(pause)
+    return out
+
+
+def fetch_place(c: httpx.Client, query: str, box: dict, pause: float = 0.1) -> tuple[float, float] | None:
+    """A map search for a hand-picked place that Wikipedia has no coordinates for, limited to the city's box."""
+    j = _get_json(c, f"{PHOTON}/api/", {"q": query, "limit": 3, "lang": "en",
+                                        "bbox": f"{box['west']},{box['south']},{box['east']},{box['north']}"}, pause)
+    for f in (j or {}).get("features", []):
+        lng, lat = f["geometry"]["coordinates"]
+        if in_box(lat, lng, box):
+            return lat, lng
+    return None
+
+
 def fetch_center(c: httpx.Client, entry: dict) -> dict:
     if entry.get("center"):
         return dict(entry["center"])
@@ -185,24 +268,46 @@ def fetch_details(c: httpx.Client, pages: dict[int, dict], lang: str, pause: flo
         time.sleep(pause)
 
 
-def fetch_neighborhood(c: httpx.Client, lat: float, lng: float) -> str:
-    r = c.get(f"{PHOTON}/reverse", params={"lat": lat, "lon": lng, "lang": "en"})
-    if r.status_code != 200 or not r.json().get("features"):
+def fetch_neighborhood(c: httpx.Client, lat: float, lng: float, pause: float = 0.1) -> str:
+    j = _get_json(c, f"{PHOTON}/reverse", {"lat": lat, "lon": lng, "lang": "en"}, pause)
+    if not j or not j.get("features"):
         return ""
-    props = r.json()["features"][0]["properties"]
+    props = j["features"][0]["properties"]
     return props.get("district") or props.get("locality") or props.get("county") or ""
+
+
+def build_includes(entry: dict, c: httpx.Client, box: dict, pause: float = 0.1) -> list[dict]:
+    """The hand-picked landmarks, in manifest order. A place found nowhere inside the box is reported and skipped."""
+    includes = include_entries(entry)
+    wiki = fetch_titles(c, [d["wiki"] for d in includes if d.get("wiki")], entry["lang"], pause)
+    rows = []
+    for d in includes:
+        w = wiki.get(d.get("wiki", ""), {})
+        lat, lng = (d["lat"], d["lng"]) if "lat" in d and "lng" in d else (w.get("lat"), w.get("lng"))  # hand-checked wins
+        if lat is None or lng is None or not in_box(lat, lng, box):
+            found = fetch_place(c, d.get("query") or d.get("name") or clean_name(w.get("title") or d.get("wiki", "")), box, pause)
+            time.sleep(pause * 12)  # Photon: about one request a second
+            if not found:
+                print(f"  ! not found inside the box, skipped: {d}", file=sys.stderr)
+                continue
+            lat, lng = found
+        rows.append(include_row(d, w, lat, lng, fetch_neighborhood(c, lat, lng, pause)))
+        time.sleep(pause * 12)
+    return rows
 
 
 def build(entry: dict, c: httpx.Client, today: str, pause: float = 0.1) -> dict:
     center = fetch_center(c, entry)
     box = box_from_center(center["lat"], center["lng"], entry["radius_km"])
-    pages = fetch_nearby(c, grid_points(box), pause)
-    fetch_details(c, pages, entry["lang"], pause)
-    picked = pick_landmarks(list(pages.values()), box, entry["name"])
-    rows = []
-    for p in picked:
-        rows.append(landmark_row(p, fetch_neighborhood(c, p["lat"], p["lng"])))
-        time.sleep(pause * 3)
+    rows = build_includes(entry, c, box, pause) if entry.get("include") else []
+    n_auto = entry.get("auto_picks", 0 if entry.get("include") else N_LANDMARKS)
+    if n_auto > 0:
+        pages = fetch_nearby(c, grid_points(box), pause)
+        fetch_details(c, pages, entry["lang"], pause)
+        skip = {r["name"] for r in rows} | {a for r in rows for a in r["aliases"]} | set(entry.get("exclude", []))
+        for p in pick_landmarks(list(pages.values()), box, entry["name"], n_auto, skip):
+            rows.append(landmark_row(p, fetch_neighborhood(c, p["lat"], p["lng"], pause)))
+            time.sleep(pause * 3)
     return city_json(entry, center, box, rows, today)
 
 

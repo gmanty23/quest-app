@@ -45,11 +45,11 @@ export function summarize(r: DnaTextResult): string {
   return parts.join(" · ") || "Nothing new found in that text.";
 }
 
-const REGION_ORDER = ["Taiwan", "East Asia", "Europe"];
+const REGION_ORDER = ["Taiwan", "Japan"]; // DECISIONS #99: Taipei and Tokyo
 
 type Destination = StateView["destinations"][number];
 
-/** Curated destinations grouped by region (Taiwan, East Asia, Europe, then any other), in the file order inside a group. */
+/** Curated destinations grouped by region (Taiwan, Japan, then any other), in the file order inside a group. */
 export function groupByRegion(list: Destination[]): [string, Destination[]][] {
   const groups = new Map<string, Destination[]>();
   for (const d of list) groups.set(d.region || "Other", [...(groups.get(d.region || "Other") ?? []), d]);

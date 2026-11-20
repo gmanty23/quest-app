@@ -75,7 +75,7 @@ def test_a_new_trip_carries_the_travellers_interests(client):
     client.post("/bubbles/b_museum_days/drop")
     client.post("/settings", json={"battery": 1})
     before = client.get("/state").json()["trip"]["bubbles"]
-    j = client.post("/trips", json={"name": "Weekend", "city": "florence"}).json()
+    j = client.post("/trips", json={"name": "Weekend", "city": "tokyo"}).json()
     assert j["trip"]["bubbles"] == before and j["trip"]["dropped"] == ["b_museum_days"]
     assert j["trip"]["social_battery"] == 2 and j["board"] == [] and j["board_hint"] is None  # ready for a board
     old = next(t for t in j["trips"] if t["trip_id"] == "trip_1")
@@ -83,7 +83,7 @@ def test_a_new_trip_carries_the_travellers_interests(client):
 
 
 def test_interest_changes_follow_the_traveller_to_every_trip(client):
-    client.post("/trips", json={"name": "Weekend", "city": "florence"})
+    client.post("/trips", json={"name": "Weekend", "city": "tokyo"})
     client.post("/dna/text", json={"text": "pottery"})
     client.post("/bubbles/b_night_markets/drop")
     j = client.post("/trips", json={"trip_id": "trip_1"}).json()
@@ -95,9 +95,9 @@ def test_interest_changes_follow_the_traveller_to_every_trip(client):
 
 
 def test_trips_create_and_switch(client):
-    j = client.post("/trips", json={"name": "Weekend", "city": "florence"}).json()
-    assert j["trip"]["city"] == "florence" and j["trip"]["name"] == "Weekend" and len(j["trips"]) == 2
-    assert j["landmarks"][0]["name"] == "Duomo di Firenze"
+    j = client.post("/trips", json={"name": "Weekend", "city": "tokyo"}).json()
+    assert j["trip"]["city"] == "tokyo" and j["trip"]["name"] == "Weekend" and len(j["trips"]) == 2
+    assert j["landmarks"][0]["name"] == "Sensō-ji"
     j = client.post("/trips", json={"trip_id": "trip_1"}).json()
     assert j["trip"]["trip_id"] == "trip_1"
     assert client.post("/trips", json={"trip_id": "trip_9"}).status_code == 404

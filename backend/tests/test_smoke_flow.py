@@ -64,11 +64,11 @@ def test_full_walkthrough():
     assert c.post("/archetype").json()["trip"]["archetype"]["title"]
 
     # 9. a new trip carries the traveller's one interest set (DECISIONS #95); changes follow them back; archetypes stay
-    st = c.post("/trips", json={"name": "Florence trip", "city": "florence"}).json()
-    assert st["trip"]["city"] == "florence" and "b_night_markets" in st["trip"]["bubbles"] and st["board_hint"] is None
+    st = c.post("/trips", json={"name": "Tokyo trip", "city": "tokyo"}).json()
+    assert st["trip"]["city"] == "tokyo" and "b_night_markets" in st["trip"]["bubbles"] and st["board_hint"] is None
     assert "b_museum_days" not in st["trip"]["bubbles"]  # dropped earlier: still dropped
     assert st["profile"]["stamps"][0]["city"] == "taipei"  # stamps belong to the person
-    c.post("/bubbles/b_night_markets/drop")  # one set: dropped for the traveller, not only in Florence
+    c.post("/bubbles/b_night_markets/drop")  # one set: dropped for the traveller, not only in Tokyo
     back = c.post("/trips", json={"trip_id": "trip_1"}).json()
     assert back["trip"]["city"] == "taipei" and "b_night_markets" not in back["trip"]["bubbles"]
     assert back["trip"]["archetype"]["title"] and st["trip"]["archetype"] is None  # each trip keeps its own saved summary

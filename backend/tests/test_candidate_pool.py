@@ -34,8 +34,8 @@ def test_numbering_and_one_folder_per_city(tmp_path):
     build_board(s)
     build_board(s)
     assert [p.name for p in pool_files(s.data_dir)] == ["1.json", "2.json", "3.json"]
-    save_candidate_pool(s.data_dir, {"city": "florence", "candidates": []})
-    assert [p.name for p in pool_files(s.data_dir, "florence")] == ["1.json"]
+    save_candidate_pool(s.data_dir, {"city": "tokyo", "candidates": []})
+    assert [p.name for p in pool_files(s.data_dir, "tokyo")] == ["1.json"]
     assert len(pool_files(s.data_dir)) == 3
 
 

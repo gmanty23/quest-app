@@ -89,7 +89,7 @@ def build(tmp_path):
     ev["mgone"] = s.emit(MissionAbandonedEvent(quest_id="q1"))
     ev["pin"] = s.emit(StampPinChangeEvent(quest_id="q2", pinned=True))
     ev["arch"] = s.emit(ArchetypeUpdatedEvent(archetype=Archetype(title="Night Owl", bio="x")))
-    ev["trip"] = s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", name="Florence", city="florence", bubbles={"b_a": Bubble(id="b_a", name="A", status="active", origin="user_explicit")})))
+    ev["trip"] = s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", name="Tokyo", city="tokyo", bubbles={"b_a": Bubble(id="b_a", name="A", status="active", origin="user_explicit")})))
     ev["blank"] = s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_3", city="taipei")))
     ev["switch"] = s.emit(TripSwitchedEvent(trip_id="trip_1"))
     ev["undo"] = s.emit(UndoEvent(target_id=ev["decline"].id))
@@ -130,7 +130,7 @@ def build(tmp_path):
     ("mgone", "Mission abandoned: “Lanterns of Shilin”"),
     ("pin", "Stamp pinned to your showcase: “Hilltop Coffee”"),
     ("arch", "Archetype updated: “Night Owl”"),
-    ("trip", "New trip: Florence (Florence), loaded 1 interests"),
+    ("trip", "New trip: Tokyo (Tokyo), loaded 1 interests"),
     ("blank", "New trip: Taipei (Taipei), blank"),
     ("switch", "Switched to trip Taipei"),
     ("undo", "Undid: You declined “Lanterns of Shilin”: too far"),

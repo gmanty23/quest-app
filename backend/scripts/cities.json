@@ -1,14 +1,355 @@
 {
-  "_note": "Curated destination cities built by scripts/build_city.py (DECISIONS #96). radius_km = half the side of the city's map box around its centre; lang = the Wikipedia language of the local names kept as aliases; center (optional) overrides the map lookup. taipei and florence are hand-written and not rebuilt.",
-  "cities": [
-    {"key": "tainan", "name": "Tainan", "country": "Taiwan", "timezone": "Asia/Taipei", "region": "Taiwan", "radius_km": 6, "lang": "zh"},
-    {"key": "taichung", "name": "Taichung", "country": "Taiwan", "timezone": "Asia/Taipei", "region": "Taiwan", "radius_km": 8, "lang": "zh"},
-    {"key": "kaohsiung", "name": "Kaohsiung", "country": "Taiwan", "timezone": "Asia/Taipei", "region": "Taiwan", "radius_km": 8, "lang": "zh"},
-    {"key": "tokyo", "name": "Tokyo", "country": "Japan", "timezone": "Asia/Tokyo", "region": "East Asia", "radius_km": 12, "lang": "ja",
-     "center": {"lat": 35.6812, "lng": 139.7671}},
-    {"key": "kyoto", "name": "Kyoto", "country": "Japan", "timezone": "Asia/Tokyo", "region": "East Asia", "radius_km": 7, "lang": "ja"},
-    {"key": "seoul", "name": "Seoul", "country": "South Korea", "timezone": "Asia/Seoul", "region": "East Asia", "radius_km": 12, "lang": "ko"},
-    {"key": "hong_kong", "name": "Hong Kong", "country": "Hong Kong", "timezone": "Asia/Hong_Kong", "region": "East Asia", "radius_km": 9, "lang": "zh",
-     "center": {"lat": 22.2988, "lng": 114.1722}}
-  ]
+ "_note": "Curated destination cities built by scripts/build_city.py (DECISIONS #96, #99). radius_km = half the side of the city's map box around its centre; lang = the Wikipedia language of the local names kept as aliases; center (optional) overrides the map lookup; include = hand-picked places (a Wikipedia title, or {wiki?, name?, query?, local?, aliases?, indoor?, lat?, lng?}; hand-checked lat/lng win); auto_picks = how many places Wikipedia's nearby search adds (default 30 without include, 0 with it); exclude = titles the nearby search must skip. Taipei is hand-written and not rebuilt.",
+ "cities": [
+  {
+   "key": "tokyo",
+   "name": "Tokyo",
+   "country": "Japan",
+   "timezone": "Asia/Tokyo",
+   "region": "Japan",
+   "radius_km": 12,
+   "lang": "ja",
+   "center": {
+    "lat": 35.6812,
+    "lng": 139.7671
+   },
+   "auto_picks": 0,
+   "include": [
+    "Sensō-ji",
+    "Meiji Shrine",
+    "Nezu Shrine",
+    "Zōjō-ji",
+    {
+     "wiki": "Gōtoku-ji",
+     "query": "Gotokuji Temple"
+    },
+    "Kanda Shrine",
+    "Hie Shrine",
+    {
+     "wiki": "Yushima Tenmangū",
+     "query": "Yushima Tenjin"
+    },
+    "Sengaku-ji",
+    "Tsukiji Hongan-ji",
+    {
+     "name": "Nakamise Shopping Street",
+     "query": "Nakamise Shopping Street",
+     "local": "仲見世通り",
+     "indoor": false
+    },
+    {
+     "name": "Omoide Yokocho",
+     "query": "Omoide Yokocho",
+     "local": "思い出横丁",
+     "indoor": false
+    },
+    {
+     "wiki": "Shinjuku Golden Gai",
+     "query": "Shinjuku Golden Gai",
+     "indoor": false
+    },
+    {
+     "name": "Nonbei Yokocho",
+     "query": "Nonbei Yokocho",
+     "local": "のんべい横丁",
+     "indoor": false
+    },
+    {
+     "name": "Hoppy Street",
+     "query": "Hoppy Street",
+     "local": "ホッピー通り",
+     "indoor": false
+    },
+    {
+     "name": "Tsukiji Outer Market",
+     "query": "Tsukiji Outer Market",
+     "local": "築地場外市場",
+     "aliases": [
+      "Tsukiji fish market"
+     ],
+     "indoor": false
+    },
+    {
+     "name": "Yanaka Ginza",
+     "query": "Yanaka Ginza",
+     "local": "谷中銀座",
+     "indoor": false
+    },
+    {
+     "name": "Sugamo Jizo-dori",
+     "query": "Sugamo Jizo Dori Shopping Street",
+     "local": "巣鴨地蔵通り商店街",
+     "indoor": false
+    },
+    {
+     "wiki": "Ameya-Yokochō",
+     "name": "Ameyoko",
+     "query": "Ameyoko",
+     "indoor": false
+    },
+    {
+     "name": "Kappabashi Kitchenware Town",
+     "query": "Kappabashi Kitchenware Town",
+     "local": "かっぱ橋道具街",
+     "aliases": [
+      "Kappabashi"
+     ],
+     "indoor": false
+    },
+    {
+     "wiki": "Toyosu Market",
+     "query": "Toyosu Market",
+     "indoor": true
+    },
+    {
+     "name": "Nihonbashi Mitsukoshi Main Store",
+     "query": "Nihonbashi Mitsukoshi Main Store",
+     "local": "日本橋三越本店",
+     "indoor": true
+    },
+    {
+     "name": "Kayaba Coffee",
+     "query": "Kayaba Coffee",
+     "local": "カヤバ珈琲",
+     "indoor": true
+    },
+    {
+     "name": "Sabouru",
+     "query": "Saboul",
+     "local": "さぼうる",
+     "aliases": [
+      "Saboul"
+     ],
+     "indoor": true
+    },
+    {
+     "name": "Café de l'Ambre",
+     "query": "Cafe de l'Ambre",
+     "local": "カフェ・ド・ランブル",
+     "aliases": [
+      "Cafe de l'Ambre"
+     ],
+     "indoor": true
+    },
+    {
+     "wiki": "Rikugi-en Gardens",
+     "name": "Rikugi-en"
+    },
+    {
+     "wiki": "Kiyosumi Garden",
+     "query": "Kiyosumi Garden"
+    },
+    "Hama-rikyū Gardens",
+    "Koishikawa-Kōrakuen",
+    {
+     "name": "Chidorigafuchi",
+     "query": "Chidorigafuchi",
+     "local": "千鳥ヶ淵",
+     "indoor": false
+    },
+    {
+     "wiki": "Meguro River",
+     "query": "Meguro River Nakameguro",
+     "indoor": false
+    },
+    {
+     "wiki": "Kagurazaka",
+     "query": "Kagurazaka",
+     "indoor": false
+    },
+    {
+     "wiki": "Yanaka Cemetery",
+     "query": "Yanaka Cemetery",
+     "indoor": false
+    },
+    "Tokyo National Museum",
+    {
+     "wiki": "National Museum of Western Art",
+     "query": "National Museum of Western Art"
+    },
+    {
+     "wiki": "Mori Art Museum",
+     "query": "Mori Art Museum"
+    },
+    {
+     "wiki": "Sumida Hokusai Museum",
+     "query": "Sumida Hokusai Museum"
+    },
+    "Nezu Museum",
+    {
+     "wiki": "TeamLab Planets TOKYO DMM.com",
+     "name": "teamLab Planets",
+     "query": "teamLab Planets",
+     "indoor": true
+    },
+    {
+     "wiki": "Miraikan",
+     "query": "Miraikan"
+    },
+    {
+     "wiki": "National Museum of Nature and Science",
+     "query": "National Museum of Nature and Science"
+    },
+    {
+     "name": "Todoroki Valley Park",
+     "query": "Todoroki Valley Park",
+     "local": "等々力渓谷公園",
+     "aliases": [
+      "Todoroki Valley"
+     ],
+     "indoor": false
+    },
+    {
+     "name": "Atago Shrine",
+     "query": "Atago Shrine",
+     "local": "愛宕神社",
+     "aliases": [
+      "Mount Atago"
+     ],
+     "indoor": false
+    },
+    {
+     "name": "Toyama Park",
+     "query": "Toyama Park",
+     "local": "戸山公園",
+     "aliases": [
+      "Hakone-yama"
+     ],
+     "indoor": false
+    },
+    "Yoyogi Park",
+    "Ueno Park",
+    "Tokyo Imperial Palace",
+    {
+     "wiki": "Tokyo Station",
+     "indoor": false
+    },
+    {
+     "name": "Nihonbashi Bridge",
+     "query": "Nihonbashi bridge",
+     "local": "日本橋",
+     "indoor": false,
+     "lat": 35.68407,
+     "lng": 139.7745
+    },
+    {
+     "name": "Kyu-Iwasaki-tei Garden",
+     "query": "Kyu-Iwasaki-tei Garden",
+     "local": "旧岩崎邸庭園",
+     "indoor": false
+    },
+    "Tokyo Skytree",
+    "Tokyo Tower",
+    {
+     "wiki": "Shibuya Scramble Square",
+     "query": "Shibuya Scramble Square",
+     "aliases": [
+      "Shibuya Sky"
+     ],
+     "indoor": false
+    },
+    {
+     "wiki": "Tokyo Metropolitan Government Building",
+     "indoor": true
+    },
+    {
+     "wiki": "Bunkyo Civic Center",
+     "query": "Bunkyo Civic Center",
+     "indoor": true
+    },
+    {
+     "name": "Spa LaQua",
+     "query": "Spa LaQua",
+     "local": "スパ ラクーア",
+     "indoor": true
+    },
+    {
+     "name": "Daikokuyu",
+     "query": "Daikokuyu",
+     "local": "大黒湯",
+     "indoor": true
+    },
+    {
+     "name": "Kosugiyu",
+     "query": "Kosugiyu",
+     "local": "小杉湯",
+     "indoor": true
+    },
+    {
+     "name": "Takeshita Street",
+     "query": "Takeshita Street",
+     "local": "竹下通り",
+     "indoor": false
+    },
+    {
+     "wiki": "Shibuya Crossing",
+     "query": "Shibuya Scramble Crossing",
+     "indoor": false
+    },
+    {
+     "name": "Hachiko Memorial Statue",
+     "query": "Hachiko Memorial Statue",
+     "local": "忠犬ハチ公像",
+     "aliases": [
+      "Hachiko statue"
+     ],
+     "indoor": false
+    },
+    {
+     "wiki": "Nakano Broadway",
+     "query": "Nakano Broadway",
+     "indoor": true
+    },
+    {
+     "wiki": "Akihabara Radio Kaikan",
+     "query": "Akihabara Radio Kaikan",
+     "indoor": true
+    },
+    {
+     "name": "Otome Road",
+     "query": "Otome Road",
+     "local": "乙女ロード",
+     "indoor": false
+    },
+    "Ueno Zoo",
+    {
+     "wiki": "Shinjuku Gyo-en",
+     "name": "Shinjuku Gyoen"
+    },
+    {
+     "name": "Sumida Aquarium",
+     "query": "Sumida Aquarium",
+     "local": "すみだ水族館",
+     "indoor": true
+    },
+    {
+     "name": "Tokyo Sea Life Park",
+     "query": "Tokyo Sea Life Park",
+     "local": "葛西臨海水族園",
+     "indoor": true
+    },
+    {
+     "wiki": "Ryōgoku Kokugikan",
+     "query": "Ryogoku Kokugikan",
+     "indoor": true
+    },
+    {
+     "wiki": "Kabuki-za",
+     "indoor": true
+    },
+    {
+     "name": "Asakusa Engei Hall",
+     "query": "Asakusa Engei Hall",
+     "local": "浅草演芸ホール",
+     "indoor": true
+    },
+    {
+     "name": "National Noh Theatre",
+     "query": "National Noh Theatre",
+     "local": "国立能楽堂",
+     "indoor": true
+    }
+   ]
+  }
+ ]
 }

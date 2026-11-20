@@ -208,11 +208,12 @@ def test_board_event_logged_with_audit_and_usage(client, mock_env):
     assert len(usage) >= 1 and '"quest_batch"' in usage[0]
 
 
-def test_a_florence_trip_gets_florence_places_in_mock_mode(client):
+def test_a_tokyo_trip_gets_tokyo_places_in_mock_mode(client):
     from app import config
-    client.post("/trips", json={"name": "Weekend", "city": "florence", "copy_from_trip_id": "trip_1"})
+    from app.verifier import match_landmark
+    client.post("/trips", json={"name": "Weekend", "city": "tokyo"})
     j = client.get("/board").json()
     assert len(j["board"]) == 6
-    florence = {lm["name"] for lm in config.load_city("florence")["landmarks"]}
-    assert {c["candidate"]["place_query"] for c in j["board"]} <= florence
-    assert j["board"][0]["candidate"]["osm_name"] in florence
+    tokyo = config.load_city("tokyo")
+    assert all(match_landmark(tokyo, c["candidate"]["place_query"]) for c in j["board"])
+    assert j["board"][0]["candidate"]["osm_name"] in {lm["name"] for lm in tokyo["landmarks"]}
