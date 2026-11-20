@@ -20,7 +20,7 @@ const chosen = (city: string) => makeState({ needs_destination: false, needs_int
 describe("first run: destination -> interests -> quests (decision #97)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true, pregenerated: false });
+    A.getBoard.mockResolvedValue({ board: [], board_accepted: [], meta: {}, generated: true, pregenerated: false });
   });
 
   it("asks where you are travelling, grouped by region, and saves the city", async () => {

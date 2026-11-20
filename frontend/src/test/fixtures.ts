@@ -70,7 +70,7 @@ export function makeState(over: Partial<StateView> = {}): StateView {
       constraint_library: [], destination_chosen: true, interests_asked: true,
     },
     trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 3, n_stamps: 0, archetype_title: null, bubble_names: ["Night Markets", "Museum Days"] }],
-    board: [1, 2, 3, 4, 5, 6].map((i) => makeCard(i)), board_meta: { board_id: 1, learner: "passthrough" },
+    board: [1, 2, 3, 4, 5, 6].map((i) => makeCard(i)), board_accepted: [], board_meta: { board_id: 1, learner: "passthrough" },
     active_missions: [], extra_notes: {}, cities: ["florence", "taipei"],
     landmarks: [{ name: "Taipei 101", lat: 25.0339, lng: 121.5645, neighborhood: "Xinyi" }, { name: "Longshan Temple", lat: 25.0372, lng: 121.4999, neighborhood: "Wanhua" }],
     city_center: { lat: 25.0478, lng: 121.517, label: "Taipei" }, llm_mock: true, geo_mock: true, can_undo: false,

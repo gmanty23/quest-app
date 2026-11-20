@@ -135,11 +135,13 @@ def test_unknown_learner_is_422_and_real_mode_without_key_is_503(client, monkeyp
 
 
 # ---- feedback
-def test_accept_adds_active_mission_and_removes_card(client):
+def test_accept_adds_active_mission_and_keeps_the_card_marked_accepted(client):
     cards = board_of(client)["board"]
     qid = cards[0]["candidate"]["quest_id"]
     j = client.post("/feedback", json={"quest_id": qid, "kind": "accept"}).json()
-    assert [c["candidate"]["quest_id"] for c in j["board"]] == [c["candidate"]["quest_id"] for c in cards[1:]]
+    assert [c["candidate"]["quest_id"] for c in j["board"]] == [c["candidate"]["quest_id"] for c in cards]  # #98
+    assert j["board_accepted"] == [qid]
+    assert qid not in [c.candidate.quest_id for c in get_store().state.visible_board()]  # no longer open to feedback
     assert [m["quest_id"] for m in j["active_missions"]] == [qid]
     assert j["trip"]["active_missions"] == [qid] and len(j["trip"]["seen_places"]) == 1
     st = get_store().state

@@ -366,6 +366,11 @@ export interface components {
         BoardView: {
             /** Board */
             board: components["schemas"]["Card"][];
+            /**
+             * Board Accepted
+             * @default []
+             */
+            board_accepted: string[];
             /** Meta */
             meta: {
                 [key: string]: unknown;
@@ -955,6 +960,11 @@ export interface components {
             trips: components["schemas"]["TripSummary"][];
             /** Board */
             board: components["schemas"]["Card"][];
+            /**
+             * Board Accepted
+             * @default []
+             */
+            board_accepted: string[];
             /** Board Meta */
             board_meta: {
                 [key: string]: unknown;

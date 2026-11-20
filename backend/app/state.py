@@ -48,7 +48,21 @@ class AppState(BaseModel):
         return self.trips[self.current_trip_id]
 
     def visible_board(self) -> list[Card]:
+        """The unanswered cards: what the traveller can still accept or decline (feedback, learners, pre-generation)."""
         return [c for c in self.board if c.candidate.quest_id not in self.board_answered]
+
+    def accepted_on_board(self) -> list[str]:
+        """Cards of this board the traveller accepted, while the mission is active or done (an abandoned one leaves).
+        Derived from the state, so replay needs nothing new (DECISIONS #98)."""
+        done = {s.quest_id for s in self.profile.stamps}
+        keep = set(self.trip.active_missions) | done
+        return [c.candidate.quest_id for c in self.board if c.candidate.quest_id in self.board_answered
+                and c.candidate.quest_id in keep]
+
+    def shown_board(self) -> list[Card]:
+        """What the Discovery list shows: the unanswered cards plus the accepted ones, in their places (#98)."""
+        accepted = set(self.accepted_on_board())
+        return [c for c in self.board if c.candidate.quest_id not in self.board_answered or c.candidate.quest_id in accepted]
 
 
 def now_iso() -> str:

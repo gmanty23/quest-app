@@ -65,7 +65,8 @@ class StateView(BaseModel):
     profile: Profile
     trip: Trip
     trips: list[TripSummary]
-    board: list[Card]
+    board: list[Card]  # the unanswered cards plus the ones accepted from this board, in place (DECISIONS #98)
+    board_accepted: list[str] = []  # ids of the board's accepted cards: the card shows "Accepted"
     board_meta: dict
     active_missions: list[Candidate]
     extra_notes: dict[str, list[FieldNote]]
@@ -113,7 +114,8 @@ def build_state_view() -> StateView:
                 )
                 for t in st.trips.values()
             ],
-            board=st.visible_board(),
+            board=st.shown_board(),
+            board_accepted=st.accepted_on_board(),
             board_meta=st.board_meta,
             active_missions=[st.candidates[q] for q in trip.active_missions if q in st.candidates],
             extra_notes=st.extra_notes,

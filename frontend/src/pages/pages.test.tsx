@@ -34,7 +34,7 @@ describe("QuestsPage", () => {
 
   it("generates the first board when there is none yet", async () => {
     A.getState.mockResolvedValue(makeState({ board: [], board_meta: {} }));
-    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true, pregenerated: false });
+    A.getBoard.mockResolvedValue({ board: [], board_accepted: [], meta: {}, generated: true, pregenerated: false });
     renderWithProviders(<QuestsPage />);
     await waitFor(() => expect(A.getBoard).toHaveBeenCalledWith(false));
   });
@@ -63,17 +63,26 @@ describe("QuestsPage", () => {
     expect(A.feedback).toHaveBeenCalledWith("q2", "decline", "custom", "no queues please");
   });
 
-  it("accepting switches to Active Missions", async () => {
-    A.feedback.mockResolvedValue(makeState({ board: [2, 3, 4, 5].map((i) => makeCard(i)), active_missions: [makeCandidate(1)], trip: makeTrip({ active_missions: ["q1"] }) }));
+  it("accepting keeps Discovery open and marks the card Accepted (DECISIONS #98)", async () => {
+    A.feedback.mockResolvedValue(makeState({
+      board: [1, 2, 3, 4, 5].map((i) => makeCard(i)), board_accepted: ["q1"],
+      active_missions: [makeCandidate(1)], trip: makeTrip({ active_missions: ["q1"] }),
+    }));
     renderWithProviders(<QuestsPage />);
     await userEvent.click((await screen.findAllByRole("button", { name: /Accept Mission/ }))[0]);
     expect(A.feedback).toHaveBeenCalledWith("q1", "accept", undefined, undefined);
-    expect(await screen.findByRole("button", { name: /Complete Mission/ })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Active Missions/ })).toHaveAttribute("aria-selected", "true");
+    const done = await screen.findByTestId("accepted");
+    expect(done).toHaveTextContent("Accepted");
+    expect(done).toBeDisabled();
+    expect(screen.getByRole("tab", { name: "Discovery" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getAllByRole("button", { name: /Accept Mission/ })).toHaveLength(4); // the other cards are unchanged
+    expect(screen.getAllByRole("button", { name: /Decline/ })).toHaveLength(4); // no Decline on the accepted card
+    expect(screen.getByRole("tab", { name: /Active Missions/ })).toHaveTextContent("1");
+    expect(screen.queryByRole("button", { name: /Complete Mission/ })).not.toBeInTheDocument();
   });
 
   it("Refresh asks for a new board", async () => {
-    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true, pregenerated: false });
+    A.getBoard.mockResolvedValue({ board: [], board_accepted: [], meta: {}, generated: true, pregenerated: false });
     renderWithProviders(<QuestsPage />);
     await userEvent.click(await screen.findByRole("button", { name: /Refresh/ }));
     expect(A.getBoard).toHaveBeenCalledWith(true);
@@ -221,7 +230,7 @@ describe("QuestsPage: Why this quest?", () => {
 describe("QuestsPage on a blank trip", () => {
   it("points to Trip DNA instead of showing an empty board", async () => {
     A.getState.mockResolvedValue(makeState({ board: [], board_meta: {}, trip: makeTrip({ bubbles: {} }), board_hint: "Add a few interests in Trip DNA first, then your guide can write quests for this trip." }));
-    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: false, pregenerated: false });
+    A.getBoard.mockResolvedValue({ board: [], board_accepted: [], meta: {}, generated: false, pregenerated: false });
     renderWithProviders(<QuestsPage />);
     expect(await screen.findByTestId("blank-trip-hint")).toHaveTextContent("Add a few interests in Trip DNA first");
     expect(screen.queryByText(/Board cleared/)).not.toBeInTheDocument();
