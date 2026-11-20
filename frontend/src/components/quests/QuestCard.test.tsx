@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { makeCard } from "@/test/fixtures";
@@ -53,13 +53,35 @@ describe("QuestCard", () => {
     expect(screen.getByText(/0.4 km from Taipei 101/)).toBeInTheDocument();
   });
 
-  it("expands Story & mission with the lore, the mission and the subquests, marked as AI-written", async () => {
+  it("expands Story & mission: steps with icons first, the story one tap away, marked as AI-written", async () => {
     setup(makeCard(1));
-    expect(screen.queryByText("Lore 1")).not.toBeInTheDocument();
+    expect(screen.queryByText("Step A1")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Story & mission/ }));
-    expect(screen.getByText("Lore 1")).toBeInTheDocument();
-    expect(screen.getByText("Step A1")).toBeInTheDocument();
+    const steps = screen.getByRole("list", { name: "Steps" });
+    expect(within(steps).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(steps).getAllByTestId("step-icon")).toHaveLength(3);
+    expect(within(steps).getByText("Step A1")).toBeInTheDocument();
+    expect(screen.queryByText("Lore 1")).not.toBeInTheDocument(); // folded (decision #101)
+    await userEvent.click(screen.getByRole("button", { name: /Read the story/ }));
+    expect(screen.getByTestId("lore")).toHaveTextContent("Lore 1");
+    expect(screen.getByRole("button", { name: /Hide the story/ })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByTestId("ai-written")).toHaveTextContent("Written by the AI guide");
+    expect(screen.queryByTestId("place-photo")).not.toBeInTheDocument(); // no photo: nothing, no placeholder
+  });
+
+  it("shows the place's photo with its credit when the mission has one", async () => {
+    const c = makeCard(1);
+    c.candidate.photo = { url: "https://upload.wikimedia.org/a.jpg", page_url: "https://commons.wikimedia.org/wiki/File:A.jpg",
+      artist: "Ann Bo", license: "CC BY-SA 4.0", license_url: "https://creativecommons.org/licenses/by-sa/4.0", article: "Sensō-ji" };
+    setup(c);
+    await userEvent.click(screen.getByRole("button", { name: /Story & mission/ }));
+    const img = screen.getByRole("img", { name: "Photo of OSM 1" });
+    expect(img).toHaveAttribute("src", "https://upload.wikimedia.org/a.jpg");
+    const credit = screen.getByTestId("photo-credit");
+    expect(credit).toHaveTextContent("Photo: Ann Bo · CC BY-SA 4.0 · Wikimedia Commons");
+    expect(within(credit).getByRole("link", { name: "Wikimedia Commons" })).toHaveAttribute("href", "https://commons.wikimedia.org/wiki/File:A.jpg");
+    fireEvent.error(img); // a broken image disappears with its credit
+    expect(screen.queryByTestId("place-photo")).not.toBeInTheDocument();
   });
 
   it("a short card shows its hook and writes the full mission only when opened", async () => {

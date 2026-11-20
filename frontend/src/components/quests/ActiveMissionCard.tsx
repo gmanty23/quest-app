@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { safeStorage } from "@/lib/format";
 import type { Candidate } from "@/lib/types";
+import { StepIcon } from "./MissionVisuals";
 import { CardShell } from "./QuestCard";
 
 const key = (id: string) => `quest:ticks:${id}`;
@@ -63,6 +64,7 @@ export function ActiveMissionCard({ candidate: c, onComplete, onAbandon, onNotes
               <span className={`grid size-6 shrink-0 place-items-center rounded-full border-2 ${ticks.includes(s) ? "border-primary bg-primary text-primary-foreground" : "border-primary/30"}`}>
                 {ticks.includes(s) ? "✓" : ""}
               </span>
+              <StepIcon text={s} />
               <span className={ticks.includes(s) ? "text-muted-foreground line-through" : ""}>{s}</span>
             </button>
           </li>

@@ -5,6 +5,7 @@ import { fitLabel, kmLabel } from "@/lib/format";
 import { styleFor } from "@/lib/icons";
 import type { Candidate, Card } from "@/lib/types";
 import { BubbleChip } from "./BubbleChip";
+import { PlacePhoto, StepList, Story } from "./MissionVisuals";
 
 interface CommonProps {
   candidate: Candidate;
@@ -119,13 +120,10 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
           {!loading && !ready && !error && !loadDetails && <p className="text-xs text-muted-foreground">The full mission is written when you open or accept the quest.</p>}
           {ready && (
             <>
-              {(c.lore || c.summary) && <p>{c.lore || c.summary}</p>}
-              {c.lore && c.main_mission && <p><span className="font-semibold">Main Mission:</span> {c.main_mission}</p>}
-              {c.subquests && c.subquests.length > 0 && (
-                <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-                  {c.subquests.map((s) => <li key={s}>{s}</li>)}
-                </ul>
-              )}
+              {/* scannable first (DECISIONS #101): the place's photo, the steps with icons; the story is one tap away */}
+              {c.photo && <PlacePhoto photo={c.photo} place={c.osm_name || c.place_query} />}
+              {c.subquests && c.subquests.length > 0 && <StepList steps={c.subquests} />}
+              {(c.lore || c.summary) && <Story text={c.lore || c.summary} />}
               {c.sources && c.sources.length > 0 && (
                 <div data-testid="sources">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Sources</p>
