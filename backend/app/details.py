@@ -5,12 +5,13 @@ The result is stored as a QUEST_DETAILS_WRITTEN event, so it is written once per
 never calls the AI again, and a second open just reads it. A per-quest lock makes a double tap (or "open" racing the
 background call after "accept") cost one call, not two. The LLM call runs without the store lock.
 
-# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v3.txt)
+# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v4.txt)
 """
 from __future__ import annotations
 
 import threading
 
+from . import config
 from .llm import CALLS, LLMConfigError, LLMService
 from . import research
 from .models import FieldNote, MissionDetails, QuestDetailsWrittenEvent, SourceRef
@@ -47,7 +48,13 @@ def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict, list]
             "social_battery": str(st.trip.social_battery),
             "helpful_counts": ", ".join(f"{k} {v}" for k, v in st.profile.helpful_counts.items()),
         }
-        context = {"quest": c.model_dump(), "city": st.trip.city, "interests": interests}
+        try:
+            city_cfg = config.load_city(st.trip.city)
+        except FileNotFoundError:  # a city no longer curated (DECISIONS #99): the defaults
+            city_cfg = {}
+        lang = config.city_language(city_cfg)
+        variables.update(city_guide=config.city_guide(city_cfg), language=lang["name"], romanisation=lang["romanisation_hint"])
+        context = {"quest": c.model_dump(), "city": st.trip.city, "interests": interests, "language": lang["tag"]}
         variables["angle"] = c.angle or "(none given: find the real connection in the sources, or keep it general)"
         card_refs = list(c.sources)
     # live sources (no store lock): the card's cited articles + the place itself on Wikipedia (DECISIONS #85)
@@ -75,7 +82,7 @@ def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -
             subquests=[s.strip() for s in out.subquests if s.strip()],  # type: ignore[attr-defined]
             field_notes=[FieldNote(type=n.type, title=n.title, text=n.text,
                                    source_ids=[i.strip("[] ") for i in n.source_ids if i.strip("[] ") in valid],
-                                   **_phrase(n)) for n in out.field_notes],  # type: ignore[attr-defined]
+                                   **_phrase(n, context["language"])) for n in out.field_notes],  # type: ignore[attr-defined]
             sources=[SourceRef(**s.ref()) for s in srcs],
         )
         with store.lock:
@@ -109,12 +116,13 @@ def gather_sources(card_refs, place: str, city: str, interests: list[str]) -> li
     return research.number([cited, found])
 
 
-def _phrase(n) -> dict:
-    """Language help only on SURVIVAL notes, and only when all three parts are there (code decides, not the prompt)."""
-    parts = [(getattr(n, k) or "").strip() for k in ("phrase_zh", "phrase_pinyin", "phrase_en")]
+def _phrase(n, lang: str = "zh-Hant") -> dict:
+    """Language help only on SURVIVAL notes, and only when all three parts are there (code decides, not the prompt).
+    The model's neutral fields are stored under the historical names, with the city's language tag (DECISIONS #100)."""
+    parts = [(getattr(n, k) or "").strip() for k in ("phrase_local", "phrase_romanised", "phrase_en")]
     if n.type != "SURVIVAL" or not all(parts):
         return {}
-    return dict(zip(("phrase_zh", "phrase_pinyin", "phrase_en"), parts))
+    return {**dict(zip(("phrase_zh", "phrase_pinyin", "phrase_en"), parts)), "phrase_lang": lang}
 
 
 def details_in_background(store: Store, quest_id: str) -> bool:

@@ -1,5 +1,5 @@
 {
- "_note": "Curated destination cities built by scripts/build_city.py (DECISIONS #96, #99). radius_km = half the side of the city's map box around its centre; lang = the Wikipedia language of the local names kept as aliases; center (optional) overrides the map lookup; include = hand-picked places (a Wikipedia title, or {wiki?, name?, query?, local?, aliases?, indoor?, lat?, lng?}; hand-checked lat/lng win); auto_picks = how many places Wikipedia's nearby search adds (default 30 without include, 0 with it); exclude = titles the nearby search must skip. Taipei is hand-written and not rebuilt.",
+ "_note": "Curated destination cities built by scripts/build_city.py (DECISIONS #96, #99). radius_km = half the side of the city's map box around its centre; lang = the Wikipedia language of the local names kept as aliases; center (optional) overrides the map lookup; include = hand-picked places (a Wikipedia title, or {wiki?, name?, query?, local?, aliases?, indoor?, lat?, lng?}; hand-checked lat/lng win); auto_picks = how many places Wikipedia's nearby search adds (default 30 without include, 0 with it); exclude = titles the nearby search must skip; language (the city's language for phrase help) and guide (stable local knowledge for the prompts) are copied to the city file (DECISIONS #100). Taipei is hand-written and not rebuilt.",
  "cities": [
   {
    "key": "tokyo",
@@ -238,8 +238,14 @@
      "local": "旧岩崎邸庭園",
      "indoor": false
     },
-    "Tokyo Skytree",
-    "Tokyo Tower",
+    {
+     "wiki": "Tokyo Skytree",
+     "indoor": true
+    },
+    {
+     "wiki": "Tokyo Tower",
+     "indoor": true
+    },
     {
      "wiki": "Shibuya Scramble Square",
      "query": "Shibuya Scramble Square",
@@ -349,6 +355,22 @@
      "local": "国立能楽堂",
      "indoor": true
     }
+   ],
+   "language": {
+    "name": "Japanese",
+    "tag": "ja",
+    "script_label": "日本語",
+    "romanisation": "romaji",
+    "romanisation_hint": "Hepburn romaji"
+   },
+   "guide": [
+    "Neighbourhoods: Asakusa and Ueno (shitamachi, the old downtown: Sensō-ji, Ameyoko, the museums of Ueno Park); Yanaka, Nezu and Sendagi ('Yanesen': temples, old wooden houses, cats, the Yanaka Ginza shopping street); Shinjuku (Golden Gai, Omoide Yokocho, Shinjuku Gyoen); Shibuya and Harajuku (the crossing, youth fashion, Meiji Shrine, Omotesandō); Ginza and Nihonbashi (department stores with depachika food halls, long-established shops); Akihabara and Nakano (anime, games, collectors' shops); Kagurazaka (stone-paved alleys of a former geisha district); Shimokitazawa and Kōenji (vintage clothes, live music, neighbourhood sentō); Ryōgoku (sumo stables and chanko-nabe).",
+    "Yokocho are narrow alleys of tiny bars and yakitori counters, many seating under ten people; some charge a small seating fee with an appetiser (otōshi), and it is polite to ask before taking photos of people.",
+    "Shrines and temples: at a Shinto shrine (torii gate) rinse your hands at the water basin, then bow twice, clap twice and bow once; at a Buddhist temple you do not clap. Many sell goshuin, hand-written stamps collected in a book.",
+    "Sentō (neighbourhood bathhouses) and onsen: wash fully at the taps before entering the bath, keep your towel out of the water, and check the tattoo policy (many sentō accept tattoos, many spas do not).",
+    "Kissaten are old-style coffee houses with hand-drip or siphon coffee and a slower pace; shōtengai are covered or open local shopping streets with croquettes, menchi-katsu and taiyaki.",
+    "Seasons: cherry blossoms around late March to early April, the rainy season in June, hot and humid summers with festivals, autumn leaves in November and December.",
+    "Practical habits: a Suica or PASMO card pays for trains, buses and convenience stores; trains are quiet (no phone calls); public bins are rare, so carry your rubbish; eating while walking is frowned upon in many places; tipping is not customary; small shops may be cash-only."
    ]
   }
  ]

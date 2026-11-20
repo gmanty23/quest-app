@@ -22,8 +22,27 @@ describe("FieldNotesDrawer (Phase 2 P4)", () => {
     expect(phrase).toHaveTextContent("謝謝");
     expect(phrase).toHaveTextContent("xièxie");
     expect(phrase).toHaveTextContent("Thank you");
+    expect(phrase).toHaveTextContent("中文");  // a note without a language tag (written before #100) is Mandarin
+    expect(phrase).toHaveTextContent("pinyin");
     await userEvent.click(screen.getByRole("button", { name: /Old stones/ }));
     expect(screen.queryByTestId("phrase")).not.toBeInTheDocument(); // only the open note shows; LORE has no phrase
+  });
+
+  it("labels a Tokyo phrase as Japanese with romaji (DECISIONS #100)", async () => {
+    const c = makeCandidate(1, {
+      field_notes: [
+        { type: "SURVIVAL", title: "Before the bath", text: "Useful at the counter.", phrase_zh: "タオルをください", phrase_pinyin: "taoru o kudasai",
+          phrase_en: "A towel, please", phrase_lang: "ja", source_ids: [] },
+        { type: "HINT", title: "Go late", text: "Quieter after dinner.", phrase_zh: null, phrase_pinyin: null, phrase_en: null, source_ids: [] },
+      ],
+    });
+    renderWithProviders(<FieldNotesDrawer candidate={c} extraNotes={[]} onOpenChange={() => {}} />);
+    await userEvent.click(screen.getByRole("button", { name: /Before the bath/ }));
+    const phrase = screen.getByTestId("phrase");
+    expect(phrase).toHaveTextContent("日本語");
+    expect(phrase).toHaveTextContent("romaji");
+    expect(phrase).not.toHaveTextContent("pinyin");
+    expect(screen.getByText("タオルをください")).toHaveAttribute("lang", "ja");
   });
 
   it("shows any number of notes (2 to 12)", () => {

@@ -4,6 +4,22 @@
  "timezone": "Asia/Tokyo",
  "label": "Tokyo",
  "region": "Japan",
+ "language": {
+  "name": "Japanese",
+  "tag": "ja",
+  "script_label": "日本語",
+  "romanisation": "romaji",
+  "romanisation_hint": "Hepburn romaji"
+ },
+ "guide": [
+  "Neighbourhoods: Asakusa and Ueno (shitamachi, the old downtown: Sensō-ji, Ameyoko, the museums of Ueno Park); Yanaka, Nezu and Sendagi ('Yanesen': temples, old wooden houses, cats, the Yanaka Ginza shopping street); Shinjuku (Golden Gai, Omoide Yokocho, Shinjuku Gyoen); Shibuya and Harajuku (the crossing, youth fashion, Meiji Shrine, Omotesandō); Ginza and Nihonbashi (department stores with depachika food halls, long-established shops); Akihabara and Nakano (anime, games, collectors' shops); Kagurazaka (stone-paved alleys of a former geisha district); Shimokitazawa and Kōenji (vintage clothes, live music, neighbourhood sentō); Ryōgoku (sumo stables and chanko-nabe).",
+  "Yokocho are narrow alleys of tiny bars and yakitori counters, many seating under ten people; some charge a small seating fee with an appetiser (otōshi), and it is polite to ask before taking photos of people.",
+  "Shrines and temples: at a Shinto shrine (torii gate) rinse your hands at the water basin, then bow twice, clap twice and bow once; at a Buddhist temple you do not clap. Many sell goshuin, hand-written stamps collected in a book.",
+  "Sentō (neighbourhood bathhouses) and onsen: wash fully at the taps before entering the bath, keep your towel out of the water, and check the tattoo policy (many sentō accept tattoos, many spas do not).",
+  "Kissaten are old-style coffee houses with hand-drip or siphon coffee and a slower pace; shōtengai are covered or open local shopping streets with croquettes, menchi-katsu and taiyaki.",
+  "Seasons: cherry blossoms around late March to early April, the rainy season in June, hot and humid summers with festivals, autumn leaves in November and December.",
+  "Practical habits: a Suica or PASMO card pays for trains, buses and convenience stores; trains are quiet (no phone calls); public bins are rare, so carry your rubbish; eating while walking is frowned upon in many places; tipping is not customary; small shops may be cash-only."
+ ],
  "center": {
   "lat": 35.6812,
   "lng": 139.7671
@@ -531,7 +547,7 @@
    "lat": 35.7101,
    "lng": 139.8107,
    "neighborhood": "Sumida",
-   "indoor": false,
+   "indoor": true,
    "aliases": [
     "東京スカイツリー"
    ]
@@ -541,7 +557,7 @@
    "lat": 35.65861,
    "lng": 139.74556,
    "neighborhood": "Minato",
-   "indoor": false,
+   "indoor": true,
    "aliases": [
     "東京タワー"
    ]

@@ -3,7 +3,17 @@
  "country": "Taiwan",
  "timezone": "Asia/Taipei",
  "label": "Taipei",
-  "region": "Taiwan",
+ "region": "Taiwan",
+ "language": {"name": "Mandarin Chinese written in Traditional Chinese characters", "tag": "zh-Hant", "script_label": "中文", "romanisation": "pinyin", "romanisation_hint": "pinyin with tone marks"},
+ "guide": [
+  "Neighbourhoods: Wanhua (Longshan Temple, Bopiliao, the old Mengjia port town); Dadaocheng in Datong (Dihua Street's dried-goods, fabric and tea merchants, riverside wharf); Zhongzheng (Chiang Kai-shek Memorial Hall, museums); Da'an (Yongkang Street, Shida, cafés, Da'an Forest Park); Xinyi (Taipei 101, malls, Elephant Mountain); Shilin (night market, National Palace Museum); Beitou (hot springs); Wenshan and Maokong (tea plantations, gondola).",
+  "Night markets are an evening ritual (Raohe, Ningxia, Shilin, Nanjichang, Tonghua): many stalls make one dish, and a queue usually marks a local favourite.",
+  "Temples are part of daily life: visitors usually enter by the right-hand door (the dragon side) and leave by the left (the tiger side), do not step on the threshold, and may see people asking the gods with moon blocks (jiaobei).",
+  "Breakfast shops sell soy milk, dan bing (egg crêpes) and fan tuan (rice rolls); bubble tea is ordered with a sugar and an ice level.",
+  "Tea culture: high-mountain oolong; Maokong's teahouses grow Tieguanyin and Baozhong tea above the city.",
+  "Hikes start inside the city (Elephant Mountain, the Four Beasts, Yangmingshan); summer afternoons often bring short heavy showers.",
+  "Practical habits: an EasyCard pays for the MRT, buses, YouBike and convenience stores; eating and drinking are not allowed on the MRT; public bins are rare, so carry your rubbish; many small stalls take cash only."
+ ],
  "center": {
   "lat": 25.0478,
   "lng": 121.517
@@ -474,6 +484,154 @@
    "aliases": [
     "linear park",
     "zhongshan station park"
+   ]
+  },
+  {
+   "name": "Grand Hotel Taipei",
+   "lat": 25.07877,
+   "lng": 121.52621,
+   "neighborhood": "Zhongshan",
+   "indoor": true,
+   "aliases": [
+    "圓山大飯店",
+    "the grand hotel",
+    "yuanshan grand hotel"
+   ]
+  },
+  {
+   "name": "Jiantan Mountain",
+   "lat": 25.08427,
+   "lng": 121.52931,
+   "neighborhood": "Shilin",
+   "indoor": false,
+   "aliases": [
+    "劍潭山",
+    "jiantanshan",
+    "laodifang lookout"
+   ]
+  },
+  {
+   "name": "Millennium Hot Spring",
+   "lat": 25.13686,
+   "lng": 121.50833,
+   "neighborhood": "Beitou",
+   "indoor": false,
+   "aliases": [
+    "千禧湯",
+    "millennium public hot springs",
+    "beitou public hot spring"
+   ]
+  },
+  {
+   "name": "Xinbeitou Historic Station",
+   "lat": 25.13657,
+   "lng": 121.50342,
+   "neighborhood": "Beitou",
+   "indoor": true,
+   "aliases": [
+    "新北投車站",
+    "xinbeitou old station"
+   ]
+  },
+  {
+   "name": "Ximen Red House",
+   "lat": 25.04214,
+   "lng": 121.50628,
+   "neighborhood": "Wanhua",
+   "indoor": true,
+   "aliases": [
+    "西門紅樓",
+    "red house theater",
+    "the red house ximending"
+   ]
+  },
+  {
+   "name": "Guanghua Digital Plaza",
+   "lat": 25.04513,
+   "lng": 121.53234,
+   "neighborhood": "Zhongzheng",
+   "indoor": true,
+   "aliases": [
+    "光華數位新天地",
+    "guang hua digital plaza"
+   ]
+  },
+  {
+   "name": "Taipei City Mall",
+   "lat": 25.04928,
+   "lng": 121.514,
+   "neighborhood": "Datong",
+   "indoor": true,
+   "aliases": [
+    "台北地下街",
+    "taipei underground mall"
+   ]
+  },
+  {
+   "name": "Guandu Nature Park",
+   "lat": 25.11663,
+   "lng": 121.47197,
+   "neighborhood": "Beitou",
+   "indoor": false,
+   "aliases": [
+    "關渡自然公園",
+    "guandu wetlands"
+   ]
+  },
+  {
+   "name": "Taipei Botanical Garden",
+   "lat": 25.03218,
+   "lng": 121.50959,
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "aliases": [
+    "台北植物園",
+    "taipei botanic garden"
+   ]
+  },
+  {
+   "name": "Nanjichang Night Market",
+   "lat": 25.02851,
+   "lng": 121.50602,
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "aliases": [
+    "南機場夜市",
+    "nanjichang market"
+   ]
+  },
+  {
+   "name": "Xingtian Temple",
+   "lat": 25.06308,
+   "lng": 121.53384,
+   "neighborhood": "Zhongshan",
+   "indoor": true,
+   "aliases": [
+    "行天宮",
+    "hsing tian kong"
+   ]
+  },
+  {
+   "name": "Jianguo Holiday Jade Market",
+   "lat": 25.03961,
+   "lng": 121.53781,
+   "neighborhood": "Daan",
+   "indoor": true,
+   "aliases": [
+    "建國假日玉市",
+    "jianguo jade market",
+    "holiday jade market"
+   ]
+  },
+  {
+   "name": "Dajia Riverside Park",
+   "lat": 25.07473,
+   "lng": 121.539,
+   "neighborhood": "Zhongshan",
+   "indoor": false,
+   "aliases": [
+    "大佳河濱公園",
+    "dajia riverside"
    ]
   }
  ]

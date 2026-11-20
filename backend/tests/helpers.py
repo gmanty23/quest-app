@@ -14,6 +14,7 @@ def qb_vars(**over) -> dict:
         "constraints": "none", "do_not_reuse": "none", "known_interests": "    Night Markets", "wildcard_themes": "Wellness & Relax",
         "wildcard_ideas": "none", "mobility": "Anywhere in Taipei.",
         "research": "    (no sources found)", "events_today": "    (none found for today)",
+        "city_guide": "- Night markets open in the evening.",
     }
     v.update(over)
     return v

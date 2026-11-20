@@ -203,7 +203,7 @@ def test_feedback_errors(client):
 def test_board_event_logged_with_audit_and_usage(client, mock_env):
     board_of(client)
     ev = [e for e in get_store().events if e.type == "BOARD_SHOWN"][0]
-    assert ev.prompt_version == "quest_batch.v6" and ev.latency_s >= 0 and ev.audit
+    assert ev.prompt_version == "quest_batch.v7" and ev.latency_s >= 0 and ev.audit
     usage = (mock_env / "llm_usage.jsonl").read_text().splitlines()
     assert len(usage) >= 1 and '"quest_batch"' in usage[0]
 

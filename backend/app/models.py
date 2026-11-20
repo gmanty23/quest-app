@@ -56,10 +56,13 @@ class FieldNote(BaseModel):
     type: NoteType
     title: str
     text: str
-    # SURVIVAL language help (Phase 2 P4): a short phrase in Traditional Chinese, its pinyin and its English meaning
+    # SURVIVAL language help (Phase 2 P4, DECISIONS #100): a short phrase in the city's language, its romanisation and its
+    # English meaning. The field names are historical (old events replay): phrase_zh = the phrase in the local script,
+    # phrase_pinyin = its romanisation (pinyin, romaji...), phrase_lang = its BCP 47 tag; None = zh-Hant (older notes).
     phrase_zh: str | None = None
     phrase_pinyin: str | None = None
     phrase_en: str | None = None
+    phrase_lang: str | None = None
     source_ids: list[str] = []  # the sources (MissionDetails.sources ids) a specific fact comes from
 
 

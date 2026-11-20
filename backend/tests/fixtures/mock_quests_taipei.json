@@ -1,5 +1,6 @@
 {
  "city": "taipei",
+ "language": "zh-Hant",
  "themes": {
   "night_markets": {
    "keywords": [
@@ -189,8 +190,16 @@
      "type": "SURVIVAL",
      "title": "Cash and chopsticks",
      "text": "Carry small cash notes; most stalls do not take cards, and a quick 'xiè xie' goes a long way."
+    },
+    {
+     "type": "HINT",
+     "title": "Start at the temple",
+     "text": "Cixian Temple sits in the middle of the lanes; it is an easy landmark if you lose your bearings in the crowd."
     }
-   ]
+   ],
+   "hook": "Follow the steam and the longest queues through Taipei's biggest night market, then hunt down one snack you have never tasted before.",
+   "angle": "Shilin grew around the old Cixian Temple and the Shilin Public Market, and many locals still call it the city's largest night market.",
+   "lore": "Shilin Night Market grew around Cixian Temple and the old Shilin Public Market, where traders gathered long before the lanes filled with neon. Today the streets off Dadong Road come alive every evening with giant fried chicken cutlets, oyster omelettes and shaved ice, while a food court sits below the rebuilt market hall. Many visitors find it the busiest of Taipei's night markets. The local way to enjoy it is simple: queue where the locals queue, share small plates with friends, and keep moving so the stalls can keep cooking."
   },
   {
    "theme": "night_markets",
@@ -223,7 +232,10 @@
      "title": "Fresh from the oven",
      "text": "Hot buns and fried snacks are best eaten on the spot; bring tissues and avoid eating while walking through crowds."
     }
-   ]
+   ],
+   "hook": "One long, glowing street with a temple at one end and pepper buns baking in clay ovens at the other: walk it slowly and taste as you go.",
+   "angle": "Raohe is a single street that ends at Songshan Ciyou Temple, whose gate stands next to the famous queue for Fuzhou-style black pepper buns.",
+   "lore": "Songshan was once Xikou, a river port on the Keelung River where boats unloaded goods for the old town. Its heart was Ciyou Temple, dedicated to the sea goddess Mazu and dating back to the 1700s. The night market that now runs along Raohe Street was organised in the late 1980s and is famous for being one straight line: you cannot get lost. At the temple end, bakers slap buns onto the walls of clay ovens, and the queue for black pepper buns often stretches past the gate."
   },
   {
    "theme": "night_markets",
@@ -256,7 +268,10 @@
      "title": "Pace yourself",
      "text": "Order small portions and share, so you can try more stalls without getting full."
     }
-   ]
+   ],
+   "hook": "A compact market of old-school Taiwanese snacks: pick one savoury and one sweet bite, and find out why locals keep coming back.",
+   "angle": "Ningxia is a small night market loved by locals for classic Taiwanese snacks such as oyster omelettes and deep-fried taro balls.",
+   "lore": "Ningxia Night Market is short enough to walk in a few minutes, yet many Taipei residents call it their favourite. It sits close to the old Jiancheng Circle, a historic food hub of Datong District, and keeps that tradition of simple, well-made snacks: oyster omelettes, braised pork rice, and deep-fried taro balls filled with salted egg yolk and pork floss. Because it is small, stalls compete on quality rather than size, and the queues tell you where to go. It is a good place to eat like a local rather than like a tourist."
   },
   {
    "theme": "night_markets",
@@ -289,7 +304,10 @@
      "title": "Rush hour",
      "text": "The market is busiest from 7 to 9 pm; arrive earlier for shorter lines."
     }
-   ]
+   ],
+   "hook": "Skip the tourist crowds and join office workers on Linjiang Street, where the queues are local and the snacks are honest.",
+   "angle": "Tonghua (Linjiang Street) Night Market is a neighbourhood market near Xinyi where most of the customers are people who live and work nearby.",
+   "lore": "Tonghua Night Market, also called Linjiang Street Night Market, sits in a residential corner of Da'an not far from the towers of Xinyi. It feels different from the famous markets: fewer tour groups, more people picking up dinner on the way home. Stalls sell grilled skewers, bubble tea, fruit and cheap clothes side by side. Because regular customers come back night after night, the longest queue is usually a good sign. Many visitors use it as a relaxed first night market before braving Shilin or Raohe."
   },
   {
    "theme": "street_food",
@@ -321,8 +339,16 @@
      "type": "SURVIVAL",
      "title": "The soup is hot",
      "text": "Nibble a small hole first and let the steam out; the soup inside is very hot."
+    },
+    {
+     "type": "HINT",
+     "title": "The soup-first method",
+     "text": "Lift the dumpling into your spoon, nip a small hole in the skin, sip the soup, then eat the rest with a little ginger and vinegar."
     }
-   ]
+   ],
+   "hook": "Watch dumpling makers fold paper-thin wrappers behind the glass, then learn the spoon-and-chopsticks trick that keeps the soup inside.",
+   "angle": "Din Tai Fung began as a cooking-oil shop on Xinyi Road and turned to xiaolongbao in the early 1970s, building a worldwide name on its soup dumplings.",
+   "lore": "Din Tai Fung started in 1958 as a small cooking-oil shop on Xinyi Road. When the oil trade declined, the founders began steaming xiaolongbao in the early 1970s, and the dumplings soon became more famous than the shop. Its kitchens are known for precise, thin wrappers with many folds, made in full view of the customers. Today there are branches around the world, but the Xinyi Road area is where the story began. Ordering a steamer here is a small pilgrimage for many food lovers."
   },
   {
    "theme": "street_food",
@@ -355,7 +381,10 @@
      "title": "Seats are tight",
      "text": "Share tables are common; a polite nod is enough."
     }
-   ]
+   ],
+   "hook": "Noodles, scallion pancakes and mountains of shaved ice in a few leafy blocks: build your own two-stop food crawl on Yongkang Street.",
+   "angle": "Yongkang Street is famous for beef noodle soup shops and mango shaved ice, all clustered around a small neighbourhood park.",
+   "lore": "Yongkang Street is a short, leafy street in Da'an that became one of Taipei's best-known food streets. Beef noodle shops, dumpling houses, scallion pancake stands and dessert cafés crowd around Yongkang Park, and in summer the queues for mango shaved ice can stretch down the pavement. The street mixes old family restaurants with newer tea and design shops, so it is easy to eat well and wander at the same time. Shops change over the years, so follow the queues rather than an old guidebook."
   },
   {
    "theme": "street_food",
@@ -387,8 +416,19 @@
      "type": "SURVIVAL",
      "title": "Stay curious, stay safe",
      "text": "Stick to busy stalls with high turnover for the freshest food."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Ask before you order",
+     "text": "Some menus are only in Chinese; asking what a dish is lets you choose with confidence.",
+     "phrase_local": "這是什麼？",
+     "phrase_romanised": "zhè shì shénme?",
+     "phrase_en": "What is this?"
     }
-   ]
+   ],
+   "hook": "Walk under the lantern gate of Snake Alley, ask what is really in the pot, and decide whether you are brave enough for one bite.",
+   "angle": "Huaxi Street, nicknamed Snake Alley, is known for restaurants that once served snake dishes and is often described as Taiwan's first night market built for tourists.",
+   "lore": "Huaxi Street lies a few steps from Longshan Temple in Wanhua, the oldest part of Taipei. It earned the nickname Snake Alley from shops that served snake soup and other dishes believed to boost strength. Many of those shops have closed, but a few traditional restaurants and herbal soup stalls remain beside ordinary noodle and seafood counters. The covered street with its decorated gate is often described as Taiwan's first night market built for tourists. It is a place to ask questions before you order, and to eat with curiosity."
   },
   {
    "theme": "street_food",
@@ -420,8 +460,16 @@
      "type": "SURVIVAL",
      "title": "Ask for less ice",
      "text": "Drinks often come very cold; you can ask for less ice."
+    },
+    {
+     "type": "HINT",
+     "title": "How lu wei works",
+     "text": "Take a basket, choose your ingredients, hand it over and wait for your number; they are simmered and cut for you."
     }
-   ]
+   ],
+   "hook": "Eat like a student in the lanes around Taiwan Normal University: one big, cheap, satisfying meal and a drink to carry home.",
+   "angle": "Shida Night Market grew in the lanes next to National Taiwan Normal University, feeding students with filling, low-cost food.",
+   "lore": "Shida takes its name from National Taiwan Normal University, known in Chinese as Shida. The lanes around the campus filled with cheap eateries for students, and later with clothes shops and cafés. The area became so popular that residents complained about crowds and noise, and the market became quieter and more food-focused. It is still a good place for lu wei, where you pick ingredients from a tray and have them simmered in a spiced broth, and for generous portions at student prices."
   },
   {
    "theme": "local_markets",
@@ -454,7 +502,10 @@
      "title": "Sample politely",
      "text": "Vendors may offer a taste; accepting and saying thanks is fine without buying."
     }
-   ]
+   ],
+   "hook": "Old shopfronts, sacks of mushrooms, herbs and dried fruit: walk Taipei's oldest trading street and find out what three mysterious ingredients are for.",
+   "angle": "Dihua Street in Dadaocheng has traded dried goods, herbs and fabrics since the 19th century and is still the city's busiest Lunar New Year shopping street.",
+   "lore": "Dihua Street was the commercial spine of Dadaocheng, the riverside district that boomed in the 19th century when tea and other goods were shipped from its wharf. Its shophouses, many rebuilt with ornate facades during the Japanese era, still sell dried mushrooms, scallops, herbal medicine and fabric. Before Lunar New Year the street fills with shoppers buying snacks and gifts. In recent years young designers and tea rooms have moved into restored buildings, so old trades and new ideas now share the same arcades."
   },
   {
    "theme": "local_markets",
@@ -487,7 +538,10 @@
      "title": "Pay attention to hours",
      "text": "Some stalls only open on weekends."
     }
-   ]
+   ],
+   "hook": "Red-brick warehouses that once made rice wine now hold markets, exhibitions and pop-up shops: find one handmade thing made in Taiwan.",
+   "angle": "Huashan 1914 Creative Park is a former winery founded in 1914 that became one of Taipei's best-known spaces for design and independent makers.",
+   "lore": "Huashan 1914 Creative Park takes its name from the year a winery opened on the site during the Japanese era. It later became a government liquor factory and closed in the late 1980s when production moved out of the city. Artists began using the empty brick buildings, and the site was turned into a creative park. Today its warehouses host exhibitions, concerts, markets and design shops, and the lawns are popular with families at weekends. What is on changes week by week, so every visit is a little different."
   },
   {
    "theme": "local_markets",
@@ -520,7 +574,10 @@
      "title": "Photography etiquette",
      "text": "Ask before photographing a stall or a maker."
     }
-   ]
+   ],
+   "hook": "Wander through a 1930s tobacco factory turned design hub, past a tree-lined pond, and find the most unusual object for sale.",
+   "angle": "Songshan Cultural and Creative Park was the Songshan Tobacco Factory, built in 1937, and now hosts design exhibitions and markets.",
+   "lore": "The Songshan Tobacco Factory opened in 1937 and was one of the most modern factories in Taiwan at the time, with long corridors, courtyards and a landscaped pond. Production stopped at the end of the 1990s, and the city later reopened the complex as Songshan Cultural and Creative Park. It now hosts design exhibitions, the Taiwan Design Museum and regular markets, and its pond and trees make it a calm break from busy Xinyi. Look for the old factory signs and the long, light-filled corridors."
   },
   {
    "theme": "local_markets",
@@ -553,7 +610,10 @@
      "title": "Mosquitoes",
      "text": "Bring repellent in warmer months."
     }
-   ]
+   ],
+   "hook": "Seasonal stalls, cold drinks and a wide river view: browse the wharf market and stay until the sky turns orange over the Tamsui River.",
+   "angle": "Dadaocheng Wharf was the port where Taipei's tea trade shipped Formosa oolong overseas in the 19th century; today it hosts seasonal food and drink stalls.",
+   "lore": "In the 1860s Dadaocheng became one of the busiest trading ports in northern Taiwan. Merchants shipped tea from here, and Formosa oolong found buyers overseas, which made the district rich. Floods and silt slowly ended the river trade, and a high flood wall later cut the town off from the water. Today the wharf is open again as a riverside plaza with bike paths, seasonal container stalls and some of the best sunsets in the city. Check locally which stalls are open; they change with the season."
   },
   {
    "theme": "temples",
@@ -585,8 +645,16 @@
      "type": "SURVIVAL",
      "title": "Temple etiquette",
      "text": "Enter by the right-hand door, keep voices low, and do not point your feet at altars."
+    },
+    {
+     "type": "HINT",
+     "title": "Moon blocks",
+     "text": "People ask a yes-or-no question and drop two red crescent blocks: one flat side up and one round side up usually means yes."
     }
-   ]
+   ],
+   "hook": "Join the morning worshippers, follow the smell of incense from hall to hall, and learn what the fruit, flowers and red moon blocks mean.",
+   "angle": "Longshan Temple, founded in 1738 by settlers from Fujian, is Taipei's best-known temple and a living place of worship for Guanyin and many other deities.",
+   "lore": "Longshan Temple was founded in 1738 by settlers from Fujian and became the spiritual centre of Bangka, today's Wanhua. It honours Guanyin, the goddess of mercy, along with deities of study, love and the sea. The temple has been rebuilt many times after earthquakes, fires and bombing during the Second World War, and many people tell how the statue of Guanyin survived. In the morning you may hear chanting, see offerings of fruit and flowers, and watch people throw red moon blocks to ask the gods a question."
   },
   {
    "theme": "temples",
@@ -618,8 +686,16 @@
      "type": "SURVIVAL",
      "title": "Dress modestly",
      "text": "Cover shoulders and avoid loud conversation."
+    },
+    {
+     "type": "HINT",
+     "title": "Ask for the steps",
+     "text": "There is a usual order for the prayers and the red thread; volunteers often explain it if you ask politely."
     }
-   ]
+   ],
+   "hook": "A tiny, crowded temple on Dihua Street is famous across Asia for one thing: the Old Man Under the Moon, who ties couples together with a red thread.",
+   "angle": "Xiahai City God Temple is known for its shrine to Yue Lao, the matchmaker god, where many visitors pray for love.",
+   "lore": "Xiahai City God Temple was built in the 1850s by migrants who brought their City God from Xiahai in Fujian. It is small, but its shrine to Yue Lao, the Old Man Under the Moon, made it famous. According to folk belief, Yue Lao ties a red thread between people who are meant to be together. Visitors pray for a partner or a happy relationship, and many come back with wedding cakes or sweets to say thank you. Staff often help newcomers follow the steps of the ritual."
   },
   {
    "theme": "temples",
@@ -652,7 +728,10 @@
      "title": "Free to enter",
      "text": "Entry is free; donations are optional."
     }
-   ]
+   ],
+   "hook": "Dragons, phoenixes and tiny opera scenes hide in the roof and pillars of Bao-an Temple: slow down and find three different animals.",
+   "angle": "Dalongdong Bao-an Temple, dedicated to the god of medicine Baosheng Dadi, received a UNESCO Asia-Pacific heritage conservation award for its restoration.",
+   "lore": "Bao-an Temple in Dalongdong was built by settlers from Tong'an in Fujian and is dedicated to Baosheng Dadi, a doctor who became a god of medicine. Its restoration around the turn of the 21st century was praised by UNESCO's Asia-Pacific Awards for Cultural Heritage Conservation. Craftsmen repaired carvings, paintings and roof figures with traditional methods, so the temple is a showcase of southern Fujian decoration. Each spring it holds a long cultural festival with processions and folk performances. On an ordinary day it is calm enough to study every detail."
   },
   {
    "theme": "temples",
@@ -685,7 +764,10 @@
      "title": "Check hours",
      "text": "Some halls are closed on certain weekdays."
     }
-   ]
+   ],
+   "hook": "No statues, no fortune telling, just quiet courtyards and the sound of birds: sit for twenty minutes where Taipei honours learning.",
+   "angle": "Taipei Confucius Temple honours Confucius with spirit tablets instead of statues, in a calm southern Fujian-style complex built in the early 20th century.",
+   "lore": "The present Taipei Confucius Temple was built by local gentry between the late 1920s and 1939, after the older Qing-dynasty temple had been demolished. It follows the southern Fujian style, with sweeping roofs and fine woodwork. Unlike many temples in Taiwan, it has no statue of Confucius: he is honoured with a simple tablet, and there is no fortune telling or burning of spirit money. A ceremony for Confucius's birthday is held each autumn. Most days it is one of the quietest places in Datong."
   },
   {
    "theme": "quiet_cafes",
@@ -718,7 +800,10 @@
      "title": "Take shoes off if asked",
      "text": "Some old houses ask you to remove shoes at the entrance."
     }
-   ]
+   ],
+   "hook": "Wooden houses with sliding doors and old trees hide behind the walls of Qingtian Street: find a café in one of them and stay for a full cup.",
+   "angle": "Qingtian Street keeps a cluster of Japanese-era wooden houses built for university professors, several of them now cafés and restaurants.",
+   "lore": "During the Japanese era, the streets near today's National Taiwan University were laid out as housing for professors of Taihoku Imperial University. Many wooden houses with gardens and verandas survive on Qingtian Street and the lanes around it. Some were restored after years of neglect, and a few now operate as cafés, tea houses and small museums; one of the best known, Qingtian 76, was built in the early 1930s. The quiet lanes, old trees and wooden walls make the area one of Taipei's best places for a slow cup."
   },
   {
    "theme": "quiet_cafes",
@@ -750,8 +835,16 @@
      "type": "SURVIVAL",
      "title": "Mind the steps",
      "text": "The lanes are steep and can be slippery when wet."
+    },
+    {
+     "type": "HINT",
+     "title": "Respect the residents",
+     "text": "Some houses are still homes; keep your voice down and photograph the art, not people's doors and windows."
     }
-   ]
+   ],
+   "hook": "Climb narrow stairs through a hillside village of tiny houses and art studios, then find a café terrace with a view over the river.",
+   "angle": "Treasure Hill began as an informal hillside settlement built by veterans after 1949 and reopened in 2010 as an artist village.",
+   "lore": "Treasure Hill grew on a slope above the Xindian River after 1949, when veterans and their families built small houses wherever they could. For decades it was an unofficial settlement that the city planned to clear. Residents, activists and artists campaigned to save it, and in 2010 it reopened as Treasure Hill Artist Village, with some original residents staying alongside artist studios. Its stairways, gardens and murals make it a place to wander slowly, and its cafés look out over the river and the bike paths below."
   },
   {
    "theme": "quiet_cafes",
@@ -784,7 +877,10 @@
      "title": "Be quiet",
      "text": "Keep your voice low; many people are reading."
     }
-   ]
+   ],
+   "hook": "Pick a book you would never normally choose, find a seat in the bookstore café, and read one full chapter before you leave.",
+   "angle": "Eslite, founded in Taipei in 1989, made the bookstore a place to linger; its Songyan store sits beside the old tobacco factory park.",
+   "lore": "Eslite was founded in Taipei in 1989 by Robert Wu, who believed a bookstore could be a place to stay rather than just to shop. Its stores became known for comfortable reading spaces, carefully chosen books and design goods, and they changed how many people in Taiwan spend a free evening. The Songyan store stands next to Songshan Cultural and Creative Park and mixes books with cinema, crafts and food. Many readers sit for hours, and nobody hurries you, as long as you treat the books gently."
   },
   {
    "theme": "quiet_cafes",
@@ -817,7 +913,10 @@
      "title": "Closed on some days",
      "text": "Check the opening days before going."
     }
-   ]
+   ],
+   "hook": "Step through a red-brick gate into an 18th-century family house with a crescent pond, and sip tea where a merchant family once lived.",
+   "angle": "Lin An Tai Historical House is an 18th-century courtyard house that was taken apart and rebuilt in its current park in the 1980s to make way for a road.",
+   "lore": "The Lin family, merchants from Anxi in Fujian, built their courtyard house in the late 18th century in what is now Da'an. Its name joins the family name with the word for their home county. When the city widened a road in the 1970s and 1980s, the house was carefully dismantled and rebuilt brick by brick at its current site in Zhongshan, beside the river parks. Today it shows how a wealthy family lived, with layered courtyards, a pond and fine woodwork. It is free and usually calm."
   },
   {
    "theme": "scenic_walks",
@@ -850,7 +949,10 @@
      "title": "Bring water",
      "text": "Shade is limited near the open lawns."
     }
-   ]
+   ],
+   "hook": "Taipei's green lungs in the middle of the city: walk the full loop, find the central pond and count the herons fishing in it.",
+   "angle": "Daan Forest Park opened in 1994 on land long planned as a park and is often called the green lungs of Taipei.",
+   "lore": "Daan Forest Park was planned as a park as early as the Japanese era, but for decades the land was covered with housing, including military villages. After those were cleared, the park opened in 1994 and quickly became the city's favourite green space. It has shady paths, an outdoor amphitheatre, playgrounds and a central pond where egrets and other birds feed. Locals jog, walk dogs and practise tai chi here from early morning, so it is a good place to see everyday Taipei life."
   },
   {
    "theme": "scenic_walks",
@@ -883,13 +985,16 @@
      "title": "Share the path",
      "text": "Keep right and give way to bikes."
     }
-   ]
+   ],
+   "hook": "Follow a ribbon of trees, cafés and public art above the MRT line, and notice three artworks most people walk straight past.",
+   "angle": "Zhongshan Linear Park runs along the route of the old Tamsui railway line, which now runs underground as the MRT.",
+   "lore": "The Tamsui railway line once ran north from Taipei through Zhongshan on the surface. When the line closed and the MRT was built underground, the land above it became a long, narrow park between Zhongshan and Shuanglian stations. Today it is lined with trees, small shops and cafés, and it often hosts street performers, markets and public art. It is one of the easiest places in Taipei to walk without traffic, and a good route for a slow afternoon with coffee in hand."
   },
   {
    "theme": "scenic_walks",
    "title": "Riverside Sunset",
-   "place_query": "Dadaocheng Wharf",
-   "neighborhood": "Datong",
+   "place_query": "Dajia Riverside Park",
+   "neighborhood": "Zhongshan",
    "indoor": false,
    "social_level": 1,
    "cost_tier": "free",
@@ -916,7 +1021,10 @@
      "title": "Sunset time",
      "text": "Check the sunset time before you go."
     }
-   ]
+   ],
+   "hook": "Walk the wide lawns along the Keelung River as the sun sets behind the hills, with the Grand Hotel glowing red on the far bank.",
+   "angle": "Dajia Riverside Park lines the Keelung River across from the Grand Hotel and hosts Taipei's dragon boat races.",
+   "lore": "Taipei's rivers are lined with long riverside parks, built behind the flood walls that protect the city from typhoon floods. Dajia Riverside Park, on the Keelung River in Zhongshan, is one of the most popular: wide lawns, bike paths and a long waterfront where Taipei's dragon boat races are held. Across the water, the red Grand Hotel sits on its hill, and planes slide down towards Songshan Airport. In the evening, joggers, cyclists and families come out as the heat fades. It is a simple, local way to end the day."
   },
   {
    "theme": "scenic_walks",
@@ -949,7 +1057,10 @@
      "title": "Respect study areas",
      "text": "Keep your voice down near libraries and classrooms."
     }
-   ]
+   ],
+   "hook": "Walk under the tall royal palms of Taiwan's top university, listen for the old bell, and look for the campus ponds.",
+   "angle": "National Taiwan University began as Taihoku Imperial University in 1928, and its palm-lined main avenue is one of the best-known views in Taipei.",
+   "lore": "National Taiwan University was founded in 1928 as Taihoku Imperial University and became NTU after 1945. Its main avenue, lined with tall royal palms, leads from the main gate to the library and is a favourite place for graduation photos. Near the avenue stands Fu Bell, named after a former president, Fu Ssu-nien; it is said to ring 21 times because he believed a day has 21 hours for work and study and 3 for reflection. The campus is open to visitors and great for a walk or a bike ride."
   },
   {
    "theme": "museums",
@@ -982,7 +1093,10 @@
      "title": "No flash",
      "text": "Photography rules vary by gallery; flash is almost never allowed."
     }
-   ]
+   ],
+   "hook": "Thousands of years of imperial treasures in one building: pick three objects, from tiny carvings to giant scrolls, and learn one story about each.",
+   "angle": "The National Palace Museum holds treasures from China's imperial collection that were moved to Taiwan in 1948-49, including the famous Jadeite Cabbage.",
+   "lore": "The treasures of the National Palace Museum once belonged to the emperors of China. During decades of war they were packed into crates and moved from city to city, and part of the collection was shipped to Taiwan in 1948 and 1949. The museum in Shilin opened in 1965 and shows only a small part of its huge collection at a time. Its best-known pieces include the Jadeite Cabbage and the Meat-shaped Stone, but the bronzes, ceramics and calligraphy reward slow looking. Check locally which highlights are on display."
   },
   {
    "theme": "museums",
@@ -1015,7 +1129,10 @@
      "title": "Check temporary shows",
      "text": "Some galleries close for changing exhibitions."
     }
-   ]
+   ],
+   "hook": "Climb the steps of a domed, column-lined building in 228 Park and look for the oldest object in Taiwan's oldest museum.",
+   "angle": "The National Taiwan Museum, founded in 1908, is the oldest museum in Taiwan, and its neoclassical building in 228 Peace Memorial Park dates from 1915.",
+   "lore": "The National Taiwan Museum was founded in 1908, making it the oldest museum in Taiwan. Its current building, finished in 1915 in a neoclassical style with columns and a central dome, stands at the end of Guanqian Road in 228 Peace Memorial Park. The collections cover Taiwan's natural history, indigenous cultures and early history, from animal specimens to everyday objects. The museum also runs nearby sites, including an old bank building with a dinosaur hall. The light under the dome makes the main hall worth seeing in itself."
   },
   {
    "theme": "museums",
@@ -1048,7 +1165,10 @@
      "title": "Lockers",
      "text": "Large bags may need to go into a locker."
     }
-   ]
+   ],
+   "hook": "Choose one artwork in Taiwan's first contemporary art museum and give it ten full minutes: notice what changes the longer you look.",
+   "angle": "Taipei Fine Arts Museum opened in 1983 as Taiwan's first museum of modern and contemporary art and hosts the Taipei Biennial.",
+   "lore": "Taipei Fine Arts Museum opened in 1983 and was the first museum in Taiwan built for modern and contemporary art. Its white building, made of stacked and crossing boxes with large windows, stands in Zhongshan near the Expo Park and the Lin An Tai house. The museum shows Taiwanese and international artists and hosts the Taipei Biennial, one of the main contemporary art events in Asia. Exhibitions change often, so the museum is never quite the same twice. Its large windows frame the city and the park outside."
   },
   {
    "theme": "museums",
@@ -1081,7 +1201,10 @@
      "title": "Check the exhibition",
      "text": "The shows change often."
     }
-   ]
+   ],
+   "hook": "A red-brick school building with a clock tower now holds the city's most experimental art: find the installation that surprises you most.",
+   "angle": "MOCA Taipei occupies a 1921 school building that later served as Taipei City Hall, and opened as a museum in 2001.",
+   "lore": "The Museum of Contemporary Art Taipei occupies a red-brick building from 1921 that began as Jiancheng Elementary School during the Japanese era. After the war it became Taipei City Hall until the city government moved to Xinyi in the 1990s. In 2001 it reopened as MOCA Taipei, one of the first museums in Taiwan dedicated entirely to contemporary art. Its exhibitions often include video, design, sound and installations, and the old classrooms make the experimental work feel even stranger. The lawn in front is often busy with skaters and dancers."
   },
   {
    "theme": "hiking",
@@ -1113,8 +1236,16 @@
      "type": "SURVIVAL",
      "title": "Check the weather",
      "text": "The steps can be slippery in rain; bring water."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Steep and humid",
+     "text": "The stairs are steep and the air is often humid; go slowly, carry water and use a torch on the way down after dark."
     }
-   ]
+   ],
+   "hook": "A short, steep stairway leads to the most famous view in Taipei: Taipei 101 rising out of the city as the lights come on.",
+   "angle": "Elephant Mountain is one of the Four Beasts Mountains, and its viewing platforms and giant boulders face Taipei 101 at close range.",
+   "lore": "Elephant Mountain, or Xiangshan, is one of the Four Beasts Mountains on Taipei's eastern edge, together with Tiger, Leopard and Lion. Its steep stone stairs start close to the city and climb to viewing platforms and a group of giant boulders that people scramble onto for photos. From there Taipei 101 stands at eye level, with the whole basin around it. The climb is short but steep, and at dusk the platforms fill with photographers waiting for the city lights. Bring water, and expect company at sunset."
   },
   {
    "theme": "hiking",
@@ -1147,7 +1278,10 @@
      "title": "Check closures",
      "text": "The gondola sometimes closes for maintenance."
     }
-   ]
+   ],
+   "hook": "Ride a gondola over forested hills to Maokong, where tea houses hang over terraced slopes, and drink a pot of local oolong at the top.",
+   "angle": "Maokong, reached by gondola since 2007, is Taipei's tea-growing area, known for Muzha Tieguanyin and Baozhong teas.",
+   "lore": "Maokong is a hilly corner of Wenshan where farmers have grown tea since the late Qing dynasty. The area is known for Muzha Tieguanyin, a roasted oolong whose plants were brought from Anxi in Fujian, and for Baozhong tea. Its name is often explained as coming from the Hokkien words for the potholes worn into the local stream bed. Since the Maokong Gondola opened in 2007, visitors float up over the forest and walk between tea houses with views of the city. Many tea houses let you brew your own pot slowly."
   },
   {
    "theme": "hiking",
@@ -1180,7 +1314,10 @@
      "title": "Bring a layer",
      "text": "It is cooler and often foggy on the mountain."
     }
-   ]
+   ],
+   "hook": "Escape the city heat to the mountains, find the giant flower clock, and follow a short trail to a lookout over the Taipei basin.",
+   "angle": "Yangmingshan, renamed in 1950 after the philosopher Wang Yangming, is a volcanic national park whose park area is marked by a large flower clock.",
+   "lore": "Yangmingshan was once called Grass Mountain and was renamed in 1950 in honour of the Ming-dynasty philosopher Wang Yangming. It is a volcanic area of fumaroles, hot springs and grassy peaks that became Yangmingshan National Park in 1985. Near the front park, a large flower clock, planted with seasonal flowers, is a favourite meeting point and photo spot. Short trails lead into gardens and woodland with views back over the city. In spring the area is known for cherry blossoms and azaleas, and the air is usually cooler than in the city."
   },
   {
    "theme": "hiking",
@@ -1213,7 +1350,10 @@
      "title": "Follow the signs",
      "text": "The valley is sometimes closed for safety."
     }
-   ]
+   ],
+   "hook": "A steaming green lake, the smell of sulphur and clouds drifting over the water: walk the edge of Beitou's Thermal Valley and learn where the heat comes from.",
+   "angle": "Beitou's Thermal Valley is the source of acidic green-sulphur spring water, and Beitou gave its name to hokutolite, a rare radioactive mineral found in its creek.",
+   "lore": "Thermal Valley, also called Hell Valley, is a sunken lake of near-boiling, acidic spring water at the top of Beitou Park. Steam rises constantly, and the water's milky green colour comes from its minerals. Downstream, in the Beitou creek, scientists in the early 20th century found hokutolite, a mineral named after Beitou, which is often said to be the only mineral named after a place in Taiwan. Boiling eggs in the water is no longer allowed, but the walk around the valley still feels like a step into a volcano."
   },
   {
    "theme": "history",
@@ -1245,8 +1385,16 @@
      "type": "SURVIVAL",
      "title": "Security zone",
      "text": "Stay behind the marked areas and follow signs."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Bring ID for tours",
+     "text": "Tours usually need a passport or ID and follow security rules; check locally for days and times."
     }
-   ]
+   ],
+   "hook": "Walk around a red-and-white brick building whose tower once dominated the city, and find out why it looks like a Chinese character from above.",
+   "angle": "The Presidential Office Building was completed in 1919 as the Office of the Governor-General of Taiwan, and its floor plan forms the character 日.",
+   "lore": "The Presidential Office Building was built between 1912 and 1919 as the office of the Japanese Governor-General of Taiwan. Its red brick and white stone, its central tower and its symmetrical wings follow the Western styles favoured by Japanese architects at the time; seen from above, the building forms the character 日, as in Japan. It was badly damaged by bombing in 1945, restored after the war and has housed the Office of the President since 1950. Parts of the building are open for tours on some days; check locally."
   },
   {
    "theme": "history",
@@ -1279,7 +1427,10 @@
      "title": "Be respectful",
      "text": "This is a place of remembrance; keep voices low."
     }
-   ]
+   ],
+   "hook": "Behind the ponds and pavilions of Taipei's oldest park is a hard chapter of Taiwan's history: walk it slowly and read the memorial's story.",
+   "angle": "228 Peace Memorial Park commemorates the 228 Incident of 1947, and its museum occupies the former broadcasting station linked to those events.",
+   "lore": "Opened in the Japanese era as Taipei New Park, this is one of the oldest Western-style parks in Taiwan. It was renamed 228 Peace Memorial Park in 1996 to remember the 228 Incident of 1947, when an uprising against the government was violently suppressed and many people were killed in the following years. A memorial stands in the park, and the Taipei 228 Memorial Museum occupies the old broadcasting station that played a role during the events. Today the park is also full of everyday life: ponds, pavilions and people resting."
   },
   {
    "theme": "history",
@@ -1312,7 +1463,10 @@
      "title": "Plan the heat",
      "text": "The square has little shade."
     }
-   ]
+   ],
+   "hook": "Climb the white steps to the blue-roofed hall, watch the soldiers change guard, then look back over the vast square below.",
+   "angle": "Chiang Kai-shek Memorial Hall, finished in 1980, has 89 steps to the main hall, one for each year of Chiang's life.",
+   "lore": "Chiang Kai-shek Memorial Hall was completed in 1980 to honour the former leader of the Republic of China. Its white walls and blue octagonal roof face a huge plaza framed by the National Theater and Concert Hall. Two flights of steps, 89 in total for Chiang's age at death, lead to a giant seated statue, where an honour guard changes at regular intervals. The plaza was renamed Liberty Square in 2007, recalling the student protests held here in 1990. Today the hall is both a monument and a place where Taiwan debates its past."
   },
   {
    "theme": "history",
@@ -1345,7 +1499,10 @@
      "title": "Check opening",
      "text": "Some exhibits close on Mondays."
     }
-   ]
+   ],
+   "hook": "Walk a restored street of Qing-dynasty and Japanese-era shops in Wanhua, where a famous gangster film was shot, and find a historical marker.",
+   "angle": "Bopiliao is a restored historic street in Wanhua that served as a main location for the 2010 film Monga.",
+   "lore": "Bopiliao is one of the best-preserved historic streets in Taipei, with shophouses from the Qing dynasty and the Japanese era. Its name is often explained by the timber trade: logs arrived by river and were stripped of their bark here. In the 20th century the area declined, and parts were saved from demolition and restored as a heritage block that now hosts exhibitions. In 2010 the street became a main set for the film Monga, about young gangsters in 1980s Wanhua, and fans still come to find the scenes."
   },
   {
    "theme": "history",
@@ -1378,7 +1535,10 @@
      "title": "Free entry",
      "text": "Entry is free; check the ceremony times."
     }
-   ]
+   ],
+   "hook": "Watch the honour guard in a hall built for the founding father of the Republic, then find the spot where Taipei 101 reflects in the pond.",
+   "angle": "Sun Yat-sen Memorial Hall was completed in 1972 to honour the founding father of the Republic of China, and its gardens frame Taipei 101.",
+   "lore": "Sun Yat-sen Memorial Hall was completed in 1972 to celebrate the founder of the Republic of China, born in 1866. Its yellow, upturned roof is a modern take on traditional palace architecture, and inside a large statue of Sun is watched over by an honour guard. The hall also serves as a cultural centre with concerts and exhibitions. Around it, Zhongshan Park is a popular place for kite flying, dancing and practising. From the pond on the south side, many photographers line up Taipei 101 in the water."
   },
   {
    "theme": "city_views",
@@ -1411,7 +1571,10 @@
      "title": "Book ahead",
      "text": "Tickets can sell out at busy times."
     }
-   ]
+   ],
+   "hook": "Ride one of the fastest lifts in the world, see the giant golden ball that keeps the tower steady, and find your hotel from above.",
+   "angle": "Taipei 101 was the world's tallest building from 2004 to 2010 and holds a huge tuned mass damper that visitors can see from the observatory.",
+   "lore": "Taipei 101 opened in 2004 and was the tallest building in the world until 2010. Its design echoes a bamboo stem, with eight stacked sections, because eight is a lucky number in Chinese culture. High above the observatory floors hangs a giant steel sphere, a tuned mass damper that swings to keep the tower steady in typhoons and earthquakes; visitors can see it up close. From the observation deck the whole Taipei basin spreads out, ringed by mountains. On clear days you can trace the rivers all the way to the sea."
   },
   {
    "theme": "city_views",
@@ -1444,7 +1607,10 @@
      "title": "Queue times",
      "text": "Weekends can mean long lines."
     }
-   ]
+   ],
+   "hook": "Float high above the city in a Ferris wheel on top of a shopping mall, and spot three landmarks as the lights come on.",
+   "angle": "The Miramar Ferris wheel sits on the roof of a shopping mall in Dazhi and gives a wide view of the city and the hills.",
+   "lore": "Miramar Entertainment Park opened in Dazhi in the early 2000s, and its giant Ferris wheel, built on top of the mall, quickly became a landmark of northern Taipei. A full turn lasts long enough to trace the river, the airport, the Grand Hotel and Taipei 101 on the skyline. At night the wheel lights up in changing colours. The area around it is full of offices and new apartments, a sign of how the city has grown along the river."
   },
   {
    "theme": "hot_springs",
@@ -1477,7 +1643,10 @@
      "title": "Slippers on",
      "text": "Shoes come off at the entrance."
     }
-   ]
+   ],
+   "hook": "Take off your shoes in a 1913 bathhouse, look down into the old Roman-style bath, and learn how hot springs made Beitou famous.",
+   "angle": "Beitou Hot Spring Museum occupies the Beitou Public Bath, built in 1913 and once one of the largest public bathhouses in East Asia.",
+   "lore": "The Beitou Public Bath opened in 1913, during the Japanese era, when Beitou became a fashionable hot spring resort. Its brick lower floor and wooden upper floor, with tatami rooms and a balcony, mixed Western and Japanese styles. On the ground floor, a large bath surrounded by arches and stained glass was once full of bathers. After years of neglect, local residents campaigned to save the building, and it reopened as a museum in 1998. Inside you can learn about the springs, the resort's history and films shot in Beitou."
   },
   {
    "theme": "youth_culture",
@@ -1510,7 +1679,10 @@
      "title": "Crowds on weekends",
      "text": "Weekends are very busy; go earlier."
     }
-   ]
+   ],
+   "hook": "Neon signs, street dancers, sneaker shops and bubble tea: dive into Taipei's youth district and find the most colourful shopfront.",
+   "angle": "Ximending grew from a Japanese-era entertainment district into Taipei's best-known youth and street culture neighbourhood.",
+   "lore": "Ximending began as an entertainment district during the Japanese era, built around theatres and the octagonal Red House market. For decades it was the city's main cinema street, and it still has many movie theatres. When the city's centre shifted east, Ximending reinvented itself as a pedestrian zone for teenagers and young adults, with street fashion, tattoo studios, sneaker shops, music stores and snack stands. At weekends street performers and dance crews draw crowds. It is loud, bright and constantly changing, which is exactly why people love it."
   },
   {
    "theme": "zoo_nature",
@@ -1542,8 +1714,490 @@
      "type": "SURVIVAL",
      "title": "Wear walking shoes",
      "text": "The zoo is large and hilly."
+    },
+    {
+     "type": "HINT",
+     "title": "Pick a route",
+     "text": "The zoo is big and partly uphill; choose two or three areas and take your time rather than rushing through all of them."
     }
-   ]
+   ],
+   "hook": "Pandas, pangolins and a forest of Formosan animals: wander a huge hillside zoo at your own pace and find the animal that makes you smile.",
+   "angle": "Taipei Zoo moved to Muzha in 1986 and is known for its giant pandas, a gift from mainland China that arrived in 2008.",
+   "lore": "Taipei Zoo traces its history back more than a century to a small private zoo in Yuanshan. In 1986 it moved to a much larger site in Muzha, at the foot of the hills. It is best known for its giant pandas, which arrived in 2008, and for its Formosan animal area, where you can learn about native species such as the Formosan black bear and the pangolin. The zoo is large and hilly, so many visitors pick a few areas rather than trying to see everything in one go."
+  },
+  {
+   "theme": "city_views",
+   "title": "The Palace on the Hill",
+   "place_query": "Grand Hotel Taipei",
+   "neighborhood": "Zhongshan",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Climbed the red palace",
+   "main_mission": "Visit the red palace-style Grand Hotel and find the best view of the river and the city from its grounds.",
+   "subquests": [
+    "Look up at the red columns and the golden roof from the forecourt",
+    "Find the dragons hidden in the lobby decoration",
+    "Walk to a terrace and pick out the river, the airport and Taipei 101"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A hotel built on a shrine site",
+     "text": "The Grand Hotel stands on Yuanshan, where a major Shinto shrine stood during the Japanese era."
+    },
+    {
+     "type": "HINT",
+     "title": "Visit like a guest",
+     "text": "Public areas such as the lobby and some restaurants are usually open to visitors; be discreet and check locally."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "It is uphill",
+     "text": "The hotel sits on a hill above Jiantan; a taxi or the hotel shuttle (if running) saves a hot climb."
+    }
+   ],
+   "hook": "A red palace with a golden roof watches over the river: step into the Grand Hotel's lobby and look for its dragons and its view.",
+   "angle": "The Grand Hotel's 14-storey palace-style building, finished in 1973, is often described as one of the largest classical Chinese-style buildings in the world, and it overlooks the Keelung River.",
+   "lore": "The Grand Hotel opened in 1952 to host foreign leaders and important guests, on Yuanshan hill where a Shinto shrine once stood during the Japanese era. Its present main building, finished in 1973, is a 14-storey palace in classical Chinese style, with red columns, a huge golden-tiled roof and dragons everywhere you look. For decades it was the city's most famous hotel, and stories of secret escape tunnels under the hill still circulate; tours of them have been offered at times. From its terraces you can see the river, the airport and the skyline."
+  },
+  {
+   "theme": "city_views",
+   "title": "Planes over the Old Place",
+   "place_query": "Jiantan Mountain",
+   "neighborhood": "Shilin",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Watched the planes land",
+   "main_mission": "Hike up Jiantan Mountain to the lookout and watch a plane glide down towards Songshan Airport with the city behind it.",
+   "subquests": [
+    "Start from the trail near Jiantan MRT and take the stairs up",
+    "Find the lookout known as Laodifang (the Old Place)",
+    "Wait for a plane descending over the river and take one photo"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A hill once closed to the public",
+     "text": "For many years the hill was a restricted military area; it was opened as a hiking area much later. (Check locally for details.)"
+    },
+    {
+     "type": "HINT",
+     "title": "Watch the flight path",
+     "text": "Planes often approach Songshan Airport along the river; if one passes, another usually follows."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Stairs and mosquitoes",
+     "text": "The trail is mostly steps through the woods; bring water and insect repellent."
+    }
+   ],
+   "hook": "A short forest climb from Jiantan leads to a lookout where planes drift down over the river towards Songshan Airport, with the Grand Hotel and Taipei 101 behind them.",
+   "angle": "Jiantan Mountain's Laodifang lookout faces the approach path to Songshan Airport, so planes pass low with the skyline as a backdrop.",
+   "lore": "Jiantan Mountain is a small, forested hill between Shilin and Zhongshan, rising right behind the Grand Hotel. For many years parts of the hill were off-limits as a military area, and only later did its paths open to hikers. Today a network of stairs and trails leads from near Jiantan MRT to several lookouts. The best known is Laodifang, the Old Place, where photographers wait for planes descending towards Songshan Airport along the Keelung River. With the hotel's red roof, the river and Taipei 101 behind them, it is one of the city's most unusual skyline views."
+  },
+  {
+   "theme": "hot_springs",
+   "title": "A Public Bath in the Park",
+   "place_query": "Millennium Hot Spring",
+   "neighborhood": "Beitou",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Soaked with the locals",
+   "main_mission": "Soak in Beitou's open-air public hot spring with the locals and try both the hot and the cool pools.",
+   "subquests": [
+    "Read the bath rules at the entrance before you pay",
+    "Start in a warm pool and work your way up to the hottest one",
+    "Cool down in the cold pool and notice how long the locals stay"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Bathing for everyone",
+     "text": "The public baths keep Beitou's hot springs open to everyone, not only hotel guests; many regulars are local retirees."
+    },
+    {
+     "type": "HINT",
+     "title": "Sessions and cleaning breaks",
+     "text": "The baths close between sessions for cleaning, and everyone leaves at those times; check locally for the schedule."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Swimwear and a towel",
+     "text": "Swimwear is required here and you should rinse before entering; bring a towel and a bag for wet things."
+    }
+   ],
+   "hook": "Join the morning regulars in Beitou's open-air public pools, ease from warm to very hot water, and do it the local way: quietly and without hurry.",
+   "angle": "The Millennium Hot Spring is Beitou's public open-air bath, fed by the district's hot springs and loved by locals for its low price and strict etiquette.",
+   "lore": "Beitou has been a hot spring town since the Japanese era, when inns and the public bathhouse made it a resort. The Millennium Hot Spring, an open-air public bath in Beitou Park, keeps that tradition open to everyone. Its pools step down in temperature, and the hottest is famously hot. Regulars, many of them retirees, take the rules seriously: swimwear on, no loud talk, rinse before entering and leave when the session ends for cleaning. Sitting in steaming water under the trees is the simplest way to understand why people have bathed here for a century."
+  },
+  {
+   "theme": "hot_springs",
+   "title": "The Station That Came Home",
+   "place_query": "Xinbeitou Historic Station",
+   "neighborhood": "Beitou",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Welcomed the old station home",
+   "main_mission": "Visit the restored wooden station that once brought bathers to Beitou and find one old photo of the hot spring town.",
+   "subquests": [
+    "Walk around the outside and look at the wooden roof and windows",
+    "Find a historical photo of Beitou's hot spring days inside",
+    "Walk from the station into Beitou Park and imagine the first visitors arriving"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A station that travelled",
+     "text": "After the line closed, the building spent decades in a folk village in central Taiwan before it was brought back to Beitou."
+    },
+    {
+     "type": "HINT",
+     "title": "Combine the walk",
+     "text": "The station is close to Xinbeitou MRT and to Beitou Park, so it is an easy start to a hot spring afternoon."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Free but small",
+     "text": "Entry is usually free and the space is small; at busy times you may need to wait a little."
+    }
+   ],
+   "hook": "A little wooden station that once welcomed bathers off the train has finally come home: step inside and see how the hot spring town began.",
+   "angle": "Xinbeitou Station was built in 1916 for the branch line that carried visitors to Beitou's hot springs, and the restored building reopened near its original site in 2017.",
+   "lore": "In 1916 a short branch railway opened to bring visitors from Taipei to Beitou's hot spring resort, and Xinbeitou Station was its wooden terminus. The line carried bathers for decades and closed in 1988, when the MRT was planned. The station building was taken apart and rebuilt far away, in a folk village in central Taiwan. After a long campaign by Beitou residents, it was brought back and reopened in 2017 close to where it once stood. Today it is a small museum about the railway and the hot spring town."
+  },
+  {
+   "theme": "youth_culture",
+   "title": "The Octagon of Ximen",
+   "place_query": "Ximen Red House",
+   "neighborhood": "Wanhua",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Found the octagon's makers",
+   "main_mission": "Explore the octagonal Red House and its creative shops, and find one design made by a young Taiwanese maker.",
+   "subquests": [
+    "Walk around the octagon and find the date on the building",
+    "Browse the creative shops in the cross-shaped hall behind it",
+    "Pick one item made in Taiwan and ask who made it"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Built as a market",
+     "text": "The Red House was designed as a public market in the Japanese era; the octagon was its entrance hall."
+    },
+    {
+     "type": "HINT",
+     "title": "Evenings change the mood",
+     "text": "In the evening the area behind the Red House becomes a lively bar street, known as a centre of Taipei's LGBTQ+ nightlife."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Weekend markets",
+     "text": "Creative markets are often held on weekends; check locally what is on."
+    }
+   ],
+   "hook": "A red-brick octagon from 1908 sits at the edge of Ximending: explore its creative shops, then find the maker behind one design you love.",
+   "angle": "The Ximen Red House, built in 1908 as a public market, is now a hub for young designers and sits at the heart of Taipei's LGBTQ+ nightlife area.",
+   "lore": "The Red House was built in 1908 during the Japanese era as one of Taipei's first public markets, with an octagonal entrance hall and a cross-shaped market hall behind it. Later it became a theatre and cinema, and after years of decline it was restored as a cultural venue. Today the octagon hosts exhibitions and a café, while the cross-shaped hall holds small studios and shops run by young designers. In the evening, the plaza behind it fills with bars and people, and the area is known as a centre of Taipei's LGBTQ+ nightlife."
+  },
+  {
+   "theme": "youth_culture",
+   "title": "Gadgets and Game Shops",
+   "place_query": "Guanghua Digital Plaza",
+   "neighborhood": "Zhongzheng",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Decoded the gadget maze",
+   "main_mission": "Explore the floors of Guanghua Digital Plaza and the shops around it, and find one gadget or game you have never seen before.",
+   "subquests": [
+    "Ride to the top floor and work your way down",
+    "Find a shop selling retro games or consoles",
+    "Ask a seller to explain one strange gadget"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "From the bridge to the plaza",
+     "text": "The electronics trade here grew from the old Guanghua market under a road bridge, which was demolished in the 2000s."
+    },
+    {
+     "type": "HINT",
+     "title": "Look around the block too",
+     "text": "Many smaller electronics and anime shops line the streets around the building."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Compare before you buy",
+     "text": "Prices can vary between stalls; compare a few and ask about warranties and plug types."
+    }
+   ],
+   "hook": "Floors of laptops, cables, retro consoles and anime figures: dive into Taipei's electronics market and come out with one gadget story.",
+   "angle": "Guanghua Digital Plaza took over the electronics trade of the old Guanghua market that once filled the space under a road bridge.",
+   "lore": "For decades Taipei's electronics shoppers headed to the Guanghua market, a maze of stalls under a road bridge selling everything from computer parts to second-hand books. When the bridge was demolished in the 2000s, many sellers moved into the new Guanghua Digital Plaza, a multi-storey building packed with computer, phone and camera shops. The surrounding streets are still full of smaller stores selling parts, games and anime goods. It is a place where students, gamers and repair experts meet, and sellers are often happy to talk tech."
+  },
+  {
+   "theme": "youth_culture",
+   "title": "Underground Beats",
+   "place_query": "Taipei City Mall",
+   "neighborhood": "Datong",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Found the underground dancers",
+   "main_mission": "Walk the underground mall from Taipei Main Station, find the game and anime shops, and look for dance crews practising.",
+   "subquests": [
+    "Enter the mall from Taipei Main Station and follow the signs",
+    "Find a shop full of anime figures or video games",
+    "Look for groups dancing in front of the mirror-like glass"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A city under the station",
+     "text": "Underground malls link Taipei Main Station with the streets around it and the MRT lines."
+    },
+    {
+     "type": "HINT",
+     "title": "Dancers at practice",
+     "text": "Young dancers often practise in open areas near the station's underground exits, using the glass as a mirror; watch respectfully."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Use the letter-number exits",
+     "text": "The underground area is huge; follow the exit codes and signs, and take a photo of the map."
+    }
+   ],
+   "hook": "Under Taipei Main Station a long mall hides game shops, anime figures and dance crews practising to their reflections: go and find them.",
+   "angle": "Taipei City Mall, the underground shopping street from Taipei Main Station, is known for its game and anime shops and for dance crews who practise near the station.",
+   "lore": "Taipei Main Station sits on top of a whole underground city of passages and malls. Taipei City Mall runs west from the station towards Beimen, lined with shops selling video games, anime figures, phone cases and cheap snacks. Nearby, in open areas of the underground, young dancers often gather after school to practise routines, using the dark glass walls as mirrors. It is a glimpse of everyday youth culture in Taipei, and a good place to escape the heat or the rain for an hour."
+  },
+  {
+   "theme": "zoo_nature",
+   "title": "Birds at the River Mouth",
+   "place_query": "Guandu Nature Park",
+   "neighborhood": "Beitou",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Spotted wetland wildlife",
+   "main_mission": "Visit the wetlands of Guandu Nature Park and spot three kinds of birds or wetland creatures.",
+   "subquests": [
+    "Start at the visitor centre and check what has been seen lately",
+    "Find a bird hide and wait quietly for ten minutes",
+    "Look down at the mud for crabs and mudskippers"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Where two rivers meet",
+     "text": "The wetlands lie where the Keelung River joins the Tamsui River, a rich place for birds."
+    },
+    {
+     "type": "HINT",
+     "title": "Binoculars help",
+     "text": "Bring binoculars if you have them; the park may also have viewing scopes in the hides."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Sun and insects",
+     "text": "There is little shade on some paths; bring a hat, water and insect repellent."
+    }
+   ],
+   "hook": "Herons, egrets and fiddler crabs share the mud where two rivers meet: sit in a bird hide at Guandu and see who shows up.",
+   "angle": "Guandu Nature Park protects wetlands where the Keelung and Tamsui rivers meet, an important stop for migratory birds.",
+   "lore": "Guandu Nature Park protects a stretch of wetlands, ponds and mangroves at the point where the Keelung River flows into the Tamsui River, on Taipei's north-western edge. The area is an important stop for migratory birds, especially in the cooler months, and is home to herons, egrets, ducks and many smaller birds. Look down, and the mud is busy with fiddler crabs waving their claws and mudskippers hopping between pools. Bird hides and a visitor centre help you see without disturbing the animals. It feels far from the city, though the city is right next door."
+  },
+  {
+   "theme": "zoo_nature",
+   "title": "Lotus and Herons",
+   "place_query": "Taipei Botanical Garden",
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Found the hidden heron",
+   "main_mission": "Walk through Taipei Botanical Garden, visit the lotus pond and spot one bird hiding among the plants.",
+   "subquests": [
+    "Find the lotus pond and walk around it",
+    "Look for a heron or turtle among the leaves",
+    "Find the old wooden herbarium building"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A garden from 1896",
+     "text": "The garden began in 1896 as a nursery during the Japanese era and grew into one of Taipei's oldest green spaces."
+    },
+    {
+     "type": "HINT",
+     "title": "Summer lotus",
+     "text": "The lotus pond is at its best in summer, when the flowers open in the morning."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Free and easy",
+     "text": "Entry is usually free; the garden is a short walk from Xiaonanmen MRT."
+    }
+   ],
+   "hook": "In the heart of the city, a century-old garden hides a lotus pond, old herbarium buildings and night herons standing perfectly still: can you spot one?",
+   "angle": "Taipei Botanical Garden, established in 1896, is known for its summer lotus pond and for the birds, such as night herons, that live among its plants.",
+   "lore": "Taipei Botanical Garden began in 1896, early in the Japanese era, as a nursery for testing plants. It grew into a garden with thousands of species, themed sections and a large lotus pond that draws photographers every summer. Among its buildings are a wooden herbarium from the 1920s and a Qing-dynasty official building that was moved here. The garden is also a refuge for urban wildlife: night herons often stand motionless in the shade, turtles bask in the pond and squirrels race across the paths. It is a calm, green hour in the middle of the city."
+  },
+  {
+   "theme": "night_markets",
+   "title": "The Locals' Night Market",
+   "place_query": "Nanjichang Night Market",
+   "neighborhood": "Zhongzheng",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Ate where locals eat",
+   "main_mission": "Eat dinner at Nanjichang Night Market the way locals do: one savoury dish, one soup and one dessert.",
+   "subquests": [
+    "Walk the whole market once before choosing",
+    "Order one dish at a stall with a queue of locals",
+    "Finish with a dessert you have never tried"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Named after an airfield",
+     "text": "Nanjichang means south airfield; the area is named after an old airfield, and its apartment blocks date from the 1960s."
+    },
+    {
+     "type": "HINT",
+     "title": "Come hungry",
+     "text": "Portions are generous and many stalls are family-run; sharing lets you taste more."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Cash is easiest",
+     "text": "Many stalls only take cash; carry small notes and coins."
+    }
+   ],
+   "hook": "No tour buses, just neighbours and families eating dinner: find the stall with the longest local queue at Nanjichang and see what the fuss is about.",
+   "angle": "Nanjichang Night Market grew beside 1960s apartment blocks on the site of an old airfield and is known as a market where locals, not tourists, eat.",
+   "lore": "Nanjichang takes its name from the south airfield that once stood in this corner of the city. In the 1960s the government built some of Taipei's first large apartment blocks here, and a night market grew to feed the people who lived in them. It has stayed a neighbourhood market: family-run stalls, regular customers and dishes that have been cooked the same way for decades. Several stalls have been praised by food guides, but the crowd is still mostly local. It is a good place to see Taipei at dinner time."
+  },
+  {
+   "theme": "temples",
+   "title": "Prayers Without Incense",
+   "place_query": "Xingtian Temple",
+   "neighborhood": "Zhongshan",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Watched the blue-robed volunteers",
+   "main_mission": "Visit Xingtian Temple, watch the blue-robed volunteers at work and learn why there is no incense here.",
+   "subquests": [
+    "Find the main hall dedicated to Guan Gong",
+    "Watch volunteers in blue robes perform a blessing",
+    "Notice what is missing compared with other temples"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Guan Gong, god of loyalty",
+     "text": "Guan Gong is honoured for loyalty and righteousness, and many merchants pray to him for honest business."
+    },
+    {
+     "type": "HINT",
+     "title": "Watch the soul-calming ritual",
+     "text": "Volunteers perform a blessing to calm a frightened spirit, called shou jing; watch quietly from the side."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "No donations needed",
+     "text": "The temple is known for not asking for donations or selling offerings; dress modestly and keep your voice down."
+    }
+   ],
+   "hook": "No incense smoke, no donation boxes, just people in quiet prayer and volunteers in blue robes: find out what makes Xingtian Temple different.",
+   "angle": "Xingtian Temple, dedicated to Guan Gong, removed its incense burners in 2014 and is known for blue-robed volunteers who perform blessings.",
+   "lore": "Xingtian Temple in Zhongshan is one of the busiest temples in Taipei, dedicated to Guan Gong, a general of the Three Kingdoms period honoured for loyalty and righteousness. Merchants and families come to pray for honest business and protection. The temple is known for doing things differently: it does not ask for donations or sell offerings, and in 2014 it removed its incense burners to reduce air pollution. Volunteers in blue robes, called xiaolaosheng, help worshippers and perform a blessing called shou jing to calm a frightened spirit."
+  },
+  {
+   "theme": "local_markets",
+   "title": "Jade Under the Overpass",
+   "place_query": "Jianguo Holiday Jade Market",
+   "neighborhood": "Daan",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Learned to read jade",
+   "main_mission": "Browse the weekend jade market under the overpass and ask a seller how to tell good jade from glass.",
+   "subquests": [
+    "Walk the whole market once before stopping",
+    "Ask a seller how they judge the colour and clarity of jade",
+    "Visit the flower market next door and pick your favourite plant"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Jade in Chinese culture",
+     "text": "Jade has long been linked with virtue and protection in Chinese culture, which is why it is a common gift."
+    },
+    {
+     "type": "HINT",
+     "title": "Weekends only",
+     "text": "The jade and flower markets usually open only at weekends; check locally before you go."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Haggling is normal",
+     "text": "Prices are often flexible; ask politely, smile and do not feel obliged to buy."
+    }
+   ],
+   "hook": "Under a busy overpass, hundreds of stalls glitter with jade, stones and antiques at weekends: learn from a seller how to read a piece of jade.",
+   "angle": "The Jianguo Holiday Jade Market runs at weekends beneath the Jianguo elevated road, next to a flower market under the same overpass.",
+   "lore": "Every weekend the space under the Jianguo elevated road in Da'an turns into one of Taipei's best-known markets. On one side, the Holiday Jade Market fills with stalls selling jade, crystals, beads, tea pots and small antiques; on the other, the Holiday Flower Market sells orchids, bonsai and seeds. Jade has long been treasured in Chinese culture as a symbol of virtue and protection, and many sellers enjoy explaining colour, clarity and carving. Prices vary widely, so it is a place to browse, ask questions and learn rather than to buy in a hurry."
+  }
+ ],
+ "phrases": [
+  {
+   "type": "SURVIVAL",
+   "title": "Say thank you",
+   "text": "Use it with stall keepers, drivers and anyone who helps you; it is always welcome.",
+   "phrase_local": "謝謝",
+   "phrase_romanised": "xièxie",
+   "phrase_en": "Thank you"
+  },
+  {
+   "type": "SURVIVAL",
+   "title": "Ask the price",
+   "text": "Useful at markets where prices are not written down; asking is normal.",
+   "phrase_local": "這個多少錢？",
+   "phrase_romanised": "zhège duōshǎo qián?",
+   "phrase_en": "How much is this?"
+  },
+  {
+   "type": "SURVIVAL",
+   "title": "Point and order",
+   "text": "Point at the dish or snack you want while you say it; it works at almost any stall.",
+   "phrase_local": "我要這個",
+   "phrase_romanised": "wǒ yào zhège",
+   "phrase_en": "I'd like this one"
+  },
+  {
+   "type": "SURVIVAL",
+   "title": "Order bubble tea your way",
+   "text": "Drink shops ask how much ice and sugar you want; this is the most common answer.",
+   "phrase_local": "少冰，半糖",
+   "phrase_romanised": "shǎo bīng, bàn táng",
+   "phrase_en": "Less ice, half sugar"
+  },
+  {
+   "type": "SURVIVAL",
+   "title": "Find the MRT",
+   "text": "Useful when you are lost after a long walk; start with a polite 'excuse me'.",
+   "phrase_local": "請問捷運站在哪裡？",
+   "phrase_romanised": "qǐngwèn jiéyùn zhàn zài nǎlǐ?",
+   "phrase_en": "Excuse me, where is the MRT station?"
   }
  ]
 }

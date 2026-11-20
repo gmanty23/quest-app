@@ -45,7 +45,7 @@ They need to leave knowing: how one board is made, what every schema looks like,
 
 ## 1. The product, the course, the status
 
-**Product.** An AI travel companion for people who are *already in a city* (demo city: **Taipei**; Florence is the earlier proof-of-concept city and is kept as a second city).
+**Product.** An AI travel companion for people who are *already in a city* (destinations: **Taipei** and **Tokyo**, DECISIONS #99; the traveller picks one on first run).
 It proposes small real-world **quests** ("visit the oldest pharmacy and smell three products"), learns the traveller's taste from explicit input only (no tracking, no weather API),
 and adapts. A traveller has **trips** and one set of interest **bubbles** (carried to every trip since DECISIONS #95) (short tags such as "Night Markets", "Quiet Cafés").
 
@@ -86,7 +86,7 @@ Not done (as of 16 Nov; Phase 2 has since run the real OpenRouter path, see the 
 | answers Field Notes questions, writes the archetype, suggests new bubbles | `Because:` / `Testing:` text, icons, stamp design, themes' colours, the event log, Undo |
 
 Every LLM call uses a strict JSON schema, Pydantic validation, one retry on a fallback model, then a safe fallback; tokens, cost and prompt version are logged to `data/llm_usage.jsonl`.
-`LLM_MOCK=1` (default) answers deterministically from fixtures (`backend/tests/fixtures/mock_quests_taipei.json`: 42 quests, `..._florence.json`: 13) so the whole app works offline.
+`LLM_MOCK=1` (default) answers deterministically from fixtures (`backend/tests/fixtures/mock_quests_taipei.json`: 54 hand-written missions, `..._tokyo.json`: 68; DECISIONS #100) so the whole app works offline.
 
 **Code map.** `backend/app/`: `config` (constants, settings), `models` (all schemas), `state` (reducer, replay, Undo, Store), `signals` (feedback → y), `controls` (Keep/Restore/Drop/copy),
 `selection` (prompt bubbles, 3+2 helper), `board` (prepare/commit, wildcard), `flows` (feedback flow), `verifier`, `llm` / `llm_schemas` / `mock_llm` / `prompts/*.txt`,
@@ -449,7 +449,7 @@ Developer Mode (five tabs in plain language with a Simple/Technical switch: is t
 | `bubble_relate` | 0.0 | judges each new tag against existing bubbles (same / related / different) and picks its theme | `city, themes, existing, new_tags` | `items` |
 
 `quest_batch` output item (`RawQuest`): `title, place_query, neighborhood, used_bubble_ids, role (exploit|probe), why_this_fits, indoor, social_level (1|2|3), cost_tier (free|budget|mid|high), badge_motto, main_mission, subquests[3], field_notes[3 × {type, title, text}], wildcard_tag|null`.
-Mock mode: `quest_batch` maps the bubbles in the prompt to a bank of Taipei (42) / Florence (13) quest templates with a seeded RNG (it respects hints such as indoor-when-raining, but the verifier still enforces them); the other calls use small rule-based generators.
+Mock mode: `quest_batch` maps the bubbles in the prompt to a hand-written bank of Taipei (54) / Tokyo (68) missions (hook, angle, lore, notes, phrases in the city's language) with a seeded RNG (it respects hints such as indoor-when-raining, but the verifier still enforces them); the other calls use small rule-based generators.
 
 ## 7. API (FastAPI; Swagger at `/docs`; TypeScript types are generated from the OpenAPI schema with `npm run gen:api`)
 
@@ -785,7 +785,7 @@ Suggested grouping (a starting point): **bandit family** T1, T4, T15 · **LLM le
 - The real OpenRouter path (`LLM_MOCK=0`) is implemented but **never run** (no key); default model `openai/gpt-4o-mini`, fallback `anthropic/claude-haiku-5.5`; reasoning models get `reasoning.effort = low`.
 - All 7 prompts are **DRAFT** templates, unreviewed; the lexical fallback for `bubble_relate` cannot judge other languages (e.g. "夜市" = "Night Markets"); only the LLM can.
 - Taipei landmark coordinates (42) were written from memory; verify with `backend/scripts/check_landmarks.py taipei` (needs network and a real `NOMINATIM_USER_AGENT` contact). Nominatim says a place exists and where, **not** opening hours or prices.
-- The mock quest banks are small (Taipei 42, Florence 13): boards repeat after several refreshes.
+- The mock quest banks are hand-written (Taipei 54, Tokyo 68): boards repeat after many refreshes.
 - Fit estimates, when a learner provides them, are estimates, not calibrated probabilities.
 - Single user, single process (the event log is guarded by an in-process lock); the log grows with every board (a `BOARD_SHOWN` carries its candidates) and Undo replays the whole log.
 - Not built: voice input, photo upload, opening-hours checks, the evaluation harness (only its hooks), any learning method.

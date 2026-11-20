@@ -49,8 +49,10 @@ class DetailNote(BaseModel):
     type: NoteType
     title: Text
     text: Text
-    phrase_zh: str | None  # SURVIVAL language help: Traditional Chinese
-    phrase_pinyin: str | None
+    # SURVIVAL language help in the CITY's language (DECISIONS #100): neutral names, so the model is never asked for
+    # "zh" in Tokyo. Stored as FieldNote.phrase_zh / phrase_pinyin + phrase_lang (details._phrase).
+    phrase_local: str | None
+    phrase_romanised: str | None
     phrase_en: str | None
     source_ids: Annotated[list[str], Field(max_length=4)]  # the [S#] sources a specific fact comes from
 

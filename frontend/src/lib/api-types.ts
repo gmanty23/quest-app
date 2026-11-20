@@ -766,6 +766,8 @@ export interface components {
             phrase_pinyin?: string | null;
             /** Phrase En */
             phrase_en?: string | null;
+            /** Phrase Lang */
+            phrase_lang?: string | null;
             /**
              * Source Ids
              * @default []

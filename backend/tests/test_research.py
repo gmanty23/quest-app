@@ -164,7 +164,7 @@ def test_the_mission_uses_the_stronger_model_and_is_budget_guarded(mock_env, mon
     monkeypatch.setenv("LLM_MOCK", "0")
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-x")
     config.get_settings.cache_clear()
-    note = {"type": "LORE", "title": "t", "text": "x", "phrase_zh": None, "phrase_pinyin": None, "phrase_en": None, "source_ids": []}
+    note = {"type": "LORE", "title": "t", "text": "x", "phrase_local": None, "phrase_romanised": None, "phrase_en": None, "source_ids": []}
     good = json.dumps({"lore": "l", "main_mission": "m", "subquests": ["a", "b"], "field_notes": [note, {**note, "type": "HINT"}]})
     c = FakeClient([good])
     variables = {p: "x" for p in llm_mod.placeholders(llm_mod.load_template("quest_details"))}

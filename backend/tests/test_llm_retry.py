@@ -81,7 +81,7 @@ def test_count_bounds_are_enforced_by_validation_not_by_the_schema(real):
     for model in (QuestBatch, QuestDetails):
         sent = _json.dumps(strict_schema(model))
         assert "minItems" not in sent and "maxItems" not in sent and "minLength" not in sent
-    note = {"type": "LORE", "title": "t", "text": "x", "phrase_zh": None, "phrase_pinyin": None, "phrase_en": None,
+    note = {"type": "LORE", "title": "t", "text": "x", "phrase_local": None, "phrase_romanised": None, "phrase_en": None,
             "source_ids": []}
     bad = {"lore": "story", "main_mission": "m", "subquests": ["only one"], "field_notes": [note]}
     good = {**bad, "subquests": ["a", "b", "c"], "field_notes": [note, {**note, "type": "HINT"}]}

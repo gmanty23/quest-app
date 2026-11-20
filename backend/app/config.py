@@ -76,6 +76,22 @@ def load_city(city: str, data_path: Path | None = None) -> dict:
         return json.load(f)
 
 
+# The language help of a city whose file has no `language` (and of notes written before DECISIONS #100): Taipei's.
+DEFAULT_LANGUAGE = {"name": "Mandarin Chinese written in Traditional Chinese characters", "tag": "zh-Hant", "script_label": "中文",
+                    "romanisation": "pinyin", "romanisation_hint": "pinyin with tone marks"}
+
+
+def city_language(city: dict) -> dict:
+    """The city's language for SURVIVAL phrases: name, BCP 47 tag, the label of the script and of its romanisation."""
+    return {**DEFAULT_LANGUAGE, **(city.get("language") or {})}
+
+
+def city_guide(city: dict) -> str:
+    """The city's `guide` (stable local knowledge, one line per fact) as the prompts' <city_guide> (DECISIONS #100)."""
+    lines = city.get("guide") or []
+    return "\n".join(f"- {x}" for x in lines) if lines else "(no local notes for this city)"
+
+
 def list_cities(data_path: Path | None = None) -> list[str]:
     base = data_path or get_settings().data_path
     return sorted(p.stem for p in (base / "cities").glob("*.json"))
