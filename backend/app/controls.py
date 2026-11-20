@@ -60,17 +60,6 @@ def undrop(trip: Trip, bubble: Bubble) -> None:
         trip.dropped.remove(bubble.id)
 
 
-def copy_bubbles(src: Trip) -> dict[str, Bubble]:
-    """'Load interests from another trip': keep status, theta, origin, theme and aliases (what you liked),
-    reset v = 1 and d = 0 (a prior with fresh uncertainty, not proof). DECISIONS #57."""
-    out: dict[str, Bubble] = {}
-    for b in src.bubbles.values():
-        c = b.model_copy(deep=True)
-        c.v, c.d, c.created_at = 1.0, 0, ""
-        out[c.id] = c
-    return out
-
-
 def new_typed(name: str, now: str = "") -> Bubble:
     """A bubble typed by the user in Trip DNA: active, theta 0.8."""
     return Bubble(id=bubble_id(name), name=name.strip(), theta=config.INIT_THETA_USER, status="active",

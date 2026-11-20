@@ -99,8 +99,11 @@ def test_dropped_and_avoided_bubbles_never_in_prompt(client):
     assert all("b_night_markets" not in c["candidate"]["bubble_ids"] for c in j["board"])
 
 
-def test_a_blank_trip_gets_no_board_and_no_llm_call(client, mock_env):
-    client.post("/trips", json={"name": "Blank", "city": "taipei"})
+def test_a_traveller_without_interests_gets_no_board_and_no_llm_call(client, mock_env):
+    import json
+    from app import state as state_mod
+    (mock_env / "seed_state.json").write_text(json.dumps({"display_name": "T", "trip_name": "Taipei", "bubbles": []}))
+    state_mod.reset_store()  # a fresh traveller (the committed seed is blank, DECISIONS #89)
     before = (mock_env / "llm_usage.jsonl").exists()
     j = client.get("/board", params={"refresh": "true"}).json()
     assert j["board"] == [] and "Trip DNA" in j["meta"]["note"] and j["generated"] is False
@@ -132,11 +135,13 @@ def test_unknown_learner_is_422_and_real_mode_without_key_is_503(client, monkeyp
 
 
 # ---- feedback
-def test_accept_adds_active_mission_and_removes_card(client):
+def test_accept_adds_active_mission_and_keeps_the_card_marked_accepted(client):
     cards = board_of(client)["board"]
     qid = cards[0]["candidate"]["quest_id"]
     j = client.post("/feedback", json={"quest_id": qid, "kind": "accept"}).json()
-    assert [c["candidate"]["quest_id"] for c in j["board"]] == [c["candidate"]["quest_id"] for c in cards[1:]]
+    assert [c["candidate"]["quest_id"] for c in j["board"]] == [c["candidate"]["quest_id"] for c in cards]  # #98
+    assert j["board_accepted"] == [qid]
+    assert qid not in [c.candidate.quest_id for c in get_store().state.visible_board()]  # no longer open to feedback
     assert [m["quest_id"] for m in j["active_missions"]] == [qid]
     assert j["trip"]["active_missions"] == [qid] and len(j["trip"]["seen_places"]) == 1
     st = get_store().state
@@ -198,16 +203,17 @@ def test_feedback_errors(client):
 def test_board_event_logged_with_audit_and_usage(client, mock_env):
     board_of(client)
     ev = [e for e in get_store().events if e.type == "BOARD_SHOWN"][0]
-    assert ev.prompt_version == "quest_batch.v6" and ev.latency_s >= 0 and ev.audit
+    assert ev.prompt_version == "quest_batch.v7" and ev.latency_s >= 0 and ev.audit
     usage = (mock_env / "llm_usage.jsonl").read_text().splitlines()
     assert len(usage) >= 1 and '"quest_batch"' in usage[0]
 
 
-def test_a_florence_trip_gets_florence_places_in_mock_mode(client):
+def test_a_tokyo_trip_gets_tokyo_places_in_mock_mode(client):
     from app import config
-    client.post("/trips", json={"name": "Weekend", "city": "florence", "copy_from_trip_id": "trip_1"})
+    from app.verifier import match_landmark
+    client.post("/trips", json={"name": "Weekend", "city": "tokyo"})
     j = client.get("/board").json()
     assert len(j["board"]) == 6
-    florence = {lm["name"] for lm in config.load_city("florence")["landmarks"]}
-    assert {c["candidate"]["place_query"] for c in j["board"]} <= florence
-    assert j["board"][0]["candidate"]["osm_name"] in florence
+    tokyo = config.load_city("tokyo")
+    assert all(match_landmark(tokyo, c["candidate"]["place_query"]) for c in j["board"])
+    assert j["board"][0]["candidate"]["osm_name"] in {lm["name"] for lm in tokyo["landmarks"]}

@@ -70,43 +70,34 @@ def test_dropping_says_nothing_about_taste(client):
     assert not [e for e in get_store().events if e.type in ("FEEDBACK", "LEARNER_UPDATE")]
 
 
-def test_a_new_trip_starts_blank_and_the_old_one_keeps_its_dna(client):
-    j = client.post("/trips", json={"name": "Weekend", "city": "florence"}).json()
-    assert j["trip"]["bubbles"] == {} and j["bubble_styles"] == {} and j["board"] == []
-    assert "Trip DNA" in j["board_hint"]  # the Quests tab tells you to add interests first
-    old = next(t for t in j["trips"] if t["trip_id"] == "trip_1")
-    assert old["n_bubbles"] == 9 and "Night Markets" in old["bubble_names"] and "Avoid Tourist Traps" not in old["bubble_names"]
-    assert client.get("/board").json()["board"] == [] and not [e for e in get_store().events if e.type == "BOARD_SHOWN"]  # no LLM call
-    back = client.post("/trips", json={"trip_id": "trip_1"}).json()
-    assert len(back["trip"]["bubbles"]) == 9 and back["board_hint"] is None
-
-
-def test_load_interests_from_another_trip(client):
+def test_a_new_trip_carries_the_travellers_interests(client):
+    """One interest set per person (DECISIONS #95): a new trip starts with it, not blank; settings stay per trip."""
     client.post("/bubbles/b_museum_days/drop")
     client.post("/settings", json={"battery": 1})
-    j = client.post("/trips", json={"name": "Again", "city": "taipei", "copy_from_trip_id": "trip_1"}).json()
-    b = j["trip"]["bubbles"]
-    assert set(b) == {k for k in client.post("/trips", json={"trip_id": "trip_1"}).json()["trip"]["bubbles"]}  # same set as the source
-    assert "b_museum_days" not in b  # what was dropped there is not copied
-    j = client.post("/trips", json={"name": "Copy 2", "city": "taipei", "copy_from_trip_id": "trip_1"}).json()
-    nm = j["trip"]["bubbles"]["b_night_markets"]
-    assert (nm["status"], nm["theta"], nm["v"], nm["d"]) == ("active", 0.8, 1.0, 0)  # taste kept, confidence reset
-    assert j["trip"]["bubbles"]["b_avoid_tourist_traps"]["status"] == "avoided"
-    assert j["trip"]["social_battery"] == 2 and j["trip"]["dropped"] == []  # a fresh trip: settings and tombstones are not copied
-    assert client.post("/trips", json={"name": "x", "copy_from_trip_id": "trip_99"}).status_code == 404
+    before = client.get("/state").json()["trip"]["bubbles"]
+    j = client.post("/trips", json={"name": "Weekend", "city": "tokyo"}).json()
+    assert j["trip"]["bubbles"] == before and j["trip"]["dropped"] == ["b_museum_days"]
+    assert j["trip"]["social_battery"] == 2 and j["board"] == [] and j["board_hint"] is None  # ready for a board
+    old = next(t for t in j["trips"] if t["trip_id"] == "trip_1")
+    assert old["n_bubbles"] == len(before)  # the old trip keeps a snapshot of the set as it was when last used
 
 
-def test_deleting_in_the_copy_leaves_the_source_alone(client):
-    client.post("/trips", json={"name": "Copy", "city": "taipei", "copy_from_trip_id": "trip_1"})
+def test_interest_changes_follow_the_traveller_to_every_trip(client):
+    client.post("/trips", json={"name": "Weekend", "city": "tokyo"})
+    client.post("/dna/text", json={"text": "pottery"})
     client.post("/bubbles/b_night_markets/drop")
     j = client.post("/trips", json={"trip_id": "trip_1"}).json()
-    assert "b_night_markets" in j["trip"]["bubbles"] and j["trip"]["dropped"] == []
+    assert "b_pottery" in j["trip"]["bubbles"] and "b_night_markets" not in j["trip"]["bubbles"]
+    assert "b_night_markets" in j["trip"]["dropped"]
+    j = client.post("/trips", json={"trip_id": "trip_2"}).json()
+    assert set(j["trip"]["bubbles"]) == set(client.get("/state").json()["trip"]["bubbles"])
+    assert client.post("/trips", json={"name": "x", "copy_from_trip_id": "trip_1"}).status_code == 200  # old field ignored
 
 
 def test_trips_create_and_switch(client):
-    j = client.post("/trips", json={"name": "Weekend", "city": "florence"}).json()
-    assert j["trip"]["city"] == "florence" and j["trip"]["name"] == "Weekend" and len(j["trips"]) == 2
-    assert j["landmarks"][0]["name"] == "Duomo di Firenze"
+    j = client.post("/trips", json={"name": "Weekend", "city": "tokyo"}).json()
+    assert j["trip"]["city"] == "tokyo" and j["trip"]["name"] == "Weekend" and len(j["trips"]) == 2
+    assert j["landmarks"][0]["name"] == "Sensō-ji"
     j = client.post("/trips", json={"trip_id": "trip_1"}).json()
     assert j["trip"]["trip_id"] == "trip_1"
     assert client.post("/trips", json={"trip_id": "trip_9"}).status_code == 404

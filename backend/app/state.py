@@ -48,7 +48,21 @@ class AppState(BaseModel):
         return self.trips[self.current_trip_id]
 
     def visible_board(self) -> list[Card]:
+        """The unanswered cards: what the traveller can still accept or decline (feedback, learners, pre-generation)."""
         return [c for c in self.board if c.candidate.quest_id not in self.board_answered]
+
+    def accepted_on_board(self) -> list[str]:
+        """Cards of this board the traveller accepted, while the mission is active or done (an abandoned one leaves).
+        Derived from the state, so replay needs nothing new (DECISIONS #98)."""
+        done = {s.quest_id for s in self.profile.stamps}
+        keep = set(self.trip.active_missions) | done
+        return [c.candidate.quest_id for c in self.board if c.candidate.quest_id in self.board_answered
+                and c.candidate.quest_id in keep]
+
+    def shown_board(self) -> list[Card]:
+        """What the Discovery list shows: the unanswered cards plus the accepted ones, in their places (#98)."""
+        accepted = set(self.accepted_on_board())
+        return [c for c in self.board if c.candidate.quest_id not in self.board_answered or c.candidate.quest_id in accepted]
 
 
 def now_iso() -> str:
@@ -61,7 +75,7 @@ def initial_state(seed_data: dict, seed: int, city: str, now: str = "") -> AppSt
     for raw in seed_data.get("bubbles", []):
         b = Bubble(**{"theme": theme_for(raw["name"]), **raw, "created_at": raw.get("created_at", now)})
         bubbles[b.id] = b
-    profile = Profile(display_name=seed_data.get("display_name", "Alice M."))
+    profile = Profile(display_name=seed_data.get("display_name", "Alice M."), interests_asked=bool(bubbles))
     trip = Trip(
         trip_id="trip_1", name=seed_data.get("trip_name", city.title()), city=city, created_at=now,
         bubbles=bubbles, learner=config.get_settings().default_learner,
@@ -71,6 +85,21 @@ def initial_state(seed_data: dict, seed: int, city: str, now: str = "") -> AppSt
 
 
 # ---- reducer ---------------------------------------------------------------------------------
+def _carry_interests(src: Trip, dst: Trip) -> None:
+    """One interest set per PERSON (DECISIONS #95, replaces the per-trip sets of #56/#57). The current trip always holds
+    it; creating or switching to a trip hands it over whole (status, θ, v, d, aliases, dropped list), so typing,
+    Keep / Restore / drop and every learner update follow the traveller to every trip. A trip that is not current
+    keeps a snapshot of the set as it was when it was last used ("What this trip's DNA was")."""
+    if src is dst:
+        return
+    dst.bubbles = {k: b.model_copy(deep=True) for k, b in src.bubbles.items()}
+    for b in dst.bubbles.values():
+        if not b.theme or b.theme == "other":
+            b.theme = theme_for(b.name)
+    dst.dropped = list(src.dropped)
+
+
+
 def _answer(state: AppState, quest_id: str) -> None:
     if quest_id not in state.board_answered:
         state.board_answered.append(quest_id)
@@ -123,6 +152,8 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
     elif t == "CONSTRAINT_REMOVED":
         trip.session_constraints = [c for c in trip.session_constraints if c.text.lower() != ev.text.lower()]
     elif t == "BUBBLE_EXTRACTED":
+        if ev.source == "trip_dna":  # the traveller has told the guide what they like (asked once, DECISIONS #97)
+            state.profile.interests_asked = True
         if ev.alias_of and ev.alias_of in trip.bubbles:
             controls.add_alias(trip, ev.alias_of, ev.alias)  # a synonym from the AI: remember the name, change nothing else
         elif ev.merge_id and ev.merge_id in trip.bubbles:
@@ -170,7 +201,10 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         elif ev.setting == "learner":
             trip.learner = v
         elif ev.setting == "city":
-            trip.city = v
+            if v != trip.city:  # a new destination: the old city's board and "I'm near..." point no longer apply
+                trip.city, trip.anchor = v, None
+                _clear_board(state)
+            state.profile.destination_chosen = True
         elif ev.setting == "display_name":
             prof.display_name = v
     elif t == "HELPFUL_CLICK":
@@ -230,15 +264,15 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         trip.top3_ids = controls.top3_ids(trip)
     elif t == "TRIP_CREATED":
         new = ev.trip.model_copy(deep=True)
-        for nb in new.bubbles.values():
-            if not nb.theme or nb.theme == "other":
-                nb.theme = theme_for(nb.name)
+        _carry_interests(trip, new)  # one interest set per person (DECISIONS #95): the payload's own bubbles are ignored
         new.top3_ids = controls.top3_ids(new)
         state.trips[new.trip_id] = new
         state.current_trip_id = new.trip_id
+        state.profile.destination_chosen = True
         _clear_board(state)
     elif t == "TRIP_SWITCHED":
         if ev.trip_id in state.trips and ev.trip_id != state.current_trip_id:
+            _carry_interests(trip, state.trips[ev.trip_id])  # the trip keeps its archetype; its drift flag updates below
             state.current_trip_id = ev.trip_id
             _clear_board(state)
     # UNDO is handled by replay(); applying it live triggers a full replay in Store.emit.

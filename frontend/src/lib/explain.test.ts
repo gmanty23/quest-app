@@ -127,7 +127,7 @@ describe("aboutBubble", () => {
     const l = lines(b);
     expect(l[0]).toBe("The guide suggested this interest.");
     expect(l).toContain("Because you like Night Markets.");
-    expect(l).toContain("It is only a suggestion: press ✓ to keep it, or × to drop it from this trip.");
+    expect(l).toContain("It is only a suggestion: press ✓ to keep it, or × to drop it.");
     expect(l).toContain("It was not part of the last request to the quest-writing AI.");
     expect(l.some((x) => x.startsWith("Related to:"))).toBe(false);  // the because-line already says it
   });

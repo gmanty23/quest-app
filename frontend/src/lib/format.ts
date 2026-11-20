@@ -1,3 +1,5 @@
+import type { DnaTextResult, StateView } from "./types";
+
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
@@ -31,4 +33,26 @@ export function safeStorage() {
   } catch {
     return null;
   }
+}
+
+/** The toast line for a /dna/text result ("Added: … · Updated: …"), or a hint when nothing was found. */
+export function summarize(r: DnaTextResult): string {
+  const parts = [
+    r.added.length ? `Added: ${r.added.join(", ")}` : "",
+    r.merged.length ? `Updated: ${r.merged.join(", ")}` : "",
+    r.avoided.length ? `Avoiding: ${r.avoided.join(", ")}` : "",
+  ].filter(Boolean);
+  return parts.join(" · ") || "Nothing new found in that text.";
+}
+
+const REGION_ORDER = ["Taiwan", "Japan"]; // DECISIONS #99: Taipei and Tokyo
+
+type Destination = StateView["destinations"][number];
+
+/** Curated destinations grouped by region (Taiwan, Japan, then any other), in the file order inside a group. */
+export function groupByRegion(list: Destination[]): [string, Destination[]][] {
+  const groups = new Map<string, Destination[]>();
+  for (const d of list) groups.set(d.region || "Other", [...(groups.get(d.region || "Other") ?? []), d]);
+  const rank = (r: string) => (REGION_ORDER.includes(r) ? REGION_ORDER.indexOf(r) : REGION_ORDER.length);
+  return [...groups.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]));
 }

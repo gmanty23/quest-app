@@ -143,18 +143,24 @@ def test_bubble_events_and_drift(tmp_path):
     assert b.status == "active" and b.theta == config.RETYPED_FLOOR
 
 
-def test_each_trip_owns_its_bubbles_and_a_drop_is_local(tmp_path):
+def test_one_interest_set_follows_the_traveller_across_trips(tmp_path):
+    """DECISIONS #95: creating or switching to a trip hands it the current set (status, θ, v, d, dropped)."""
     s = store(tmp_path)
-    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", name="Second", city="taipei")))  # blank by default
-    assert s.state.current_trip_id == "trip_2" and s.state.trip.bubbles == {}
-    assert "b_museum_days" in s.state.trips["trip_1"].bubbles
-    s.emit(TripSwitchedEvent(trip_id="trip_1"))
+    s.emit(LearnerUpdateEvent(learner="x", deltas=[BubbleDelta(bubble_id="b_street_food", dtheta=0.3, dv=2.0, dd=1)]))
+    learned = s.state.trip.bubbles["b_street_food"].model_dump()
+    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", name="Second", city="tokyo",
+                                      bubbles={"b_old_payload": Bubble(id="b_old_payload", name="Old", status="active",
+                                                                       origin="user_explicit")})))  # an old-log payload
+    t2 = s.state.trip
+    assert s.state.current_trip_id == "trip_2" and "b_old_payload" not in t2.bubbles  # payload bubbles are ignored
+    assert t2.bubbles["b_street_food"].model_dump() == learned  # learning carried over, nothing reset
     s.emit(BubbleStatusChangeEvent(bubble_id="b_museum_days", action="drop"))
+    s.emit(TripSwitchedEvent(trip_id="trip_1"))
     assert "b_museum_days" not in s.state.trip.bubbles and s.state.trip.dropped == ["b_museum_days"]
-    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_3", city="taipei", bubbles=controls.copy_bubbles(s.state.trips["trip_1"]))))
-    assert "b_museum_days" not in s.state.trip.bubbles and s.state.trip.dropped == []  # tombstones are not copied
+    assert s.state.trips["trip_2"].bubbles == s.state.trip.bubbles  # the trip left behind keeps a snapshot
     s.state.trips["trip_2"].name = "mutated"  # must not leak back into the stored event
     assert replay(s.initial(), s.events).trips["trip_2"].name == "Second"
+    assert replay(s.initial(), s.events).model_dump() == store(tmp_path).state.model_dump()
 
 
 def test_drop_has_no_learning_effect_and_survives_replay(tmp_path):
@@ -277,10 +283,8 @@ def test_seed_copied_and_new_bubbles_always_have_a_theme(tmp_path):
     assert s.state.trip.bubbles["b_night_markets"].theme == "nightlife" and s.state.trip.bubbles["b_street_food"].theme == "food"
     s.emit(BubbleExtractedEvent(source="bubble_suggest", bubble=new_suggested("Live Jazz")))  # created without a theme
     assert s.state.trip.bubbles["b_live_jazz"].theme == "nightlife"
-    kept = controls.copy_bubbles(s.state.trip)
-    kept["b_live_jazz"].theme = "culture"  # an explicit stored theme is kept by copies
-    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", city="taipei", bubbles=kept)))
+    s.state.trip.bubbles["b_live_jazz"].theme = "culture"  # an explicit stored theme is kept when the set moves on
+    s.state.trip.bubbles["b_street_food"].theme = ""  # a bubble from old data without a theme...
+    s.emit(TripCreatedEvent(trip=Trip(trip_id="trip_2", city="taipei")))
     assert s.state.trip.bubbles["b_live_jazz"].theme == "culture"
-    legacy = Trip(trip_id="trip_3", city="taipei", bubbles={"b_x": Bubble(id="b_x", name="Photography", status="active", origin="user_explicit")})
-    s.emit(TripCreatedEvent(trip=legacy))
-    assert s.state.trip.bubbles["b_x"].theme == "culture"  # a copy of old data without themes is healed too
+    assert s.state.trip.bubbles["b_street_food"].theme == "food"  # ...is healed when it is carried to the new trip

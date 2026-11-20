@@ -1,0 +1,2815 @@
+{
+ "city": "tokyo",
+ "language": "ja",
+ "themes": {
+  "night_markets": {
+   "keywords": [
+    "night market",
+    "night markets",
+    "market night",
+    "yokocho",
+    "izakaya",
+    "yakitori",
+    "nightlife",
+    "bar",
+    "bars",
+    "drinks"
+   ],
+   "label": "Yokocho & Night Food"
+  },
+  "street_food": {
+   "keywords": [
+    "street food",
+    "food",
+    "snack",
+    "snacks",
+    "eat",
+    "eating",
+    "dumpling",
+    "noodle",
+    "noodles"
+   ],
+   "label": "Street Food"
+  },
+  "local_markets": {
+   "keywords": [
+    "local market",
+    "local markets",
+    "market",
+    "markets",
+    "vendor",
+    "craft",
+    "depachika",
+    "food hall",
+    "kitchenware"
+   ],
+   "label": "Markets & Food Halls"
+  },
+  "temples": {
+   "keywords": [
+    "temple",
+    "temples",
+    "shrine",
+    "shrines",
+    "religion",
+    "spiritual",
+    "ritual"
+   ],
+   "label": "Temples & Shrines"
+  },
+  "quiet_cafes": {
+   "keywords": [
+    "cafe",
+    "cafes",
+    "café",
+    "cafés",
+    "coffee",
+    "tea house",
+    "quiet",
+    "tea",
+    "kissaten",
+    "books",
+    "bookshop",
+    "bookshops",
+    "reading"
+   ],
+   "label": "Kissaten & Quiet Cafes"
+  },
+  "scenic_walks": {
+   "keywords": [
+    "scenic",
+    "walk",
+    "walks",
+    "stroll",
+    "park",
+    "parks",
+    "garden",
+    "gardens"
+   ],
+   "label": "Gardens & Strolls"
+  },
+  "museums": {
+   "keywords": [
+    "museum",
+    "museums",
+    "art",
+    "gallery",
+    "galleries",
+    "exhibition"
+   ],
+   "label": "Museum Days"
+  },
+  "hiking": {
+   "keywords": [
+    "hike",
+    "hiking",
+    "trail",
+    "trails",
+    "mountain",
+    "nature",
+    "outdoor"
+   ],
+   "label": "Urban Green Climbs"
+  },
+  "history": {
+   "keywords": [
+    "history",
+    "historic",
+    "historical",
+    "heritage",
+    "memorial",
+    "architecture",
+    "colonial",
+    "samurai",
+    "castle",
+    "castles",
+    "shogun"
+   ],
+   "label": "Edo & Tokyo History"
+  },
+  "city_views": {
+   "keywords": [
+    "view",
+    "views",
+    "skyline",
+    "viewpoint",
+    "rooftop"
+   ],
+   "label": "City Views"
+  },
+  "hot_springs": {
+   "keywords": [
+    "hot spring",
+    "hot springs",
+    "onsen",
+    "bath",
+    "spa",
+    "sento",
+    "bathhouse",
+    "bathhouses"
+   ],
+   "label": "Sento & Onsen"
+  },
+  "youth_culture": {
+   "keywords": [
+    "youth",
+    "street style",
+    "fashion",
+    "shopping",
+    "pop culture",
+    "anime",
+    "manga",
+    "otaku",
+    "collectibles",
+    "figures",
+    "games"
+   ],
+   "label": "Youth Culture"
+  },
+  "zoo_nature": {
+   "keywords": [
+    "zoo",
+    "animal",
+    "animals",
+    "wildlife",
+    "panda",
+    "aquarium",
+    "penguin",
+    "penguins",
+    "dog",
+    "dogs"
+   ],
+   "label": "Zoo & Nature"
+  },
+  "sumo": {
+   "keywords": [
+    "sumo",
+    "wrestling",
+    "wrestler",
+    "wrestlers",
+    "chanko"
+   ],
+   "label": "Sumo Culture"
+  },
+  "theatre": {
+   "keywords": [
+    "theatre",
+    "theater",
+    "kabuki",
+    "rakugo",
+    "noh",
+    "kyogen",
+    "stage",
+    "performing arts"
+   ],
+   "label": "Traditional Theatre"
+  }
+ },
+ "wildcards": [
+  "history",
+  "city_views",
+  "hot_springs",
+  "youth_culture",
+  "zoo_nature",
+  "sumo",
+  "theatre"
+ ],
+ "templates": [
+  {
+   "theme": "temples",
+   "title": "Thunder Gate to the Smoke",
+   "place_query": "Sensō-ji",
+   "neighborhood": "Asakusa",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Read my fortune at Sensō-ji",
+   "main_mission": "Pass under the Thunder Gate, bathe in the incense smoke and draw an omikuji fortune.",
+   "subquests": [
+    "Stand under the giant red lantern of the Kaminarimon",
+    "Waft incense smoke over yourself at the big burner",
+    "Draw an omikuji fortune slip",
+    "Tie a bad fortune on the rack, or keep a good one"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A statue from the river",
+     "text": "Temple legend says two fishermen brothers pulled a small Kannon statue from the Sumida River in 628, and the temple grew around it."
+    },
+    {
+     "type": "HINT",
+     "title": "Smoke for good health",
+     "text": "Visitors waft the incense smoke onto the part of the body they want to heal or improve."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Early or late is calmer",
+     "text": "Late afternoon and evening are quieter, and the buildings are lit after dark."
+    }
+   ],
+   "hook": "Walk under a giant red lantern into Tokyo's oldest temple, wave healing incense smoke over yourself and shake out a fortune that may be very good or very bad.",
+   "angle": "Sensō-ji is Tokyo's oldest temple, and its omikuji fortunes and incense burner are part of everyday worship.",
+   "lore": "According to the temple's legend, in 628 two fishermen found a small statue of Kannon, the bodhisattva of mercy, in their net in the Sumida River. Their village chief turned his home into a temple to honour it, and Asakusa grew into one of Edo's liveliest districts around Sensō-ji. The statue is never shown to the public. Today visitors pass the Kaminarimon, the Thunder Gate with its huge paper lantern, walk the shopping street of Nakamise and draw omikuji: if the fortune is bad, you tie it to a rack and leave the bad luck behind."
+  },
+  {
+   "theme": "temples",
+   "title": "Forest of the Emperor",
+   "place_query": "Meiji Shrine",
+   "neighborhood": "Harajuku",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Walked the shrine forest",
+   "main_mission": "Walk the forest approach to Meiji Shrine and find the walls of sake and wine barrels.",
+   "subquests": [
+    "Bow once before passing under the great wooden torii",
+    "Find the wall of decorated sake barrels",
+    "Find the wine barrels across the path",
+    "Rinse your hands at the water basin and visit the main hall"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A forest planted by hand",
+     "text": "The forest was planted when the shrine was built in 1920, from about 100,000 trees donated from across Japan."
+    },
+    {
+     "type": "HINT",
+     "title": "Weddings on weekends",
+     "text": "Traditional wedding processions often cross the courtyard; watch quietly from the side."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Bow, clap, bow",
+     "text": "At the main hall: two bows, two claps, a short prayer and one more bow."
+    }
+   ],
+   "hook": "Step from Harajuku's noise into a deep man-made forest, find barrels of sake and Burgundy wine offered to an emperor, and maybe catch a wedding procession.",
+   "angle": "Meiji Shrine honours Emperor Meiji, who opened Japan to the West, which is why it receives both sake and French wine barrels.",
+   "lore": "Meiji Shrine was completed in 1920 to honour Emperor Meiji and Empress Shōken. Around it, volunteers planted a forest from about 100,000 trees sent from all over Japan, designed to grow into a natural wood that would look after itself, and today it feels wild. Along the main approach, brewers' decorated sake barrels stand opposite barrels of wine from Burgundy: the emperor adopted many Western customs, including wine at the table. On weekends you may see a wedding procession, with the bride in white, crossing the gravel courtyard."
+  },
+  {
+   "theme": "temples",
+   "title": "Tunnel of Red Gates",
+   "place_query": "Nezu Shrine",
+   "neighborhood": "Nezu",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Through the Nezu torii",
+   "main_mission": "Walk through the tunnel of small red torii at Nezu Shrine and find the Edo-period main hall.",
+   "subquests": [
+    "Cross the little bridge over the pond",
+    "Walk the tunnel of red torii up the slope",
+    "Find the lacquered gate and the main hall",
+    "Look for azaleas on the hillside"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Built by a shogun",
+     "text": "The main buildings date from 1706, built by order of the fifth shogun, Tokugawa Tsunayoshi, and survived the war."
+    },
+    {
+     "type": "HINT",
+     "title": "Azalea season",
+     "text": "In spring the hillside fills with thousands of azaleas and the shrine holds a festival; it gets busy."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Combine with Yanaka",
+     "text": "Nezu, Yanaka and Sendagi ('Yanesen') are close: walk on to Yanaka Ginza or Kayaba Coffee."
+    }
+   ],
+   "hook": "Slip through a tunnel of small red gates on a quiet hillside and find one of Tokyo's most complete Edo-period shrines, untouched by the war.",
+   "angle": "Nezu Shrine's lacquered halls from 1706 are among the oldest shrine buildings in Tokyo, built for the family of shogun Tsunayoshi.",
+   "lore": "Nezu Shrine is said to be very old, but its present buildings were raised in 1706 when the shogun Tokugawa Tsunayoshi chose his heir and had the shrine rebuilt in grand Edo style. The main hall, the oratory and the gates survived earthquakes and the bombing of the war, so they are a rare complete set of Edo-period shrine architecture. Beside them, a path of small red torii gates, donated by worshippers, climbs the slope to a little Inari shrine. In spring thousands of azaleas cover the hill."
+  },
+  {
+   "theme": "temples",
+   "title": "The Temple of Beckoning Cats",
+   "place_query": "Gōtoku-ji",
+   "neighborhood": "Setagaya",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Beckoned by a thousand cats",
+   "main_mission": "Find the shelves of white beckoning cats at Gōtoku-ji and learn the story that made it the home of the maneki-neko.",
+   "subquests": [
+    "Walk through the quiet temple grounds",
+    "Find the shelves of white beckoning cats",
+    "Look closely at the three-storey pagoda",
+    "Leave quietly: this is a working temple with graves"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The cat that saved a lord",
+     "text": "A local story says a temple cat beckoned a passing lord, Ii Naotaka, inside just before a storm broke; grateful, his family became the temple's patrons."
+    },
+    {
+     "type": "HINT",
+     "title": "Cats in the pagoda",
+     "text": "Many visitors spot small cat figures among the pagoda's carvings: look up slowly."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "A quiet place",
+     "text": "Gōtoku-ji has a cemetery and is not a theme park; keep your voice down and stay on the paths."
+    }
+   ],
+   "hook": "Thousands of white cats raise one paw on the shelves of a quiet temple in Setagaya, where the legend of the beckoning cat is said to have begun.",
+   "angle": "Gōtoku-ji is one of the places that claims to be the birthplace of the maneki-neko, the beckoning cat seen in shops all over Japan.",
+   "lore": "In the 1600s, the story goes, a lord of the Ii family was passing this small, poor temple when the priest's cat raised its paw as if to call him in. He stepped inside just as a violent storm began, and in thanks his family made Gōtoku-ji their family temple; their graves are still here. The beckoning cat became a symbol of good luck, and visitors leave white cat figures with one raised paw. Today rows of them, small and large, fill the shelves near the temple hall."
+  },
+  {
+   "theme": "temples",
+   "title": "The Shrine of Electric Town",
+   "place_query": "Kanda Shrine",
+   "neighborhood": "Akihabara",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Blessed my gadgets at Kanda",
+   "main_mission": "Visit Kanda Myōjin, the old guardian shrine of central Tokyo, and find the charm that protects your electronics.",
+   "subquests": [
+    "Pass the vermilion gate from the Akihabara side",
+    "Find the charms for computers and IT",
+    "Look for anime posters or ema near the hall",
+    "Read about the Kanda Matsuri festival"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Guardian of Edo",
+     "text": "The shrine moved to this hill in 1616 and was revered as the guardian of Edo; the Kanda Matsuri is one of Tokyo's great festivals."
+    },
+    {
+     "type": "HINT",
+     "title": "Ema with drawings",
+     "text": "Wooden ema prayer boards here often carry anime drawings left by fans: read them, do not touch them."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Charms are bought, not sold",
+     "text": "Staff call it receiving a charm; ask politely and pay at the counter.",
+     "phrase_local": "このお守りは何のためですか？",
+     "phrase_romanised": "kono omamori wa nan no tame desu ka?",
+     "phrase_en": "What is this charm for?"
+    }
+   ],
+   "hook": "Next to Akihabara's electric streets, an old shrine sells charms that protect your laptop, and anime fans leave hand-drawn prayers on its wooden boards.",
+   "angle": "Kanda Myōjin is the guardian shrine of Akihabara and Kanda, famous for IT-protection charms and its appearances in anime.",
+   "lore": "Kanda Myōjin is said to date back to 730 and was moved to this hill in 1616, when the shoguns made it a guardian of their new capital, Edo. Its festival, the Kanda Matsuri, carries portable shrines through central Tokyo and is counted among the city's great festivals. Because its parish includes Akihabara, the shrine has embraced the electronics and anime district: it offers charms for computers and data, and fans of anime set in the area visit it like a pilgrimage, leaving illustrated prayer boards."
+  },
+  {
+   "theme": "temples",
+   "title": "The Shoguns' Temple under the Tower",
+   "place_query": "Zōjō-ji",
+   "neighborhood": "Shiba",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Tower behind the temple",
+   "main_mission": "Pass the 1622 Sangedatsumon gate of Zōjō-ji, find the rows of little jizō statues and photograph the main hall with Tokyo Tower behind it.",
+   "subquests": [
+    "Walk through the great red Sangedatsumon gate",
+    "Find the rows of small jizō statues with pinwheels",
+    "Take the classic photo of the main hall with Tokyo Tower",
+    "Read where six Tokugawa shoguns are buried"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A gate from 1622",
+     "text": "The Sangedatsumon gate dates from 1622 and is one of the oldest wooden structures in Tokyo."
+    },
+    {
+     "type": "HINT",
+     "title": "Pinwheels and red bibs",
+     "text": "The rows of small jizō statues are offerings for children; the pinwheels spin in the wind."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Respect the jizō",
+     "text": "Photos are fine from the path, but do not touch the statues or the offerings."
+    }
+   ],
+   "hook": "A red gate from 1622, rows of tiny stone guardians with spinning pinwheels, and Tokyo Tower rising right behind the main hall: old and new Tokyo in one frame.",
+   "angle": "Zōjō-ji was the family temple of the Tokugawa shoguns, and six of them are buried in its grounds.",
+   "lore": "When Tokugawa Ieyasu made Edo his capital, he chose Zōjō-ji as his family temple, and it grew into one of the largest temples in the city. Six Tokugawa shoguns are buried here. Much of the temple burned in the war, but the huge red Sangedatsumon gate of 1622 survived; passing through it is said to free you from three earthly desires. Inside, rows of small stone jizō statues, dressed in red caps and bibs, are remembered by parents; and behind the rebuilt main hall rises Tokyo Tower."
+  },
+  {
+   "theme": "night_markets",
+   "title": "Smoke Over Memory Lane",
+   "place_query": "Omoide Yokocho",
+   "neighborhood": "Shinjuku",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Ate at a smoky counter",
+   "main_mission": "Squeeze onto a counter seat in Omoide Yokocho and order yakitori skewers from the grill.",
+   "subquests": [
+    "Walk the whole alley once before choosing",
+    "Pick a stall with a free seat at the counter",
+    "Order a few skewers, including one you have never tried",
+    "Watch how the cook works the charcoal"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "From a black market",
+     "text": "The alley grew from a post-war black market near Shinjuku Station in the late 1940s."
+    },
+    {
+     "type": "HINT",
+     "title": "Small and smoky",
+     "text": "Many stalls seat only a few people; coats and bags may smell of smoke afterwards."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Let the cook choose",
+     "text": "Useful when you cannot read the menu.",
+     "phrase_local": "おまかせで五本お願いします",
+     "phrase_romanised": "omakase de gohon onegai shimasu",
+     "phrase_en": "Five skewers of your choice, please"
+    }
+   ],
+   "hook": "Duck under red lanterns into a narrow alley of tiny grills by Shinjuku Station, squeeze onto a counter and let the smoke and the sizzle choose your dinner.",
+   "angle": "Omoide Yokocho, 'Memory Lane', keeps the cramped counters of a post-war black market alive next to Shinjuku's skyscrapers.",
+   "lore": "After the war, black markets grew around Tokyo's big stations, selling food and drink when everything was scarce. By the tracks of Shinjuku Station, one of them became a cluster of tiny eateries that survived fires and redevelopment. Today Omoide Yokocho is a pair of narrow alleys lined with yakitori and offal grills, where a few customers sit shoulder to shoulder at each counter. The smoke, the paper lanterns and the clatter of trains overhead give a feel of post-war Tokyo, a short walk from the skyscrapers of Nishi-Shinjuku."
+  },
+  {
+   "theme": "night_markets",
+   "title": "One Drink in Golden Gai",
+   "place_query": "Shinjuku Golden Gai",
+   "neighborhood": "Shinjuku",
+   "indoor": false,
+   "social_level": 3,
+   "cost_tier": "mid",
+   "badge_motto": "One drink, six seats",
+   "main_mission": "Find a Golden Gai bar that welcomes visitors and have one drink at its tiny counter.",
+   "subquests": [
+    "Walk the six narrow alleys before choosing",
+    "Look for a sign that welcomes visitors or shows its cover charge",
+    "Have one drink and talk with the bartender",
+    "Leave a seat free for the next guest when you finish"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Bars for writers and film people",
+     "text": "Golden Gai's tiny bars have long been favourites of writers, artists and film people; many have a theme."
+    },
+    {
+     "type": "HINT",
+     "title": "Cover charges",
+     "text": "Many bars charge a seating fee; the sign at the door often says so. Some are for regulars only."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Ask first",
+     "text": "Useful if the bar looks full or you only want one.",
+     "phrase_local": "一杯だけでもいいですか？",
+     "phrase_romanised": "ippai dake demo ii desu ka?",
+     "phrase_en": "Is just one drink all right?"
+    }
+   ],
+   "hook": "Six narrow alleys hold a couple of hundred bars so small that five strangers make a crowd: pick one, take a stool and let the bartender tell you its story.",
+   "angle": "Golden Gai's low wooden buildings are a rare survivor of post-war Shinjuku, packed with bars that seat only a handful of people.",
+   "lore": "Golden Gai is a block of six alleys next to Hanazono Shrine, filled with around two hundred tiny bars, each often seating only five to ten people. The low two-storey buildings date from the post-war years, and the area survived the property boom when much of Shinjuku was rebuilt. Writers, film-makers and musicians made it their place to drink, and many bars still have a theme: jazz, horror films, punk, books. Some welcome visitors, others are for regulars; a sign at the door often tells you which, and the cover charge."
+  },
+  {
+   "theme": "night_markets",
+   "title": "Drunkard's Alley by the Tracks",
+   "place_query": "Nonbei Yokocho",
+   "neighborhood": "Shibuya",
+   "indoor": false,
+   "social_level": 3,
+   "cost_tier": "mid",
+   "badge_motto": "Found Shibuya's hidden alley",
+   "main_mission": "Find Nonbei Yokocho beside the train tracks in Shibuya and sit at one of its tiny bars or eateries.",
+   "subquests": [
+    "Walk from the crossing along the tracks",
+    "Pass the length of the alley once",
+    "Choose one tiny bar or eatery with a free seat",
+    "Ask the owner how long the place has been there"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The name",
+     "text": "Nonbei means a heavy drinker; the alley of little bars dates from the post-war years."
+    },
+    {
+     "type": "HINT",
+     "title": "Lanterns on",
+     "text": "The alley comes alive after dark when the lanterns are lit."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Seat and cover",
+     "text": "Expect a small seating fee in many bars, and very little space for bags."
+    }
+   ],
+   "hook": "Two minutes from the busiest crossing in the world, a narrow lantern-lit lane of tiny bars beside the tracks keeps Shibuya's post-war past alive.",
+   "angle": "Nonbei Yokocho is one of the last post-war drinking alleys left in Shibuya, now ringed by new skyscrapers.",
+   "lore": "Nonbei Yokocho, 'drunkard's alley', is a short double lane of tiny bars and eateries squeezed against the elevated tracks near Shibuya Station. It grew from food stalls in the years after the war, when stall keepers were moved off the streets into small buildings here. Each place fits only a handful of customers, and owners often know their regulars by name. As Shibuya rebuilds itself in glass towers, the alley has become a small piece of the old station district, glowing with lanterns after dark."
+  },
+  {
+   "theme": "night_markets",
+   "title": "Stew and Hoppy in Asakusa",
+   "place_query": "Hoppy Street",
+   "neighborhood": "Asakusa",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Stew under the lanterns",
+   "main_mission": "Sit at an outdoor table on Hoppy Street and try nikomi, slow-cooked beef stew, with a Hoppy or a tea.",
+   "subquests": [
+    "Walk the street and compare the menus outside",
+    "Sit at an outdoor table",
+    "Order nikomi stew and a drink",
+    "Watch the street as the lanterns come on"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "What Hoppy is",
+     "text": "Hoppy is a low-alcohol beer-flavoured drink usually mixed with shōchū; it became popular in the post-war years."
+    },
+    {
+     "type": "HINT",
+     "title": "Nikomi",
+     "text": "Nikomi is beef offal or tendon simmered for hours in miso or soy; each place has its own recipe."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Ask for a recommendation",
+     "text": "Useful when every menu looks the same.",
+     "phrase_local": "おすすめは何ですか？",
+     "phrase_romanised": "osusume wa nan desu ka?",
+     "phrase_en": "What do you recommend?"
+    }
+   ],
+   "hook": "Plastic stools, red lanterns and bowls of stew that have simmered all day: Asakusa's Hoppy Street feeds locals, sumo fans and theatre-goers in the open air.",
+   "angle": "Hoppy Street is named after the cheap beer-flavoured drink its open-air stew shops have served since the post-war years.",
+   "lore": "Just west of Sensō-ji, a short street of izakaya puts its tables outside under red lanterns. Locals call it Hoppy Street after Hoppy, a malty low-alcohol drink that people mixed with shōchū when beer was expensive after the war. The speciality is nikomi, beef offal or tendon simmered for hours until soft, often in miso. Asakusa was Tokyo's entertainment district, full of theatres and cinemas, and the street still has an easy, noisy, old-downtown mood from lunchtime into the night."
+  },
+  {
+   "theme": "street_food",
+   "title": "Omelette Breakfast at Tsukiji",
+   "place_query": "Tsukiji Outer Market",
+   "neighborhood": "Tsukiji",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Ate my way through Tsukiji",
+   "main_mission": "Graze through Tsukiji Outer Market: a slice of tamagoyaki, one seafood snack and a look into a knife shop.",
+   "subquests": [
+    "Arrive in the morning, when the market is busiest",
+    "Eat a slice of sweet tamagoyaki omelette at a stall",
+    "Try one seafood snack you have never had",
+    "Watch a knife shop engrave or sharpen a blade"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The market that stayed",
+     "text": "The wholesale fish market moved to Toyosu in 2018, but the outer market of shops and stalls stayed in Tsukiji."
+    },
+    {
+     "type": "HINT",
+     "title": "Mornings",
+     "text": "Many shops close by early afternoon, and the market is quieter on some days; check locally."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Eat by the stall",
+     "text": "Eat where you bought the food instead of walking with it.",
+     "phrase_local": "一つください",
+     "phrase_romanised": "hitotsu kudasai",
+     "phrase_en": "One, please"
+    }
+   ],
+   "hook": "Follow the smell of sweet omelette and grilled scallops through the lanes of Tsukiji, where restaurant chefs still shop for knives and dried bonito.",
+   "angle": "Tsukiji's outer market served the old wholesale fish market for decades and kept its food stalls and kitchen shops after the move to Toyosu.",
+   "lore": "For over eighty years Tsukiji was home to the largest fish market in the world, and around its walls grew an 'outer market' of shops selling everything restaurants need: knives, dried bonito, seaweed, tea, tableware. When the wholesale market moved to Toyosu in 2018, the outer market stayed. Today its narrow lanes are full of stalls selling tamagoyaki, the slightly sweet rolled omelette that sushi cooks make, grilled seafood and fresh sushi, and chefs still come early in the morning to shop."
+  },
+  {
+   "theme": "street_food",
+   "title": "Croquettes at Sunset Steps",
+   "place_query": "Yanaka Ginza",
+   "neighborhood": "Yanaka",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Sunset on the Yanaka steps",
+   "main_mission": "Walk Yanaka Ginza from the 'sunset steps', eat a menchi-katsu croquette and look for the street's cats.",
+   "subquests": [
+    "Start at the top of the stone steps called Yūyake Dandan",
+    "Buy a fresh menchi-katsu or croquette",
+    "Look for cat figures and cat-shaped sweets along the street",
+    "Come back to the steps for the sunset"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Sunset steps",
+     "text": "The steps at the entrance are known as Yūyake Dandan, the 'sunset steps', a favourite spot to watch the evening."
+    },
+    {
+     "type": "HINT",
+     "title": "Cats",
+     "text": "Yanaka is known for its cats; many shops sell cat-themed snacks and goods."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "No eating while walking",
+     "text": "Many shops ask you to eat beside the shop, not while walking."
+    }
+   ],
+   "hook": "An old-fashioned shopping street of croquettes, crackers and cat-shaped sweets, reached by stone steps where locals gather to watch the sunset.",
+   "angle": "Yanaka Ginza is a classic shōtengai of the old downtown, a district that escaped much of the destruction of the war.",
+   "lore": "Yanaka is part of 'Yanesen', a corner of Tokyo where wooden houses, temples and small streets survived both the 1923 earthquake and the wartime bombing better than most of the city. Its shopping street, Yanaka Ginza, is a short lane of family shops selling deep-fried croquettes, menchi-katsu, rice crackers, pickles and sweets. At its top, a short flight of steps called Yūyake Dandan looks down the street toward the west, and locals and photographers gather there in the evening. Cats, real and painted, are the area's mascots."
+  },
+  {
+   "theme": "street_food",
+   "title": "Grandmothers' Harajuku",
+   "place_query": "Sugamo Jizo-dori",
+   "neighborhood": "Sugamo",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Washed the Kannon at Sugamo",
+   "main_mission": "Walk Sugamo's Jizō-dōri, wash the Arai Kannon statue at Kōgan-ji and try a salted daifuku sweet.",
+   "subquests": [
+    "Enter the shopping street through its gate",
+    "Visit Kōgan-ji temple halfway along",
+    "Join the line to wash the Arai Kannon statue",
+    "Try a shio-daifuku (salted rice cake) from a shop"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Washing away pain",
+     "text": "People wash the part of the Arai Kannon statue that matches their own ache, hoping it will heal."
+    },
+    {
+     "type": "HINT",
+     "title": "Red for health",
+     "text": "Shops sell red underwear and socks, believed to bring good health and luck."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Gentle pace",
+     "text": "The street is popular with older people; walk slowly and let others pass."
+    }
+   ],
+   "hook": "Nicknamed 'Harajuku for grandmothers', Sugamo's shopping street sells red underwear for good luck, salty rice cakes and a statue you wash to heal your aches.",
+   "angle": "Jizō-dōri grew around Kōgan-ji, a temple whose 'thorn-pulling' Jizō is believed to heal illness.",
+   "lore": "Kōgan-ji is home to the Togenuki Jizō, a Jizō believed to 'pull out thorns', meaning to relieve pain and illness. Pilgrims come to pray, and to wash the Arai Kannon statue in the courtyard: you pour water and gently wipe the part of the statue that matches where you hurt. The shopping street around it, Jizō-dōri, has served these visitors for generations, many of them older people, and it is cheerfully called 'Harajuku for grandmothers'. Look for shops selling red underwear, a colour of good health and luck."
+  },
+  {
+   "theme": "street_food",
+   "title": "Snacks on the Temple Approach",
+   "place_query": "Nakamise Shopping Street",
+   "neighborhood": "Asakusa",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Snacked down Nakamise",
+   "main_mission": "Walk Nakamise from the Thunder Gate to Sensō-ji and try one traditional Asakusa snack.",
+   "subquests": [
+    "Start at the Kaminarimon gate",
+    "Watch ningyō-yaki cakes being baked in their moulds",
+    "Try one traditional snack: ningyō-yaki, kibi-dango or age-manjū",
+    "Finish at the Hōzōmon gate of the temple"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "An old shopping street",
+     "text": "Shops on this temple approach are said to date back to the early 1700s, when locals were allowed to sell to pilgrims."
+    },
+    {
+     "type": "HINT",
+     "title": "Watch the moulds",
+     "text": "Ningyō-yaki are small sponge cakes filled with red bean, baked in moulds shaped like the temple's lantern or pigeons."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Eat at the shop",
+     "text": "Asakusa asks visitors to eat beside the shop, not while walking."
+    }
+   ],
+   "hook": "Walk the 250-metre temple approach of tiny shops toward Sensō-ji, where cakes shaped like lanterns and pigeons come hot out of iron moulds.",
+   "angle": "Nakamise is one of Japan's oldest shopping streets, born from shops selling to Sensō-ji's pilgrims.",
+   "lore": "In the early 1700s, local people were given permission to open shops along the approach to Sensō-ji in return for cleaning the temple grounds, and Nakamise was born. Rebuilt after the 1923 earthquake and the war, the street of about ninety small shops still runs from the Kaminarimon to the Hōzōmon gate. It sells fans, combs, toys and Asakusa snacks: ningyō-yaki cakes baked in iron moulds, kibi-dango millet dumplings and fried manjū. The shops close in the early evening, and their painted shutters are worth seeing after dark."
+  },
+  {
+   "theme": "local_markets",
+   "title": "Candy Alley Under the Tracks",
+   "place_query": "Ameyoko",
+   "neighborhood": "Ueno",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Shopped under the tracks",
+   "main_mission": "Walk the length of Ameyoko under the train tracks and buy one snack from a shop that calls out its prices.",
+   "subquests": [
+    "Enter from the Ueno Station end",
+    "Walk under and beside the elevated tracks",
+    "Count the kinds of dried seafood, spices and sweets you see",
+    "Buy one snack from a shop calling out to passers-by"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The name",
+     "text": "Ameya-Yokochō is often explained as 'candy shop alley', from the sweets sold here after the war; some say it is short for 'America'."
+    },
+    {
+     "type": "HINT",
+     "title": "Under the tracks",
+     "text": "The shops under the railway arches are the oldest part; look for the tiny stalls."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Prices",
+     "text": "Prices are usually fixed, but at closing time some fish shops call out deals."
+    }
+   ],
+   "hook": "Vendors shout prices for tuna, dried squid, spices and sneakers in a crowded market that runs along and under the Yamanote tracks from Ueno Station.",
+   "angle": "Ameyoko grew from a post-war black market that sold sweets, then American goods, beside Ueno Station.",
+   "lore": "After the war, a black market grew along the railway between Ueno and Okachimachi. Sweet potato candy was sold here when sugar was scarce, and the street became Ameya-Yokochō, 'candy shop alley'; others link the name to the American army goods that later filled its stalls. Today Ameyoko is a noisy market of around four hundred shops selling fresh fish, dried seafood, spices, nuts, clothes and shoes. At the end of the year it is packed with people buying food for New Year."
+  },
+  {
+   "theme": "local_markets",
+   "title": "Plastic Sushi and Chef's Knives",
+   "place_query": "Kappabashi Kitchenware Town",
+   "neighborhood": "Asakusa",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "mid",
+   "badge_motto": "Found the giant chef",
+   "main_mission": "Explore Kappabashi's kitchen shops: find the giant chef's head, a plastic food sample you like and a knife shop.",
+   "subquests": [
+    "Find the giant chef's head on top of a building",
+    "Look at the plastic food samples made for restaurant windows",
+    "Visit one knife shop and watch how blades are chosen",
+    "Buy one small kitchen tool to take home"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The kappa legend",
+     "text": "The street's name is linked to a legend that kappa, river spirits, helped a local merchant dig a canal here."
+    },
+    {
+     "type": "HINT",
+     "title": "Food samples",
+     "text": "Some shops sell replica food as magnets and keychains; a few offer workshops."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Ask before photos",
+     "text": "Some shops do not allow photos of their stock; look for signs or ask.",
+     "phrase_local": "写真を撮ってもいいですか？",
+     "phrase_romanised": "shashin o totte mo ii desu ka?",
+     "phrase_en": "May I take a photo?"
+    }
+   ],
+   "hook": "A whole street for restaurant kitchens: lacquer bowls, chef's knives, paper lanterns and plastic food so real it makes you hungry.",
+   "angle": "Kappabashi is the wholesale street where Tokyo's restaurants buy their equipment, including the replica food in their windows.",
+   "lore": "Between Ueno and Asakusa runs Kappabashi-dōgu-gai, a street of shops that sell everything a restaurant needs: knives, pots, tableware, noren curtains, lanterns and signs. Its name is linked to a local legend in which kappa, the river spirits of folklore, helped a merchant dig a canal. The most famous products are sanpuru, the plastic or wax food samples shown in restaurant windows across Japan, which became common in the twentieth century. A giant chef's head on top of a building marks the start of the street."
+  },
+  {
+   "theme": "local_markets",
+   "title": "Tuna at Dawn",
+   "place_query": "Toyosu Market",
+   "neighborhood": "Toyosu",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Watched the tuna auction",
+   "main_mission": "Visit Toyosu Market early, look down on the wholesale floor from the gallery and eat a seafood breakfast.",
+   "subquests": [
+    "Arrive early in the morning",
+    "Find the gallery over the tuna auction floor",
+    "Walk the visitors' route and read how the market works",
+    "Eat a sushi or seafood breakfast in the market"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Successor to Tsukiji",
+     "text": "Toyosu replaced the old Tsukiji wholesale market in 2018 and handles fish and produce for the whole region."
+    },
+    {
+     "type": "HINT",
+     "title": "The auction is early",
+     "text": "The tuna auction happens very early; viewing rules and reservations change, so check locally."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "A working market",
+     "text": "Stay on the visitors' route; forklifts and trucks have right of way."
+    }
+   ],
+   "hook": "Before most of Tokyo wakes up, huge frozen tuna are lined up and auctioned in Toyosu: watch from above, then eat the freshest breakfast in the city.",
+   "angle": "Toyosu took over from Tsukiji in 2018 as Tokyo's central wholesale market, including its famous tuna auction.",
+   "lore": "Tokyo's central wholesale market moved from Tsukiji to Toyosu, on reclaimed land in Tokyo Bay, in 2018. The new market is a set of modern buildings with closed, temperature-controlled halls, and visitors follow a route of galleries above the floors. The best-known moment is the tuna auction early in the morning, when buyers inspect the tails of frozen bluefin tuna before bidding by hand signals. Restaurants inside the market, many of which moved from Tsukiji, serve sushi and seafood breakfasts to workers and visitors."
+  },
+  {
+   "theme": "local_markets",
+   "title": "Lions and the Food Hall",
+   "place_query": "Nihonbashi Mitsukoshi Main Store",
+   "neighborhood": "Nihonbashi",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Touched the Mitsukoshi lion",
+   "main_mission": "Visit Nihonbashi Mitsukoshi, meet the lions at the entrance, see the great hall and choose one wagashi in the basement food hall.",
+   "subquests": [
+    "Find the bronze lions at the main entrance",
+    "Look up at the great central hall and its tall statue",
+    "Go down to the depachika food hall",
+    "Choose one wagashi or bentō, beautifully wrapped"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "From a kimono shop",
+     "text": "Mitsukoshi traces its roots to Echigoya, a kimono shop founded in 1673 by the Mitsui family."
+    },
+    {
+     "type": "HINT",
+     "title": "Depachika",
+     "text": "Department store basements are food halls; staff wrap even small purchases with great care."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Lion luck",
+     "text": "Many people touch the lions for luck; do it gently and step aside for shoppers."
+    }
+   ],
+   "hook": "Bronze lions guard one of Japan's oldest department stores; inside, a tall statue rises through the hall, and the basement is a paradise of wrapped sweets.",
+   "angle": "Nihonbashi Mitsukoshi grew from a 1673 kimono shop into Japan's first department store, and its basement food hall is a classic depachika.",
+   "lore": "In 1673 the merchant Mitsui Takatoshi opened Echigoya, a kimono shop that sold for cash at fixed prices, a new idea at the time. It grew into Mitsukoshi, which presented itself as Japan's first department store in the early 1900s. The main store in Nihonbashi opened in 1914 with bronze lions at its entrance, modelled on those in London's Trafalgar Square, and the building is now an Important Cultural Property. Downstairs, the depachika sells wagashi sweets, bentō and delicacies, wrapped as gifts."
+  },
+  {
+   "theme": "quiet_cafes",
+   "title": "Egg Sandwich in Old Yanaka",
+   "place_query": "Kayaba Coffee",
+   "neighborhood": "Yanaka",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Coffee in a 1938 café",
+   "main_mission": "Have a coffee and the egg sandwich at Kayaba Coffee, a café in a wooden building from the 1930s.",
+   "subquests": [
+    "Find the old wooden corner building",
+    "Sit by the window or upstairs",
+    "Order a coffee and the egg sandwich",
+    "Watch Yanaka's street life for twenty minutes"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A saved café",
+     "text": "Kayaba Coffee opened in 1938; after it closed, locals and a preservation group helped reopen it in its old building."
+    },
+    {
+     "type": "HINT",
+     "title": "Upstairs",
+     "text": "If there is space, the upstairs room has tatami seating."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Queues on weekends",
+     "text": "Weekend afternoons can mean a wait; weekday mornings are calmer."
+    }
+   ],
+   "hook": "A creaking wooden corner café from 1938, saved by its neighbours, serves a soft egg sandwich to a slow Yanaka afternoon.",
+   "angle": "Kayaba Coffee is a pre-war kissaten in Yanaka, reopened by people who wanted to keep its building alive.",
+   "lore": "Kayaba Coffee opened in Yanaka in 1938 and served the neighbourhood for decades from a two-storey wooden house on a corner. When it closed in the 2000s, local people and a group working to protect Yanaka's old buildings arranged for it to reopen, keeping the old sign and the feel of the original. It is one of the best-known cafés of the 'Yanesen' area, and its thick, soft egg sandwich is often the reason for a visit. Sit by the window and the street, with its bicycles and temple visitors, does the rest."
+  },
+  {
+   "theme": "quiet_cafes",
+   "title": "Coffee Among the Books",
+   "place_query": "Sabouru",
+   "neighborhood": "Jimbocho",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Read with Sabouru coffee",
+   "main_mission": "Browse a second-hand bookshop in Jimbocho, then read with a coffee at Sabouru, a kissaten from 1955.",
+   "subquests": [
+    "Walk Yasukuni-dōri past the second-hand bookshops",
+    "Buy one used book, print or postcard",
+    "Find Sabouru's carved wooden entrance in the side street",
+    "Read your find over a coffee"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Book Town",
+     "text": "Jimbocho has more than a hundred second-hand and antiquarian bookshops, many specialised by subject."
+    },
+    {
+     "type": "HINT",
+     "title": "Two shops",
+     "text": "There are two Sabouru shops side by side; one is known for big plates of spaghetti napolitan."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Cash",
+     "text": "Older cafés and bookshops may prefer cash; carry some."
+    }
+   ],
+   "hook": "In Tokyo's book town, a dim wooden kissaten from 1955 covered in carvings and scribbles is the place to open the book you just found.",
+   "angle": "Sabouru is one of the old kissaten of Jimbocho, the district of second-hand bookshops near the universities.",
+   "lore": "Jimbocho grew into Tokyo's book town in the late 1800s, when universities opened nearby and students needed books. Today more than a hundred second-hand and antiquarian bookshops line its streets, some specialising in art, film, history or old maps. Students and writers needed places to read, and kissaten, old-style coffee houses, opened in the side streets. Sabouru, opened in 1955, is one of the best known: a dim room of dark wood, carvings and graffiti, where people sit for hours with coffee and a new book."
+  },
+  {
+   "theme": "quiet_cafes",
+   "title": "Aged Coffee in Ginza",
+   "place_query": "Café de l'Ambre",
+   "neighborhood": "Ginza",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Drank aged coffee in Ginza",
+   "main_mission": "Sit at the counter of Café de l'Ambre, a 'coffee only' café from 1948, and order one of its aged coffees.",
+   "subquests": [
+    "Find the small café in a Ginza side street",
+    "Sit at the counter if you can",
+    "Order an aged coffee or the house's iced coffee in a coupe glass",
+    "Watch the slow hand-drip pour"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Coffee only",
+     "text": "Founded in 1948, the café is known for serving only coffee, including beans aged for many years."
+    },
+    {
+     "type": "HINT",
+     "title": "Watch the pour",
+     "text": "From the counter you can watch the flannel-filter hand drip, done very slowly."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Small and quiet",
+     "text": "It is a small room; keep voices low and do not stay too long when people wait."
+    }
+   ],
+   "hook": "Since 1948 a tiny Ginza café has served nothing but coffee, some of it made from beans aged for years and dripped drop by drop through flannel.",
+   "angle": "Café de l'Ambre is one of Ginza's oldest kissaten, known for serving only coffee and for its aged beans.",
+   "lore": "Café de l'Ambre opened in Ginza in 1948, when coffee was still a luxury in post-war Tokyo. Its founder, Sekiguchi Ichirō, devoted his long life to coffee, roasting his own beans and experimenting with ageing green coffee for years, even decades. The café's sign promises 'coffee only', and it still serves hand-dripped coffee through flannel filters at a wooden counter. A signature drink is an iced coffee with cream served in a coupe glass. It feels far from the department stores outside."
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "Poems in a Garden",
+   "place_query": "Rikugi-en",
+   "neighborhood": "Komagome",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Walked the poem garden",
+   "main_mission": "Stroll Rikugi-en's circuit path and find three of the stone markers that name scenes from classical poems.",
+   "subquests": [
+    "Walk the circuit path clockwise around the pond",
+    "Find three stone markers naming poem scenes",
+    "Climb the small hill for the view over the pond",
+    "Rest at the teahouse if it is open"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Eighty-eight scenes",
+     "text": "The garden recreates 88 scenes from famous waka poems; small stones mark many of them."
+    },
+    {
+     "type": "HINT",
+     "title": "The weeping cherry",
+     "text": "A huge weeping cherry near the entrance is famous in spring and lit up in some seasons."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Entrance fee",
+     "text": "The garden charges a small fee and closes in the late afternoon; check the hours."
+    }
+   ],
+   "hook": "A shogun's adviser built a garden of 88 scenes from Japanese poetry: walk the pond path and find the stones that name them.",
+   "angle": "Rikugi-en was designed around the 'six principles' of poetry, with scenes taken from classical waka poems.",
+   "lore": "Around 1702, Yanagisawa Yoshiyasu, a powerful adviser of the shogun Tsunayoshi, created this stroll garden on land the shogun gave him. Its name refers to the six principles of Chinese and Japanese poetry, and its hills, islands and bridges recreate 88 scenes described in famous waka poems; stone markers still name many of them. Later the Iwasaki family, founders of Mitsubishi, owned the garden and gave it to the city in 1938. Today it is one of Tokyo's finest gardens, famous for its weeping cherry and autumn leaves."
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "Stepping Stones of a Tycoon",
+   "place_query": "Kiyosumi Garden",
+   "neighborhood": "Kiyosumi",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Crossed the stepping stones",
+   "main_mission": "Walk Kiyosumi Garden's pond edge and cross its stepping stones, looking at rocks brought from all over Japan.",
+   "subquests": [
+    "Walk the path around the big pond",
+    "Cross the stepping stones along the shore (iso-watari)",
+    "Find a few of the named rocks from different regions",
+    "Watch the turtles and carp near the teahouse"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A collector's garden",
+     "text": "Iwasaki Yatarō, founder of Mitsubishi, developed the garden in the late 1870s and had rocks brought from across Japan by ship."
+    },
+    {
+     "type": "HINT",
+     "title": "Iso-watari",
+     "text": "The stepping stones along the shore let you walk at water level; watch your footing."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Combine with coffee",
+     "text": "The Kiyosumi-Shirakawa area nearby is known for small roasteries and galleries."
+    }
+   ],
+   "hook": "Hop across stepping stones at the edge of a pond surrounded by rare rocks that a Meiji-era tycoon shipped in from every corner of Japan.",
+   "angle": "Kiyosumi Garden was built by Mitsubishi's founder, who used his ships to collect famous stones from all over Japan.",
+   "lore": "The land was once the estate of a feudal lord, but its present form comes from Iwasaki Yatarō, the founder of Mitsubishi, who bought it in 1878 to entertain guests and employees. His company owned ships, and he used them to bring rocks from all over Japan, which still line the large pond. A row of stepping stones along the shore, called iso-watari, lets visitors walk right at the water's edge. After the 1923 earthquake the garden sheltered people from the fires, and the family later donated it to the city."
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "Matcha on a Tidal Pond",
+   "place_query": "Hama-rikyū Gardens",
+   "neighborhood": "Shiodome",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Tea on the tidal pond",
+   "main_mission": "Walk Hama-rikyū's tidal pond and drink a bowl of matcha at the teahouse on the water, with skyscrapers behind.",
+   "subquests": [
+    "Walk to the tidal pond fed by Tokyo Bay",
+    "Find the sluice gate that lets the sea in and out",
+    "Cross the bridge to the teahouse on the pond",
+    "Drink a bowl of matcha with a sweet"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Sea water in a garden",
+     "text": "The pond is fed by sea water from Tokyo Bay, so its level rises and falls with the tide."
+    },
+    {
+     "type": "HINT",
+     "title": "Duck hunting",
+     "text": "The gardens were shogunal hunting grounds; you can still see the old duck-hunting blinds."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "The teahouse",
+     "text": "The teahouse serves matcha and a sweet; sit on the bench or tatami as shown."
+    }
+   ],
+   "hook": "Drink matcha in a teahouse floating on a pond that breathes with the tides, while the glass towers of Shiodome rise behind the pines.",
+   "angle": "Hama-rikyū was a shogun's seaside villa and hunting ground, and its pond still fills and empties with Tokyo Bay's tides.",
+   "lore": "Hama-rikyū was created in the Edo period as a villa of the Tokugawa shoguns at the mouth of the Sumida River. Its largest pond is connected to Tokyo Bay by a sluice gate, so the water level and even the fish change with the tide, a rare feature among Tokyo's gardens. The shoguns hunted ducks here, using narrow channels and hidden blinds that still survive. On an island in the pond stands a teahouse where visitors drink matcha, looking back at the skyscrapers of Shiodome."
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "The Full-Moon Bridge",
+   "place_query": "Koishikawa-Kōrakuen",
+   "neighborhood": "Kōrakuen",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Found the full-moon bridge",
+   "main_mission": "Walk Koishikawa-Kōrakuen and find the stone full-moon bridge whose reflection makes a perfect circle.",
+   "subquests": [
+    "Enter beside Tokyo Dome",
+    "Find the Engetsu-kyō, the full-moon bridge",
+    "Look for its reflection in the water",
+    "Find the scenes copied from famous Chinese landscapes"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A name from a Chinese poem",
+     "text": "Kōrakuen comes from a Chinese saying: worry before the world worries, enjoy after the world enjoys."
+    },
+    {
+     "type": "HINT",
+     "title": "A circle of stone",
+     "text": "On a calm day the arch and its reflection form a full circle, hence the name."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "A garden next to a stadium",
+     "text": "On game days the area around Tokyo Dome is busy; go early."
+    }
+   ],
+   "hook": "Beside the roar of Tokyo Dome hides one of the city's oldest gardens, where a stone bridge and its reflection form a perfect full moon.",
+   "angle": "Koishikawa-Kōrakuen was begun in 1629 by the Mito branch of the Tokugawa family and mixes Japanese and Chinese ideas.",
+   "lore": "This garden was begun in 1629 by Tokugawa Yorifusa, lord of Mito, and finished by his son Mitsukuni, who admired Chinese learning. On the advice of a Chinese scholar living in Japan, he named it after a saying from a classical Chinese text: a good ruler worries before the people worry and enjoys only after the people enjoy. The garden copies famous Chinese and Japanese landscapes in miniature, and its stone Engetsu-kyō bridge forms a full circle with its reflection. It is one of the oldest gardens in Tokyo."
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "Along the Castle Moat",
+   "place_query": "Chidorigafuchi",
+   "neighborhood": "Kudanshita",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Walked the castle moat",
+   "main_mission": "Walk the promenade above Chidorigafuchi, the old moat of Edo Castle, and look down on the water.",
+   "subquests": [
+    "Start at Kudanshita and walk the moat-side promenade",
+    "Look down at the moat and the stone walls",
+    "Find the boat pier (boats run in some seasons)",
+    "Continue toward the Imperial Palace's north gardens"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Part of a castle",
+     "text": "The moat and stone walls were part of Edo Castle's outer defences."
+    },
+    {
+     "type": "HINT",
+     "title": "Cherry blossom",
+     "text": "In cherry blossom season the trees arch over the water and the path is very busy, also at night."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Boats",
+     "text": "Rowing boats are rented in some seasons; lines can be long at blossom time."
+    }
+   ],
+   "hook": "Walk a promenade of cherry trees above a deep green moat where Edo Castle's stone walls still drop into the water.",
+   "angle": "Chidorigafuchi is a moat of the former Edo Castle, now the Imperial Palace, lined with cherry trees.",
+   "lore": "Edo Castle, the seat of the Tokugawa shoguns, was surrounded by rings of moats and stone walls; today its centre is the Imperial Palace. Chidorigafuchi is a curving moat on the north-west side, said to take its name from its plover-like shape. A long promenade with cherry trees runs above it, and in spring the blossoms hang over the water while rowing boats drift below. Out of season it is a calm walk with a clear view of the old castle walls, a few minutes from busy Kudanshita."
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "A Riverside of Small Shops",
+   "place_query": "Meguro River",
+   "neighborhood": "Nakameguro",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Walked the Meguro River",
+   "main_mission": "Walk along the Meguro River from Nakameguro, stopping at one small café or shop along the way.",
+   "subquests": [
+    "Start near Nakameguro Station",
+    "Walk downstream along the river path",
+    "Stop at one small café, bookshop or boutique",
+    "Cross a few of the small bridges to see both banks"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A cherry-blossom river",
+     "text": "Hundreds of cherry trees line the river; in spring it becomes one of Tokyo's most famous blossom walks."
+    },
+    {
+     "type": "HINT",
+     "title": "Lanterns in spring",
+     "text": "In blossom season lanterns are often hung along the river for evening walks."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Narrow path",
+     "text": "The riverside path is narrow; walk on the left and let cyclists pass."
+    }
+   ],
+   "hook": "Follow a small river lined with cherry trees through Nakameguro, where design shops, cafés and bars fill old houses on both banks.",
+   "angle": "The Meguro River's banks are lined with cherry trees and small independent shops, a favourite local walk.",
+   "lore": "The Meguro River is a small river that runs through south-west Tokyo to the bay. Along its course through Nakameguro, cherry trees planted along both banks make one of the city's most famous blossom walks, and the narrow streets beside it have filled with independent cafés, bookshops, boutiques and bars. Outside the cherry season it is a quiet, local walk where you can cross small bridges and wander between the two banks, a world away from the department stores of Shibuya one stop away."
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "Stone Alleys of Kagurazaka",
+   "place_query": "Kagurazaka",
+   "neighborhood": "Kagurazaka",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Lost in Kagurazaka's alleys",
+   "main_mission": "Walk up Kagurazaka's main slope and get lost in its stone-paved side alleys.",
+   "subquests": [
+    "Climb the main slope from Iidabashi",
+    "Find the red Bishamonten temple halfway up",
+    "Turn into a stone-paved side alley",
+    "Look for a ryōtei, a traditional restaurant with a quiet entrance"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A former geisha district",
+     "text": "Kagurazaka was a lively geisha district, and some traditional restaurants and a few geisha remain."
+    },
+    {
+     "type": "HINT",
+     "title": "A French touch",
+     "text": "A French school and cultural institute nearby gave the area French cafés and bakeries."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Quiet homes",
+     "text": "The alleys are residential; keep voices down and do not photograph people at their doors."
+    }
+   ],
+   "hook": "Leave the main slope and step into narrow stone-paved alleys where old restaurants hide behind wooden fences: Kagurazaka keeps the hush of a geisha quarter.",
+   "angle": "Kagurazaka grew as a geisha and entertainment district below Edo Castle and still keeps its stone-paved alleys.",
+   "lore": "Kagurazaka is a sloping street near the old outer moat of Edo Castle. In the late 1800s and early 1900s it became one of Tokyo's best-known entertainment districts, with geisha houses, theatres and restaurants, and writers such as Natsume Sōseki knew it well. Behind the main street, narrow stone-paved alleys with wooden fences still lead to ryōtei, discreet traditional restaurants. A French school and cultural institute nearby added bakeries and bistros, so old Edo and Paris share the slope."
+  },
+  {
+   "theme": "scenic_walks",
+   "title": "The Last Shogun's Cemetery",
+   "place_query": "Yanaka Cemetery",
+   "neighborhood": "Yanaka",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Walked Yanaka's cherry avenue",
+   "main_mission": "Walk the cherry avenue of Yanaka Cemetery and find the grave of Tokugawa Yoshinobu, the last shogun.",
+   "subquests": [
+    "Enter from Nippori Station's west side",
+    "Walk the central cherry-tree avenue",
+    "Find the grave of Tokugawa Yoshinobu (follow the signs)",
+    "Look for the cats that sun themselves on the walls"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The last shogun",
+     "text": "Tokugawa Yoshinobu, the last shogun, who returned power to the emperor in 1867, is buried here."
+    },
+    {
+     "type": "HINT",
+     "title": "Cherry avenue",
+     "text": "The central avenue is lined with cherry trees and is a quiet blossom walk."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "A real cemetery",
+     "text": "Families visit graves here; keep voices low and do not step on graves or offerings."
+    }
+   ],
+   "hook": "A cemetery of moss and cherry trees where the last shogun lies and cats doze on the walls: Yanaka's quietest walk.",
+   "angle": "Yanaka Cemetery holds the grave of Tokugawa Yoshinobu, the last shogun, among thousands of others under cherry trees.",
+   "lore": "Yanaka Cemetery grew from the grounds of Tennō-ji temple and became a public cemetery in 1874. Among its many graves is that of Tokugawa Yoshinobu, the fifteenth and last shogun, who handed power back to the emperor in 1867 and lived quietly for decades afterwards. Writers, artists and actors are also buried here. The central avenue is lined with cherry trees, and in spring locals walk beneath them. The cemetery is also known for its cats, which sun themselves on the old stone walls of the surrounding Yanaka temples."
+  },
+  {
+   "theme": "museums",
+   "title": "Samurai and Woodblock Prints",
+   "place_query": "Tokyo National Museum",
+   "neighborhood": "Ueno",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Faced a samurai helmet",
+   "main_mission": "Find a samurai helmet, a Japanese sword and an ukiyo-e print in the Tokyo National Museum's main building.",
+   "subquests": [
+    "Enter the Honkan, the main building",
+    "Find a samurai helmet or suit of armour",
+    "Find a Japanese sword and read how it was made",
+    "Find an ukiyo-e woodblock print"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The oldest museum",
+     "text": "Founded in 1872, it is Japan's oldest museum and holds a huge national collection."
+    },
+    {
+     "type": "HINT",
+     "title": "Treasures of Hōryū-ji",
+     "text": "A separate modern gallery shows treasures from the ancient Hōryū-ji temple in Nara."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Pick one building",
+     "text": "The museum has several buildings; choose one or two for a single visit."
+    }
+   ],
+   "hook": "Stand eye to eye with samurai helmets, swords sharp after centuries and woodblock prints of Edo's actors in Japan's oldest museum.",
+   "angle": "The Tokyo National Museum, founded in 1872, holds the country's largest collection of Japanese art and archaeology.",
+   "lore": "The Tokyo National Museum began in 1872, soon after Japan opened to the world, and is the oldest and largest museum in the country. Its main building, the Honkan, opened in 1938 in a style that mixes a Western building with a Japanese tiled roof, and its galleries present Japanese art in order through the ages: Buddhist sculpture, samurai armour and swords, lacquer, kimono and ukiyo-e prints. In a separate modern gallery, treasures from the ancient Hōryū-ji temple in Nara are shown in calm, dark rooms."
+  },
+  {
+   "theme": "museums",
+   "title": "Le Corbusier and Rodin",
+   "place_query": "National Museum of Western Art",
+   "neighborhood": "Ueno",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Met Rodin in Ueno",
+   "main_mission": "Find Rodin's Gates of Hell and The Thinker in the forecourt, then walk Le Corbusier's main building.",
+   "subquests": [
+    "Find Rodin's Gates of Hell in the forecourt",
+    "Find The Thinker nearby",
+    "Walk the main building's central hall and slope",
+    "Choose one painting to look at for five minutes"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "World Heritage",
+     "text": "The main building, designed by Le Corbusier and opened in 1959, is part of a UNESCO World Heritage listing of his works."
+    },
+    {
+     "type": "HINT",
+     "title": "The forecourt is free",
+     "text": "You can see the Rodin sculptures in the forecourt without a ticket."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Closed days",
+     "text": "Museums in Ueno are often closed on Mondays; check before going."
+    }
+   ],
+   "hook": "Meet Rodin's Thinker and his Gates of Hell in a forecourt in Ueno, then walk inside Le Corbusier's only building in East Asia.",
+   "angle": "The museum's main building is Le Corbusier's only work in East Asia, built for a collection returned to Japan by France.",
+   "lore": "The collection began with Matsukata Kōjirō, a businessman who bought Western art in Europe in the early twentieth century. Part of it was held in France after the Second World War, and when France returned it, Japan built this museum to show it. The main building was designed by Le Corbusier and opened in 1959; in 2016 it became part of a UNESCO World Heritage listing of his works. In the forecourt stand casts of Rodin's sculptures, including The Gates of Hell and The Thinker."
+  },
+  {
+   "theme": "museums",
+   "title": "Art Above the Clouds",
+   "place_query": "Mori Art Museum",
+   "neighborhood": "Roppongi",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Art on the 53rd floor",
+   "main_mission": "Find Louise Bourgeois's giant spider Maman at the foot of Roppongi Hills, then see the exhibition at the top of the tower.",
+   "subquests": [
+    "Find the giant spider sculpture Maman",
+    "Take the lift up to the museum",
+    "Choose one work and read its story",
+    "Look out over Tokyo from the observation floor if your ticket includes it"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A museum in the sky",
+     "text": "The Mori Art Museum shows contemporary art near the top of the Roppongi Hills Mori Tower."
+    },
+    {
+     "type": "HINT",
+     "title": "Open late",
+     "text": "The museum is often open late into the evening; check the current exhibition's hours."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Changing shows",
+     "text": "There is no permanent collection; see what is on before you go."
+    }
+   ],
+   "hook": "Walk under a giant bronze spider, then ride up a skyscraper to a museum of contemporary art with Tokyo spread out below.",
+   "angle": "The Mori Art Museum shows contemporary art near the top of a skyscraper, with Louise Bourgeois's spider at its feet.",
+   "lore": "Roppongi Hills opened in 2003 as a city within the city, built around the 54-storey Mori Tower. Near its top, the Mori Art Museum presents changing exhibitions of contemporary art from Japan, Asia and the rest of the world, often open late into the night. At the foot of the tower stands Maman, Louise Bourgeois's huge bronze spider, a tribute to her mother, which has become a meeting point. From the tower's observation floor, Tokyo Tower looks surprisingly close."
+  },
+  {
+   "theme": "museums",
+   "title": "Hokusai's Home Ward",
+   "place_query": "Sumida Hokusai Museum",
+   "neighborhood": "Ryōgoku",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Found Fuji in Hokusai",
+   "main_mission": "Visit the Sumida Hokusai Museum in the ward where Hokusai was born and find Mount Fuji in one of his prints.",
+   "subquests": [
+    "Look at the museum's sharp, mirrored building",
+    "Find a print with Mount Fuji in it",
+    "Find the scene of Hokusai painting in his messy studio",
+    "Look for a print showing the nearby Sumida River"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Born here",
+     "text": "Katsushika Hokusai was born in this part of Edo in 1760 and painted the Sumida River often."
+    },
+    {
+     "type": "HINT",
+     "title": "The building",
+     "text": "The museum was designed by Sejima Kazuyo of SANAA; its cut-out walls frame the streets around it."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Combine with sumo",
+     "text": "Ryōgoku, home of sumo, is a short walk away."
+    }
+   ],
+   "hook": "In the neighbourhood where he was born, a mirrored building tells the story of Hokusai, the artist of the Great Wave.",
+   "angle": "The Sumida Hokusai Museum stands in the area where Hokusai was born and lived most of his long life.",
+   "lore": "Katsushika Hokusai, the artist of The Great Wave off Kanagawa, was born in 1760 in Honjo, in today's Sumida ward, and spent most of his life in this part of Edo, moving house dozens of times. The Sumida Hokusai Museum opened in 2016 in a building by the architect Sejima Kazuyo, whose angled cuts and reflective panels make it look different from every side. It shows Hokusai's prints, books and paintings, including views of Mount Fuji and of the Sumida River, and a model of the old artist at work in his studio."
+  },
+  {
+   "theme": "museums",
+   "title": "Bamboo Path and Garden",
+   "place_query": "Nezu Museum",
+   "neighborhood": "Aoyama",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Walked the bamboo approach",
+   "main_mission": "Walk the bamboo-lined approach of the Nezu Museum, see one room of Asian art and wander its hillside garden.",
+   "subquests": [
+    "Walk the long entrance path beside the bamboo wall",
+    "See one gallery of tea utensils or Buddhist art",
+    "Walk down into the garden and find a teahouse",
+    "Look for stone lanterns hidden in the trees"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A collector's museum",
+     "text": "The museum shows the collection of Nezu Kaichirō, a businessman and tea lover; the building is by Kuma Kengo."
+    },
+    {
+     "type": "HINT",
+     "title": "The Irises screen",
+     "text": "Ogata Kōrin's famous Irises screen is usually shown around iris season in spring."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Book ahead",
+     "text": "Tickets are often booked online in advance; check before going."
+    }
+   ],
+   "hook": "Walk a long path beside a wall of bamboo into a calm museum of tea bowls and Buddhist art, then down into a hillside garden of teahouses.",
+   "angle": "The Nezu Museum combines a tea collector's art collection, a Kuma Kengo building and a large Japanese garden.",
+   "lore": "Nezu Kaichirō was a railway businessman and a passionate practitioner of the tea ceremony who collected Japanese and East Asian art. After his death in 1940, his collection opened as a museum on his estate in Aoyama. The current building, designed by Kuma Kengo, opened in 2009 under a wide tiled roof, reached by a long path beside a wall of bamboo. Behind it, a large garden descends a slope among trees, ponds, stone lanterns and teahouses. Its most famous work, Ogata Kōrin's screen of irises, is usually shown in spring."
+  },
+  {
+   "theme": "museums",
+   "title": "Barefoot Through Light",
+   "place_query": "teamLab Planets",
+   "neighborhood": "Toyosu",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "high",
+   "badge_motto": "Walked barefoot through light",
+   "main_mission": "Walk barefoot through the rooms of teamLab Planets, including the one where you wade through glowing water.",
+   "subquests": [
+    "Take off your shoes at the start",
+    "Wade through the room with knee-deep water and moving light",
+    "Lie down in the room of mirrors and floating flowers",
+    "Notice how the art reacts to you"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "An art collective",
+     "text": "teamLab is a Tokyo art collective of artists, programmers and engineers who make immersive digital art."
+    },
+    {
+     "type": "HINT",
+     "title": "Shorts help",
+     "text": "In the water room the water can reach your knees; wear trousers you can roll up."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Timed tickets",
+     "text": "Entry uses timed tickets that often sell out; book ahead."
+    }
+   ],
+   "hook": "Take off your shoes and wade knee-deep through water full of moving light: at teamLab Planets your body becomes part of the artwork.",
+   "angle": "teamLab Planets is an immersive museum where visitors walk barefoot through water and digital art that reacts to them.",
+   "lore": "teamLab is an art collective founded in Tokyo in 2001 that brings together artists, programmers, engineers and architects. At teamLab Planets in Toyosu, visitors walk barefoot through a series of large immersive rooms: one is filled with knee-deep water where projected fish and flowers move around your legs, another is a forest of moving light, another a space of mirrors and floating orchids. The works change when you move or touch them, so no two visits look the same."
+  },
+  {
+   "theme": "museums",
+   "title": "The Glowing Earth",
+   "place_query": "Miraikan",
+   "neighborhood": "Odaiba",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Saw the Earth glow",
+   "main_mission": "Visit Miraikan, find the giant glowing globe Geo-Cosmos and one exhibit about robots or the future.",
+   "subquests": [
+    "Find Geo-Cosmos, the huge globe hanging in the atrium",
+    "Look at it from the walkway that circles it",
+    "Find one exhibit about robots or the human body",
+    "Read one idea about the future you agree with"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Science for everyone",
+     "text": "Miraikan, the National Museum of Emerging Science and Innovation, opened in 2001 in Odaiba."
+    },
+    {
+     "type": "HINT",
+     "title": "Geo-Cosmos",
+     "text": "The globe is covered with display panels showing the Earth, often with live data such as clouds."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Getting there",
+     "text": "Odaiba is on reclaimed land in Tokyo Bay; the driverless Yurikamome line is a ride in itself."
+    }
+   ],
+   "hook": "A glowing globe hangs over a science museum in Tokyo Bay, showing the clouds over Earth almost as they move.",
+   "angle": "Miraikan is Japan's national museum of emerging science, known for Geo-Cosmos and its robot exhibits.",
+   "lore": "Miraikan, the National Museum of Emerging Science and Innovation, opened in 2001 on the reclaimed island of Odaiba. Its aim is to show science as it is being made, from robots and the human brain to space and the climate, often with researchers' own voices. In its atrium hangs Geo-Cosmos, a large globe covered with display panels that shows the Earth from space, often with data such as cloud cover. The ride there on the driverless Yurikamome line across the Rainbow Bridge is part of the trip."
+  },
+  {
+   "theme": "museums",
+   "title": "Hachikō in Ueno",
+   "place_query": "National Museum of Nature and Science",
+   "neighborhood": "Ueno",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Met Hachikō in Ueno",
+   "main_mission": "Find the preserved Hachikō, Japan's most loyal dog, then a dinosaur skeleton at the National Museum of Nature and Science.",
+   "subquests": [
+    "Find Hachikō in the Japan Gallery",
+    "Find a dinosaur skeleton in the Global Gallery",
+    "Look for a Japanese animal you have never heard of",
+    "Visit the rooftop garden if it is open"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The faithful dog",
+     "text": "Hachikō waited for his late owner at Shibuya Station for years; his preserved body is shown here."
+    },
+    {
+     "type": "HINT",
+     "title": "Two buildings",
+     "text": "The museum has a historic Japan Gallery and a modern Global Gallery; pick one if time is short."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Combine with Shibuya",
+     "text": "Visit the Hachikō statue in Shibuya too, to complete the story."
+    }
+   ],
+   "hook": "Meet the real Hachikō, the dog who waited years for his owner, in the same museum as dinosaurs and a giant whale.",
+   "angle": "The National Museum of Nature and Science preserves Hachikō, whose statue stands at Shibuya Station.",
+   "lore": "The National Museum of Nature and Science in Ueno is one of Japan's oldest museums, with roots in the 1870s. Its historic Japan Gallery tells the natural history of the islands, and among its exhibits is Hachikō, the Akita dog who went to Shibuya Station every day for nearly ten years after his owner, a university professor, died in 1925. When Hachikō died in 1935, his body was preserved. In the modern Global Gallery, dinosaur skeletons, meteorites and early computers tell the history of life and science."
+  },
+  {
+   "theme": "hiking",
+   "title": "A Valley Inside the City",
+   "place_query": "Todoroki Valley Park",
+   "neighborhood": "Setagaya",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Found Tokyo's hidden valley",
+   "main_mission": "Walk the trail through Todoroki Valley, the only valley in Tokyo's 23 wards, to the small waterfall and temple.",
+   "subquests": [
+    "Go down the steps by the red bridge near Todoroki Station",
+    "Follow the stream trail through the woods",
+    "Find the small waterfall and Todoroki Fudō temple",
+    "Climb up to the temple's viewpoint"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A real valley",
+     "text": "The stream has cut a ravine about a kilometre long, the only natural valley in Tokyo's 23 wards."
+    },
+    {
+     "type": "HINT",
+     "title": "Cool in summer",
+     "text": "The valley is shaded and noticeably cooler than the streets above."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Slippery path",
+     "text": "Parts of the trail can be muddy or slippery after rain; wear good shoes."
+    }
+   ],
+   "hook": "Go down a few steps from a suburban station and you are in a green ravine with a stream, a waterfall and a temple: Tokyo's only valley.",
+   "angle": "Todoroki Valley is the only natural valley in Tokyo's 23 wards, with a trail along the Yazawa River.",
+   "lore": "In the quiet residential ward of Setagaya, the small Yazawa River has carved a ravine about a kilometre long through the Musashino plateau. Todoroki Valley Park follows it with a shaded path under tall trees, past springs, old caves and small shrines. At its end stands Todoroki Fudō, a temple with a small waterfall where people once trained under the falling water. The name todoroki, meaning a roar, is often said to come from the sound of that waterfall. It feels far from the city above."
+  },
+  {
+   "theme": "hiking",
+   "title": "The Stairs of Success",
+   "place_query": "Atago Shrine",
+   "neighborhood": "Toranomon",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Climbed the Stairs of Success",
+   "main_mission": "Climb the steep stone 'Stairs of Success' to Atago Shrine on top of Mount Atago, a natural hill in central Tokyo.",
+   "subquests": [
+    "Find the steep stone stairs facing the street",
+    "Climb them without stopping (hold the rail)",
+    "Visit the shrine and its pond of carp at the top",
+    "Look for the story of the samurai who rode a horse up the steps"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A rider on the stairs",
+     "text": "A legend says that in 1634 a samurai rode his horse up these steps to pick plum blossoms for the shogun, and was rewarded."
+    },
+    {
+     "type": "HINT",
+     "title": "Steep!",
+     "text": "The stairs are very steep; there is a gentler path and a lift nearby if needed."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "A working shrine",
+     "text": "Office workers come to pray for success; be quiet near the hall."
+    }
+   ],
+   "hook": "Climb a flight of stone stairs so steep that it is called the 'Stairs of Success', on a natural hill hidden between Toranomon's towers.",
+   "angle": "Atago Shrine sits on Mount Atago, a natural hill of central Tokyo, and its steep stairs are linked to a famous samurai legend.",
+   "lore": "Mount Atago is a small natural hill, about 26 metres high, which once gave views over Edo and the bay. Atago Shrine was founded on it in 1603 by order of Tokugawa Ieyasu to protect the city from fire. Its steep stone stairs are called the Stairs of Success because of a legend: in 1634 the samurai Magaki Heikurō rode his horse up them to bring the shogun a branch of plum blossoms, and his fame spread across the country. Today office workers climb them to pray for success."
+  },
+  {
+   "theme": "hiking",
+   "title": "The Highest Point in the Loop",
+   "place_query": "Toyama Park",
+   "neighborhood": "Shinjuku",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Topped Hakone-yama",
+   "main_mission": "Climb Hakone-yama in Toyama Park, the highest point inside the Yamanote line loop.",
+   "subquests": [
+    "Enter Toyama Park from the Waseda or Nishi-Waseda side",
+    "Find the path up Hakone-yama",
+    "Reach the top and read the height on the marker",
+    "Walk the park's woods on the way down"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A man-made mountain",
+     "text": "Hakone-yama is an artificial hill made in the garden of a feudal lord's estate in the Edo period."
+    },
+    {
+     "type": "HINT",
+     "title": "A certificate",
+     "text": "The local office has sometimes given 'climbing certificates'; ask in the park if it is still done."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Easy climb",
+     "text": "It is a short climb; good for a gentle walk, not a real hike."
+    }
+   ],
+   "hook": "Summit the highest point inside the Yamanote line, a 44-metre hill built by hand in a feudal lord's garden, then walk down through quiet woods.",
+   "angle": "Hakone-yama in Toyama Park, at about 44.6 metres, is the highest point inside the Yamanote line loop.",
+   "lore": "In the Edo period this area was the garden of the Owari branch of the Tokugawa family, a vast estate with ponds and hills built to imitate famous landscapes. One of those hills, made from the earth dug for a pond, was named after Mount Hakone. Later the land became an army school and then a public park. Today Hakone-yama, about 44.6 metres above sea level, is the highest point inside the loop of the Yamanote line, and a short path leads to its small summit."
+  },
+  {
+   "theme": "hiking",
+   "title": "Sunday in Yoyogi Park",
+   "place_query": "Yoyogi Park",
+   "neighborhood": "Harajuku",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Saw Yoyogi's rockabilly dancers",
+   "main_mission": "Walk Yoyogi Park on a weekend and find its street performers, perhaps the rockabilly dancers near the entrance.",
+   "subquests": [
+    "Enter from the Harajuku gate",
+    "Look for the rockabilly dancers or other performers near the entrance",
+    "Walk around the central fountain and lawns",
+    "Rest under the trees and watch Tokyo relax"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Many lives",
+     "text": "The park was an army parade ground, then post-war American housing, then the Olympic Village of 1964."
+    },
+    {
+     "type": "HINT",
+     "title": "Weekends",
+     "text": "Performers, musicians and dancers often gather on weekends, especially Sundays."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Picnic etiquette",
+     "text": "Take all rubbish home; bins are few."
+    }
+   ],
+   "hook": "On weekends Yoyogi Park fills with drummers, dancers and picnics, and a group of rockabilly dancers in leather jackets may be twisting by the gate.",
+   "angle": "Yoyogi Park was a parade ground and the 1964 Olympic Village before becoming one of Tokyo's favourite weekend parks.",
+   "lore": "Yoyogi Park has had many lives: an army parade ground where Japan's first powered flight took place in 1910, then Washington Heights, a housing area for American forces after the war, then the athletes' village of the 1964 Tokyo Olympics. It opened as a park in 1967. Next to Harajuku and Meiji Shrine, it is where Tokyo comes to relax: on weekends there are picnics, musicians, dance groups, and often the rockabilly dancers who have performed by the entrance for decades."
+  },
+  {
+   "theme": "history",
+   "title": "The Castle Keep That Burned",
+   "place_query": "Tokyo Imperial Palace",
+   "neighborhood": "Marunouchi",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Stood on Edo Castle's keep",
+   "main_mission": "Walk the East Gardens of the Imperial Palace, once the heart of Edo Castle, and climb the stone base of the vanished keep.",
+   "subquests": [
+    "Enter by the Ōtemon gate",
+    "Pass the guardhouses where samurai checked visitors",
+    "Climb the stone base of the castle keep (tenshudai)",
+    "Look at the size of the stones in the walls"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A keep never rebuilt",
+     "text": "The castle's great keep burned in the Meireki fire of 1657 and was never rebuilt; only its stone base remains."
+    },
+    {
+     "type": "HINT",
+     "title": "Huge stones",
+     "text": "Many wall stones were brought by boat from the Izu peninsula; look for the marks of the lords who supplied them."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Opening days",
+     "text": "The East Gardens are free but closed on some weekdays; check before going."
+    }
+   ],
+   "hook": "Climb the stone base of a castle keep that burned in 1657 and was never rebuilt, in the gardens that were once the heart of the shoguns' Edo Castle.",
+   "angle": "The East Gardens of the Imperial Palace stand on the inner citadel of Edo Castle, seat of the Tokugawa shoguns.",
+   "lore": "For over 260 years Edo Castle was the seat of the Tokugawa shoguns and one of the largest castles in the world. Its great keep was the tallest in Japan, but it burned in the Meireki fire of 1657, which destroyed much of the city, and the shoguns chose to spend the money on rebuilding Edo instead. After 1868 the emperor moved here, and the castle became the Imperial Palace. Its eastern part, the old inner citadel, is now a public garden where the empty stone base of the keep still stands."
+  },
+  {
+   "theme": "history",
+   "title": "Graves of the 47 Rōnin",
+   "place_query": "Sengaku-ji",
+   "neighborhood": "Takanawa",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Paid respects to the 47",
+   "main_mission": "Visit Sengaku-ji and light incense at the graves of the 47 rōnin, the samurai of Japan's most famous revenge story.",
+   "subquests": [
+    "Pass the statue of Ōishi Kuranosuke, the rōnin leader",
+    "Find the well where the rōnin washed the enemy's head",
+    "Light a bundle of incense at the graves",
+    "Read the story in the small museum if it is open"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Chūshingura",
+     "text": "In 1703 the retainers of the lord of Akō avenged their master's death and were ordered to commit seppuku; their story became the play Chūshingura."
+    },
+    {
+     "type": "HINT",
+     "title": "Incense",
+     "text": "Incense is sold near the graves; visitors place a stick at each grave or at the main one."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "A place of mourning",
+     "text": "Speak quietly and do not take selfies among the graves."
+    }
+   ],
+   "hook": "Smoke curls above the graves of the 47 rōnin, the samurai who avenged their lord in 1703 and became the heroes of Japan's most famous story of loyalty.",
+   "angle": "Sengaku-ji holds the graves of the 47 rōnin of Akō and their lord, the subject of the classic Chūshingura.",
+   "lore": "In 1701 Asano Naganori, lord of Akō, drew his sword against the official Kira Yoshinaka inside Edo Castle and was ordered to commit seppuku. His samurai became rōnin, masterless warriors. Almost two years later, in the winter of 1703, forty-seven of them broke into Kira's mansion, killed him and carried his head to their lord's grave at Sengaku-ji. They were sentenced to death by seppuku and buried beside him. Retold in the play Chūshingura and countless films, their story still draws visitors who leave incense at the graves."
+  },
+  {
+   "theme": "history",
+   "title": "Under the Red-Brick Domes",
+   "place_query": "Tokyo Station",
+   "neighborhood": "Marunouchi",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Found the zodiac in the dome",
+   "main_mission": "Look at Tokyo Station's red-brick Marunouchi building from the plaza, then find the zodiac animals inside its domes.",
+   "subquests": [
+    "View the whole red-brick façade from the Marunouchi plaza",
+    "Go inside the north or south dome",
+    "Look up and find the eight zodiac animals around the dome",
+    "Find the plaque about the 1914 opening"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Restored domes",
+     "text": "The station opened in 1914; its domes were damaged in 1945 and restored to their original shape in 2012."
+    },
+    {
+     "type": "HINT",
+     "title": "Only eight",
+     "text": "There are eight of the twelve zodiac animals in each dome; people still debate why the others are missing."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "A busy station",
+     "text": "Stand to the side when you look up, so commuters can pass."
+    }
+   ],
+   "hook": "Look up inside the domes of Tokyo Station's 1914 red-brick building and find eight of the twelve zodiac animals, carved in relief.",
+   "angle": "Tokyo Station's Marunouchi building was designed by Tatsuno Kingo, opened in 1914 and restored to its original domes in 2012.",
+   "lore": "Tokyo Station was designed by Tatsuno Kingo, one of the first Japanese architects trained in the Western style, and opened in 1914 facing the Imperial Palace. Its long red-brick façade, with domes at each end, became a symbol of modern Tokyo. Air raids in 1945 destroyed the domes and the top floor, and they were rebuilt in a simpler form. In 2012 a long restoration brought back the original domes, inside which plaster reliefs show eagles and eight animals of the Chinese zodiac."
+  },
+  {
+   "theme": "history",
+   "title": "Kilometre Zero",
+   "place_query": "Nihonbashi Bridge",
+   "neighborhood": "Nihonbashi",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Stood at kilometre zero",
+   "main_mission": "Find the zero-kilometre marker of Japan's roads at Nihonbashi Bridge and the bronze winged kirin guarding it.",
+   "subquests": [
+    "Walk onto the stone bridge",
+    "Find the bronze kirin with wings and the lions",
+    "Find the zero-kilometre marker",
+    "Look up at the expressway that covers the bridge"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Starting point of the roads",
+     "text": "In the Edo period the five great highways started here, and distances in Japan are still measured from Nihonbashi."
+    },
+    {
+     "type": "HINT",
+     "title": "Wings for a journey",
+     "text": "The kirin were given wings to suggest flying off from Japan's starting point."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Under the expressway",
+     "text": "Plans exist to move the expressway underground; until then, look between the pillars."
+    }
+   ],
+   "hook": "Stand on the bridge where all of Japan's roads begin, guarded by bronze winged kirin, under an expressway that may one day disappear.",
+   "angle": "Nihonbashi Bridge is the starting point of Japan's road distances, since the Edo-period highways began here.",
+   "lore": "When Tokugawa Ieyasu built Edo, he made a wooden bridge here the starting point of the five great highways, including the Tōkaidō to Kyoto. Merchants, fish sellers and travellers crowded around it, and Hiroshige drew it in his prints of the Tōkaidō. The present stone bridge dates from 1911 and is decorated with bronze lions and winged kirin. A marker set in the road shows kilometre zero for Japan's national highways. Since 1963 an expressway has run above the bridge, and plans exist to move it underground."
+  },
+  {
+   "theme": "history",
+   "title": "A Mitsubishi Mansion",
+   "place_query": "Kyu-Iwasaki-tei Garden",
+   "neighborhood": "Yushima",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Toured the Iwasaki mansion",
+   "main_mission": "Visit the Western-style mansion of the Iwasaki family, built in 1896, and compare it with its Japanese wing.",
+   "subquests": [
+    "Look at the mansion's veranda from the lawn",
+    "Walk through the Western rooms and look at the ceilings",
+    "Find the Japanese-style wing",
+    "Find the separate billiard house that looks like a Swiss chalet"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A British architect",
+     "text": "The mansion was designed by Josiah Conder, a British architect who taught many of Japan's first modern architects."
+    },
+    {
+     "type": "HINT",
+     "title": "Two worlds",
+     "text": "The family lived in the Japanese wing and received guests in the Western one."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Shoes off",
+     "text": "You will be asked to take off your shoes or cover them inside; follow the signs."
+    }
+   ],
+   "hook": "A wooden mansion with colonial verandas, built in 1896 for the Mitsubishi family, hides a Japanese house and a Swiss-style billiard hall behind it.",
+   "angle": "Kyū-Iwasaki-tei was built in 1896 for Iwasaki Hisaya, president of Mitsubishi, by the British architect Josiah Conder.",
+   "lore": "In 1896 Iwasaki Hisaya, the son of Mitsubishi's founder, built a residence in Yushima designed by Josiah Conder, a British architect invited to Japan to teach Western architecture. The wooden mansion has Jacobean and colonial details, with two-storey verandas facing a lawn, and it was used to receive guests. Beside it stood a Japanese-style house where the family lived, part of which survives, and a separate billiard room built like a Swiss chalet. The buildings are now protected as Important Cultural Properties."
+  },
+  {
+   "theme": "city_views",
+   "title": "634 Metres of Musashi",
+   "place_query": "Tokyo Skytree",
+   "neighborhood": "Oshiage",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "high",
+   "badge_motto": "Saw Tokyo from Skytree",
+   "main_mission": "Go up Tokyo Skytree, find Mount Fuji or Tokyo Tower from the deck and stand on the glass floor.",
+   "subquests": [
+    "Ride the fast lift to the Tembo Deck",
+    "Find Tokyo Tower and, on a clear day, Mount Fuji",
+    "Stand on the glass floor panel",
+    "Find the Sumida River winding below"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "634 = Mu-sa-shi",
+     "text": "The height of 634 metres can be read as 'Musashi', the old name of the province around Tokyo."
+    },
+    {
+     "type": "HINT",
+     "title": "Clear mornings",
+     "text": "Mount Fuji is most often visible on clear winter mornings."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Tickets",
+     "text": "Tickets with a fixed time can be bought in advance; it is busy at sunset."
+    }
+   ],
+   "hook": "Ride a lift at high speed to the deck of Japan's tallest tower, find Mount Fuji on the horizon and stand on a glass floor above the city.",
+   "angle": "Tokyo Skytree, opened in 2012, is the tallest tower in Japan, and its height was chosen to read as the old province name Musashi.",
+   "lore": "Tokyo Skytree opened in 2012 as a broadcasting tower in Sumida, and at 634 metres it is the tallest tower in Japan. Its height was chosen partly because the digits 6-3-4 can be read 'mu-sa-shi', the name of the old province that included Edo. The design mixes ideas from traditional Japanese architecture, such as the slight curves of temple roofs and the central pillar used in five-storey pagodas to resist earthquakes. Its two observation decks look over the old downtown, the river and, on clear days, Mount Fuji."
+  },
+  {
+   "theme": "city_views",
+   "title": "Climb the Orange Tower",
+   "place_query": "Tokyo Tower",
+   "neighborhood": "Shiba",
+   "indoor": true,
+   "social_level": 2,
+   "cost_tier": "mid",
+   "badge_motto": "Climbed Tokyo Tower",
+   "main_mission": "Climb Tokyo Tower's outdoor staircase to the Main Deck if it is open, or ride up, and look down through the floor windows.",
+   "subquests": [
+    "Check whether the outdoor stairs are open today",
+    "Climb the stairs or take the lift to the Main Deck",
+    "Look down through the floor windows",
+    "Find Zōjō-ji temple directly below"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "1958",
+     "text": "Opened in 1958, the tower was inspired by the Eiffel Tower; at 333 metres it was taller."
+    },
+    {
+     "type": "HINT",
+     "title": "The stairs",
+     "text": "The outdoor staircase of about 600 steps is open on some days; climbers sometimes get a certificate."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Orange and white",
+     "text": "The colours are required for aviation safety, which is why it is repainted every few years."
+    }
+   ],
+   "hook": "Climb about 600 outdoor steps up the orange-and-white tower that symbolised post-war Tokyo, then look straight down at a temple of the shoguns.",
+   "angle": "Tokyo Tower, opened in 1958 and inspired by the Eiffel Tower, became the symbol of Tokyo's post-war recovery.",
+   "lore": "Tokyo Tower was completed in 1958 as a broadcasting tower, at a time when Japan was rebuilding after the war. Inspired by the Eiffel Tower, it rose to 333 metres, taller than its model, and its white and international orange colours are required for aviation safety. For decades it was the symbol of the city and appeared in countless films and anime. From its decks you look straight down on Zōjō-ji, the temple of the Tokugawa shoguns, and on some days visitors can climb the outdoor staircase to the Main Deck."
+  },
+  {
+   "theme": "city_views",
+   "title": "Above the Scramble",
+   "place_query": "Shibuya Scramble Square",
+   "neighborhood": "Shibuya",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "high",
+   "badge_motto": "Watched Shibuya from the sky",
+   "main_mission": "Go up to the open-air rooftop of Shibuya Scramble Square and watch the crossing far below at dusk.",
+   "subquests": [
+    "Book a time slot for the rooftop deck",
+    "Leave bags in the lockers before the open-air deck",
+    "Find the scramble crossing directly below",
+    "Stay until the city lights come on"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "New Shibuya",
+     "text": "The tower opened in 2019 as part of the long rebuilding of the area around Shibuya Station."
+    },
+    {
+     "type": "HINT",
+     "title": "Dusk",
+     "text": "Arrive a little before sunset to see the city in daylight, at dusk and at night."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Wind and rain",
+     "text": "The open-air deck may close in strong wind or rain; check on the day."
+    }
+   ],
+   "hook": "Stand on an open-air rooftop above the world's busiest crossing and watch thousands of people cross in silence far below as the city lights come on.",
+   "angle": "Shibuya Scramble Square's open-air rooftop deck looks straight down on the Shibuya crossing.",
+   "lore": "Shibuya Scramble Square opened in 2019 as part of a long redevelopment of the area around Shibuya Station, which is being rebuilt in stages. At its top, an open-air rooftop deck about 230 metres above the street gives a view across Tokyo, with Mount Fuji visible on clear days, and directly below, the famous scramble crossing, where people from every direction cross at once. Watching the crowd from up here at dusk, as the screens and city lights come on, has become one of Tokyo's favourite new views."
+  },
+  {
+   "theme": "city_views",
+   "title": "A Free View from City Hall",
+   "place_query": "Tokyo Metropolitan Government Building",
+   "neighborhood": "Nishi-Shinjuku",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Free view from City Hall",
+   "main_mission": "Ride up to the free observation deck of Tokyo's city hall and find Mount Fuji, Skytree and Meiji Shrine's forest.",
+   "subquests": [
+    "Find the entrance for the observation decks",
+    "Ride the lift to the 45th floor",
+    "Find Mount Fuji (on a clear day), Tokyo Skytree and the forest of Meiji Shrine",
+    "Look at the building's twin towers from the plaza afterwards"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Tange's towers",
+     "text": "The building was designed by Tange Kenzō and completed in 1991; its twin towers recall a Gothic cathedral."
+    },
+    {
+     "type": "HINT",
+     "title": "Evening shows",
+     "text": "Light projection shows have been held on the building's façade in the evening; check locally."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Free entry",
+     "text": "The decks are free; there may be a short queue and a bag check."
+    }
+   ],
+   "hook": "Ride up Tokyo's city hall for free and look out at the same view as the paid towers, with Mount Fuji on a clear day.",
+   "angle": "The Tokyo Metropolitan Government Building, designed by Tange Kenzō, offers free observation decks 202 metres up.",
+   "lore": "Tokyo's government moved to Nishi-Shinjuku in 1991, into a pair of towers designed by the architect Tange Kenzō, whose split top and patterned walls recall both a Gothic cathedral and a computer chip. Each tower has an observation deck on the 45th floor, about 202 metres up, and entry is free. From here you can see Shinjuku's skyscrapers, the forest of Meiji Shrine, Tokyo Skytree and, on clear days, Mount Fuji. In the evening, light shows have been projected onto the building's façade."
+  },
+  {
+   "theme": "city_views",
+   "title": "The Ward Office with a View",
+   "place_query": "Bunkyo Civic Center",
+   "neighborhood": "Kasuga",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "free",
+   "badge_motto": "Spotted Skytree from Bunkyo",
+   "main_mission": "Go up to the free observation lounge on the 25th floor of the Bunkyo Civic Center and find Skytree and Tokyo Dome.",
+   "subquests": [
+    "Take the lift to the 25th floor",
+    "Find Tokyo Skytree to the east",
+    "Find the white roof of Tokyo Dome below",
+    "Look west for Shinjuku's towers and, on clear days, Mount Fuji"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A local secret",
+     "text": "This free viewpoint is a ward office, used every day by local residents."
+    },
+    {
+     "type": "HINT",
+     "title": "Sunset",
+     "text": "The western side looks toward Shinjuku and Mount Fuji, good at sunset."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Office hours",
+     "text": "It is a public building; keep quiet and check the opening hours."
+    }
+   ],
+   "hook": "Skip the queues: a ward office in Bunkyo has a free lounge on its 25th floor with Skytree, Tokyo Dome and sometimes Mount Fuji in view.",
+   "angle": "The Bunkyo Civic Center's free 25th-floor lounge gives a wide view over Tokyo Dome to Skytree and Shinjuku.",
+   "lore": "The Bunkyo Civic Center is the office of Bunkyo ward, a district of universities and gardens. On its 25th floor, about 105 metres up, a free observation lounge is open to the public. It is less known than the paid towers, so it is usually calm. Look east to Tokyo Skytree, down to the white roof of Tokyo Dome and the green of Koishikawa-Kōrakuen, and west to the skyscrapers of Shinjuku; on clear days, Mount Fuji appears beyond them."
+  },
+  {
+   "theme": "hot_springs",
+   "title": "Hot Spring Under the Roller Coaster",
+   "place_query": "Spa LaQua",
+   "neighborhood": "Kōrakuen",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "high",
+   "badge_motto": "Soaked at LaQua",
+   "main_mission": "Soak in the natural hot spring baths of Spa LaQua in Tokyo Dome City, switching between indoor and outdoor pools.",
+   "subquests": [
+    "Check the tattoo policy before you go",
+    "Wash fully at the taps before entering any bath",
+    "Try the indoor and outdoor hot spring pools",
+    "Rest in the lounge with a cold drink"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Hot spring in the city",
+     "text": "The water is pumped from deep underground below Tokyo Dome City."
+    },
+    {
+     "type": "HINT",
+     "title": "Cold plunge",
+     "text": "Locals often alternate hot baths with a cold plunge or a rest in the air."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Bath rules",
+     "text": "Wash before bathing, keep your towel out of the water and tie up long hair.",
+     "phrase_local": "タオルを借りられますか？",
+     "phrase_romanised": "taoru o kariraremasu ka?",
+     "phrase_en": "Can I rent a towel?"
+    }
+   ],
+   "hook": "Sink into real hot spring water pumped from deep under Tokyo Dome City, while a roller coaster runs past the building outside.",
+   "angle": "Spa LaQua in Tokyo Dome City offers natural hot spring water from deep underground, in the middle of central Tokyo.",
+   "lore": "Spa LaQua opened in 2003 in Tokyo Dome City, the entertainment complex beside the baseball stadium and its roller coaster. It draws natural hot spring water from deep under the ground, and its indoor and outdoor pools, saunas and lounges are a way to experience onsen culture without leaving the centre of the city. As in any Japanese bath, you wash at the taps first, keep your towel out of the water and bathe without a swimsuit; many spas of this kind do not admit tattooed guests."
+  },
+  {
+   "theme": "hot_springs",
+   "title": "A Neighbourhood Bath at Night",
+   "place_query": "Daikokuyu",
+   "neighborhood": "Oshiage",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Bathed like a local",
+   "main_mission": "Bathe like a local at Daikokuyu, a neighbourhood sentō near Skytree, and try its open-air bath.",
+   "subquests": [
+    "Pay at the front desk and rent a towel if needed",
+    "Wash fully at the taps",
+    "Try the open-air bath",
+    "Have a cold milk after the bath, as many Japanese bathers do"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Sentō culture",
+     "text": "Sentō are public bathhouses that served neighbourhoods when few homes had baths; many have closed, so the remaining ones are loved."
+    },
+    {
+     "type": "HINT",
+     "title": "Late hours",
+     "text": "Daikokuyu is known for staying open late, a good end to an evening."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Bath manners",
+     "text": "Wash before you enter, do not put your towel in the water and do not splash."
+    }
+   ],
+   "hook": "End the day like a Tokyo local: a neighbourhood bathhouse with an open-air tub near Skytree, and a cold bottle of milk afterwards.",
+   "angle": "Daikokuyu is a neighbourhood sentō in Sumida, known for its open-air bath and late hours.",
+   "lore": "Sentō, public bathhouses, were once on almost every street in Tokyo, because most homes had no bath. Neighbours met there every evening, and many sentō had tall chimneys, temple-like roofs and murals of Mount Fuji. As homes gained baths, most sentō closed, and the survivors now attract a new generation. Daikokuyu in Sumida, near Tokyo Skytree, is a neighbourhood bath known for its open-air tub and late hours. A sentō is cheap and simple: pay at the desk, wash at the taps, then soak."
+  },
+  {
+   "theme": "hot_springs",
+   "title": "The Milk Bath of Kōenji",
+   "place_query": "Kosugiyu",
+   "neighborhood": "Kōenji",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Soaked in the milk bath",
+   "main_mission": "Visit Kosugiyu, a sentō in Kōenji since 1933, and alternate between its milky bath and the cold water bath.",
+   "subquests": [
+    "Look at the temple-style roof over the entrance",
+    "Wash fully at the taps",
+    "Try the milky white bath",
+    "Alternate hot and cold baths a few times, then rest"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Since 1933",
+     "text": "Kosugiyu was founded in 1933, and its building with a curved temple-style roof is protected as a cultural property."
+    },
+    {
+     "type": "HINT",
+     "title": "Hot and cold",
+     "text": "The sentō is known for its alternating hot and cold baths (kōtai-yoku)."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Bring a small towel",
+     "text": "You can rent or buy towels at the desk; small soaps are usually provided."
+    }
+   ],
+   "hook": "Under a curved temple-style roof from the 1930s, Kōenji's beloved sentō offers a milky white bath and a cold plunge.",
+   "angle": "Kosugiyu is a sentō founded in 1933 in Kōenji, known for its traditional building and its milky bath.",
+   "lore": "Kosugiyu opened in Kōenji in 1933 and has been run by the same family for generations. Its entrance has a curved karahafu roof like a temple gate, a classic style of old Tokyo bathhouses, and the building is now a registered tangible cultural property. Inside, bathers alternate between hot baths, including a milky white bath, and a cold water bath, a habit called kōtai-yoku. Kōenji, known for vintage shops and live music, has made Kosugiyu a meeting point for young people as well as neighbours."
+  },
+  {
+   "theme": "youth_culture",
+   "title": "Crêpes on Takeshita Street",
+   "place_query": "Takeshita Street",
+   "neighborhood": "Harajuku",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "budget",
+   "badge_motto": "Ate a Harajuku crêpe",
+   "main_mission": "Walk the length of Takeshita Street, eat a Harajuku crêpe and find one shop of kawaii fashion.",
+   "subquests": [
+    "Enter at the gate opposite Harajuku Station",
+    "Eat a crêpe from one of the stands",
+    "Find one shop of kawaii or street fashion",
+    "Exit toward Omotesandō for the contrast"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Crêpes since the 1970s",
+     "text": "Crêpe stands arrived on Takeshita Street in the 1970s and became a symbol of Harajuku."
+    },
+    {
+     "type": "HINT",
+     "title": "Weekday mornings",
+     "text": "It is shoulder to shoulder on weekend afternoons; weekday mornings are easier."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Photos",
+     "text": "Ask before photographing people in striking outfits.",
+     "phrase_local": "写真を撮ってもいいですか？",
+     "phrase_romanised": "shashin o totte mo ii desu ka?",
+     "phrase_en": "May I take a photo?"
+    }
+   ],
+   "hook": "Squeeze down a narrow street of rainbow candy floss, rolled crêpes and kawaii fashion where Japanese teen style has been born for decades.",
+   "angle": "Takeshita Street has been the centre of Harajuku's youth fashion since the 1970s, along with its famous crêpes.",
+   "lore": "Takeshita Street is a narrow pedestrian street opposite Harajuku Station. From the 1970s it became the place where teenagers came to shop for the latest fashions, and later the stage for subcultures from punk and rockabilly to Lolita and decora. Crêpe stands, which arrived in the 1970s, made the folded, cream-filled crêpe a Harajuku symbol. Today the street is packed with small shops of kawaii accessories, sweets and costumes, and it leads to the elegant boulevard of Omotesandō."
+  },
+  {
+   "theme": "youth_culture",
+   "title": "Cross the Scramble",
+   "place_query": "Shibuya Crossing",
+   "neighborhood": "Shibuya",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Crossed the Scramble",
+   "main_mission": "Cross the Shibuya scramble twice, then watch it from above from a window or rooftop nearby.",
+   "subquests": [
+    "Wait at the kerb as the lights for cars turn red",
+    "Cross diagonally with the crowd",
+    "Cross back another way",
+    "Watch a few changes from above from a nearby building"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Everyone at once",
+     "text": "When the lights change, traffic stops on all sides and pedestrians cross in every direction at once."
+    },
+    {
+     "type": "HINT",
+     "title": "Films",
+     "text": "The crossing has appeared in many films, music videos and anime."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Do not stop",
+     "text": "Do not stop in the middle for photos; the light changes quickly."
+    }
+   ],
+   "hook": "When the lights turn, thousands of people step off every corner at once and cross without touching: be one of them, then watch it from above.",
+   "angle": "Shibuya's scramble crossing, in front of the station, is one of the busiest pedestrian crossings in the world.",
+   "lore": "In front of Shibuya Station, five roads meet at a crossing where all car traffic stops at once and pedestrians cross in every direction, including diagonally. At busy times thousands of people cross in each green phase, and the crowd somehow flows without collisions. Surrounded by giant video screens, the crossing has become a symbol of Tokyo in films, music videos and anime. It is best enjoyed twice: once in the crowd, then from above, watching the patterns form."
+  },
+  {
+   "theme": "youth_culture",
+   "title": "Collectors' Paradise",
+   "place_query": "Nakano Broadway",
+   "neighborhood": "Nakano",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Hunted treasure at Broadway",
+   "main_mission": "Explore the upper floors of Nakano Broadway and find a toy, manga or figure from the year you were born.",
+   "subquests": [
+    "Walk through the shopping arcade from Nakano Station",
+    "Go up to the second, third and fourth floors",
+    "Find a vintage toy, manga or figure from your birth year",
+    "Look for the tiny specialist shops of one hobby each"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "1966",
+     "text": "Nakano Broadway opened in 1966 as a luxury apartment and shopping complex; collectors' shops took over its upper floors."
+    },
+    {
+     "type": "HINT",
+     "title": "Mandarake",
+     "text": "The collectibles chain Mandarake started here and has many small shops in the building."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Ask before photos",
+     "text": "Many shops ban photos of their stock; look for signs."
+    }
+   ],
+   "hook": "Climb above an ordinary shopping arcade into floors of tiny shops packed with vintage robots, manga, figures and watches: Tokyo's collectors' maze.",
+   "angle": "Nakano Broadway's upper floors became a hub for anime, manga and collectibles, starting with the shop that grew into Mandarake.",
+   "lore": "Nakano Broadway opened in 1966 as a modern complex of shops below luxury apartments, where celebrities once lived. In 1980 a small second-hand manga shop opened on its upper floors; it grew into Mandarake, a chain of collectors' shops, and many other specialists followed. Today the second to fourth floors are a maze of tiny shops selling vintage toys, manga, anime cels, figures, trading cards, watches and idol goods. It is calmer and more local than Akihabara, and a treasure hunt for collectors."
+  },
+  {
+   "theme": "youth_culture",
+   "title": "Capsule Toys in Akihabara",
+   "place_query": "Akihabara Radio Kaikan",
+   "neighborhood": "Akihabara",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Won a capsule toy",
+   "main_mission": "Explore the floors of Akihabara Radio Kaikan and try one capsule-toy (gachapon) machine.",
+   "subquests": [
+    "Start on the ground floor and ride up",
+    "Find a floor of figures or model kits",
+    "Find the capsule-toy machines and try one",
+    "Look out over Akihabara's electric streets from the windows"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "From radios to figures",
+     "text": "The building's name recalls the radio and electronics shops that made Akihabara 'Electric Town' after the war."
+    },
+    {
+     "type": "HINT",
+     "title": "Gachapon",
+     "text": "Capsule-toy machines take coins; there are often change machines nearby."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Busy weekends",
+     "text": "On weekends Akihabara's main street may be closed to cars and full of people."
+    }
+   ],
+   "hook": "A tower of shops for figures, model kits and trading cards stands where Akihabara once sold radios: try your luck at a capsule-toy machine.",
+   "angle": "Akihabara Radio Kaikan carries the name of the post-war radio market that made Akihabara 'Electric Town'.",
+   "lore": "After the war, a black market for radio parts grew near Akihabara Station, and the area became Tokyo's 'Electric Town', selling radios, then televisions, computers and games. Radio Kaikan, opened in 1962 and rebuilt in 2014, keeps the old name, but its floors now sell figures, model kits, trading cards and anime goods, reflecting how Akihabara became a centre of otaku culture. Capsule-toy machines, gachapon, are everywhere: insert coins, turn the handle and see which tiny figure you get."
+  },
+  {
+   "theme": "youth_culture",
+   "title": "Fandom on Otome Road",
+   "place_query": "Otome Road",
+   "neighborhood": "Ikebukuro",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Browsed Otome Road",
+   "main_mission": "Walk Otome Road in Ikebukuro and browse its shops of anime and manga aimed at women fans.",
+   "subquests": [
+    "Start from Sunshine City and find Otome Road",
+    "Visit one shop of anime goods or manga",
+    "Find a doujinshi (fan comic) shop",
+    "Notice the posters of the season's popular series"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The maidens' road",
+     "text": "Otome means 'maiden'; the street became known for shops aimed at women fans of anime and manga."
+    },
+    {
+     "type": "HINT",
+     "title": "Doujinshi",
+     "text": "Doujinshi are self-published fan comics; some shops sell them second-hand."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Respect the fans",
+     "text": "Do not photograph shoppers; many fans prefer privacy."
+    }
+   ],
+   "hook": "Ikebukuro's 'Maiden Road' is a street of anime and manga shops for women fans, with fan comics, character goods and themed cafés.",
+   "angle": "Otome Road in Ikebukuro grew into a centre of anime and manga culture aimed at women fans.",
+   "lore": "Near the Sunshine City complex in Ikebukuro, a street of shops selling anime goods, second-hand manga and doujinshi, self-published fan comics, became known in the 2000s as Otome Road, 'maiden road', because so many of its customers were young women. Where Akihabara grew around electronics and male fans, Ikebukuro became a centre of fandom for women, with character goods, voice-actor events and themed cafés. It is a good place to see how wide Japan's fan culture really is."
+  },
+  {
+   "theme": "zoo_nature",
+   "title": "Japan's Oldest Zoo",
+   "place_query": "Ueno Zoo",
+   "neighborhood": "Ueno",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Explored Japan's oldest zoo",
+   "main_mission": "Explore Ueno Zoo, Japan's oldest zoo, and find the old five-storey pagoda that stands inside its grounds.",
+   "subquests": [
+    "Enter at the main gate in Ueno Park",
+    "Find the five-storey pagoda inside the zoo",
+    "Find one Japanese animal, such as the Japanese macaque",
+    "Walk down to the western garden by Shinobazu Pond"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Since 1882",
+     "text": "Ueno Zoo opened in 1882 and is the oldest zoo in Japan."
+    },
+    {
+     "type": "HINT",
+     "title": "A pagoda in a zoo",
+     "text": "The pagoda belonged to the nearby Tōshō-gū shrine and Kan'ei-ji temple; the zoo grew around it."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Animals change",
+     "text": "Which animals are on show, including pandas, changes over time; check locally."
+    }
+   ],
+   "hook": "Japan's oldest zoo has a five-storey pagoda among its animal houses and a pond full of birds, in the middle of Ueno Park.",
+   "angle": "Ueno Zoo, opened in 1882, is Japan's oldest zoo and keeps an Edo-period pagoda inside its grounds.",
+   "lore": "Ueno Zoo opened in 1882 as part of a museum of natural history, making it the oldest zoo in Japan. It grew in the grounds of Ueno Park, which was once the land of Kan'ei-ji, the great temple of the shoguns, so an old five-storey pagoda still stands inside the zoo. Over the years it has been home to elephants, gorillas and, most famously, giant pandas, which drew huge crowds. Its western garden runs down to Shinobazu Pond, where birds and lotus plants fill the water."
+  },
+  {
+   "theme": "zoo_nature",
+   "title": "Three Gardens in One",
+   "place_query": "Shinjuku Gyoen",
+   "neighborhood": "Shinjuku",
+   "indoor": false,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Walked three gardens in one",
+   "main_mission": "Walk the Japanese, English and French gardens of Shinjuku Gyoen and visit the greenhouse.",
+   "subquests": [
+    "Enter at the Shinjuku gate",
+    "Cross the wide English landscape lawn",
+    "Find the French formal garden with its plane trees",
+    "Walk the Japanese garden and visit the greenhouse"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "An imperial garden",
+     "text": "Shinjuku Gyoen was an imperial garden from 1906 and opened to the public in 1949."
+    },
+    {
+     "type": "HINT",
+     "title": "Seasons",
+     "text": "Its many kinds of cherry trees bloom over several weeks in spring."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Rules",
+     "text": "Alcohol and ball games are not allowed, and there is an entrance fee."
+    }
+   ],
+   "hook": "In one garden walk from a Japanese pond to an English lawn and a French avenue of plane trees, with Shinjuku's towers peeking over the trees.",
+   "angle": "Shinjuku Gyoen, once an imperial garden, combines Japanese, English and French garden styles.",
+   "lore": "Shinjuku Gyoen was the estate of the Naitō family, lords during the Edo period, and later became an imperial garden in 1906, designed with French help. It was badly damaged in the war and opened to the public in 1949. It is unusual because it combines three styles: a Japanese garden with ponds and teahouses, a wide English landscape lawn and a formal French garden with rows of plane trees. A large greenhouse grows tropical and rare plants, and more than a thousand cherry trees make it a favourite in spring."
+  },
+  {
+   "theme": "zoo_nature",
+   "title": "Penguins and Goldfish Under the Tower",
+   "place_query": "Sumida Aquarium",
+   "neighborhood": "Oshiage",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Met Skytree's penguins",
+   "main_mission": "Visit Sumida Aquarium at the foot of Tokyo Skytree, watch the penguins in their open pool and find the Edo-style goldfish.",
+   "subquests": [
+    "Find the open penguin pool",
+    "Watch the garden eels poke out of the sand",
+    "Find the room of Edo-style goldfish",
+    "Read one penguin's name and personality on the board"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Edo goldfish",
+     "text": "Keeping goldfish became a popular hobby in Edo; the aquarium shows traditional breeds."
+    },
+    {
+     "type": "HINT",
+     "title": "Feeding times",
+     "text": "Penguin feeding times are posted near the pool."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Combine with Skytree",
+     "text": "The aquarium is inside Tokyo Skytree Town; you can visit both on one ticket day."
+    }
+   ],
+   "hook": "At the foot of Japan's tallest tower, penguins swim in an open pool and Edo-style goldfish glow like lanterns.",
+   "angle": "Sumida Aquarium, at Tokyo Skytree Town, is known for its open penguin pool and its exhibits of Edo-style goldfish.",
+   "lore": "Sumida Aquarium opened in 2012 together with Tokyo Skytree. It is an indoor aquarium focused on the water around Tokyo and on Japanese traditions: its open penguin pool lets you watch the birds swim from above and the side, and staff post boards with each penguin's name and character. A room celebrates goldfish, which the people of Edo kept and bred as a popular hobby, with traditional varieties displayed like works of art. Garden eels, jellyfish and a large tank of the Ogasawara Islands complete the visit."
+  },
+  {
+   "theme": "zoo_nature",
+   "title": "Tuna in a Glass Ring",
+   "place_query": "Tokyo Sea Life Park",
+   "neighborhood": "Kasai",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "budget",
+   "badge_motto": "Watched the tuna circle",
+   "main_mission": "Visit Tokyo Sea Life Park in Kasai and watch the tuna circling in its ring-shaped tank.",
+   "subquests": [
+    "Enter under the glass dome by the sea",
+    "Find the ring-shaped tank of tuna",
+    "Watch the tuna swim around you",
+    "Walk out to the seaside park and the bay"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "The glass dome",
+     "text": "The aquarium's glass dome was designed by Taniguchi Yoshio and opened in 1989."
+    },
+    {
+     "type": "HINT",
+     "title": "Fast fish",
+     "text": "Bluefin tuna never stop swimming; watch how they move in a school."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Check opening",
+     "text": "The aquarium has plans for renewal; check opening days and hours before going."
+    }
+   ],
+   "hook": "Stand inside a ring of glass while bluefin tuna circle you at speed, in an aquarium under a glass dome on Tokyo Bay.",
+   "angle": "Tokyo Sea Life Park in Kasai is known for its ring-shaped tank where tuna swim in a school around the visitors.",
+   "lore": "Tokyo Sea Life Park opened in 1989 in Kasai Rinkai Park, on the shore of Tokyo Bay. Its entrance is a glass dome designed by the architect Taniguchi Yoshio, who also designed the Gallery of Hōryū-ji Treasures in Ueno. Below it, the aquarium shows life from oceans around the world, but its highlight is a large doughnut-shaped tank where bluefin tuna and other fast fish swim in endless circles around the visitors in the middle. Outside, the park opens onto the bay with a beach and a Ferris wheel."
+  },
+  {
+   "theme": "zoo_nature",
+   "title": "The Dog Who Waited",
+   "place_query": "Hachiko Memorial Statue",
+   "neighborhood": "Shibuya",
+   "indoor": false,
+   "social_level": 2,
+   "cost_tier": "free",
+   "badge_motto": "Met Hachikō in Shibuya",
+   "main_mission": "Find the Hachikō statue at Shibuya Station, learn his story and see how the meeting point works.",
+   "subquests": [
+    "Find the bronze statue outside Shibuya Station",
+    "Read the story of Hachikō and his owner",
+    "Watch how people use the statue as a meeting point",
+    "Plan to see the real Hachikō at the museum in Ueno"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Ten years of waiting",
+     "text": "Hachikō walked to the station every day for nearly ten years after his owner, Professor Ueno Hidesaburō, died in 1925."
+    },
+    {
+     "type": "HINT",
+     "title": "A second statue",
+     "text": "The first statue of 1934 was melted down during the war; the present one dates from 1948."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Meeting point",
+     "text": "It is one of Tokyo's most popular meeting points; arrange a precise spot, it is crowded."
+    }
+   ],
+   "hook": "A small bronze Akita sits outside Shibuya Station, where the real dog waited for his late owner every evening for nearly ten years.",
+   "angle": "The Hachikō statue honours the Akita dog who waited for his late owner at Shibuya Station from 1925 to 1935.",
+   "lore": "Hachikō was an Akita dog who met his owner, the agricultural scientist Ueno Hidesaburō, at Shibuya Station every evening. In 1925 the professor died suddenly at work, but Hachikō kept coming to the station at the same time every day for nearly ten years. A newspaper told his story, and he became a national symbol of loyalty. A statue was raised in 1934, while he was still alive; it was melted down for metal during the war and replaced in 1948. His preserved body is at the National Museum of Nature and Science."
+  },
+  {
+   "theme": "sumo",
+   "title": "The Home of Sumo",
+   "place_query": "Ryōgoku Kokugikan",
+   "neighborhood": "Ryōgoku",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Visited the home of sumo",
+   "main_mission": "Visit Ryōgoku, the home of sumo: see the Kokugikan arena, its Sumo Museum if open, and eat chanko-nabe nearby.",
+   "subquests": [
+    "Look at the green-roofed arena and its banners",
+    "Visit the Sumo Museum inside if it is open",
+    "Look for wrestlers in yukata and topknots in the streets",
+    "Eat chanko-nabe, the wrestlers' hot pot, at a local restaurant"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Three tournaments a year",
+     "text": "Three of the six annual grand tournaments are held here, in January, May and September."
+    },
+    {
+     "type": "HINT",
+     "title": "Morning practice",
+     "text": "Some sumo stables in the area allow quiet viewing of morning practice; rules vary, check locally."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Tickets",
+     "text": "During tournaments, day tickets sell out; outside them, the area is calm.",
+     "phrase_local": "相撲の博物館はどこですか？",
+     "phrase_romanised": "sumō no hakubutsukan wa doko desu ka?",
+     "phrase_en": "Where is the sumo museum?"
+    }
+   ],
+   "hook": "Walk the streets where giant wrestlers in cotton robes still buy their groceries, then eat the hot pot that builds them.",
+   "angle": "Ryōgoku is the home of sumo: the national arena, the stables where wrestlers live and the chanko-nabe restaurants.",
+   "lore": "Sumo has been part of Japanese life for centuries, and Ryōgoku, on the east bank of the Sumida River, became its home in the Edo period, when tournaments were held at the nearby Ekō-in temple. The present Kokugikan arena opened in 1985 and holds three of the six grand tournaments every year. Many sumo stables, where wrestlers live and train together, are in the surrounding streets, and you may see wrestlers in yukata and topknots. The area is also known for chanko-nabe, the hearty hot pot that is part of a wrestler's diet."
+  },
+  {
+   "theme": "theatre",
+   "title": "One Act of Kabuki",
+   "place_query": "Kabuki-za",
+   "neighborhood": "Ginza",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Watched an act of kabuki",
+   "main_mission": "Watch a single act of kabuki at Kabuki-za with a single-act ticket, and listen for the shouts from the audience.",
+   "subquests": [
+    "Look at the theatre's façade and the tower behind it",
+    "Buy a single-act ticket (hitomakumi) if available",
+    "Rent the subtitle guide if you want help with the story",
+    "Listen for audience members shouting actors' house names"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "A theatre since 1889",
+     "text": "Kabuki-za first opened in 1889; the current building, with a tower behind it, opened in 2013."
+    },
+    {
+     "type": "HINT",
+     "title": "Shouts from the gallery",
+     "text": "Fans shout actors' house names (yagō) at key moments; it is part of the show."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Single-act seats",
+     "text": "Useful at the ticket counter.",
+     "phrase_local": "一幕見席はどこですか？",
+     "phrase_romanised": "hitomakumi-seki wa doko desu ka?",
+     "phrase_en": "Where are the single-act seats?"
+    }
+   ],
+   "hook": "Buy a ticket for just one act, climb to the top gallery and hear fans shout actors' family names at the big moments of a kabuki play.",
+   "angle": "Kabuki-za in Ginza is Tokyo's main kabuki theatre, and single-act tickets let newcomers watch just one act.",
+   "lore": "Kabuki began in the early 1600s and grew into a popular theatre of Edo, with stylised acting, elaborate costumes and make-up, and men playing all the roles. Kabuki-za opened in Ginza in 1889 and has been rebuilt several times after fire, earthquake and war; the current theatre, designed by Kuma Kengo, opened in 2013 with its traditional façade and an office tower behind. Single-act tickets let visitors watch one act from the upper gallery, where you may hear fans shouting the yagō, the house names, of their favourite actors."
+  },
+  {
+   "theme": "theatre",
+   "title": "Storytellers of Asakusa",
+   "place_query": "Asakusa Engei Hall",
+   "neighborhood": "Asakusa",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Laughed at rakugo",
+   "main_mission": "Watch a rakugo storyteller at Asakusa Engei Hall and notice how a fan and a cloth become every prop.",
+   "subquests": [
+    "Buy a ticket at the door; the programme runs continuously",
+    "Find a seat and watch several performers",
+    "Watch a rakugo storyteller kneeling on a cushion",
+    "Notice how the fan and the cloth become chopsticks, a pipe or a letter"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Yose",
+     "text": "Engei halls (yose) present rakugo, manzai comedy, magic and other acts in a continuous programme."
+    },
+    {
+     "type": "HINT",
+     "title": "Fan and cloth",
+     "text": "A rakugo storyteller uses only a folding fan and a hand towel to suggest everything in the story."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "In Japanese",
+     "text": "Performances are in Japanese; enjoy the gestures and the timing, and the laughter around you."
+    }
+   ],
+   "hook": "One storyteller, one cushion, one fan and one towel: in an old Asakusa variety hall, rakugo performers play every character in a story.",
+   "angle": "Asakusa Engei Hall is one of Tokyo's few remaining yose, variety halls where rakugo storytellers perform every day.",
+   "lore": "Rakugo is a Japanese art of comic storytelling that took shape in the Edo period: a single performer in a kimono kneels on a cushion and plays every character, turning the head to switch between them, with only a folding fan and a hand towel as props. Asakusa Engei Hall is a yose, a variety hall where rakugo alternates with manzai comedy, magic and juggling in a continuous programme, so you can come in and leave between acts. Asakusa was Tokyo's great entertainment district, and the hall keeps that spirit alive."
+  },
+  {
+   "theme": "theatre",
+   "title": "Masks of Noh",
+   "place_query": "National Noh Theatre",
+   "neighborhood": "Sendagaya",
+   "indoor": true,
+   "social_level": 1,
+   "cost_tier": "mid",
+   "badge_motto": "Saw noh and kyōgen",
+   "main_mission": "Watch a noh or kyōgen performance at the National Noh Theatre, using the seat-back subtitle screen.",
+   "subquests": [
+    "Look at the roofed stage inside the theatre",
+    "Find the subtitle screen on the seat in front",
+    "Watch a kyōgen comedy if one is on the programme",
+    "Notice the masks, the slow movement and the drums"
+   ],
+   "field_notes": [
+    {
+     "type": "LORE",
+     "title": "Six centuries",
+     "text": "Noh took its classic form in the 1300s with Kan'ami and Zeami and is one of the world's oldest living theatres."
+    },
+    {
+     "type": "HINT",
+     "title": "Kyōgen first",
+     "text": "Kyōgen are short comic plays performed between noh pieces; they are easy to enjoy."
+    },
+    {
+     "type": "SURVIVAL",
+     "title": "Subtitles",
+     "text": "Seat-back screens show the text, with an English option."
+    }
+   ],
+   "hook": "Under a roof built inside the theatre, masked actors move with extreme slowness to drums and flute in an art that is over six hundred years old.",
+   "angle": "The National Noh Theatre stages noh and kyōgen, an art that took its classic form in the fourteenth century.",
+   "lore": "Noh is a masked musical drama that took its classic form in the fourteenth century under the actors Kan'ami and his son Zeami, and it is often called one of the oldest theatrical forms still performed. It unfolds slowly, with masks, rich costumes, chanting, drums and a flute, on a cypress stage with its own roof, even indoors. Kyōgen, short comic plays, are performed alongside. The National Noh Theatre in Sendagaya opened in 1983 and offers seat-back screens with the text in Japanese and English."
+  }
+ ],
+ "phrases": [
+  {
+   "type": "SURVIVAL",
+   "title": "Say thank you",
+   "text": "Use it with shop staff, station staff and anyone who helps you; it is always welcome.",
+   "phrase_local": "ありがとうございます",
+   "phrase_romanised": "arigatō gozaimasu",
+   "phrase_en": "Thank you very much"
+  },
+  {
+   "type": "SURVIVAL",
+   "title": "Get attention politely",
+   "text": "Useful to call staff in a restaurant or to squeeze past someone; it also means sorry.",
+   "phrase_local": "すみません",
+   "phrase_romanised": "sumimasen",
+   "phrase_en": "Excuse me"
+  },
+  {
+   "type": "SURVIVAL",
+   "title": "Order by pointing",
+   "text": "Point at the menu or the display and say it; it works almost everywhere.",
+   "phrase_local": "これをください",
+   "phrase_romanised": "kore o kudasai",
+   "phrase_en": "This one, please"
+  },
+  {
+   "type": "SURVIVAL",
+   "title": "Ask for a recommendation",
+   "text": "Useful when the menu has no pictures or you cannot choose.",
+   "phrase_local": "おすすめは何ですか？",
+   "phrase_romanised": "osusume wa nan desu ka?",
+   "phrase_en": "What do you recommend?"
+  },
+  {
+   "type": "SURVIVAL",
+   "title": "Ask for the bill",
+   "text": "In many restaurants you pay at the counter by the door; say this when you are ready.",
+   "phrase_local": "お会計をお願いします",
+   "phrase_romanised": "okaikei o onegai shimasu",
+   "phrase_en": "The bill, please"
+  },
+  {
+   "type": "SURVIVAL",
+   "title": "Find the station",
+   "text": "Useful when the signs run out in a quiet neighbourhood.",
+   "phrase_local": "駅はどこですか？",
+   "phrase_romanised": "eki wa doko desu ka?",
+   "phrase_en": "Where is the station?"
+  }
+ ]
+}

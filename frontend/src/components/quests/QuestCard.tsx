@@ -155,13 +155,15 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
 interface QuestCardProps extends Omit<CommonProps, "candidate" | "headerAction" | "children"> {
   card: Card;
   busy?: boolean;
+  /** Accepted from this board: the card stays in place and the button reads "Accepted" (DECISIONS #98). */
+  accepted?: boolean;
   onAccept: () => void;
   onDecline: () => void;
   onWhy?: () => void;
 }
 
 /** A board card: role label, Because/Testing badge, fit estimate (or an honest "no estimate"), Accept / Decline. */
-export function QuestCard({ card, busy, onAccept, onDecline, onWhy, ...rest }: QuestCardProps) {
+export function QuestCard({ card, busy, accepted, onAccept, onDecline, onWhy, ...rest }: QuestCardProps) {
   const wild = card.role === "wildcard";
   return (
     <CardShell
@@ -189,12 +191,20 @@ export function QuestCard({ card, busy, onAccept, onDecline, onWhy, ...rest }: Q
         {fitLabel(card.p)}
       </p>
       <div className="mt-4 flex gap-3">
-        <Button className="h-12 flex-1 rounded-2xl text-base" disabled={busy} onClick={onAccept}>
-          <Check aria-hidden /> Accept Mission
-        </Button>
-        <Button variant="outline" className="h-12 rounded-2xl border-primary/25 px-5 text-base text-primary" disabled={busy} onClick={onDecline}>
-          <X aria-hidden /> Decline
-        </Button>
+        {accepted ? (
+          <Button variant="secondary" className="h-12 flex-1 rounded-2xl text-base" disabled data-testid="accepted">
+            <Check aria-hidden /> Accepted
+          </Button>
+        ) : (
+          <>
+            <Button className="h-12 flex-1 rounded-2xl text-base" disabled={busy} onClick={onAccept}>
+              <Check aria-hidden /> Accept Mission
+            </Button>
+            <Button variant="outline" className="h-12 rounded-2xl border-primary/25 px-5 text-base text-primary" disabled={busy} onClick={onDecline}>
+              <X aria-hidden /> Decline
+            </Button>
+          </>
+        )}
       </div>
     </CardShell>
   );

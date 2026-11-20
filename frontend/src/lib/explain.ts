@@ -133,7 +133,7 @@ export function aboutBubble(b: Bubble, opts: { sent: boolean; names: Record<stri
     : "The guide suggested this interest.");
   if (b.probe_hold) out.push("You said you weren't interested, so the guide keeps it as a note and won't test it again for now.");
   if (b.because) out.push(b.because + ".");
-  if (b.status === "suggested") out.push("It is only a suggestion: press ✓ to keep it, or × to drop it from this trip.");
+  if (b.status === "suggested") out.push("It is only a suggestion: press ✓ to keep it, or × to drop it.");
   if (b.status === "avoided") out.push("The guide will not write quests about this. Restore it to undo that.");
   out.push(`Liking: ${likingWords(b.theta).toLowerCase()} (${likingPercent(b.theta)}% fit estimate).`);
   out.push(`${confidenceWords(confidenceDots(b.v))}${confidenceDots(b.v) === 0 ? ": no learning method has adjusted it yet" : ""}.`);

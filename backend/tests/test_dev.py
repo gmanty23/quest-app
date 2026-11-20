@@ -54,7 +54,7 @@ def test_telemetry_after_a_board(client):
     assert len(kept) >= 5 and {"place_query", "osm_name", "distance_km", "source", "reason"} <= set(kept[0])
     assert any(e["type"] == "BOARD_SHOWN" and "6 cards" in e["summary"] for e in j["events"])
     spend = j["llm_spend"]
-    assert spend["n_calls"] >= 1 and "quest_batch" in spend["by_call"] and "quest_batch.v6" in spend["prompt_versions"]
+    assert spend["n_calls"] >= 1 and "quest_batch" in spend["by_call"] and "quest_batch.v7" in spend["prompt_versions"]
 
 
 def test_event_stream_marks_undone_events_and_shows_deltas(client):

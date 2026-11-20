@@ -30,6 +30,34 @@ def mission(client):
     return qid
 
 
+# ---- accept keeps the card on the board (DECISIONS #98)
+def test_an_accepted_card_stays_in_place_and_is_marked_accepted(client):
+    before = [c["candidate"]["quest_id"] for c in board(client)]
+    accepted, declined = before[1], before[2]
+    j = client.post("/feedback", json={"quest_id": accepted, "kind": "accept"}).json()
+    assert [c["candidate"]["quest_id"] for c in j["board"]] == before  # same cards, same order
+    assert j["board_accepted"] == [accepted]
+    j = client.post("/feedback", json={"quest_id": declined, "kind": "decline", "reason": "too_far"}).json()
+    assert declined not in [c["candidate"]["quest_id"] for c in j["board"]]  # a declined card still leaves
+    assert j["board_accepted"] == [accepted]
+    b = client.get("/board").json()
+    assert accepted in [c["candidate"]["quest_id"] for c in b["board"]] and b["board_accepted"] == [accepted]
+    r = client.post("/feedback", json={"quest_id": accepted, "kind": "accept"})
+    assert r.status_code == 409  # answered once: it is shown, but not open to feedback again
+
+
+def test_a_completed_card_stays_accepted_and_an_abandoned_one_leaves(client):
+    ids = [c["candidate"]["quest_id"] for c in board(client)]
+    for q in ids[:2]:
+        client.post("/feedback", json={"quest_id": q, "kind": "accept"})
+    j = client.post(f"/missions/{ids[0]}/complete", json={"stars": 4}).json()
+    assert j["board_accepted"] == ids[:2]
+    j = client.post(f"/missions/{ids[1]}/abandon", json={}).json()
+    assert j["board_accepted"] == [ids[0]] and ids[1] not in [c["candidate"]["quest_id"] for c in j["board"]]
+    j = client.get("/board", params={"refresh": True}).json()
+    assert j["board_accepted"] == []  # a new board starts clean
+
+
 # ---- Trip DNA text
 def test_dna_text_adds_merges_and_avoids(client):
     r = client.post("/dna/text", json={"text": "I want hiking trails, street food and avoid crowded malls"})
@@ -255,14 +283,14 @@ def test_there_is_no_cap_suggestions_never_disappear_on_their_own(client):
     assert not [e for e in events("BUBBLE_STATUS_CHANGE") if e.action == "drop"]  # nothing was deleted behind your back
 
 
-def test_suggestions_skip_what_was_dropped_from_this_trip_only(client):
+def test_suggestions_skip_what_was_dropped_on_any_trip(client):
     from app.bubbles import add_suggested
     store = get_store()
     assert add_suggested(store, "Hot Springs", "test")
     client.post("/bubbles/b_hot_springs/drop")
-    assert add_suggested(store, "Hot Springs", "test") is None  # dropped here: not suggested again
+    assert add_suggested(store, "Hot Springs", "test") is None  # dropped: not suggested again
     client.post("/trips", json={"name": "Other", "city": "taipei"})
-    assert add_suggested(store, "Hot Springs", "test")  # another trip has its own memory
+    assert add_suggested(store, "Hot Springs", "test") is None  # one interest set per person (#95): still dropped
 
 
 # ---- badge styles

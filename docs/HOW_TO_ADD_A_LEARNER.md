@@ -23,7 +23,7 @@ class Learner(Protocol):
   wildcard creates a suggested bubble (origin `wildcard_probe`) first, so `fb.bubble_ids` is `[that bubble]` and `fb.y` is 1 / 0 /
   the rating; a situational decline gives `bubble_ids = []` and `y = None`. A "not interested" bubble has `probe_hold = True`:
   the prompt never uses it as a probe until your `LEARNER_UPDATE` (or Keep / Restore / re-typing) touches it, which clears the hold.
-- `History` = `bubbles` (θ, v, d, status of the **current trip's** bubbles: each trip owns its set, so a learner starts cold on a new trip unless the user loaded another trip's set), `trip`, `past` (list of `(Candidate, Feedback)` from the event log, Undo-aware),
+- `History` = `bubbles` (θ, v, d, status of the traveller's **one interest set**, held by the current trip and carried to every new or switched-to trip, so what a learner learned follows the traveller; DECISIONS #95), `trip`, `past` (list of `(Candidate, Feedback)` from the event log, Undo-aware),
   `rng` (a seeded `numpy` Generator: **use it, never global randomness**), `favourite_ids` / `probe_ids` of the last prompt.
 - `Feedback` = `quest_id`, `bubble_ids`, `kind` (accept | decline | rate | save | abandon), `y` (float in [0, 1] or `None` = nothing
   to learn from this), `shown_with` (quest ids on the board when the user answered).

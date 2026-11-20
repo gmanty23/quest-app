@@ -56,10 +56,13 @@ class FieldNote(BaseModel):
     type: NoteType
     title: str
     text: str
-    # SURVIVAL language help (Phase 2 P4): a short phrase in Traditional Chinese, its pinyin and its English meaning
+    # SURVIVAL language help (Phase 2 P4, DECISIONS #100): a short phrase in the city's language, its romanisation and its
+    # English meaning. The field names are historical (old events replay): phrase_zh = the phrase in the local script,
+    # phrase_pinyin = its romanisation (pinyin, romaji...), phrase_lang = its BCP 47 tag; None = zh-Hant (older notes).
     phrase_zh: str | None = None
     phrase_pinyin: str | None = None
     phrase_en: str | None = None
+    phrase_lang: str | None = None
     source_ids: list[str] = []  # the sources (MissionDetails.sources ids) a specific fact comes from
 
 
@@ -158,11 +161,14 @@ class Stamp(BaseModel):
     completed_at: str = ""
 
 
-class Profile(BaseModel):  # about the PERSON: carries across trips (bubbles and archetype are per trip now)
+class Profile(BaseModel):  # about the PERSON (the interest set is per person too, carried by the current trip: #95)
     display_name: str = "Alice M."
     helpful_counts: dict[str, int] = {"LORE": 0, "HINT": 0, "SURVIVAL": 0}
     stamps: list[Stamp] = []
     constraint_library: list[ConstraintEntry] = []
+    # first-run flow (DECISIONS #97): set by the reducer, so replay rebuilds them
+    destination_chosen: bool = False  # a city was picked (first-run screen or a trip created)
+    interests_asked: bool = False  # the traveller has given interests once (typed in Trip DNA, or the seed had some)
 
 
 class ReasonPart(BaseModel):

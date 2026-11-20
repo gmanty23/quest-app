@@ -1,7 +1,7 @@
 """Board generation: bubble selection -> quest_batch -> raw->Candidate -> verify -> (1 targeted retry with feedback)
 -> learner -> BOARD_SHOWN.
 
-# TODO(prompt-review): the variables below fill DRAFT templates (prompts/quest_batch.v1.txt, prompts/quest_retry.v2.txt)
+# TODO(prompt-review): the variables below fill DRAFT templates (prompts/quest_batch.v7.txt, prompts/quest_retry.v8.txt)
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def _lines(bubbles) -> str:
 
 def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int], exclude: list[str],
                      themes: list[str] | None = None, ideas: list[str] | None = None, research_text: str = "",
-                     events_text: str = "") -> dict[str, str]:
+                     events_text: str = "", city_guide: str = "") -> dict[str, str]:
     known = wc.known_names(trip)
     return {
         "city": city.title(),
@@ -56,6 +56,7 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
         "known_interests": "\n".join(f"    {n}" for n in known) or "    (none)",
         "wildcard_themes": wc.theme_labels(themes or []) or "any",
         "wildcard_ideas": "; ".join(ideas or []) or "none",
+        "city_guide": city_guide or "(no local notes for this city)",  # stable local knowledge (DECISIONS #100)
     }
 
 
@@ -235,7 +236,8 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         "radius_km": mobility.radius_km(trip)[0],
     }
     for attempt in range(1 + config.MAX_BOARD_RETRIES):
-        variables = prompt_variables(trip.city, pb, trip, helpful, asked, themes, ideas, research_text, events_text)
+        variables = prompt_variables(trip.city, pb, trip, helpful, asked, themes, ideas, research_text, events_text,
+                                     config.city_guide(geocoder.city))
         ctx = {**ctx_base, "seed": seed * 1000 + counter * 10 + attempt, "do_not_reuse": asked}
         if attempt == 0:
             res = llm.call("quest_batch", variables, ctx)

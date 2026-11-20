@@ -21,7 +21,8 @@ router = APIRouter()
 
 
 class BoardView(BaseModel):
-    board: list[Card]
+    board: list[Card]  # as StateView.board: unanswered + accepted cards (DECISIONS #98)
+    board_accepted: list[str] = []
     meta: dict
     generated: bool
     pregenerated: bool = False  # True when the board was prepared in the background (no wait)
@@ -29,7 +30,8 @@ class BoardView(BaseModel):
 
 def _view(generated: bool, pregenerated: bool = False) -> BoardView:
     st = get_store().state
-    return BoardView(board=st.visible_board(), meta=st.board_meta, generated=generated, pregenerated=pregenerated)
+    return BoardView(board=st.shown_board(), board_accepted=st.accepted_on_board(), meta=st.board_meta, generated=generated,
+                     pregenerated=pregenerated)
 
 
 @router.get("/board", response_model=BoardView)

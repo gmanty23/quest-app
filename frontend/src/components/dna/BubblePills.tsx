@@ -36,7 +36,7 @@ function Pill({ b, color, styles, isNew, onAction, onInfo }: { b: Bubble; color:
         {b.status === "avoided" && (
           <button type="button" aria-label={`Restore ${b.name}`} title="Restore" onClick={() => onAction(b.id, "restore")}><RotateCcw className="size-4" aria-hidden /></button>
         )}
-        <button type="button" aria-label={`Drop ${b.name}`} title="Drop from this trip (no negative meaning)" onClick={() => onAction(b.id, "drop")}>
+        <button type="button" aria-label={`Drop ${b.name}`} title="Drop from your interests (no negative meaning)" onClick={() => onAction(b.id, "drop")}>
           <X className="size-4" aria-hidden />
         </button>
       </span>
@@ -59,7 +59,7 @@ export function BubblePills({ bubbles, themes, ...rest }: Props) {
     <div className="space-y-4">
       {suggested > 0 && (
         <p className="rounded-2xl bg-primary/10 px-3 py-2 text-xs font-medium text-primary" data-testid="suggestion-count">
-          {suggested} suggestion{suggested === 1 ? "" : "s"} to review (✓ keeps one, × drops it from this trip)
+          {suggested} suggestion{suggested === 1 ? "" : "s"} to review (✓ keeps one, × drops it)
         </p>
       )}
       {themes.map((t) => ({ t, bs: by(t.id) })).filter(({ bs }) => bs.length > 0).map(({ t, bs }) => {
@@ -76,7 +76,7 @@ export function BubblePills({ bubbles, themes, ...rest }: Props) {
           </section>
         );
       })}
-      {bubbles.length === 0 && <p className="text-sm text-muted-foreground">No interests in this trip yet. Tell your guide what you like below.</p>}
+      {bubbles.length === 0 && <p className="text-sm text-muted-foreground">No interests yet. Tell your guide what you like below.</p>}
     </div>
   );
 }

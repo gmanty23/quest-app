@@ -34,7 +34,7 @@ describe("QuestsPage", () => {
 
   it("generates the first board when there is none yet", async () => {
     A.getState.mockResolvedValue(makeState({ board: [], board_meta: {} }));
-    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true, pregenerated: false });
+    A.getBoard.mockResolvedValue({ board: [], board_accepted: [], meta: {}, generated: true, pregenerated: false });
     renderWithProviders(<QuestsPage />);
     await waitFor(() => expect(A.getBoard).toHaveBeenCalledWith(false));
   });
@@ -63,17 +63,26 @@ describe("QuestsPage", () => {
     expect(A.feedback).toHaveBeenCalledWith("q2", "decline", "custom", "no queues please");
   });
 
-  it("accepting switches to Active Missions", async () => {
-    A.feedback.mockResolvedValue(makeState({ board: [2, 3, 4, 5].map((i) => makeCard(i)), active_missions: [makeCandidate(1)], trip: makeTrip({ active_missions: ["q1"] }) }));
+  it("accepting keeps Discovery open and marks the card Accepted (DECISIONS #98)", async () => {
+    A.feedback.mockResolvedValue(makeState({
+      board: [1, 2, 3, 4, 5].map((i) => makeCard(i)), board_accepted: ["q1"],
+      active_missions: [makeCandidate(1)], trip: makeTrip({ active_missions: ["q1"] }),
+    }));
     renderWithProviders(<QuestsPage />);
     await userEvent.click((await screen.findAllByRole("button", { name: /Accept Mission/ }))[0]);
     expect(A.feedback).toHaveBeenCalledWith("q1", "accept", undefined, undefined);
-    expect(await screen.findByRole("button", { name: /Complete Mission/ })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Active Missions/ })).toHaveAttribute("aria-selected", "true");
+    const done = await screen.findByTestId("accepted");
+    expect(done).toHaveTextContent("Accepted");
+    expect(done).toBeDisabled();
+    expect(screen.getByRole("tab", { name: "Discovery" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getAllByRole("button", { name: /Accept Mission/ })).toHaveLength(4); // the other cards are unchanged
+    expect(screen.getAllByRole("button", { name: /Decline/ })).toHaveLength(4); // no Decline on the accepted card
+    expect(screen.getByRole("tab", { name: /Active Missions/ })).toHaveTextContent("1");
+    expect(screen.queryByRole("button", { name: /Complete Mission/ })).not.toBeInTheDocument();
   });
 
   it("Refresh asks for a new board", async () => {
-    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: true, pregenerated: false });
+    A.getBoard.mockResolvedValue({ board: [], board_accepted: [], meta: {}, generated: true, pregenerated: false });
     renderWithProviders(<QuestsPage />);
     await userEvent.click(await screen.findByRole("button", { name: /Refresh/ }));
     expect(A.getBoard).toHaveBeenCalledWith(true);
@@ -221,7 +230,7 @@ describe("QuestsPage: Why this quest?", () => {
 describe("QuestsPage on a blank trip", () => {
   it("points to Trip DNA instead of showing an empty board", async () => {
     A.getState.mockResolvedValue(makeState({ board: [], board_meta: {}, trip: makeTrip({ bubbles: {} }), board_hint: "Add a few interests in Trip DNA first, then your guide can write quests for this trip." }));
-    A.getBoard.mockResolvedValue({ board: [], meta: {}, generated: false, pregenerated: false });
+    A.getBoard.mockResolvedValue({ board: [], board_accepted: [], meta: {}, generated: false, pregenerated: false });
     renderWithProviders(<QuestsPage />);
     expect(await screen.findByTestId("blank-trip-hint")).toHaveTextContent("Add a few interests in Trip DNA first");
     expect(screen.queryByText(/Board cleared/)).not.toBeInTheDocument();
@@ -246,7 +255,7 @@ describe("TripDnaPage", () => {
     expect(A.bubble).toHaveBeenLastCalledWith("b_avoid_tourist_traps", "restore");
   });
 
-  it("× drops a bubble from this trip and an Undo toast brings it back", async () => {
+  it("× drops a bubble from your interests and an Undo toast brings it back", async () => {
     const dropped = makeState();
     delete dropped.trip.bubbles.b_museum_days;
     dropped.trip.dropped = ["b_museum_days"];
@@ -256,7 +265,7 @@ describe("TripDnaPage", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Drop Museum Days" }));
     expect(A.bubble).toHaveBeenCalledWith("b_museum_days", "drop");
     await waitFor(() => expect(screen.queryByText("Museum Days", { selector: "span" })).not.toBeInTheDocument());
-    expect(await screen.findByText(/Dropped Museum Days from this trip/)).toBeInTheDocument();
+    expect(await screen.findByText(/Dropped Museum Days from your interests/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(A.undo).toHaveBeenCalled();
     expect(await screen.findByText("Museum Days", { selector: "span" })).toBeInTheDocument();
@@ -271,7 +280,7 @@ describe("TripDnaPage", () => {
   it("a blank trip says so instead of listing nothing", async () => {
     A.getState.mockResolvedValue(makeState({ trip: makeTrip({ bubbles: {} }) }));
     renderWithProviders(<TripDnaPage />);
-    expect(await screen.findByText(/No interests in this trip yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/No interests yet/)).toBeInTheDocument();
   });
 
   it("Update DNA sends the text and reports what was found", async () => {
@@ -373,22 +382,20 @@ describe("TripDnaPage", () => {
 
   it("creates a trip with a city and loads another", async () => {
     const s = makeState();
-    s.trips.push({ trip_id: "trip_2", name: "Kyoto weekend", city: "florence", created_at: "", n_bubbles: 5, n_stamps: 2, archetype_title: "Kyoto Wanderer", bubble_names: ["Tea Houses", "Quiet Gardens"] });
+    s.trips.push({ trip_id: "trip_2", name: "Tokyo weekend", city: "tokyo", created_at: "", n_bubbles: 5, n_stamps: 2, archetype_title: "Tokyo Wanderer", bubble_names: ["Tea Houses", "Quiet Gardens"] });
     A.getState.mockResolvedValue(s);
     A.trip.mockResolvedValue(s);
     renderWithProviders(<TripDnaPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Load Kyoto weekend" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Load Tokyo weekend" }));
     expect(A.trip).toHaveBeenLastCalledWith({ trip_id: "trip_2" });
     await userEvent.click(screen.getByRole("button", { name: /Create New Trip/ }));
     await userEvent.type(screen.getByLabelText(/Name/), "Weekend");
-    await userEvent.selectOptions(screen.getByLabelText(/City/), "florence");
+    await userEvent.selectOptions(screen.getByLabelText(/City/), "tokyo");
     await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
-    expect(A.trip).toHaveBeenLastCalledWith({ name: "Weekend", city: "florence" });  // default: start blank
+    expect(A.trip).toHaveBeenLastCalledWith({ name: "Weekend", city: "tokyo" });  // interests come along (one set per person)
     await userEvent.click(screen.getByRole("button", { name: /Create New Trip/ }));
-    await userEvent.type(screen.getByLabelText(/Name/), "Again");
-    await userEvent.selectOptions(screen.getByLabelText("Starting interests"), "trip_2");
-    await userEvent.click(screen.getByRole("button", { name: "Create trip" }));
-    expect(A.trip).toHaveBeenLastCalledWith({ name: "Again", city: "taipei", copy_from_trip_id: "trip_2" });
+    expect(screen.queryByLabelText("Starting interests")).toBeNull();  // nothing to choose: no "Load from"
+    expect(screen.getByText(/Your interests come with you/)).toBeInTheDocument();
   });
 
   it("shows pinned stamps in the showcase", async () => {
@@ -404,7 +411,7 @@ describe("TripDnaPage", () => {
 describe("PassportPage", () => {
   it("lists only the stamps of the current city and opens the journal entry", async () => {
     const s = makeState();
-    s.profile.stamps = [makeStamp(1), makeStamp(2, { city: "florence" })];
+    s.profile.stamps = [makeStamp(1), makeStamp(2, { city: "tokyo" })];
     A.getState.mockResolvedValue(s);
     A.pin.mockResolvedValue(s);
     renderWithProviders(<PassportPage />);

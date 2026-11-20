@@ -41,7 +41,7 @@ def test_opening_a_card_writes_the_full_mission_once(client, mock_env):
     client.post(f"/quests/{qid}/details")  # opened again: read from the event, no AI call, no new event
     assert detail_calls(mock_env) == 1 and len(get_store().events) == n_events
     ev = get_store().events[-1]
-    assert ev.type == "QUEST_DETAILS_WRITTEN" and ev.prompt_version == "quest_details.v3" and ev.model == "mock"
+    assert ev.type == "QUEST_DETAILS_WRITTEN" and ev.prompt_version == "quest_details.v4" and ev.model == "mock"
 
 
 def test_accepting_writes_the_mission_in_the_background(client, mock_env):
@@ -120,7 +120,7 @@ def test_over_budget_answers_402(client, mock_env, monkeypatch):
 def test_the_prompt_forbids_invented_specifics_and_names_the_interests(client, monkeypatch):
     body = load_template("quest_details")
     for words in ("NEVER invent specifics", "opening hours", "prices", "phone numbers", "dates of events", "check locally",
-                  "Traditional Chinese", "pinyin", "at least 2 and at most 12"):
+                  "{language}", "{romanisation}", "phrase_local", "phrase_romanised", "{city_guide}", "at least 2 and at most 12"):
         assert words in body
     qid = first_quest(client)
     seen = {}
@@ -136,15 +136,17 @@ def test_the_prompt_forbids_invented_specifics_and_names_the_interests(client, m
     text = render(body, seen)
     card = get_store().state.candidates[qid]
     assert get_store().state.trip.bubbles[card.bubble_ids[0]].name in seen["interests"] and card.hook in text
+    assert "Traditional Chinese" in text and "pinyin with tone marks" in text  # Taipei's language (DECISIONS #100)
 
 
 def test_phrases_are_kept_only_on_complete_survival_notes():
     from types import SimpleNamespace as N
 
-    full = dict(phrase_zh="謝謝", phrase_pinyin="xièxie", phrase_en="Thank you")
-    assert _phrase(N(type="SURVIVAL", **full)) == full
-    assert _phrase(N(type="LORE", **full)) == {}
-    assert _phrase(N(type="SURVIVAL", phrase_zh="謝謝", phrase_pinyin=None, phrase_en="Thank you")) == {}
+    full = dict(phrase_local="ありがとう", phrase_romanised="arigatō", phrase_en="Thank you")
+    stored = dict(phrase_zh="ありがとう", phrase_pinyin="arigatō", phrase_en="Thank you", phrase_lang="ja")
+    assert _phrase(N(type="SURVIVAL", **full), "ja") == stored  # neutral model fields -> historical names + the tag
+    assert _phrase(N(type="LORE", **full), "ja") == {}
+    assert _phrase(N(type="SURVIVAL", phrase_local="謝謝", phrase_romanised=None, phrase_en="Thank you")) == {}
 
 
 def test_the_guide_answers_with_the_full_mission_as_context(client, monkeypatch):

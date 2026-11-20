@@ -59,6 +59,7 @@ function QuestsView({ state }: { state: StateView }) {
   const names = Object.fromEntries(Object.values(trip.bubbles).map((b) => [b.id, b.name]));
   const styles = state.bubble_styles;
   const hasBoard = state.board_meta?.board_id != null;
+  const accepted = new Set(state.board_accepted ?? []);
 
   // The first board is generated on first visit (the backend caches it afterwards).
   useEffect(() => {
@@ -79,7 +80,8 @@ function QuestsView({ state }: { state: StateView }) {
   }
   function accept(id: string) {
     setSelected(null);
-    feedback.mutate({ id, kind: "accept" }, { onSuccess: () => { undoToast("Mission accepted"); setMode("active"); }, onError: fail });
+    // stay on Discovery: the card stays in place and reads "Accepted" (DECISIONS #98)
+    feedback.mutate({ id, kind: "accept" }, { onSuccess: () => undoToast("Mission accepted · see Active Missions"), onError: fail });
   }
   function doRefresh() {
     setMessage(null);
@@ -136,14 +138,14 @@ function QuestsView({ state }: { state: StateView }) {
       {mode === "discovery" ? (
         view === "map" ? (
           <>
-            <QuestMap discovery={state.board.map((c) => c.candidate)} active={state.active_missions} anchor={trip.anchor} center={state.city_center}
+            <QuestMap discovery={state.board.filter((c) => !accepted.has(c.candidate.quest_id)).map((c) => c.candidate)} active={state.active_missions} anchor={trip.anchor} center={state.city_center}
               selectedId={selected?.id ?? null} onSelect={(id, kind) => setSelected({ id, kind })}
               onPickAnchor={(lat, lng) => setAnchor(lat, lng, "Dropped pin")} />
             {selectedCand && selected && (
               <div className="mx-6 mt-3">
                 {selected.kind === "discovery" ? (
                   <QuestCard card={state.board.find((c) => c.candidate.quest_id === selected.id)!} bubbleNames={names} bubbleStyles={styles}
-                    anchorLabel={trip.anchor?.label} busy={feedback.isPending} onWhy={() => setWhyId(selected.id)}
+                    anchorLabel={trip.anchor?.label} busy={feedback.isPending} accepted={accepted.has(selected.id)} onWhy={() => setWhyId(selected.id)}
                     loadDetails={() => details.mutateAsync(selected.id)}
                     onAccept={() => accept(selected.id)} onDecline={() => { setDeclining(selected.id); setSelected(null); }} />
                 ) : (
@@ -156,7 +158,8 @@ function QuestsView({ state }: { state: StateView }) {
           <div className="space-y-4 px-6 pb-32">
             {state.board.map((card) => (
               <QuestCard key={card.candidate.quest_id} card={card} bubbleNames={names} bubbleStyles={styles}
-                anchorLabel={trip.anchor?.label} busy={feedback.isPending} onSetAnchor={() => setAnchorOpen(true)}
+                anchorLabel={trip.anchor?.label} busy={feedback.isPending} accepted={accepted.has(card.candidate.quest_id)}
+                onSetAnchor={() => setAnchorOpen(true)}
                 onWhy={() => setWhyId(card.candidate.quest_id)} loadDetails={() => details.mutateAsync(card.candidate.quest_id)}
                 onAccept={() => accept(card.candidate.quest_id)} onDecline={() => setDeclining(card.candidate.quest_id)} />
             ))}

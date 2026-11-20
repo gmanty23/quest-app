@@ -1,6 +1,7 @@
 """Core routes (S1): state, trips, settings, bubble controls, undo."""
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
@@ -51,11 +52,21 @@ class Landmark(BaseModel):
     neighborhood: str = ""
 
 
+class Destination(BaseModel):
+    """A curated destination for the city picker (DECISIONS #96, #97)."""
+
+    key: str
+    label: str
+    country: str = ""
+    region: str = ""
+
+
 class StateView(BaseModel):
     profile: Profile
     trip: Trip
     trips: list[TripSummary]
-    board: list[Card]
+    board: list[Card]  # the unanswered cards plus the ones accepted from this board, in place (DECISIONS #98)
+    board_accepted: list[str] = []  # ids of the board's accepted cards: the card shows "Accepted"
     board_meta: dict
     active_missions: list[Candidate]
     extra_notes: dict[str, list[FieldNote]]
@@ -71,6 +82,9 @@ class StateView(BaseModel):
     bubble_styles: dict[str, dict[str, str]]  # per bubble: icon, color, theme, theme_color
     themes: list[ThemeInfo]
     board_hint: str | None = None  # set when the trip has no interests yet (no board can be written)
+    destinations: list[Destination] = []  # the curated cities, for the "Where are you travelling?" picker
+    needs_destination: bool = False  # first run: show the destination picker before anything else
+    needs_interests: bool = False  # interests were never given: ask "What are you into?" (once, DECISIONS #97)
 
 
 def build_state_view() -> StateView:
@@ -100,7 +114,8 @@ def build_state_view() -> StateView:
                 )
                 for t in st.trips.values()
             ],
-            board=st.visible_board(),
+            board=st.shown_board(),
+            board_accepted=st.accepted_on_board(),
             board_meta=st.board_meta,
             active_missions=[st.candidates[q] for q in trip.active_missions if q in st.candidates],
             extra_notes=st.extra_notes,
@@ -118,7 +133,28 @@ def build_state_view() -> StateView:
                            for b in trip.bubbles.values()},
             themes=[ThemeInfo(**t) for t in THEMES],
             board_hint=None if any(b.status == "active" for b in trip.bubbles.values()) else NO_INTERESTS_HINT,
+            destinations=destinations(),
+            # never send an existing traveller back to the first screen: only a fresh install with nothing done yet,
+            # or a trip whose city is no longer curated (a removed city file, an old CITY in .env; DECISIONS #99)
+            needs_destination=((not st.profile.destination_chosen and len(st.trips) == 1 and st.board_counter == 0
+                                and not st.profile.interests_asked) or trip.city not in config.list_cities()),
+            needs_interests=not st.profile.interests_asked and not any(b.status == "active" for b in trip.bubbles.values()),
         )
+
+
+def destinations() -> list[Destination]:
+    return list(_destinations(str(config.get_settings().data_path)))
+
+
+@lru_cache(maxsize=8)
+def _destinations(data_path: str) -> tuple[Destination, ...]:
+    """The city files are committed data: read them once per data folder, not on every /state."""
+    out = []
+    for key in config.list_cities():
+        c = config.load_city(key)
+        out.append(Destination(key=key, label=c.get("label") or key.replace("_", " ").title(), country=c.get("country", ""),
+                               region=c.get("region", "")))
+    return tuple(out)
 
 
 @router.get("/state", response_model=StateView)
@@ -130,7 +166,6 @@ class TripRequest(BaseModel):
     trip_id: str | None = None  # switch to this trip
     name: str | None = None  # or create a new one (blank by default)
     city: str | None = None
-    copy_from_trip_id: str | None = None  # "Load interests from…": copy that trip's bubbles (taste kept, v/d reset)
 
 
 @router.post("/trips", response_model=StateView)
@@ -147,15 +182,9 @@ def post_trips(req: TripRequest) -> StateView:
                 raise HTTPException(422, f"unknown city '{city}'")
             n = len(store.state.trips) + 1
             cur = store.state.trip
-            bubbles = {}
-            if req.copy_from_trip_id:
-                src = store.state.trips.get(req.copy_from_trip_id)
-                if src is None:
-                    raise HTTPException(404, "unknown trip to copy interests from")
-                bubbles = controls.copy_bubbles(src)  # DECISIONS #57
-            trip = Trip(
+            trip = Trip(  # the reducer hands it the traveller's interest set (one per person, DECISIONS #95)
                 trip_id=f"trip_{n}", name=(req.name or city.title()).strip(), city=city, created_at=now_iso(),
-                bubbles=bubbles, learner=cur.learner, adaptability=cur.adaptability,
+                learner=cur.learner, adaptability=cur.adaptability,
             )
             store.emit(TripCreatedEvent(trip=trip))
     return build_state_view()

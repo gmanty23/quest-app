@@ -10,6 +10,16 @@ const COLOR: Record<NoteType, string> = {
   SURVIVAL: "border-l-note-survival text-note-survival",
 };
 
+/** Labels of the phrase box by the note's language (DECISIONS #100); notes written before it have no tag: Mandarin. */
+const PHRASE_LABELS: Record<string, { script: string; romanised: string }> = {
+  "zh-Hant": { script: "中文", romanised: "pinyin" },
+  ja: { script: "日本語", romanised: "romaji" },
+};
+
+function phraseLabels(lang: string | null | undefined) {
+  return PHRASE_LABELS[lang ?? "zh-Hant"] ?? { script: "Local", romanised: "say it" };
+}
+
 interface Props {
   candidate: Candidate | null;
   extraNotes: FieldNote[];
@@ -60,8 +70,9 @@ export function FieldNotesDrawer({ candidate, extraNotes, onOpenChange }: Props)
                   )}
                   {n.phrase_zh && (
                     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-xl bg-muted/60 px-3 py-2 text-xs" data-testid="phrase">
-                      <dt className="text-muted-foreground">中文</dt><dd lang="zh-Hant" className="text-base text-foreground">{n.phrase_zh}</dd>
-                      <dt className="text-muted-foreground">pinyin</dt><dd>{n.phrase_pinyin}</dd>
+                      <dt className="text-muted-foreground">{phraseLabels(n.phrase_lang).script}</dt>
+                      <dd lang={n.phrase_lang ?? "zh-Hant"} className="text-base text-foreground">{n.phrase_zh}</dd>
+                      <dt className="text-muted-foreground">{phraseLabels(n.phrase_lang).romanised}</dt><dd>{n.phrase_pinyin}</dd>
                       <dt className="text-muted-foreground">means</dt><dd>{n.phrase_en}</dd>
                     </dl>
                   )}

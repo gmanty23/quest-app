@@ -51,20 +51,6 @@ def test_undrop_restores_bubble_and_clears_tombstone():
     assert "b_a" in t.bubbles and t.dropped == []
 
 
-def test_copy_keeps_taste_and_resets_confidence():
-    src = trip(mk(id="b_x", name="X", status="active", theta=1.4, v=7.0, d=2, origin="user_explicit", theme="food", aliases=["Ex"], created_at="2026"),
-               mk(id="b_y", name="Y", status="avoided", theta=-1.0, v=3.0, origin="user_explicit"),
-               mk(id="b_z", name="Z", status="suggested", theta=0.0, v=1.0))
-    src.dropped = ["b_old"]
-    out = controls.copy_bubbles(src)
-    assert set(out) == {"b_x", "b_y", "b_z"}
-    x = out["b_x"]
-    assert (x.status, x.theta, x.origin, x.theme, x.aliases) == ("active", 1.4, "user_explicit", "food", ["Ex"])
-    assert (x.v, x.d, x.created_at) == (1.0, 0, "")  # a prior with fresh uncertainty; not 'new'
-    assert out["b_y"].status == "avoided" and out["b_z"].status == "suggested"
-    assert out["b_x"] is not src.bubbles["b_x"] and src.bubbles["b_x"].v == 7.0  # a copy, the source is untouched
-
-
 def test_retype_avoided_and_floor():
     t = trip(mk(status="avoided", theta=-1.0, d=2))
     controls.retype(t, "b_a")

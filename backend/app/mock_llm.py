@@ -1,6 +1,8 @@
 """Deterministic offline stand-in for the LLM (LLM_MOCK=1). No network, no randomness except a seeded Generator.
 
-quest_batch maps the bubbles in the prompt to the templates in backend/tests/fixtures/mock_quests_<city>.json.
+quest_batch maps the bubbles in the prompt to the templates in backend/tests/fixtures/mock_quests_<city>.json
+(hand-written for Taipei and Tokyo: each template has a hook, an angle and a lore paragraph, and the bank has phrases
+in the city's language, DECISIONS #100; any other city gets one generic quest per landmark).
 The other calls are small rule-based generators. Output is validated against the same Pydantic schemas as the
 real model, so the rest of the app cannot tell the difference (the UI shows a MOCK badge).
 """
@@ -31,9 +33,45 @@ TASTE_PHRASES = ("don't like", "do not like", "not into", "boring", "hate", "dis
 @lru_cache
 def _bank(city: str) -> dict:
     p = FIXTURES / f"mock_quests_{city}.json"
-    if not p.exists():  # PROVISIONAL: no bank for this city yet -> use Taipei's (places won't resolve elsewhere)
-        p = FIXTURES / "mock_quests_taipei.json"
-    return json.loads(p.read_text(encoding="utf-8"))
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    return _landmark_bank(city)
+
+
+def _landmark_bank(city: str) -> dict:
+    """A city with no hand-written mock bank (the curated cities of DECISIONS #96): Taipei's interest themes and
+    wildcards, and one generic quest per landmark of data/cities/<city>.json, themed by keyword when its name says
+    so (a temple, a museum...). The places are the city's landmarks, so the mock geocoder finds them."""
+    base = json.loads((FIXTURES / "mock_quests_taipei.json").read_text(encoding="utf-8"))
+    try:
+        landmarks = config.load_city(city).get("landmarks", [])
+    except (FileNotFoundError, OSError):
+        return base  # unknown city: Taipei's bank (its places will not resolve there)
+    templates = []
+    for i, lm in enumerate(landmarks):
+        name = lm["name"]
+        templates.append({
+            "theme": theme_for(name, base), "title": f"An Hour at {name}"[:60], "place_query": name,
+            "neighborhood": lm.get("neighborhood", ""), "indoor": bool(lm.get("indoor")), "social_level": 1 + i % 2,
+            "cost_tier": "free" if i % 3 == 0 else "budget", "badge_motto": f"Found the quiet side of {name}"[:60],
+            "main_mission": f"Spend an hour at {name} and find one detail most visitors walk past.",
+            "subquests": [f"Walk once around {name} without a plan", "Pick one detail and look closer",
+                          "Ask someone nearby what they would not miss"],
+            "field_notes": [
+                {"type": "LORE", "title": f"About {name}"[:48], "text": f"{name} is one of the city's well-known places. (Mock note.)"},
+                {"type": "HINT", "title": "Go early", "text": "Mornings are quieter; you will notice more. (Mock note.)"},
+                {"type": "SURVIVAL", "title": "Keep it simple", "text": "Carry water and a small amount of cash. (Mock note.)"},
+            ],
+        })
+    return {"city": city, "themes": base["themes"], "wildcards": base["wildcards"], "templates": templates, "phrases": []}
+
+
+def _note(n: dict) -> dict:
+    """A bank note in the LLM's output shape: language help only when all three phrase parts are there."""
+    phrase = {k: n.get(k) for k in ("phrase_local", "phrase_romanised", "phrase_en")}
+    if not all(phrase.values()):
+        phrase = dict.fromkeys(phrase)
+    return {"type": n["type"], "title": n["title"], "text": n["text"], **phrase, "source_ids": []}
 
 
 def theme_for(name: str, bank: dict) -> str | None:
@@ -125,17 +163,20 @@ class MockLLM:
             ranked = sorted(((pref(pool[i]), -int(k), i) for k, i in enumerate(order)), reverse=True)
             t = dict(pool[ranked[0][2]])
             used.add(normalise_place(t["place_query"]))
-            if generic:
+            if generic:  # the template is about another theme: its own hook, angle and story do not fit this interest
                 t["title"] = f"A Taste of {name}"
                 t["main_mission"] = f"Spend an hour around {t['place_query']} looking for anything that fits '{name}'."
+                for k in ("hook", "angle"):
+                    t.pop(k, None)
             return t
 
         def make(t: dict, role: str, ids: list[str], why: str, new_tag: str | None = None) -> dict:
             return {
                 "title": t["title"], "place_query": t["place_query"], "neighborhood": t["neighborhood"],
-                "used_bubble_ids": ids, "role": role, "hook": f"{why} {t['main_mission']}", "indoor": t["indoor"],
-                "social_level": t["social_level"], "cost_tier": t["cost_tier"], "badge_motto": t["badge_motto"],
-                "angle": f"{t['place_query']} fits: {why}", "source_ids": [], "new_tag": new_tag,
+                "used_bubble_ids": ids, "role": role, "hook": t.get("hook") or f"{why} {t['main_mission']}",
+                "indoor": t["indoor"], "social_level": t["social_level"], "cost_tier": t["cost_tier"],
+                "badge_motto": t["badge_motto"], "angle": t.get("angle") or f"{t['place_query']} fits: {why}",
+                "source_ids": [], "new_tag": new_tag,
             }
 
         favs, probes = ctx.get("favourites", []), ctx.get("probes", [])
@@ -303,7 +344,8 @@ class MockLLM:
     # ---- quest_details (Phase 2 P4) --------------------------------------------------------------------------
     def _quest_details(self, ctx: dict) -> dict:
         """The full mission from the bank template of the same place (or a generic one), deterministic per quest id.
-        A variable number of notes (the real model writes 2-12): the template's 3 + 0-3 extras, one with a phrase."""
+        A hand-written template brings its own story (lore), steps and notes; the bank's phrases are in the city's
+        language (DECISIONS #100). A variable number of notes (the real model writes 2-12): the template's + 0-6 extras."""
         quest = ctx.get("quest", {})
         bank = _bank(ctx.get("city") or self.s.city)
         place = quest.get("place_query", "this place")
@@ -311,25 +353,24 @@ class MockLLM:
         interests = ctx.get("interests") or ["your interests"]
         seed = int(hashlib.sha1(str(quest.get("quest_id", place)).encode()).hexdigest()[:8], 16)
         rng = np.random.default_rng(seed)
-        lore = (f"{place} has been part of {str(ctx.get('city') or self.s.city).title()}'s daily life for a long time, and many "
-                f"visitors find it shows the city at its most genuine. It fits {' and '.join(interests)}: "
-                f"{quest.get('hook') or 'there is a lot to notice if you take your time'} (Simulated story: mock mode.)")
+        if t and t.get("lore") and normalise_place(quest.get("title", "")) == normalise_place(t["title"]):
+            lore = t["lore"]  # the hand-written story of this very quest
+        else:
+            lore = (f"{place} has been part of {str(ctx.get('city') or self.s.city).title()}'s daily life for a long time, and many "
+                    f"visitors find it shows the city at its most genuine. It fits {' and '.join(interests)}: "
+                    f"{quest.get('hook') or 'there is a lot to notice if you take your time'} (Simulated story: mock mode.)")
         mission = t["main_mission"] if t else f"Spend an hour around {place} looking for one detail that surprises you."
         subs = list(t["subquests"]) if t else ["Walk around once without a plan", "Pick one detail and look closer",
                                                 "Note what surprised you"]
-        notes = [dict(n, phrase_zh=None, phrase_pinyin=None, phrase_en=None, source_ids=[]) for n in (t["field_notes"] if t else [
+        notes = [_note(n) for n in (t["field_notes"] if t else [
             {"type": "LORE", "title": "A place with layers", "text": "Places like this often changed use over the years; look for old signs."},
             {"type": "HINT", "title": "Go slow", "text": "Small details usually tell the best story."}])]
-        extras = [
-            {"type": "SURVIVAL", "title": "Say thank you", "text": "A quick thank-you goes a long way with stall keepers.",
-             "phrase_zh": "謝謝", "phrase_pinyin": "xièxie", "phrase_en": "Thank you", "source_ids": []},
-            {"type": "HINT", "title": "Look up", "text": "Upper floors and rooftops often keep older details than the street level.",
-             "phrase_zh": None, "phrase_pinyin": None, "phrase_en": None, "source_ids": []},
-            {"type": "SURVIVAL", "title": "Ask the price politely", "text": "Prices may not be shown; asking is normal. Check locally.",
-             "phrase_zh": "請問多少錢？", "phrase_pinyin": "qǐngwèn duōshǎo qián?", "phrase_en": "Excuse me, how much is it?",
-             "source_ids": []},
-        ]
-        notes += extras[: int(rng.integers(0, len(extras) + 1))]
+        have = {n["title"] for n in notes}
+        extras = [_note(n) for n in bank.get("phrases", [])] + [_note(
+            {"type": "HINT", "title": "Look up", "text": "Upper floors and rooftops often keep older details than the street level."})]
+        extras = [n for n in extras if n["title"] not in have]
+        order = rng.permutation(len(extras))
+        notes += [extras[i] for i in order[: int(rng.integers(0, len(extras) + 1))]][: 12 - len(notes)]
         return {"lore": lore, "main_mission": mission, "subquests": subs, "field_notes": notes}
 
     # ---- archetype ---------------------------------------------------------------------------------------------
