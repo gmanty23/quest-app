@@ -33,7 +33,7 @@ Mark a task as taken by writing your name next to it in this file (one commit), 
 DRAFT templates (see SKELETON_SPEC §9).
 | ID | Task | Depends on | Size | Taken by |
 |---|---|---|---|---|
-| T1 | Plug-in A: bandit + UCB probe (`bandit_ucb.py`, §6 test vectors, promote/avoid rules, Dev Mode shows θ/v/p/u) | skeleton | M | skeleton owner (agreed) |
+| T1 | Plug-in A: bandit + UCB probe (`bandit_ucb.py`, §6 test vectors, promote/avoid rules, Dev Mode shows θ/v/p/u) | skeleton | M | Gonzalo — done (decision #104; the simulated-traveller evaluation is left to T8) |
 | T2 | Baseline 0a random board | skeleton | S | |
 | T3 | Baseline 0b static prior | skeleton | S | |
 | T4 | Active-learning probe strategies B (none, random, uncertainty, Thompson) + ablation run | T1, T8 | S–M | |

@@ -24,7 +24,7 @@ def tele(client, **p):
 
 def test_telemetry_shape_on_a_fresh_state(client):
     j = tele(client)
-    assert j["learner"] == "passthrough" and j["learners"] == ["chain_of_thoughts", "fewshot", "passthrough"] and j["adaptability"] == "balanced"
+    assert j["learner"] == "passthrough" and j["learners"] == ["bandit", "chain_of_thoughts", "fewshot", "passthrough"] and j["adaptability"] == "balanced"
     assert j["llm_mock"] and j["geo_mock"] and j["model"] == "mock"
     assert j["last_board"] == {} and j["audit"] == [] and j["events"] == [] and j["n_events"] == 0
     assert j["llm_spend"]["n_calls"] == 0 and j["llm_spend"]["total_cost_usd"] == 0
@@ -87,7 +87,7 @@ def test_learner_switch_and_adaptability(client):
     t = tele(client)
     assert t["adaptability"] == "flexible"
     assert any(e["type"] == "SETTING_CHANGE" and "adaptability = flexible" in e["summary"] for e in t["events"])
-    assert client.post("/settings", json={"learner": "bandit"}).status_code == 422  # not built in the skeleton
+    assert client.post("/settings", json={"learner": "not_a_learner"}).status_code == 422  # unknown learners are refused
     assert client.post("/settings", json={"adaptability": "wild"}).status_code == 422
 
 

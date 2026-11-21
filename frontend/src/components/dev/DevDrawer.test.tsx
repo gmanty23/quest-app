@@ -214,7 +214,7 @@ describe("Interests", () => {
     await userEvent.click(within(d).getByRole("button", { name: "What do these words mean?" }));
     const g = within(d).getByLabelText("Glossary");
     expect(within(g).getByText("Liking (θ)")).toBeInTheDocument();
-    expect(within(g).getByText(/does not learn/)).toBeInTheDocument();
+    expect(within(g).getByText(/after every answer that says something about your taste/)).toBeInTheDocument();
     await userEvent.click(within(d).getByRole("button", { name: "Hide" }));
     expect(within(d).queryByLabelText("Glossary")).not.toBeInTheDocument();
   });
@@ -256,6 +256,22 @@ describe("Last board", () => {
     expect(r).toHaveTextContent("“Loves street food; skips hikes.”");
     expect(r).toHaveTextContent("Accepted the dumpling crawl (mission1)");
     expect(within(d).getByText(/written by the “chain of thoughts” learner's pipeline/)).toBeInTheDocument();
+    A.telemetry.mockResolvedValue(telemetry());
+  });
+
+  it("shows the bandit's fit, uncertainty and probe score per card (DECISIONS #104)", async () => {
+    const base = telemetry();
+    A.telemetry.mockResolvedValue(telemetry({ last_board: { ...(base.last_board as object), learner: "bandit",
+      learner_notes: { eta: 0.35, nu: 0.45, cards: [
+        { quest_id: "q1", title: "Lanterns of Shilin", role: "exploit", p: 0.69, u: 1, ucb: 1.14 },
+        { quest_id: "q2", title: "Tea at Maokong", role: "probe", p: 0.5, u: 1, ucb: 0.95 },
+      ] } } }));
+    const d = await openDrawer("Last board");
+    const r = await within(d).findByRole("region", { name: "How the bandit chose" });
+    expect(r).toHaveTextContent("Lanterns of Shilin");
+    expect(r).toHaveTextContent("69%");
+    expect(r).toHaveTextContent("0.950");
+    expect(within(d).queryByRole("region", { name: "How the learner reasoned" })).toBeNull();
     A.telemetry.mockResolvedValue(telemetry());
   });
 

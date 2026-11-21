@@ -8,9 +8,9 @@ English only (code, comments, UI, docs).
 
 ## Current phase
 1. **Done: the SKELETON** (S0–S7 of `docs/SKELETON_SPEC.md`) **and Bubbles v2** (interests, drop, themes, similar-interest merging; one interest set per traveller since #95),
-   Developer Mode v2 and the "Why this quest?" sheets. It implemented **no learning method** (only the `passthrough` placeholder); plug-ins so far: `fewshot` (T5), `chain_of_thoughts` (T6).
+   Developer Mode v2 and the "Why this quest?" sheets. It implemented **no learning method** (only the `passthrough` placeholder); plug-ins so far: `bandit` (T1), `fewshot` (T5), `chain_of_thoughts` (T6).
    The whole state on one page: `docs/SKELETON_BRIEFING.md`. Build history: `docs/SKELETON_PLAN.md`, `docs/BUBBLES_V2_PLAN.md`, `docs/NIGHT_REPORT.md` (historical).
-2. **Now: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md` (the bandit, plug-in A / T1, is the first one).
+2. **Now: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md` (the bandit, plug-in A / T1, is done: `backend/learners/bandit_ucb.py`).
    Recipe and gotchas: `docs/HOW_TO_ADD_A_LEARNER.md`.
 3. **Then: evaluation harness and comparison**: `docs/EVALUATION_PLAN.md` (task T8 is the critical path).
 
