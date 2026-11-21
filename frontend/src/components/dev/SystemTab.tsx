@@ -1,7 +1,6 @@
 import { RotateCcw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useReset, useSettings, useUndo } from "@/lib/queries";
-import { learnerLabel } from "@/lib/format";
+import { useReset, useUndo } from "@/lib/queries";
 import type { StateView, Telemetry } from "@/lib/types";
 import { Card, Chip } from "./parts";
 
@@ -32,7 +31,6 @@ export function BudgetBar({ t }: { t: Telemetry }) {
 }
 
 export function SystemTab({ t, state, technical }: { t: Telemetry; state: StateView; technical: boolean }) {
-  const settings = useSettings();
   const undo = useUndo();
   const reset = useReset();
   const spend = t.llm_spend as { total_cost_usd: number; n_calls: number; by_call: Record<string, { calls: number; cost_usd: number }> };
@@ -40,21 +38,7 @@ export function SystemTab({ t, state, technical }: { t: Telemetry; state: StateV
   return (
     <div className="space-y-3">
       <Card title="Controls">
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <label className="block font-medium">Learner
-            <select aria-label="Learner" value={t.learner} onChange={(e) => settings.mutate({ learner: e.target.value })} className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-2">
-              {t.learners.map((l) => <option key={l} value={l}>{learnerLabel(l)}</option>)}
-            </select>
-          </label>
-          <label className="block font-medium">Adaptability
-            <select aria-label="Adaptability" value={t.adaptability} onChange={(e) => settings.mutate({ adaptability: e.target.value as "rigid" | "balanced" | "flexible" })} className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-2">
-              {["rigid", "balanced", "flexible"].map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
-          </label>
-        </div>
-        <p className="mt-2 text-[11px] text-muted-foreground">Adaptability says how fast a learner may change its mind (rigid = slowly, flexible = quickly). The placeholder learner ignores it.</p>
-        {settings.isError && <p role="alert" className="mt-2 text-xs text-destructive">{settings.error.message}</p>}
-        <div className="mt-3 flex gap-2">
+        <div className="flex gap-2">
           <Button variant="outline" size="sm" disabled={!state.can_undo || undo.isPending} onClick={() => undo.mutate()}><Undo2 aria-hidden /> Undo last answer</Button>
           <Button variant="outline" size="sm" disabled={reset.isPending}
             onClick={() => { if (window.confirm("Archive the event log and reset to the seed state?")) reset.mutate(); }}><RotateCcw aria-hidden /> Reset to seed</Button>

@@ -44,7 +44,7 @@ class Learner(Protocol):
 2. Register it in `backend/learners/__init__.py`: `LEARNERS = {"passthrough": Passthrough, "<name>": <Class>}`.
 3. Tests in `backend/tests/test_<name>.py`: scores in [0, 1]; `select` returns ≤ 5 cards with valid roles; `update` touches only
    what it should (use `History(...)` with `sink=None` to test the arithmetic offline). Put test vectors from the spec in them.
-4. Try it: Developer Mode → Learner, or `GET /board?learner=<name>`, or `POST /settings {"learner": "<name>"}`.
+4. Try it: Developer Mode → Overview → Learning method (the first thing in the drawer), or `GET /board?learner=<name>`, or `POST /settings {"learner": "<name>"}`.
    Cards show `Fit estimate NN%` as soon as `score` returns values; with `{}` they say "No estimate (no learning method selected)".
 5. Add a README section (feature table row: what it learns from, status, where, how to try it) and mark the task in
    `docs/LEARNING_METHODS.md` ("Taken by").

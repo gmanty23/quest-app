@@ -5,6 +5,7 @@ import { Stamp } from "@/components/passport/Stamp";
 import { ArchetypeCard } from "@/components/dna/ArchetypeCard";
 import { BatterySlider } from "@/components/dna/BatterySlider";
 import { MobilitySlider } from "@/components/dna/MobilitySlider";
+import { AdaptabilitySlider } from "@/components/dna/AdaptabilitySlider";
 import { BubblePills } from "@/components/dna/BubblePills";
 import { BubbleInfoSheet } from "@/components/dna/BubbleInfoSheet";
 import { InterestInput } from "@/components/dna/InterestInput";
@@ -110,6 +111,11 @@ export function TripDnaPage({ onTripCreated }: { onTripCreated?: () => void } = 
         <section aria-label="How far will you go?">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">How far will you go?</p>
           <MobilitySlider value={t.mobility} hasAnchor={t.anchor != null} onChange={(v) => settings.mutate({ mobility: v }, { onError: fail })} />
+        </section>
+
+        <section aria-label="How quickly should the app adapt to you?">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">How quickly should the app adapt to you?</p>
+          <AdaptabilitySlider value={t.adaptability} onChange={(v) => settings.mutate({ adaptability: v }, { onError: fail })} />
         </section>
 
         <section aria-label="Interests">

@@ -256,6 +256,15 @@ describe("TripDnaPage", () => {
     expect(A.bubble).toHaveBeenLastCalledWith("b_avoid_tourist_traps", "restore");
   });
 
+  it("the adaptability slider changes the trip's setting (DECISIONS #102)", async () => {
+    A.getState.mockResolvedValue(makeState());
+    A.settings.mockResolvedValue(makeState());
+    renderWithProviders(<TripDnaPage />);
+    const section = await screen.findByRole("region", { name: "How quickly should the app adapt to you?" });
+    await userEvent.click(within(section).getByRole("button", { name: "Quick" }));
+    expect(A.settings).toHaveBeenLastCalledWith({ adaptability: "flexible" });
+  });
+
   it("× drops a bubble from your interests and an Undo toast brings it back", async () => {
     const dropped = makeState();
     delete dropped.trip.bubbles.b_museum_days;

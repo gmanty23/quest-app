@@ -434,7 +434,7 @@ Keep (suggested → active, θ ≥ 0.4) · Restore (avoided → active, θ = 0.2
 ### 5.4 Other features, briefly
 Field Notes (LORE / HINT / SURVIVAL notes per quest, 👍 counts, "Ask your guide" → `field_note_answer`, an extracted interest becomes a suggestion) · Passport (code-drawn wax-seal stamps from the primary bubble's icon and colour + the LLM's motto, journal, pin to showcase) ·
 Developer Mode (five tabs in plain language with a Simple/Technical switch: is the AI learning?, the board pipeline, interests with Liking bars and Confidence meters, why candidates were dropped, an activity timeline, system status) ·
-"Why this quest?" and interest info sheets (user-facing explanations) · learner switch and adaptability (rigid / balanced / flexible) · Reset to seed · mock-mode badge.
+"Why this quest?" and interest info sheets (user-facing explanations) · learner switch (Developer Mode → Overview, first) · adaptability (rigid / balanced / flexible) as a Trip DNA slider "How quickly should the app adapt to you?" (decision #102) · Reset to seed · mock-mode badge.
 
 ## 6. The seven LLM calls (all DRAFT prompts in `backend/app/prompts/<call>.v1.txt`; changing a prompt = a new version file)
 

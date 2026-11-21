@@ -336,21 +336,27 @@ describe("Activity", () => {
   });
 });
 
-describe("System", () => {
-  it("switches the learner and the adaptability through settings", async () => {
+describe("Learner switch (first tab, DECISIONS #102)", () => {
+  it("switches the learner from Overview, the tab Developer Mode opens on", async () => {
     A.telemetry.mockResolvedValue(telemetry({ learners: ["passthrough", "bandit", "chain_of_thoughts"] }));
     A.settings.mockResolvedValue(makeState());
-    const d = await openDrawer("System");
+    const d = await openDrawer();
     await userEvent.selectOptions(await within(d).findByLabelText("Learner"), "bandit");
     expect(A.settings).toHaveBeenLastCalledWith({ learner: "bandit" });
     const option = within(d).getByRole("option", { name: "chain of thoughts" });  // shown with spaces, sent as the id
     await userEvent.selectOptions(within(d).getByLabelText("Learner"), option);
     expect(A.settings).toHaveBeenLastCalledWith({ learner: "chain_of_thoughts" });
-    await userEvent.selectOptions(within(d).getByLabelText("Adaptability"), "flexible");
-    expect(A.settings).toHaveBeenLastCalledWith({ adaptability: "flexible" });
-    expect(within(d).getByText(/how fast a learner may change its mind/)).toBeInTheDocument();
   });
 
+  it("System no longer has the learner or adaptability dropdowns (adaptability lives in Trip DNA)", async () => {
+    const d = await openDrawer("System");
+    await within(d).findByRole("button", { name: /Undo last answer/ });
+    expect(within(d).queryByLabelText("Learner")).toBeNull();
+    expect(within(d).queryByLabelText("Adaptability")).toBeNull();
+  });
+});
+
+describe("System", () => {
   it("Undo works and is disabled without an answer to undo", async () => {
     A.undo.mockResolvedValue(makeState());
     let d = await openDrawer("System");

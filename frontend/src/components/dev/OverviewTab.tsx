@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { learnerLabel } from "@/lib/format";
+import { useSettings } from "@/lib/queries";
 import type { StateView, Telemetry } from "@/lib/types";
 import { Card, Chip } from "./parts";
 
@@ -44,9 +45,18 @@ export function Pipeline({ t }: { t: Telemetry }) {
 export function OverviewTab({ t, state, technical }: { t: Telemetry; state: StateView; technical: boolean }) {
   const placeholder = t.learner === "passthrough";
   const spend = t.llm_spend as { total_cost_usd: number; n_calls: number };
+  const settings = useSettings();
   return (
     <div className="space-y-3">
       <Card title="Is the AI learning?">
+        <label className="mb-3 block text-xs font-medium">Learning method
+          <select aria-label="Learner" value={t.learner}
+            onChange={(e) => settings.mutate({ learner: e.target.value })}
+            className="mt-1 h-10 w-full rounded-xl border border-border bg-background px-2 text-sm">
+            {t.learners.map((l) => <option key={l} value={l}>{learnerLabel(l)}</option>)}
+          </select>
+        </label>
+        {settings.isError && <p role="alert" className="mb-2 text-xs text-destructive">{settings.error.message}</p>}
         <p className="text-sm font-medium" data-testid="learning-answer">
           {placeholder ? "No: this is the placeholder learner." : `Yes, through the “${learnerLabel(t.learner)}” learner.`}
         </p>
