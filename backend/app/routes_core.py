@@ -193,7 +193,7 @@ def post_trips(req: TripRequest) -> StateView:
 class SettingsRequest(BaseModel):
     battery: Literal[1, 2, 3] | None = None
     adaptability: Literal["rigid", "balanced", "flexible"] | None = None
-    mobility: Literal["street", "neighbourhood", "city", "region"] | None = None  # "How far will you go?"
+    mobility: Literal["neighbourhood", "nearby", "city", "region"] | None = None  # "How far will you go?"
     anchor: Anchor | None = None  # send null explicitly to clear
     learner: str | None = None
     city: str | None = None

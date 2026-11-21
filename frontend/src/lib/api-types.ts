@@ -911,7 +911,7 @@ export interface components {
             /** Adaptability */
             adaptability?: ("rigid" | "balanced" | "flexible") | null;
             /** Mobility */
-            mobility?: ("street" | "neighbourhood" | "city" | "region") | null;
+            mobility?: ("neighbourhood" | "nearby" | "city" | "region") | null;
             anchor?: components["schemas"]["Anchor"] | null;
             /** Learner */
             learner?: string | null;
@@ -1185,7 +1185,7 @@ export interface components {
              * @default city
              * @enum {string}
              */
-            mobility: "street" | "neighbourhood" | "city" | "region";
+            mobility: "neighbourhood" | "nearby" | "city" | "region";
             /**
              * Adaptability
              * @default balanced

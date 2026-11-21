@@ -1,9 +1,9 @@
-import { MOBILITY_LEVELS, type Mobility } from "@/lib/explain";
+import { MOBILITY_LEVELS, mobilityLevel, type Mobility } from "@/lib/explain";
 
 /** "How far will you go?" (per trip): plain levels, not kilometres. Enforced in code once "I'm near…" is set. */
 export function MobilitySlider({ value, onChange, hasAnchor }: { value: Mobility; onChange: (v: Mobility) => void; hasAnchor: boolean }) {
-  const i = MOBILITY_LEVELS.findIndex((l) => l.id === value);
-  const cur = MOBILITY_LEVELS[i];
+  const cur = mobilityLevel(value);
+  const i = MOBILITY_LEVELS.indexOf(cur);
   return (
     <div className="glass rounded-3xl border border-border/60 p-5">
       <input
@@ -20,7 +20,7 @@ export function MobilitySlider({ value, onChange, hasAnchor }: { value: Mobility
       </div>
       <p className="mt-3 text-xs text-muted-foreground" data-testid="mobility-hint">
         {cur.hint}
-        {!hasAnchor && (value === "street" || value === "neighbourhood") ? " Set “I'm near…” on the Quests tab so the app can check it." : ""}
+        {!hasAnchor && (value === "neighbourhood" || value === "nearby") ? " Set “I'm near…” on the Quests tab so the app can check it." : ""}
       </p>
     </div>
   );

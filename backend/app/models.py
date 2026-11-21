@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal, Union
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 Status = Literal["active", "suggested", "avoided"]
 Origin = Literal["user_explicit", "ai_inferred", "wildcard_probe"]
@@ -117,11 +117,16 @@ class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each tr
     anchor: Anchor | None = None
     session_constraints: list[Constraint] = []
     social_battery: Literal[1, 2, 3] = 2
-    mobility: Literal["street", "neighbourhood", "city", "region"] = "city"  # "How far will you go?" (DECISIONS #82)
+    mobility: Literal["neighbourhood", "nearby", "city", "region"] = "city"  # "How far will you go?" (DECISIONS #82, #103)
     adaptability: Literal["rigid", "balanced", "flexible"] = "balanced"  # used by learners later
     learner: str = "passthrough"
     seen_places: list[str] = []  # normalised place_query strings
     active_missions: list[str] = []  # quest_ids
+
+    @field_validator("mobility", mode="before")
+    @classmethod
+    def _legacy_mobility(cls, v):  # an old state cache or seed with "street" (removed, DECISIONS #103); = mobility.LEGACY
+        return "neighbourhood" if v == "street" else v
 
 
 class Candidate(BaseModel):  # validated LLM quest

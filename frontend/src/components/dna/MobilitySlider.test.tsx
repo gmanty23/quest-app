@@ -7,18 +7,18 @@ import { ConstraintBar } from "../quests/ConstraintBar";
 import { ReplanSheet } from "../quests/ReplanSheet";
 import { MobilitySlider } from "./MobilitySlider";
 
-describe("How far will you go? (DECISIONS #82)", () => {
+describe("How far will you go? (DECISIONS #82, #103)", () => {
   it("offers four plain levels and reports the chosen one", async () => {
     const onChange = vi.fn();
     render(<MobilitySlider value="city" hasAnchor onChange={onChange} />);
     expect(screen.getByRole("slider", { name: "How far will you go?" })).toHaveAttribute("aria-valuetext", "Anywhere in the city");
     await userEvent.click(screen.getByRole("button", { name: "My neighbourhood" }));
     expect(onChange).toHaveBeenCalledWith("neighbourhood");
-    for (const l of ["Around the corner", "Anywhere in the city", "Day trip"]) expect(screen.getByRole("button", { name: l })).toBeInTheDocument();
+    for (const l of ["Nearby areas", "Anywhere in the city", "Day trip"]) expect(screen.getByRole("button", { name: l })).toBeInTheDocument();
   });
 
   it("asks for 'I'm near…' when a close range cannot be checked yet", () => {
-    render(<MobilitySlider value="street" hasAnchor={false} onChange={() => {}} />);
+    render(<MobilitySlider value="nearby" hasAnchor={false} onChange={() => {}} />);
     expect(screen.getByTestId("mobility-hint")).toHaveTextContent("Set “I'm near…”");
   });
 

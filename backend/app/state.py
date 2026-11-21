@@ -15,6 +15,7 @@ from typing import Callable
 from pydantic import BaseModel, TypeAdapter
 
 from . import config, controls
+from .mobility import legacy_level
 from .models import (
     Anchor, Candidate, Card, ConstraintEntry, Event, FeedbackEvent, FieldNote, Profile, Trip, UndoEvent,
 )
@@ -195,7 +196,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         elif ev.setting == "adaptability":
             trip.adaptability = v
         elif ev.setting == "mobility":
-            trip.mobility = v
+            trip.mobility = legacy_level(v)  # an old "street" event replays as "neighbourhood" (DECISIONS #103)
         elif ev.setting == "anchor":
             trip.anchor = Anchor(**v) if v else None
         elif ev.setting == "learner":

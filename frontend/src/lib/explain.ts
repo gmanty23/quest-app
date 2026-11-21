@@ -73,15 +73,16 @@ export interface WhyQuest {
 const LEVELS: Record<number, string> = { 1: "Observer", 2: "Explorer", 3: "Connector" };
 const TIRED_LIMIT_KM = 1.0;
 
-/** "How far will you go?" (DECISIONS #82). Distances mirror backend config.MOBILITY_KM. */
-export type Mobility = "street" | "neighbourhood" | "city" | "region";
+/** "How far will you go?" (DECISIONS #82, #103). Distances mirror backend config.MOBILITY_KM. */
+export type Mobility = "neighbourhood" | "nearby" | "city" | "region";
 export const MOBILITY_LEVELS: { id: Mobility; label: string; km: number | null; hint: string }[] = [
-  { id: "street", label: "Around the corner", km: 0.5, hint: "Quests within a short walk (about 0.5 km) of where you are." },
   { id: "neighbourhood", label: "My neighbourhood", km: 2, hint: "Quests within about 2 km, walkable." },
+  { id: "nearby", label: "Nearby areas", km: 5, hint: "Quests within about 5 km: nearby districts, a short metro or bus ride." },
   { id: "city", label: "Anywhere in the city", km: null, hint: "Quests anywhere in the city." },
   { id: "region", label: "Day trip", km: 40, hint: "Quests up to about 40 km away, nearby towns included." },
 ];
-export const mobilityLevel = (m: string | undefined) => MOBILITY_LEVELS.find((l) => l.id === m) ?? MOBILITY_LEVELS[2];
+export const mobilityLevel = (m: string | undefined) =>
+  MOBILITY_LEVELS.find((l) => l.id === (m === "street" ? "neighbourhood" : m)) ?? MOBILITY_LEVELS.find((l) => l.id === "city")!;
 
 /** Everything the app can honestly say about why one card is on the board. Only re-words stored facts. */
 export function whyThisQuest(card: Card, trip: Trip, names: Record<string, string>, audit: Record<string, unknown> | undefined, learner: string): WhyQuest {
