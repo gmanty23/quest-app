@@ -535,6 +535,7 @@ export interface components {
              * @default
              */
             lore: string;
+            photo?: components["schemas"]["PlacePhoto"] | null;
             /**
              * Has Details
              * @default false
@@ -823,6 +824,37 @@ export interface components {
              * @default
              */
             retry: string;
+        };
+        /**
+         * PlacePhoto
+         * @description A free photo of the quest's place from Wikimedia Commons, shown with its credit (DECISIONS #101). Chosen by code
+         *     (the city's landmark photo, or the lead image of the place's Wikipedia article), never by the AI.
+         */
+        PlacePhoto: {
+            /** Url */
+            url: string;
+            /** Page Url */
+            page_url: string;
+            /**
+             * Artist
+             * @default
+             */
+            artist: string;
+            /**
+             * License
+             * @default
+             */
+            license: string;
+            /**
+             * License Url
+             * @default
+             */
+            license_url: string;
+            /**
+             * Article
+             * @default
+             */
+            article: string;
         };
         /** Profile */
         Profile: {

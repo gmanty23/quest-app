@@ -248,7 +248,8 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
     elif t == "QUEST_DETAILS_WRITTEN":  # stage 2 of the mission (Phase 2 P4): fill the candidate everywhere it is shown
         d = ev.details
         fill = {"lore": d.lore, "main_mission": d.main_mission, "subquests": list(d.subquests),
-                "field_notes": [n.model_copy() for n in d.field_notes], "has_details": True}
+                "field_notes": [n.model_copy() for n in d.field_notes], "has_details": True,
+                "photo": d.photo.model_copy() if d.photo else None}
         if d.sources:  # the mission's [S#] numbering (the card's cited sources come first in it)
             fill["sources"] = [x.model_copy() for x in d.sources]
         if ev.quest_id in state.candidates:

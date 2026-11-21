@@ -144,6 +144,7 @@ describe("QuestsPage", () => {
     await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
     await userEvent.click(await screen.findByRole("checkbox", { name: /Step A1/ }));
     expect(screen.getByRole("checkbox", { name: /Step A1/ })).toBeChecked();
+    expect(within(screen.getByRole("checkbox", { name: /Step A1/ })).getByTestId("step-icon")).toBeInTheDocument(); // #101
     expect(JSON.parse(window.localStorage.getItem("quest:ticks:q1")!)).toEqual(["Step A1"]);
   });
 

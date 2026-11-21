@@ -25,6 +25,7 @@ from typing import Callable
 import httpx
 
 from . import config
+from . import photos
 
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 WIKI_TTL_S = 7 * 24 * 3600
@@ -148,6 +149,20 @@ class Research:
                     lead=lead, sections=sections)
         self._put(key, asdict(a))
         return a
+
+    def photo(self, title: str, box: dict | None, city_label: str) -> dict | None:
+        """The free lead photo of a Wikipedia article about a place in the city, with its credit (DECISIONS #101)."""
+        key = f"photo|{title}"
+        hit = self._get(key, WIKI_TTL_S)
+        if hit is not None:
+            return hit or None
+        page = photos.parse_pageimages(self._wiki(photos.pageimages_params([title])), [title]).get(title)
+        out = None
+        if page and photos.in_city(page, box, city_label):
+            info = photos.parse_imageinfo(self._wiki(photos.imageinfo_params([page["file"]])))
+            out = photos.make_photo(page, info.get(page["file"]))
+        self._put(key, out or {})
+        return out
 
     # -- the two entry points
     def run_budgeted(self, jobs: list[Callable[[], object]]) -> list[object]:
