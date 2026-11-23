@@ -325,6 +325,18 @@ def quality(res: dict, city: str) -> dict:
     }
 
 
+def photon_status() -> str:
+    """Photon's health during the run: a run made while it refused us must say so (DECISIONS #116)."""
+    from app.verifier import PHOTON_STATS
+
+    n, bad, skip = PHOTON_STATS["lookups"], PHOTON_STATS["failed"], PHOTON_STATS["skipped"]
+    if not n and not skip:
+        return "Photon not used"
+    if not bad and not skip:
+        return f"Photon: up, {n} lookups"
+    return f"**Photon: failed {bad} of {n} lookups, {skip} more sent straight to Nominatim** (down or refusing us)"
+
+
 def render(s, results: list[dict], before: dict, after: dict, n_boards: int, harvest_path: Path | None, seed: int,
            traveller: str = "generic") -> str:
     from app.llm import CALLS
@@ -339,7 +351,7 @@ def render(s, results: list[dict], before: dict, after: dict, n_boards: int, har
         "learning numbers are one run of a simulation, not evidence. No secrets in this file.",
         "",
         "## Setup",
-        f"- Models: cards `{s.llm_model}` (fallback `{s.llm_fallback_model}`), full missions `{s.llm_mission_model}`; reasoning effort `{s.llm_reasoning_effort}`; `GEO_MOCK={int(s.geo_mock)}`, `GEOCODER={s.geocoder}`; "
+        f"- Models: cards `{s.llm_model}` (fallback `{s.llm_fallback_model}`), full missions `{s.llm_mission_model}`; reasoning effort `{s.llm_reasoning_effort}`; `GEO_MOCK={int(s.geo_mock)}`, `GEOCODER={s.geocoder}` ({photon_status()}); "
         f"city `{s.city}`; seed {seed}; {n_boards} boards per learner; anchor Taipei 101; traveller `{traveller}` "
         f"(interests: {', '.join(results[0]['names'].values()) if results else '-'}).",
         f"- Prompts: {', '.join(f'{k}.{v.version}' for k, v in CALLS.items() if k.startswith(('quest', 'fewshot', 'cot')))}.",
@@ -552,6 +564,8 @@ def main(argv: list[str] | None = None) -> int:
         harvest_path = args.harvest_dir / f"{s.city}-{time.strftime('%Y%m%d-%H%M')}.json"
         harvest_path.write_text(json.dumps({"city": s.city, "templates": harvest}, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"harvest: {len(harvest)} missions -> {harvest_path}")
+    if not args.mock_ok:
+        print(f"geocode cache: {live_smoke.keep_geo_cache(prev)} new entries kept in data/geo_cache.json")
     config.get_settings.cache_clear()
     after = budget_status(config.get_settings())
     report = render(s, results, before, after, args.boards, harvest_path if harvest_path and harvest_path.is_relative_to(REPO) else None, args.seed, args.traveller)

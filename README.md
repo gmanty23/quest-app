@@ -64,7 +64,7 @@ cd frontend && npm test && npm run build                      # 179 tests + type
 | `DATA_DIR` | `../data` | where the event log, caches and the candidate pool are written |
 | `BUBBLE_SUGGEST_EVERY` / `BUBBLE_SUGGEST_MIN_MINUTES` | `3` / `10` | cadence of the background interest suggester |
 | `GEOCODER` | `photon` | `photon` = Photon (OpenStreetMap search by komoot) looks a board's places up in parallel, with Nominatim as the fallback; `nominatim` = Nominatim only (1 request/s) |
-| `PHOTON_URL` / `GEO_PARALLEL` / `GEO_FALLBACK_BUDGET_S` | `https://photon.komoot.io` / `4` / `15` | Photon server, requests at once (its terms: "please be fair"), max seconds of Nominatim fallback per board |
+| `PHOTON_URL` / `GEO_PARALLEL` / `GEO_FALLBACK_BUDGET_S` | `https://photon.komoot.io` / `1` / `15` | Photon server, requests at once (its terms: "please be fair"; bursts of 4 got our IP refused, #116), max seconds of Nominatim fallback per board |
 | `RESEARCH` / `RESEARCH_PARALLEL` / `RESEARCH_BUDGET_S` | `wikipedia` / `4` / `8` | live sources for quests and missions: `wikipedia`, `web` (adds web search and today's events, G2), `off`; never used in mock mode |
 | `LLM_MISSION_MODEL` | `google/gemini-3.8-flash` | writes the full mission (`quest_details`); every other call uses `LLM_MODEL` |
 | `LLM_REASONING_EFFORT` | `low` | thinking effort sent to models that think (Gemini 3.x, OpenAI o-series): `low` / `medium` / `high` / `none` (= the model's own default, medium for Gemini 3.8 Flash). Thinking is billed as output tokens; the usage log records it as `reasoning_tokens` |

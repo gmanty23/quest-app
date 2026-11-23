@@ -6,6 +6,7 @@ Nominatim tells you a place exists and where; NOT its opening hours or prices.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 import re
@@ -14,6 +15,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
+
+log = logging.getLogger("quest.verifier")
 from typing import Callable
 
 import httpx
@@ -281,6 +284,7 @@ def match_landmark(city: dict, query: str) -> dict | None:
 CACHE_VERSION = 4
 _PHOTON_DOWN_UNTIL: dict[str, float] = {}  # photon_url -> monotonic time: a simple circuit breaker shared by every board
 PHOTON_COOLDOWN_S = 300.0
+PHOTON_STATS = {"lookups": 0, "failed": 0, "skipped": 0}  # since the process started (the live scripts print it)
 
 
 def cache_valid(hit: dict | None) -> bool:
@@ -372,8 +376,15 @@ class Geocoder:
             with ThreadPoolExecutor(max_workers=self.parallel) as pool:  # Photon: a few requests at once (fair use)
                 for q, r in zip(todo, pool.map(lambda q: self._photon_safe(q, vb, bias), todo)):
                     found[q] = r
+            with self._cache_lock:  # process-wide tally: an outage shows in the live reports (#116)
+                PHOTON_STATS["lookups"] += len(found)
+                PHOTON_STATS["failed"] += sum(1 for r in found.values() if r == "error")
             if found and all(r == "error" for r in found.values()):  # down or refusing us: skip it for a while
                 _PHOTON_DOWN_UNTIL[self.photon_url] = time.monotonic() + PHOTON_COOLDOWN_S
+                log.warning("Photon failed every lookup of this batch (down, or refusing this IP after too many requests); "
+                            "using Nominatim (1 request/s) for %d min", int(PHOTON_COOLDOWN_S // 60))
+        elif self.provider == "photon" and todo:  # in its cooldown: straight to Nominatim
+            PHOTON_STATS["skipped"] += len(todo)
         t0 = self._clock()
         for q in todo:
             r, source, transient = found.get(q), "photon", False

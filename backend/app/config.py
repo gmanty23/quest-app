@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     nominatim_user_agent: str = "quest-app-ntu-haico/0.1 (contact: your-team-email)"  # also sent to Photon
     geocoder: str = "photon"  # photon (parallel, Nominatim as fallback) | nominatim (DECISIONS #83)
     photon_url: str = "https://photon.komoot.io"
-    geo_parallel: int = Field(default=4, ge=1, le=8)  # Photon requests at once (its terms: "please be fair")
+    geo_parallel: int = Field(default=1, ge=1, le=8)  # Photon requests at once; bursts of 4 got our IP refused (#116)
     geo_fallback_budget_s: float = 15.0  # max seconds of (sequential) Nominatim fallback per batch: ~12 names at 1/s (#115)
     city: str = "taipei"
     default_learner: str = "passthrough"

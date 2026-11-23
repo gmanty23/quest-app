@@ -222,6 +222,7 @@ def test_photon_down_is_skipped_for_a_while(city, tmp_path, monkeypatch):
     from app import verifier
 
     monkeypatch.setattr(verifier, "_PHOTON_DOWN_UNTIL", {})
+    monkeypatch.setattr(verifier, "PHOTON_STATS", {"lookups": 0, "failed": 0, "skipped": 0})
     calls = []
 
     def refused(request):
@@ -236,6 +237,7 @@ def test_photon_down_is_skipped_for_a_while(city, tmp_path, monkeypatch):
     g2 = geo(city, tmp_path / "x", refused)
     g2.geocode_many(["Nowhere C"])
     assert sum("photon" in c for c in calls) == 2  # the breaker is open: straight to the fallbacks
+    assert verifier.PHOTON_STATS == {"lookups": 2, "failed": 2, "skipped": 1}  # the live reports show the outage (#116)
 
 
 def test_the_city_name_or_an_area_name_is_never_a_fuzzy_landmark(city, tmp_path, monkeypatch):

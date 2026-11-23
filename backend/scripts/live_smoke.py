@@ -50,6 +50,31 @@ def prepare_temp_state(real_usage: bool = True) -> Path:
     return tmp
 
 
+def keep_geo_cache(tmp: Path, real: Path | None = None) -> int:
+    """Merge a live run's geocode lookups back into the real cache (DECISIONS #116): without it every run repeats the same
+    Photon lookups, and bursts of them got our IP refused. Adds only what the real cache lacks or holds under older rules;
+    failed lookups were never cached. Returns how many entries were added."""
+    import json as _json
+
+    from app.verifier import cache_valid
+
+    real = real or REAL_DATA / "geo_cache.json"
+    src = tmp / "geo_cache.json"
+    if not src.exists():
+        return 0
+    try:
+        new = _json.loads(src.read_text(encoding="utf-8"))
+        old = _json.loads(real.read_text(encoding="utf-8")) if real.exists() else {}
+    except (OSError, ValueError):
+        return 0
+    add = {k: v for k, v in new.items() if cache_valid(v) and (k not in old or not cache_valid(old[k]))}
+    if add:
+        part = real.with_suffix(".tmp")
+        part.write_text(_json.dumps({**old, **add}, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(part, real)
+    return len(add)
+
+
 class UsageWindow:
     """Rows appended to the real usage log since `start()`."""
 
@@ -199,6 +224,8 @@ def main(argv: list[str] | None = None) -> int:
     report = render_report(s, boards, pregen, mission, per_call(rows), rows, before, after, store.state.trip.mobility,
                            anchor.label if anchor else None)
     print("\n" + report)
+    if not args.mock_ok:
+        print(f"geocode cache: {keep_geo_cache(tmp)} new entries kept in data/geo_cache.json")
     if not args.no_write:
         REPORT.write_text(report, encoding="utf-8")
         print(f"written: {REPORT.relative_to(REPO)}")

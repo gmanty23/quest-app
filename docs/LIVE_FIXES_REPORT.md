@@ -32,6 +32,8 @@ Temples & Shrines; Dihua Street tagged Museum Days). gpt-4.1-mini follows the ho
   boards short (3–5 cards). Not caused by the fixes (runs 1–2 with Photon up had normal "not found" lists: Fengjia Night
   Market is in Taichung, "Taipei Story Theater" does not exist…), but it shows a robustness gap: one geocoder outage empties
   boards. Proposed: a larger fallback budget when Photon is down, or a second Photon host.
+  *Later (same day):* Photon was not down for everyone: it refused **our IP** after bursts of parallel lookups (the owner's
+  browser reached it meanwhile). See DECISIONS #115 and #116 (15 s fallback budget, one lookup at a time, live runs keep their cache).
 
 ## 2b. Tailored cards: the model matters more than the prompt
 

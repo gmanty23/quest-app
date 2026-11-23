@@ -160,3 +160,31 @@ def test_the_specific_traveller_and_the_report_path(capsys, mock_env, tmp_path):
     assert "traveller `specific`" in text and "Edward Yang Films" in text and "Card writing" in text
     assert "edward_yang_films +1" in text  # its hidden tastes are the ones reported
     assert not out.exists()  # --mock-ok never writes
+
+
+def test_a_live_run_keeps_its_geocode_lookups(tmp_path):
+    """#116: the temp cache's new entries go back into the real cache; failed lookups were never cached, and an entry the
+    real cache already holds under the current rules is kept as it is."""
+    import importlib.util as _u
+
+    from app.verifier import CACHE_VERSION
+
+    spec = _u.spec_from_file_location("live_smoke", config.BACKEND_DIR / "scripts" / "live_smoke.py")
+    smoke = _u.module_from_spec(spec)
+    spec.loader.exec_module(smoke)
+    real = tmp_path / "real.json"
+    run = tmp_path / "run"
+    run.mkdir()
+    hit = {"lat": 25.0, "lng": 121.5, "osm_name": "A", "broad": False, "provider": "photon", "v": CACHE_VERSION}
+    real.write_text(json.dumps({"taipei|a": hit, "taipei|old": None}))
+    (run / "geo_cache.json").write_text(json.dumps({
+        "taipei|a": {**hit, "osm_name": "changed"},  # already known: untouched
+        "taipei|b": {**hit, "osm_name": "B"},  # new
+        "taipei|old": {"miss": True, "v": CACHE_VERSION},  # replaces an old-format miss
+        "taipei|stale": {**hit, "v": CACHE_VERSION - 1},  # under older rules: not carried over
+    }))
+    assert smoke.keep_geo_cache(run, real) == 2
+    out = json.loads(real.read_text())
+    assert out["taipei|a"]["osm_name"] == "A" and out["taipei|b"]["osm_name"] == "B"
+    assert out["taipei|old"] == {"miss": True, "v": CACHE_VERSION} and "taipei|stale" not in out
+    assert smoke.keep_geo_cache(tmp_path / "nothing", real) == 0
