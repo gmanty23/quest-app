@@ -93,37 +93,53 @@ class BanditUCB:
     """
 
     name = "bandit"
+    strategy = "ucb"  # the probe rule; the active-learning variants (T4, learners/active_learning.py) change only this
+    strategy_text = "Quests to test have the best fit + an exploration bonus for interests with little evidence (UCB)."
 
     def __init__(self) -> None:
         self._p: dict[str, float] = {}
         self._u: dict[str, float] = {}
         self._nu = config.NU["balanced"]
+        self._probe_pool: list[Candidate] = []
         self.notes: dict = {}
 
     def score(self, cands: list[Candidate], hist: History) -> dict[str, float]:
         self._nu = config.NU[hist.trip.adaptability]
-        self._p, self._u = {}, {}
+        self._p, self._u, self._probe_pool = {}, {}, []
         for c in cands:
             bs = known(c.bubble_ids, hist.bubbles)
             self._p[c.quest_id] = fit([b.theta for b in bs])
             self._u[c.quest_id] = uncertainty([b.v for b in bs])
         return dict(self._p)
 
+    def probe_score(self, c: Candidate) -> float | None:
+        """How much this probe candidate is worth asking about (higher first). UCB: p + ν·u. T4 variants override this."""
+        return ucb(self._p.get(c.quest_id, 0.5), self._u.get(c.quest_id, 1.0), self._nu)
+
     def probe_fn(self, remaining: list[Candidate], rng: np.random.Generator, n: int) -> list[Candidate]:
-        """UCB: highest p + ν·u first (stable sort: the LLM's order on ties). T4 variants override this."""
-        return sorted(remaining, key=lambda c: -ucb(self._p.get(c.quest_id, 0.5), self._u.get(c.quest_id, 1.0), self._nu))
+        """Highest probe_score first (stable sort: the LLM's order on ties)."""
+        self._probe_pool = list(remaining)
+        return sorted(remaining, key=lambda c: -(self.probe_score(c) or 0.0))
+
+    def _row(self, c: Candidate, role: str | None = None) -> dict:
+        q = c.quest_id
+        score = self.probe_score(c)
+        return {"quest_id": q, "title": c.title, **({"role": role} if role else {}),
+                "p": round(self._p.get(q, 0.5), 4), "u": round(self._u.get(q, 1.0), 4),
+                "ucb": round(ucb(self._p.get(q, 0.5), self._u.get(q, 1.0), self._nu), 4),
+                "probe_score": None if score is None else round(score, 4)}
 
     def select(self, cands: list[Candidate], scores: dict[str, float], hist: History) -> list[Card]:
         cards = select_exploit_probe(cands, scores, self.probe_fn, hist.rng, hist.board_context())
         for card in cards:
             card.u = self._u.get(card.candidate.quest_id)
+        shown = {c.candidate.quest_id for c in cards}
         self.notes = {
             "eta": config.ETA[hist.trip.adaptability], "nu": self._nu,
-            "cards": [{"quest_id": c.candidate.quest_id, "title": c.candidate.title, "role": c.role,
-                       "p": round(self._p.get(c.candidate.quest_id, 0.5), 4),
-                       "u": round(self._u.get(c.candidate.quest_id, 1.0), 4),
-                       "ucb": round(ucb(self._p.get(c.candidate.quest_id, 0.5), self._u.get(c.candidate.quest_id, 1.0), self._nu), 4)}
-                      for c in cards],
+            "strategy": self.strategy, "strategy_text": self.strategy_text,
+            "cards": [self._row(c.candidate, c.role) for c in cards],
+            # every probe candidate the strategy chose from (DECISIONS #105: up to 5), so Developer Mode shows the choice
+            "probe_pool": [{**self._row(c), "chosen": c.quest_id in shown} for c in self._probe_pool],
         }
         return cards
 

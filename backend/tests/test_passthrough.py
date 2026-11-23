@@ -16,7 +16,7 @@ def cand(i):
 
 
 def test_registry_lists_every_learner():
-    assert sorted(LEARNERS) == ["bandit", "chain_of_thoughts", "fewshot", "passthrough"]
+    assert sorted(LEARNERS) == ["al_entropy", "al_none", "al_random", "al_thompson", "bandit", "chain_of_thoughts", "fewshot", "passthrough", "random", "static"]
     assert make_learner("passthrough").name == "passthrough"
 
 

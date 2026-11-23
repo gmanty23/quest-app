@@ -5,7 +5,7 @@ Only the learning method differs.
 
 ## Setup
 - **Saved quest pool:** generate candidates once with the LLM (one pass per city), validate and geocode,
-  save to `data/candidate_pool/`. Each round uses a fixed list of 8 candidates. Identical for all learners.
+  save to `data/candidate_pool/`. Each round uses a fixed list of up to 10 candidates (5 exploit + 5 probe, DECISIONS #105; the wildcard is the skeleton's). Identical for all learners.
 - **Simulated travellers (personas)** with hidden weights θ* per bubble; a persona accepts a shown quest with
   probability p* = σ(mean θ* of its bubbles), drawn with the run's seed. LLM learners only see history text.
   - A Niche gamer-historian: loves AC2 Locations, Renaissance Architecture; dislikes Shopping, Crowded Piazzas.
@@ -37,7 +37,7 @@ for learner_name in LEARNERS:
 ## Metrics
 - **Hit rate(t)** = accepted exploit cards / exploit cards shown (learning curve over rounds).
 - **Regret(T)** = Σ_t [best-3 p* − Σ chosen exploit p*] vs an oracle that knows θ*.
-- **Brier** = mean (p − y)² over all 8 candidates (0.25 = constant 50% guess); **log loss**.
+- **Brier** = mean (p − y)² over all candidates of the round (0.25 = constant 50% guess); **log loss**.
 - **Cost/board (USD), latency/board (s), explanation available** (yes / partly / no).
 - Report mean ± 95% interval over seeds.
 

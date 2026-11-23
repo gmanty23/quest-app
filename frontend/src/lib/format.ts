@@ -6,9 +6,19 @@ export function initials(name: string): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
+/** The active-learning probe strategies (T4) and the control baselines (T2 / T3) read better with what they do. */
+const LEARNER_LABELS: Record<string, string> = {
+  al_none: "active learning: no exploration",
+  al_random: "active learning: random",
+  al_entropy: "active learning: uncertainty",
+  al_thompson: "active learning: Thompson",
+  random: "random (control)",
+  static: "static prior (control)",
+};
+
 /** A learner's id as people read it: "chain_of_thoughts" -> "chain of thoughts" (ids stay as they are in technical views). */
 export function learnerLabel(id: string): string {
-  return id.replace(/_/g, " ");
+  return LEARNER_LABELS[id] ?? id.replace(/_/g, " ");
 }
 
 export function cityLabel(city: string): string {

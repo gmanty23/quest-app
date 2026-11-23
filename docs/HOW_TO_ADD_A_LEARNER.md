@@ -13,7 +13,7 @@ class Learner(Protocol):
     def select(self, cands: list[Candidate], scores: dict[str, float], hist: History) -> list[Card]: ...  # up to 5 cards
     def update(self, fb: Feedback, hist: History) -> None: ...
 ```
-- `cands` = the verified exploit / probe candidates (hard constraints already enforced, places geocoded), up to 8, in the LLM's order.
+- `cands` = the verified exploit / probe candidates (hard constraints already enforced, places geocoded), up to 10 (5 exploit + 5 probe, DECISIONS #105), in the LLM's order.
   Each carries **1 to 3 interests** (`bubble_ids`; DECISIONS #81): exploit = favourites only; probe = exactly one probe interest
   plus up to 2 favourites. Some were matched by code from the quest's text (`inferred_bubble_ids`), so a quest's feedback
   reaches every interest it is really about.
