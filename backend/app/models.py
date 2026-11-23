@@ -89,7 +89,7 @@ class PlacePhoto(BaseModel):
 
 
 class StepPhrase(BaseModel):
-    """A phrase card for a step where the traveller speaks (DECISIONS #110): what to say in the city's language, its
+    """A phrase card for a step where the traveller speaks (DECISIONS #123): what to say in the city's language, its
     romanisation and meaning, and a typical reply to listen for. Checked in code (details.clean_step_phrases)."""
 
     step: int  # index in the mission's subquests
@@ -111,8 +111,8 @@ class MissionDetails(BaseModel):
     field_notes: list[FieldNote] = []
     sources: list[SourceRef] = []  # what the mission was written from (cited [S#] in the text)
     photo: PlacePhoto | None = None  # a photo of the place, chosen by code (DECISIONS #101); None in older events
-    photo_prompts: list[str] = []  # one BeReal photo idea per subquest (quest_details v5; [] in older events, #107)
-    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks (v6, DECISIONS #110)
+    photo_prompts: list[str] = []  # one BeReal photo idea per subquest (quest_details v5; [] in older events, #120)
+    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks (v6, DECISIONS #123)
 
 
 class SubquestProof(BaseModel):
@@ -125,7 +125,7 @@ class SubquestProof(BaseModel):
     step_text: str  # the step's wording when the photo was taken
     quest_title: str = ""
     place: str = ""  # osm_name or place_query, for the gallery caption
-    prompt: str = ""  # the BeReal photo prompt shown for this step (DECISIONS #107)
+    prompt: str = ""  # the BeReal photo prompt shown for this step (DECISIONS #120)
     back: str  # file name of the main (back-camera) photo
     front: str | None = None  # file name of the selfie; None when only one camera was available
     taken_at: str = ""
@@ -154,7 +154,7 @@ class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each tr
     learner: str = "passthrough"
     seen_places: list[str] = []  # normalised place_query strings
     active_missions: list[str] = []  # quest_ids
-    mission_started: dict[str, str] = {}  # quest_id -> when it was accepted (the active-mission timer, DECISIONS #106)
+    mission_started: dict[str, str] = {}  # quest_id -> when it was accepted (the active-mission timer, DECISIONS #119)
     proofs: list[SubquestProof] = []  # BeReal photos of this trip's mission steps, oldest first (the trip gallery)
 
     @field_validator("mobility", mode="before")
@@ -171,7 +171,7 @@ class Candidate(BaseModel):  # validated LLM quest
     bubble_ids: list[str]  # 1-3 (exploit / probe, DECISIONS #81); [] for a wildcard
     inferred_bubble_ids: list[str] = []  # the ones code matched from the quest's text (the model left them out)
     llm_role: Literal["exploit", "probe", "wildcard"]
-    talk: bool = False  # a "Speak local" conversation quest (DECISIONS #110); never shown at social battery 1
+    talk: bool = False  # a "Speak local" conversation quest (DECISIONS #123); never shown at social battery 1
     new_tag: str | None = None  # wildcard only: the brand-new interest this quest tests
     summary: str = ""
     hook: str = ""  # stage 1: the short card text (Phase 2 P4)
@@ -179,9 +179,9 @@ class Candidate(BaseModel):  # validated LLM quest
     sources: list[SourceRef] = []  # the research sources the card's angle cites
     lore: str = ""  # stage 2: the story paragraph, filled when the details are written
     photo: PlacePhoto | None = None  # a photo of the place with its credit (DECISIONS #101); landmarks get it on the board
-    photo_prompts: list[str] = []  # one BeReal photo idea per subquest, same order (AI or code fallback, DECISIONS #107)
-    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks (DECISIONS #110)
-    est_min: int | None = None  # time estimate in minutes, computed in code (app/timing.py, DECISIONS #106)
+    photo_prompts: list[str] = []  # one BeReal photo idea per subquest, same order (AI or code fallback, DECISIONS #120)
+    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks (DECISIONS #123)
+    est_min: int | None = None  # time estimate in minutes, computed in code (app/timing.py, DECISIONS #119)
     est_max: int | None = None
     has_details: bool = False  # True once QUEST_DETAILS_WRITTEN filled lore / main_mission / subquests / field_notes
     main_mission: str = ""  # stage 2 (old boards: written by quest_batch v1/v2)
@@ -216,7 +216,7 @@ class Stamp(BaseModel):
     primary_bubble_id: str | None = None
     neighborhood: str = ""
     osm_name: str | None = None
-    talk: bool = False  # a "Speak local" mission (the Local Tongue trophy, DECISIONS #111)
+    talk: bool = False  # a "Speak local" mission (the Local Tongue trophy, DECISIONS #124)
     started_at: str = ""  # when the mission was accepted: time taken = completed_at - started_at
     completed_at: str = ""
 

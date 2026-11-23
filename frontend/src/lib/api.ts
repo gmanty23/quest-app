@@ -73,7 +73,7 @@ export const api = {
     request<StateView>(`/missions/${encodeURIComponent(quest_id)}/subquests/${step}/proof`, "POST", { back, front: front ?? null }),
   unproof: (quest_id: string, step: number) =>
     request<StateView>(`/missions/${encodeURIComponent(quest_id)}/subquests/${step}/proof`, "DELETE"),
-  /** "I'm near…" search: landmarks first, then one place from the map search (DECISIONS #105). */
+  /** "I'm near…" search: landmarks first, then one place from the map search (DECISIONS #118). */
   searchPlaces: (q: string) => request<Landmark[]>(`/places/search?q=${encodeURIComponent(q)}`),
   telemetry: () => request<Telemetry>("/dev/telemetry"),
   reset: () => request<StateView>("/dev/reset", "POST"),

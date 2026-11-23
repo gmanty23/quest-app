@@ -19,7 +19,7 @@ interface Props {
 type Row = Landmark & { km?: number };
 
 /**
- * "I'm near…" (DECISIONS #105): type a place (landmarks first, then the map search), or press "Use my location" once to
+ * "I'm near…" (DECISIONS #118): type a place (landmarks first, then the map search), or press "Use my location" once to
  * see the nearest landmarks. The browser's position is asked only on that press and never tracked.
  */
 export function AnchorPicker({ open, landmarks, anchor, onPick, onOpenChange, search = api.searchPlaces }: Props) {

@@ -20,7 +20,7 @@ interface Props {
   tripId: string;
   /** This trip's step photos (all missions); the card shows the ones of its own quest. */
   proofs: SubquestProof[];
-  /** When the mission was accepted (ISO): the live timer (DECISIONS #106). */
+  /** When the mission was accepted (ISO): the live timer (DECISIONS #119). */
   startedAt?: string | null;
   onComplete: () => void;
   onAbandon: () => void;

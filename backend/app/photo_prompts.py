@@ -1,4 +1,4 @@
-"""BeReal photo prompts for mission steps: the code fallback (DECISIONS #107).
+"""BeReal photo prompts for mission steps: the code fallback (DECISIONS #120).
 
 The AI writes one photo idea per step with the mission (quest_details v5). When it did not (mock mode, missions written
 before v5, a length mismatch) the reducer fills the gap here, from the step's wording, so replay stays pure.

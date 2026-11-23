@@ -47,7 +47,7 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
 
   return (
     <article className={`ticket relative rounded-3xl border-2 border-foreground/85 bg-card p-5 shadow-sticker ${className ?? ""}`}>
-      {/* the place's photo is shown right away (DECISIONS #108), with its credit */}
+      {/* the place's photo is shown right away (DECISIONS #121), with its credit */}
       {c.photo && <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-[1.35rem] border-b-2 border-foreground/85"><PlacePhoto photo={c.photo} place={c.osm_name || c.place_query} variant="header" /></div>}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

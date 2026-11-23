@@ -522,7 +522,7 @@ describe("PassportPage", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Note 1")).toBeInTheDocument();
     expect(within(dialog).getByText("Taipei · A collected memory")).toBeInTheDocument();
-    expect(within(dialog).queryByRole("button", { name: /Pin/ })).not.toBeInTheDocument(); // pinning gave way to trophies (#111)
+    expect(within(dialog).queryByRole("button", { name: /Pin/ })).not.toBeInTheDocument(); // pinning gave way to trophies (#124)
   });
 
   it("empty state", async () => {

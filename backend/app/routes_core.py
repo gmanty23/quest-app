@@ -88,7 +88,7 @@ class StateView(BaseModel):
     destinations: list[Destination] = []  # the curated cities, for the "Where are you travelling?" picker
     needs_destination: bool = False  # first run: show the destination picker before anything else
     needs_interests: bool = False  # interests were never given: ask "What are you into?" (once, DECISIONS #97)
-    trophies: list[Trophy] = []  # YouVersion-style badges, derived from stamps and photos (DECISIONS #111)
+    trophies: list[Trophy] = []  # YouVersion-style badges, derived from stamps and photos (DECISIONS #124)
 
 
 def build_state_view() -> StateView:
@@ -256,7 +256,7 @@ def post_bubble_action(bubble_id: str, action: Literal["keep", "restore", "drop"
 
 @router.get("/places/search", response_model=list[Landmark])
 def get_places_search(q: str = "") -> list[Landmark]:
-    """'I'm near…' search (DECISIONS #105): the city's landmarks whose name or alias contains the words typed, then one
+    """'I'm near…' search (DECISIONS #118): the city's landmarks whose name or alias contains the words typed, then one
     place found by the geocoder (cache → Photon → Nominatim, inside the city's box; mock mode: landmarks only).
     An area is fine as a starting point here. Never calls the AI."""
     from .board import make_geocoder

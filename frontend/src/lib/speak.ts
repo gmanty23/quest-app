@@ -1,4 +1,4 @@
-/** Read a phrase aloud with the browser's own voices (Web Speech synthesis): no network call, no key (DECISIONS #110). */
+/** Read a phrase aloud with the browser's own voices (Web Speech synthesis): no network call, no key (DECISIONS #123). */
 export function canSpeak(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
 }

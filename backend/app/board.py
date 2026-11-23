@@ -118,7 +118,7 @@ def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | Non
             quest_id=make_quest_id(q.title, q.place_query), title=q.title, place_query=q.place_query,
             neighborhood=q.neighborhood, bubble_ids=list(q.used_bubble_ids), llm_role=q.role,
             new_tag=(q.new_tag or "").strip() or None if wild else None, hook=q.hook, indoor=q.indoor,
-            social_level=max(q.social_level, 2) if q.talk else q.social_level,  # talking is never level 1 (#110)
+            social_level=max(q.social_level, 2) if q.talk else q.social_level,  # talking is never level 1 (#123)
             talk=bool(q.talk), cost_tier=q.cost_tier, badge_motto=q.badge_motto, angle=q.angle.strip(),
             sources=cited(q.source_ids, sources or []),
         )  # the mission, sub-quests and field notes are written later by quest_details (Phase 2 P4)
@@ -292,7 +292,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
 
 def _landmark_photos(cands: list[Candidate], city_cfg: dict) -> None:
     """A card whose place IS a city landmark shows that landmark's photo right away (offline, chosen by code,
-    DECISIONS #101/#108); other places get theirs when the full mission is written."""
+    DECISIONS #101/#121); other places get theirs when the full mission is written."""
     from .details import landmark_photo  # local: details imports the store
 
     for c in cands:

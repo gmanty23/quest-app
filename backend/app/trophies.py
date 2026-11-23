@@ -1,4 +1,4 @@
-"""Trophies: YouVersion-style badges with bronze / silver / gold tiers (DECISIONS #111).
+"""Trophies: YouVersion-style badges with bronze / silver / gold tiers (DECISIONS #124).
 
 Pure code, derived from the state (stamps and step photos), so replay rebuilds them and no event is needed. Trophies
 belong to the traveller: every trip and city counts. `earned_at[k]` is the time of the item that crossed tier k.

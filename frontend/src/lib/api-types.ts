@@ -102,7 +102,7 @@ export interface paths {
         };
         /**
          * Get Places Search
-         * @description 'I'm near…' search (DECISIONS #105): the city's landmarks whose name or alias contains the words typed, then one
+         * @description 'I'm near…' search (DECISIONS #118): the city's landmarks whose name or alias contains the words typed, then one
          *     place found by the geocoder (cache → Photon → Nominatim, inside the city's box; mock mode: landmarks only).
          *     An area is fine as a starting point here. Never calls the AI.
          */
@@ -1159,7 +1159,7 @@ export interface components {
         };
         /**
          * StepPhrase
-         * @description A phrase card for a step where the traveller speaks (DECISIONS #110): what to say in the city's language, its
+         * @description A phrase card for a step where the traveller speaks (DECISIONS #123): what to say in the city's language, its
          *     romanisation and meaning, and a typical reply to listen for. Checked in code (details.clean_step_phrases).
          */
         StepPhrase: {

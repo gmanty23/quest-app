@@ -10,7 +10,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-/** Journal entry: the big stamp, rating, time taken, note and place. (Pinning was replaced by trophies, DECISIONS #111.) */
+/** Journal entry: the big stamp, rating, time taken, note and place. (Pinning was replaced by trophies, DECISIONS #124.) */
 export function JournalDialog({ stamp, styles, onOpenChange }: Props) {
   return (
     <Sheet open={stamp != null} onOpenChange={onOpenChange} title={stamp?.title ?? "Journal entry"} description={stamp ? `${cityLabel(stamp.city)} · A collected memory` : undefined} variant="center">

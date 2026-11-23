@@ -118,8 +118,8 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
             quest_id=quest_id, title=cand.title, city=store.state.trip.city, stars=req.stars, note=note, pinned=req.pin,
             badge_motto=cand.badge_motto, primary_bubble_id=cand.bubble_ids[0] if cand.bubble_ids else None,
             neighborhood=cand.neighborhood, osm_name=cand.osm_name, completed_at=now_iso(),
-            started_at=store.state.trip.mission_started.get(quest_id, ""),  # time taken (DECISIONS #106)
-            talk=cand.talk,  # the Local Tongue trophy (#111)
+            started_at=store.state.trip.mission_started.get(quest_id, ""),  # time taken (DECISIONS #119)
+            talk=cand.talk,  # the Local Tongue trophy (#124)
         )
         store.emit(MissionCompletedEvent(quest_id=quest_id, stamp=stamp))  # not undoable: the stamp stays
     if proposals:

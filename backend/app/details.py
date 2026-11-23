@@ -115,7 +115,7 @@ def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -
                                    **_phrase(n, context["language"])) for n in out.field_notes],  # type: ignore[attr-defined]
             sources=[SourceRef(**s.ref()) for s in srcs],
             photo=PlacePhoto(**photo) if photo else None,
-            photo_prompts=[p.strip() for p in getattr(out, "photo_prompts", []) or []],  # checked by the reducer (#107)
+            photo_prompts=[p.strip() for p in getattr(out, "photo_prompts", []) or []],  # checked by the reducer (#120)
             step_phrases=clean_step_phrases(getattr(out, "step_phrases", []) or [], len(out.subquests),  # type: ignore[attr-defined]
                                             context["language"]),
         )
@@ -160,7 +160,7 @@ def _phrase(n, lang: str = "zh-Hant") -> dict:
 
 
 def clean_step_phrases(raw: list, n_steps: int, lang: str) -> list[StepPhrase]:
-    """Phrase cards for the steps where the traveller speaks (DECISIONS #110), checked in code: the step must exist and the
+    """Phrase cards for the steps where the traveller speaks (DECISIONS #123), checked in code: the step must exist and the
     phrase, its romanisation and its meaning must all be there; at most 2 per step; the reply is kept only when whole."""
     out: list[StepPhrase] = []
     per_step: dict[int, int] = {}

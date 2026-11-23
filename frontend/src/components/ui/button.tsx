@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // chunky ink outline + sticker shadow that presses in on tap (DECISIONS #109)
+        // chunky ink outline + sticker shadow that presses in on tap (DECISIONS #122)
         default: "border-2 border-foreground bg-primary text-primary-foreground shadow-sticker-sm hover:-translate-y-px hover:shadow-sticker active:translate-x-0.5 active:translate-y-0.5 active:shadow-none",
         destructive: "border-2 border-foreground bg-destructive text-destructive-foreground shadow-sticker-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-none",
         outline:

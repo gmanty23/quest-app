@@ -64,7 +64,7 @@ export function minutesLabel(min: number): string {
   return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 }
 
-/** The code-made time estimate (DECISIONS #106): "≈ 45–60 min", or null when there is none. */
+/** The code-made time estimate (DECISIONS #119): "≈ 45–60 min", or null when there is none. */
 export function estimateLabel(lo: number | null | undefined, hi: number | null | undefined): string | null {
   if (lo == null) return null;
   if (hi == null || hi <= lo) return `≈ ${minutesLabel(lo)}`;

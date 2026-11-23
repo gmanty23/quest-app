@@ -134,7 +134,7 @@ class MockLLM:
             lm = match_landmark(city_cfg, t["place_query"])
             return lm is not None and haversine(anchor["lat"], anchor["lng"], lm["lat"], lm["lng"]) > radius
 
-        want_talk = [battery >= 2]  # a well-behaved "LLM" writes one "Speak local" exploit when the battery allows (#110)
+        want_talk = [battery >= 2]  # a well-behaved "LLM" writes one "Speak local" exploit when the battery allows (#123)
 
         def pref(t: dict) -> float:  # a well-behaved "LLM" respects hints; the verifier enforces them anyway
             s = 0.0
@@ -380,7 +380,7 @@ class MockLLM:
         notes += [extras[i] for i in order[: int(rng.integers(0, len(extras) + 1))]][: 12 - len(notes)]
         return {"lore": lore, "main_mission": mission, "subquests": subs, "field_notes": notes,
                 "photo_prompts": [fallback_prompt(x) for x in subs],
-                "step_phrases": list(t.get("step_phrases", [])) if t else []}  # hand-written phrase cards (#110)  # the code rules stand in for the AI's ideas (#107)
+                "step_phrases": list(t.get("step_phrases", [])) if t else []}  # hand-written phrase cards (#123)  # the code rules stand in for the AI's ideas (#120)
 
     # ---- archetype ---------------------------------------------------------------------------------------------
     def _archetype(self, ctx: dict) -> dict:

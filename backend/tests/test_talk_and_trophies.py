@@ -1,4 +1,4 @@
-"""'Speak local' conversation quests with phrase cards (DECISIONS #110) and the trophies (#111)."""
+"""'Speak local' conversation quests with phrase cards (DECISIONS #123) and the trophies (#124)."""
 from datetime import datetime, timedelta, timezone
 
 import pytest

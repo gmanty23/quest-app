@@ -14,7 +14,7 @@ type Phase = "back" | "front" | "review" | "fallback";
 interface Props {
   open: boolean;
   step: string;
-  /** The step's BeReal prompt (AI-written or code fallback, DECISIONS #107): what to shoot, then the selfie cue. */
+  /** The step's BeReal prompt (AI-written or code fallback, DECISIONS #120): what to shoot, then the selfie cue. */
   prompt?: string | null;
   busy?: boolean;
   onSubmit: (back: string, front: string | null) => void;

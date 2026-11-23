@@ -1,4 +1,4 @@
-/** The generic BeReal prompt, for a step that has none (missions written before DECISIONS #107). */
+/** The generic BeReal prompt, for a step that has none (missions written before DECISIONS #120). */
 export const DEFAULT_PROMPT = "What this step looks like right now, then your reaction";
 
 /**

@@ -32,7 +32,7 @@ export function StepList({ steps, phrases = [] }: { steps: string[]; phrases?: S
   );
 }
 
-/** "Say it like a local" (DECISIONS #110): what to ask, in the city's language, with a read-aloud and the likely reply. */
+/** "Say it like a local" (DECISIONS #123): what to ask, in the city's language, with a read-aloud and the likely reply. */
 export function PhraseCards({ phrases }: { phrases: StepPhrase[] }) {
   if (phrases.length === 0) return null;
   return (

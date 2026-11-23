@@ -39,7 +39,7 @@ class RawQuest(BaseModel):
     angle: str  # the specific, real link between the place and the interest (Phase 2, DECISIONS #85); "" if none
     source_ids: Annotated[list[str], Field(max_length=4)]  # the [S#] research sources that support the angle
     new_tag: str | None  # wildcard quests only: the brand-new interest (2-4 words) the quest tests (Phase 2 P3)
-    # v8 (DECISIONS #110): a "Speak local" conversation quest. Default only for v7 replies and test fakes (the schema
+    # v8 (DECISIONS #123): a "Speak local" conversation quest. Default only for v7 replies and test fakes (the schema
     # sent to the provider has no defaults: strict_schema drops them).
     talk: bool = False
 
@@ -77,10 +77,10 @@ class QuestDetails(BaseModel):
     main_mission: Text
     subquests: Annotated[list[Text], Field(min_length=2, max_length=6)]  # the prompt asks for 3-5
     field_notes: Annotated[list[DetailNote], Field(min_length=2, max_length=12)]  # as many as useful
-    # v5 (DECISIONS #107): one BeReal photo idea per subquest, same order. Default [] only so v4 replies and test fakes still
+    # v5 (DECISIONS #120): one BeReal photo idea per subquest, same order. Default [] only so v4 replies and test fakes still
     # validate; strict_schema drops the default, so the provider must send it. Code checks the length (photo_prompts.py).
     photo_prompts: Annotated[list[Text], Field(max_length=6)] = []
-    # v6 (DECISIONS #110): phrase cards for the steps where the traveller speaks; checked in details.clean_step_phrases
+    # v6 (DECISIONS #123): phrase cards for the steps where the traveller speaks; checked in details.clean_step_phrases
     step_phrases: Annotated[list[RawStepPhrase], Field(max_length=12)] = []
 
 

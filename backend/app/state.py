@@ -118,7 +118,7 @@ def _see(state: AppState, quest_id: str) -> None:
 
 
 def _estimated(c: Candidate) -> Candidate:
-    """The candidate with its time estimate (code, DECISIONS #106): derived on replay, so old logs get it too."""
+    """The candidate with its time estimate (code, DECISIONS #119): derived on replay, so old logs get it too."""
     lo, hi = estimate_minutes(len(c.subquests) if c.subquests else 0, c.distance_km)
     return c.model_copy(update={"est_min": lo, "est_max": hi})
 
@@ -221,7 +221,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
     elif t == "MISSION_ACCEPTED":
         if ev.quest_id not in trip.active_missions:
             trip.active_missions.append(ev.quest_id)
-        trip.mission_started.setdefault(ev.quest_id, ev.t)  # the active-mission timer starts here (#106)
+        trip.mission_started.setdefault(ev.quest_id, ev.t)  # the active-mission timer starts here (#119)
         _answer(state, ev.quest_id)
     elif t == "MISSION_ABANDONED":
         if ev.quest_id in trip.active_missions:
@@ -270,8 +270,8 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         d = ev.details
         fill = {"lore": d.lore, "main_mission": d.main_mission, "subquests": list(d.subquests),
                 "field_notes": [n.model_copy() for n in d.field_notes], "has_details": True,
-                "photo_prompts": prompts_for(list(d.subquests), list(d.photo_prompts)),  # AI's, else code rules (#107)
-                "step_phrases": [x.model_copy() for x in d.step_phrases if 0 <= x.step < len(d.subquests)]}  # #110
+                "photo_prompts": prompts_for(list(d.subquests), list(d.photo_prompts)),  # AI's, else code rules (#120)
+                "step_phrases": [x.model_copy() for x in d.step_phrases if 0 <= x.step < len(d.subquests)]}  # #123
         if d.photo:  # else keep the landmark photo the board already gave the card
             fill["photo"] = d.photo.model_copy()
         if d.sources:  # the mission's [S#] numbering (the card's cited sources come first in it)
