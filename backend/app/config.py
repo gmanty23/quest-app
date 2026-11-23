@@ -17,14 +17,17 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=str(BACKEND_DIR / ".env"), extra="ignore")
 
     openrouter_api_key: str = ""
-    llm_model: str = "openai/gpt-4o-mini"
+    llm_model: str = "google/gemini-3.8-flash"  # cards and every other call; reasoning low (DECISIONS #113)
     llm_fallback_model: str = "openai/gpt-4.1-mini"  # same strict json_schema behaviour as the primary (Phase 2 P0)
     llm_budget_usd: float = 5.0  # cumulative spend logged in llm_usage.jsonl; real calls stop at this amount
     llm_usage_path: str = ""  # default <data_dir>/llm_usage.jsonl (the live tests point it at the real data/ file)
     live_min_remaining_usd: float = 0.5  # `pytest -m live` and the smoke script refuse to start below this
     llm_timeout_s: float = 30.0  # per request (classification, answers)
     llm_timeout_long_s: float = 90.0  # per request that writes quests (long JSON output)
-    llm_mission_model: str = "openai/gpt-4.1"  # writes the full mission (quest_details): better facts (DECISIONS #86)
+    llm_mission_model: str = "google/gemini-3.8-flash"  # writes the full mission (quest_details) (DECISIONS #86, #113)
+    # thinking effort sent to models that think (Gemini 3.x, OpenAI o-series / gpt-5). Thinking is billed as output and
+    # counts against max_tokens. "none" sends nothing (the model's own default, medium for Gemini 3.8 Flash)
+    llm_reasoning_effort: Literal["low", "medium", "high", "none"] = "low"
     research: str = "wikipedia"  # wikipedia | web (G2: + web search, today's events) | off. Never used in mock mode
     research_parallel: int = Field(default=4, ge=1, le=8)
     research_budget_s: float = 8.0  # max seconds a board waits for its sources
@@ -32,7 +35,7 @@ class Settings(BaseSettings):
     geocoder: str = "photon"  # photon (parallel, Nominatim as fallback) | nominatim (DECISIONS #83)
     photon_url: str = "https://photon.komoot.io"
     geo_parallel: int = Field(default=4, ge=1, le=8)  # Photon requests at once (its terms: "please be fair")
-    geo_fallback_budget_s: float = 6.0  # max seconds of (sequential) Nominatim fallback per board
+    geo_fallback_budget_s: float = 15.0  # max seconds of (sequential) Nominatim fallback per batch: ~12 names at 1/s (#115)
     city: str = "taipei"
     default_learner: str = "passthrough"
     fewshot_k: int = Field(default=5, ge=0, le=16)  # learner `fewshot`: up to K past missions as examples (0 = zero-shot)
@@ -105,9 +108,9 @@ RESTORE_THETA = 0.20
 RETYPED_FLOOR = 0.80
 K_FAV = 3
 K_PROBE = 2
-N_CANDIDATES = 10  # quest_batch.v2: 5 exploit + 3 probe + 2 wildcard (Phase 2 P3)
+N_CANDIDATES = 12  # quest_batch.v8: 5 exploit + 5 probe + 2 wildcard (DECISIONS #105; was 10 = 5 + 3 + 2)
 N_CANDIDATES_EXPLOIT = 5
-N_CANDIDATES_PROBE = 3
+N_CANDIDATES_PROBE = 5  # a real choice for the probe strategies (T4)
 N_CANDIDATES_WILDCARD = 2
 BOARD_EXPLOIT = 3
 BOARD_PROBE = 2
@@ -124,6 +127,7 @@ MOBILITY_KM: dict[str, float | None] = {"neighbourhood": 2.0, "nearby": 5.0, "ci
 ETA = {"rigid": 0.25, "balanced": 0.35, "flexible": 0.50}
 NU = {"rigid": 0.25, "balanced": 0.45, "flexible": 0.70}
 LAMBDA = 0.02
+AL_THOMPSON_S = 1.0  # Thompson probe strategy (T4): theta sample = theta + s*z/sqrt(v); tune 0.5-1.5 on one persona, then freeze
 THETA_CLIP = 2.0
 PROMOTE_AT = 0.15
 AVOID_THETA = -0.5
@@ -136,5 +140,7 @@ LLM_PRICES = {
     "openai/gpt-4.1-mini": (0.40, 1.60),
     "openai/gpt-4.1": (2.00, 8.00),
     "anthropic/claude-haiku-5.5": (0.10, 0.50),
+    "anthropic/claude-sonnet-5.5": (2.00, 10.00),  # checked 23 Nov 2026 (model A/B, docs/LIVE_MODELS_REPORT.md)
+    "google/gemini-3.8-flash": (0.83, 4.12),
 }
 UNKNOWN_MODEL_PRICE = (5.00, 15.00)  # a model missing from the table is charged this (conservative), never $0

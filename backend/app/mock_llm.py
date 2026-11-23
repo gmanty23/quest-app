@@ -198,9 +198,12 @@ class MockLLM:
         for i in range(n_probe):
             if probes:
                 p = probes[i % len(probes)]
+                # as quest_batch.v8 asks: some probes also fit a favourite (positions 3 and 4), so probe cards differ in
+                # k / fit / uncertainty and the probe strategies (T4) have something to choose between
+                f = favs[i % len(favs)] if favs and i in (2, 3) else None
                 t = take(theme_for(p["name"], bank), p["name"])
                 if t is not None:
-                    quests.append(make(t, "probe", [p["id"]], f"Testing whether {p['name']} is for you."))
+                    quests.append(make(t, "probe", [p["id"]] + ([f["id"]] if f else []), f"Testing whether {p['name']} is for you."))
         # wildcards: a NEW interest from the bank's wildcard themes, never one the traveller already has / dropped
         known = list(ctx.get("existing_names", [])) + [x[2:].replace("_", " ") for x in ctx.get("dropped_slugs", [])]
         themes = list(bank["wildcards"])
@@ -349,7 +352,10 @@ class MockLLM:
         quest = ctx.get("quest", {})
         bank = _bank(ctx.get("city") or self.s.city)
         place = quest.get("place_query", "this place")
-        t = next((x for x in bank["templates"] if normalise_place(x["place_query"]) == normalise_place(place)), None)
+        same_place = [x for x in bank["templates"] if normalise_place(x["place_query"]) == normalise_place(place)]
+        # several templates can share a place (missions harvested from live runs): the one with this title first
+        t = next((x for x in same_place if normalise_place(x["title"]) == normalise_place(quest.get("title", ""))),
+                 same_place[0] if same_place else None)
         interests = ctx.get("interests") or ["your interests"]
         seed = int(hashlib.sha1(str(quest.get("quest_id", place)).encode()).hexdigest()[:8], 16)
         rng = np.random.default_rng(seed)

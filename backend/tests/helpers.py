@@ -36,9 +36,10 @@ def qb_ctx(**over) -> dict:
 class FakeClient:
     """Stands in for openai.OpenAI. `script` = list of str (JSON content) or Exception, consumed in order."""
 
-    def __init__(self, script, cost: float | None = None):
+    def __init__(self, script, cost: float | None = None, reasoning_tokens: int | None = None):
         self.script = list(script)
         self.cost = cost  # when set, the reply carries OpenRouter's usage.cost
+        self.reasoning_tokens = reasoning_tokens  # when set, usage.completion_tokens_details.reasoning_tokens
         self.calls: list[dict] = []
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
 
@@ -50,7 +51,9 @@ class FakeClient:
         return SimpleNamespace(
             choices=[SimpleNamespace(message=SimpleNamespace(content=item))],
             usage=SimpleNamespace(prompt_tokens=1000, completion_tokens=500,
-                                  **({} if self.cost is None else {"cost": self.cost})),
+                                  **({} if self.cost is None else {"cost": self.cost}),
+                                  **({} if self.reasoning_tokens is None else {"completion_tokens_details": SimpleNamespace(
+                                      reasoning_tokens=self.reasoning_tokens)})),
         )
 
 

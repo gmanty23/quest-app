@@ -42,7 +42,7 @@ class RawQuest(BaseModel):
 
 
 class QuestBatch(BaseModel):
-    quests: Annotated[list[RawQuest], Field(max_length=12)]  # quest_batch asks for 10; quest_retry for the missing ones
+    quests: Annotated[list[RawQuest], Field(max_length=12)]  # quest_batch asks for 12 (#105); quest_retry for the missing ones
 
 
 class DetailNote(BaseModel):

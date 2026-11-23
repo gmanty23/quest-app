@@ -99,7 +99,7 @@ def test_requests_carry_a_timeout_and_max_tokens_and_the_sdk_does_not_retry(real
     LLMService(client=c).call("quest_batch", __import__("tests.helpers", fromlist=["x"]).qb_vars(), {})
     s = config.get_settings()
     assert c.calls[0]["timeout"] == s.llm_timeout_s and c.calls[0]["max_tokens"] == 1500
-    assert c.calls[1]["timeout"] == s.llm_timeout_long_s and c.calls[1]["max_tokens"] == 5000
+    assert c.calls[1]["timeout"] == s.llm_timeout_long_s and c.calls[1]["max_tokens"] == 6000
     svc = LLMService()
     assert svc._get_client().max_retries == 0  # no hidden SDK retries: every retry is ours and logged
 
@@ -139,3 +139,51 @@ def test_reasoning_models_get_low_effort(real, monkeypatch):
     c = FakeClient([GOOD_ARCHETYPE])
     LLMService(client=c).call("archetype", VARS)
     assert c.calls[0]["extra_body"]["reasoning"] == {"effort": "low"}
+
+
+def test_models_that_refuse_temperature_do_not_get_it(real, monkeypatch):
+    """Claude 5.x on OpenRouter has no `temperature`; with require_parameters it would 404 and always fall back."""
+    from app.llm import takes_temperature
+
+    assert takes_temperature("openai/gpt-4.1-mini") and takes_temperature("google/gemini-3.8-flash")
+    assert not takes_temperature("anthropic/claude-sonnet-5.5") and not takes_temperature("anthropic/claude-haiku-5.5")
+    monkeypatch.setenv("LLM_MODEL", "anthropic/claude-sonnet-5.5")
+    config.get_settings.cache_clear()
+    c = FakeClient([GOOD_ARCHETYPE])
+    res = LLMService(client=c).call("archetype", VARS)
+    assert res.ok and "temperature" not in c.calls[0] and c.calls[0]["model"] == "anthropic/claude-sonnet-5.5"
+    config.get_settings.cache_clear()
+
+
+def test_gemini_gets_the_configured_reasoning_effort_and_never_minimal(real, monkeypatch):
+    from app.llm import reasoning_effort_for
+
+    assert config.get_settings().llm_reasoning_effort == "low"  # the default
+    monkeypatch.setenv("LLM_MODEL", "google/gemini-3.8-flash")
+    config.get_settings.cache_clear()
+    c = FakeClient([GOOD_ARCHETYPE], reasoning_tokens=120)
+    LLMService(client=c).call("archetype", VARS)
+    assert c.calls[0]["extra_body"]["reasoning"] == {"effort": "low"}
+    rows = read_usage(real / "llm_usage.jsonl")
+    assert rows[0]["reasoning_tokens"] == 120 and rows[0]["model"] == "google/gemini-3.8-flash"
+    for effort in ("low", "medium", "high"):
+        assert reasoning_effort_for("google/gemini-3.8-flash", effort) == effort
+    assert reasoning_effort_for("google/gemini-3.8-flash", "none") is None  # the model's own default
+    assert reasoning_effort_for("openai/gpt-4.1-mini", "low") is None  # no thinking: no reasoning field
+    assert reasoning_effort_for("openai/o4-mini", "medium") == "medium"
+
+
+def test_a_reply_without_reasoning_details_logs_no_reasoning_field(real):
+    c = FakeClient([GOOD_ARCHETYPE])
+    LLMService(client=c).call("archetype", VARS)
+    assert "reasoning" not in c.calls[0]["extra_body"]  # gpt-4o-mini does not think
+    assert "reasoning_tokens" not in read_usage(real / "llm_usage.jsonl")[0]
+
+
+def test_reasoning_effort_none_sends_no_reasoning_field(real, monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", "google/gemini-3.8-flash")
+    monkeypatch.setenv("LLM_REASONING_EFFORT", "none")
+    config.get_settings.cache_clear()
+    c = FakeClient([GOOD_ARCHETYPE])
+    LLMService(client=c).call("archetype", VARS)
+    assert "reasoning" not in c.calls[0]["extra_body"]

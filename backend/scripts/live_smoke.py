@@ -75,6 +75,7 @@ def board_summary(ev, rows: list[dict], wall: float, label: str) -> dict:
     return {
         "label": label, "cards": len(ev.cards), "roles": dict(roles), "written": len(ev.audit),
         "kept": sum(1 for a in ev.audit if a["status"] == "kept"), "drops": dict(drops), "reasons": dict(reasons),
+        "not_found": [a["place_query"] for a in ev.audit if a["status"] == "dropped" and a["reason"] == "place not found"],
         "retry": ev.retry, "wildcard": next((c.candidate.new_tag for c in ev.cards if c.role == "wildcard"), None),
         "wildcard_note": ev.wildcard_note, "note": ev.note, "board_latency_s": round(ev.latency_s, 2),
         "wall_s": round(wall, 2), "llm_latency_s": round(llm_lat, 2), "other_latency_s": round(max(0.0, ev.latency_s - llm_lat), 2),
@@ -88,12 +89,13 @@ def board_summary(ev, rows: list[dict], wall: float, label: str) -> dict:
 
 
 def per_call(rows: list[dict]) -> dict[str, dict]:
-    out: dict[str, dict] = defaultdict(lambda: {"n": 0, "pt": 0, "ct": 0, "cost": 0.0, "lat": [], "failed": 0})
+    out: dict[str, dict] = defaultdict(lambda: {"n": 0, "pt": 0, "ct": 0, "rt": 0, "cost": 0.0, "lat": [], "failed": 0})
     for r in rows:
         d = out[r["call_type"]]
         d["n"] += 1
         d["pt"] += r.get("prompt_tokens", 0)
         d["ct"] += r.get("completion_tokens", 0)
+        d["rt"] += r.get("reasoning_tokens") or 0  # hidden thinking, part of the output tokens
         d["cost"] += r.get("cost_usd", 0.0)
         d["lat"].append(r.get("latency_s", 0.0))
         d["failed"] += 0 if r.get("ok") else 1
