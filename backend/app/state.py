@@ -223,6 +223,15 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             trip.active_missions.remove(ev.quest_id)
         prof.stamps = [s for s in prof.stamps if s.quest_id != ev.quest_id] + [ev.stamp.model_copy(deep=True)]
         _see(state, ev.quest_id)
+    elif t == "SUBQUEST_PROOF":  # one proof per (quest, step): a retake replaces it
+        owner = state.trips.get(ev.trip_id)
+        if owner is not None:
+            pr = ev.proof
+            owner.proofs = [x for x in owner.proofs if (x.quest_id, x.step) != (pr.quest_id, pr.step)] + [pr.model_copy()]
+    elif t == "SUBQUEST_PROOF_REMOVED":
+        owner = state.trips.get(ev.trip_id)
+        if owner is not None:
+            owner.proofs = [x for x in owner.proofs if (x.quest_id, x.step) != (ev.quest_id, ev.step)]
     elif t == "STAMP_PIN_CHANGE":
         for s in prof.stamps:
             if s.quest_id == ev.quest_id:

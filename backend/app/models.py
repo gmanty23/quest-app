@@ -99,6 +99,21 @@ class MissionDetails(BaseModel):
     photo: PlacePhoto | None = None  # a photo of the place, chosen by code (DECISIONS #101); None in older events
 
 
+class SubquestProof(BaseModel):
+    """A BeReal-style proof that one step of a mission was done: a back-camera photo, plus a selfie from the front camera
+    taken a moment later. The image files live in data/photos/<trip_id>/ (gitignored); the event keeps only their names.
+    Not a learning signal (photos are never read by a learner or the LLM)."""
+
+    quest_id: str
+    step: int  # index in the mission's subquests
+    step_text: str  # the step's wording when the photo was taken
+    quest_title: str = ""
+    place: str = ""  # osm_name or place_query, for the gallery caption
+    back: str  # file name of the main (back-camera) photo
+    front: str | None = None  # file name of the selfie; None when only one camera was available
+    taken_at: str = ""
+
+
 class Archetype(BaseModel):
     title: str
     bio: str
@@ -122,6 +137,7 @@ class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each tr
     learner: str = "passthrough"
     seen_places: list[str] = []  # normalised place_query strings
     active_missions: list[str] = []  # quest_ids
+    proofs: list[SubquestProof] = []  # BeReal photos of this trip's mission steps, oldest first (the trip gallery)
 
     @field_validator("mobility", mode="before")
     @classmethod
@@ -291,6 +307,23 @@ class MissionCompletedEvent(_Ev):
     stamp: Stamp
 
 
+class SubquestProofEvent(_Ev):
+    """A step of an active mission was proved with a photo (a retake replaces the step's earlier proof)."""
+
+    type: Literal["SUBQUEST_PROOF"] = "SUBQUEST_PROOF"
+    trip_id: str
+    proof: SubquestProof
+
+
+class SubquestProofRemovedEvent(_Ev):
+    """The traveller unticked a proved step: its photo leaves the gallery (the file stays on disk; the log is append-only)."""
+
+    type: Literal["SUBQUEST_PROOF_REMOVED"] = "SUBQUEST_PROOF_REMOVED"
+    trip_id: str
+    quest_id: str
+    step: int
+
+
 class StampPinChangeEvent(_Ev):
     type: Literal["STAMP_PIN_CHANGE"] = "STAMP_PIN_CHANGE"
     quest_id: str
@@ -360,7 +393,7 @@ Event = Annotated[
         BubbleStatusChangeEvent, SettingChangeEvent, HelpfulClickEvent, MissionAcceptedEvent,
         MissionAbandonedEvent, MissionCompletedEvent, StampPinChangeEvent, BoardShownEvent,
         FieldNoteAnsweredEvent, ArchetypeUpdatedEvent, TripCreatedEvent, TripSwitchedEvent, UndoEvent,
-        QuestDetailsWrittenEvent,
+        QuestDetailsWrittenEvent, SubquestProofEvent, SubquestProofRemovedEvent,
     ],
     Field(discriminator="type"),
 ]

@@ -1,8 +1,11 @@
-import { Sparkles } from "lucide-react";
+import { Flag, Images, Sparkles, Stamp as StampIcon } from "lucide-react";
 import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { JournalDialog } from "@/components/passport/JournalDialog";
 import { Stamp } from "@/components/passport/Stamp";
+import { TripGallery } from "@/components/proofs/TripGallery";
+import { TripRecap } from "@/components/proofs/TripRecap";
+import { Chip } from "@/components/ui/sheet";
 import { cityLabel } from "@/lib/format";
 import { useAppState, usePin } from "@/lib/queries";
 import { ErrorBox } from "./QuestsPage";
@@ -11,35 +14,79 @@ export function PassportPage() {
   const { data: state, error } = useAppState();
   const pin = usePin();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"stamps" | "gallery">("stamps");
+  const [galleryTrip, setGalleryTrip] = useState<string | null>(null);
+  const [recap, setRecap] = useState(false);
   if (error && !state) return <ErrorBox message={error.message} />;
   if (!state) return <p className="px-6 pt-10 text-sm text-muted-foreground">Loading your journal…</p>;
-  const city = state.trip.city;
+  const { trip } = state;
+  const city = trip.city;
   const stamps = state.profile.stamps.filter((s) => s.city === city);
   const open = stamps.find((s) => s.quest_id === openId) ?? null;
+  // the gallery of the current trip (live) or of a past trip (its summary); only trips with photos are offered
+  const pastWithPhotos = state.trips.filter((t) => t.trip_id !== trip.trip_id && (t.proofs ?? []).length > 0);
+  const shown = galleryTrip && galleryTrip !== trip.trip_id ? pastWithPhotos.find((t) => t.trip_id === galleryTrip) : undefined;
+  const galleryProofs = shown ? shown.proofs ?? [] : trip.proofs ?? [];
+  const finish = (
+    <button type="button" onClick={() => setRecap(true)} aria-label="Finish trip"
+      className="flex items-center gap-1.5 rounded-full border border-primary/25 bg-card px-3.5 py-3 text-sm font-medium text-primary">
+      <Flag className="size-4" aria-hidden /> Finish trip
+    </button>
+  );
   return (
     <>
-      <Header eyebrow="Passport · Collected moments" title={`Active Journal: ${cityLabel(city)}`} />
-      <p className="mx-6 mb-4 flex items-center gap-2 border-b border-border pb-4 text-sm text-muted-foreground">
-        <Sparkles className="size-4 text-primary" aria-hidden /> {stamps.length} stamp{stamps.length === 1 ? "" : "s"}
-      </p>
-      {stamps.length === 0 ? (
-        <p className="mx-6 rounded-3xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-          No stamps yet. Complete a mission to collect your first one.
-        </p>
+      <Header eyebrow="Passport · Collected moments" title={`Active Journal: ${cityLabel(city)}`} action={finish} />
+      <div role="tablist" aria-label="Passport view" className="glass shadow-soft mx-6 mb-3 flex rounded-full border border-border/60 p-1">
+        {([["stamps", `Stamps · ${stamps.length}`, StampIcon], ["gallery", `Gallery · ${(trip.proofs ?? []).length}`, Images]] as const).map(([id, label, Icon]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+            className={`flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-medium ${tab === id ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}>
+            <Icon className="size-4" aria-hidden /> {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "stamps" ? (
+        <>
+          <p className="mx-6 mb-4 flex items-center gap-2 border-b border-border pb-4 text-sm text-muted-foreground">
+            <Sparkles className="size-4 text-primary" aria-hidden /> {stamps.length} stamp{stamps.length === 1 ? "" : "s"}
+          </p>
+          {stamps.length === 0 ? (
+            <p className="mx-6 rounded-3xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+              No stamps yet. Complete a mission to collect your first one.
+            </p>
+          ) : (
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-8 px-6 pb-8">
+              {stamps.map((s) => (
+                <li key={s.quest_id} className="flex flex-col items-center gap-2 text-center">
+                  <button type="button" onClick={() => setOpenId(s.quest_id)} aria-label={`Open ${s.title}`}>
+                    <Stamp stamp={s} styles={state.bubble_styles} />
+                  </button>
+                  <span className="text-sm font-semibold">{s.title}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       ) : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 px-6 pb-8">
-          {stamps.map((s) => (
-            <li key={s.quest_id} className="flex flex-col items-center gap-2 text-center">
-              <button type="button" onClick={() => setOpenId(s.quest_id)} aria-label={`Open ${s.title}`}>
-                <Stamp stamp={s} styles={state.bubble_styles} />
-              </button>
-              <span className="text-sm font-semibold">{s.title}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="px-6 pb-32">
+          {pastWithPhotos.length > 0 && (
+            <div className="mb-4 flex flex-wrap gap-2" aria-label="Which trip">
+              <Chip active={!shown} onClick={() => setGalleryTrip(null)}>This trip</Chip>
+              {pastWithPhotos.map((t) => (
+                <Chip key={t.trip_id} active={shown?.trip_id === t.trip_id} onClick={() => setGalleryTrip(t.trip_id)}>
+                  {t.name || cityLabel(t.city)}
+                </Chip>
+              ))}
+            </div>
+          )}
+          <TripGallery tripId={shown?.trip_id ?? trip.trip_id} proofs={galleryProofs} />
+        </div>
       )}
+
       <JournalDialog stamp={open} styles={state.bubble_styles} busy={pin.isPending} onOpenChange={(o) => !o && setOpenId(null)}
         onPin={(id, pinned) => pin.mutate({ id, pinned })} />
+      <TripRecap open={recap} onOpenChange={setRecap} tripId={trip.trip_id} tripName={trip.name} city={city}
+        proofs={trip.proofs ?? []} stamps={stamps.length} />
     </>
   );
 }

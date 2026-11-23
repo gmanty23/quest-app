@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from . import config, controls
 from .models import (
     Anchor, Bubble, BubbleStatusChangeEvent, Candidate, Card, ConstraintAddedEvent, ConstraintRemovedEvent,
-    FieldNote, Profile, SettingChangeEvent, Trip, TripCreatedEvent, TripSwitchedEvent,
+    FieldNote, Profile, SettingChangeEvent, SubquestProof, Trip, TripCreatedEvent, TripSwitchedEvent,
 )
 from .badges import THEME_COLOR, THEMES, style_for
 from .board import NO_INTERESTS_HINT
@@ -37,6 +37,7 @@ class TripSummary(BaseModel):
     n_stamps: int
     archetype_title: str | None = None
     bubble_names: list[str] = []  # non-avoided bubbles, strongest first
+    proofs: list[SubquestProof] = []  # the trip's BeReal step photos (its gallery in Passport)
 
 
 class ThemeInfo(BaseModel):
@@ -111,6 +112,7 @@ def build_state_view() -> StateView:
                     archetype_title=t.archetype.title if t.archetype else None,
                     bubble_names=[b.name for b in sorted(t.bubbles.values(), key=lambda b: (-b.theta, b.name))
                                   if b.status != "avoided"],
+                    proofs=t.proofs,
                 )
                 for t in st.trips.values()
             ],

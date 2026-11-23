@@ -1,15 +1,15 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeBubble, makeCandidate, makeCard, makeStamp, makeState, makeTrip } from "@/test/fixtures";
+import { makeBubble, makeCandidate, makeCard, makeProof, makeStamp, makeState, makeTrip } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 import { PassportPage } from "./PassportPage";
 import { QuestsPage } from "./QuestsPage";
 import { TripDnaPage } from "./TripDnaPage";
 
 vi.mock("@/lib/api", () => {
-  const fns = ["getState", "getBoard", "feedback", "settings", "bubble", "trip", "undo", "dnaText", "complete", "abandon", "pin", "ask", "helpful", "archetype", "details"];
-  return { api: Object.fromEntries(fns.map((f) => [f, vi.fn()])), ApiError: class extends Error {}, API_URL: "" };
+  const fns = ["getState", "getBoard", "feedback", "settings", "bubble", "trip", "undo", "dnaText", "complete", "abandon", "pin", "ask", "helpful", "archetype", "details", "proof", "unproof"];
+  return { api: Object.fromEntries(fns.map((f) => [f, vi.fn()])), ApiError: class extends Error {}, API_URL: "", photoUrl: (t: string, n: string) => `/photos/${t}/${n}` };
 });
 vi.mock("@/components/quests/QuestMap", () => ({ QuestMap: () => <div data-testid="quest-map" /> }));
 import { api } from "@/lib/api";
@@ -137,15 +137,46 @@ describe("QuestsPage", () => {
     expect(A.abandon).toHaveBeenCalledWith("q1", "not_interested", undefined);
   });
 
-  it("subquest ticks are kept per quest in localStorage", async () => {
-    window.localStorage.clear();
+  it("a step is ticked only by a photo: no camera here, so the file fallback posts the photo and the selfie", async () => {
     A.getState.mockResolvedValue(withMission());
+    const after = withMission();
+    after.trip.proofs = [makeProof(1, 0)];
+    A.proof.mockResolvedValue(after);
     renderWithProviders(<QuestsPage />);
     await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
-    await userEvent.click(await screen.findByRole("checkbox", { name: /Step A1/ }));
-    expect(screen.getByRole("checkbox", { name: /Step A1/ })).toBeChecked();
-    expect(within(screen.getByRole("checkbox", { name: /Step A1/ })).getByTestId("step-icon")).toBeInTheDocument(); // #101
-    expect(JSON.parse(window.localStorage.getItem("quest:ticks:q1")!)).toEqual(["Step A1"]);
+    expect(screen.getByTestId("steps-done")).toHaveTextContent("0/3 proved");
+    const step = await screen.findByRole("checkbox", { name: /Step A1: take a photo/ });
+    expect(step).not.toBeChecked();
+    expect(within(step).getByTestId("step-icon")).toBeInTheDocument(); // #101
+    await userEvent.click(step);
+    const sheet = await screen.findByRole("dialog", { name: "Prove it!" });
+    const post = within(sheet).getByRole("button", { name: /Post & tick/ });
+    expect(post).toBeDisabled(); // the photo is required
+    await userEvent.upload(within(sheet).getByLabelText("Photo of the step"), new File(["back"], "back.jpg", { type: "image/jpeg" }));
+    await userEvent.upload(within(sheet).getByLabelText("Selfie"), new File(["front"], "front.jpg", { type: "image/jpeg" }));
+    await waitFor(() => expect(post).toBeEnabled());
+    await userEvent.click(post);
+    expect(A.proof).toHaveBeenCalledWith("q1", 0, expect.stringMatching(/^data:image\/jpeg;base64,/), expect.stringMatching(/^data:image\/jpeg;base64,/));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Prove it!" })).not.toBeInTheDocument());
+    expect(screen.getByRole("checkbox", { name: /Step A1: proved/ })).toBeChecked();
+    expect(screen.getByTestId("steps-done")).toHaveTextContent("1/3 proved");
+  });
+
+  it("a proved step opens its photo and can be unticked", async () => {
+    const s = withMission();
+    s.trip.proofs = [makeProof(1, 1)];
+    A.getState.mockResolvedValue(s);
+    A.unproof.mockResolvedValue(withMission());
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
+    await userEvent.click(await screen.findByRole("checkbox", { name: /Step B1: proved/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Step proved" });
+    expect(within(dialog).getByRole("img", { name: "Step B1" })).toHaveAttribute("src", "/photos/trip_1/q1-s1-back-abc.jpg");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Swap the two photos" }));
+    expect(within(dialog).getByRole("img", { name: "Step B1" })).toHaveAttribute("src", "/photos/trip_1/q1-s1-front-def.jpg");
+    await userEvent.click(within(dialog).getByRole("button", { name: /Untick/ }));
+    expect(A.unproof).toHaveBeenCalledWith("q1", 1);
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: /Step B1: take a photo/ })).not.toBeChecked());
   });
 
   it("Field Notes: colour-coded notes, Helpful, and Ask your guide", async () => {
@@ -392,7 +423,7 @@ describe("TripDnaPage", () => {
 
   it("creates a trip with a city and loads another", async () => {
     const s = makeState();
-    s.trips.push({ trip_id: "trip_2", name: "Tokyo weekend", city: "tokyo", created_at: "", n_bubbles: 5, n_stamps: 2, archetype_title: "Tokyo Wanderer", bubble_names: ["Tea Houses", "Quiet Gardens"] });
+    s.trips.push({ trip_id: "trip_2", name: "Tokyo weekend", city: "tokyo", created_at: "", n_bubbles: 5, n_stamps: 2, archetype_title: "Tokyo Wanderer", bubble_names: ["Tea Houses", "Quiet Gardens"], proofs: [] });
     A.getState.mockResolvedValue(s);
     A.trip.mockResolvedValue(s);
     renderWithProviders(<TripDnaPage />);
@@ -437,5 +468,41 @@ describe("PassportPage", () => {
   it("empty state", async () => {
     renderWithProviders(<PassportPage />);
     expect(await screen.findByText(/No stamps yet/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: /Gallery/ }));
+    expect(screen.getByTestId("gallery-empty")).toBeInTheDocument();
+  });
+
+  it("the gallery groups the trip's photos by mission and shows a past trip's photos too", async () => {
+    const s = makeState();
+    s.trip.proofs = [makeProof(1, 1), makeProof(2, 0, { front: null }), makeProof(1, 0)];
+    s.trips.push({ trip_id: "trip_2", name: "Tokyo weekend", city: "tokyo", created_at: "", n_bubbles: 3, n_stamps: 1,
+      archetype_title: null, bubble_names: [], proofs: [makeProof(7, 0)] });
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<PassportPage />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Gallery · 3" }));
+    const q1 = screen.getByRole("region", { name: "Quest 1" });
+    expect(within(q1).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(
+      ["Open the photo of Step A1", "Open the photo of Step B1"]); // steps in mission order
+    expect(screen.getByRole("region", { name: "Quest 2" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Tokyo weekend" }));
+    expect(screen.getByRole("region", { name: "Quest 7" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Step A7" })).toHaveAttribute("src", "/photos/trip_2/q7-s0-back-abc.jpg");
+  });
+
+  it("Finish trip opens the recap with the trip's numbers and gallery", async () => {
+    const s = makeState();
+    s.profile.stamps = [makeStamp(1)];
+    s.trip.proofs = [makeProof(1, 0), makeProof(1, 1, { front: null }), makeProof(2, 0)];
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<PassportPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Finish trip" }));
+    const recap = await screen.findByRole("dialog", { name: /That's a wrap, Taipei!/ });
+    const summary = within(recap).getByRole("list", { name: "Trip summary" });
+    expect(summary).toHaveTextContent("1stamp");
+    expect(summary).toHaveTextContent("2missions in photos");
+    expect(summary).toHaveTextContent("5photos");
+    expect(within(recap).getByTestId("trip-gallery")).toBeInTheDocument();
+    await userEvent.click(within(recap).getByRole("button", { name: "Back to my trip" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });

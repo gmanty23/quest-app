@@ -1,4 +1,4 @@
-import type { Bubble, Candidate, Card, StateView, Stamp, Trip } from "@/lib/types";
+import type { Bubble, Candidate, Card, StateView, Stamp, SubquestProof, Trip } from "@/lib/types";
 
 export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candidate {
   return {
@@ -50,7 +50,7 @@ export function makeTrip(over: Partial<Trip> = {}): Trip {
   return {
     trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", bubbles: makeBubbles(), dropped: [], archetype: null,
     archetype_needs_refresh: false, top3_ids: [], anchor: null, session_constraints: [], social_battery: 2,
-    adaptability: "balanced", mobility: "city", learner: "passthrough", seen_places: [], active_missions: [], ...over,
+    adaptability: "balanced", mobility: "city", learner: "passthrough", seen_places: [], active_missions: [], proofs: [], ...over,
   };
 }
 
@@ -69,7 +69,7 @@ export function makeState(over: Partial<StateView> = {}): StateView {
       helpful_counts: { LORE: 0, HINT: 0, SURVIVAL: 0 }, stamps: [],
       constraint_library: [], destination_chosen: true, interests_asked: true,
     },
-    trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 3, n_stamps: 0, archetype_title: null, bubble_names: ["Night Markets", "Museum Days"] }],
+    trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 3, n_stamps: 0, archetype_title: null, bubble_names: ["Night Markets", "Museum Days"], proofs: [] }],
     board: [1, 2, 3, 4, 5, 6].map((i) => makeCard(i)), board_accepted: [], board_meta: { board_id: 1, learner: "passthrough" },
     active_missions: [], extra_notes: {}, cities: ["taipei", "tokyo"],
     landmarks: [{ name: "Taipei 101", lat: 25.0339, lng: 121.5645, neighborhood: "Xinyi" }, { name: "Longshan Temple", lat: 25.0372, lng: 121.4999, neighborhood: "Wanhua" }],
@@ -86,5 +86,12 @@ export function makeState(over: Partial<StateView> = {}): StateView {
       b_museum_days: { icon: "palette", color: "#a21caf", theme: "culture", theme_color: "#7c2d12" },
       b_avoid_tourist_traps: { icon: "compass", color: "#c2410c", theme: "other", theme_color: "#78716c" } },
     ...over,
+  };
+}
+
+export function makeProof(quest: number, step: number, over: Partial<SubquestProof> = {}): SubquestProof {
+  return {
+    quest_id: `q${quest}`, step, step_text: `Step ${"ABC"[step] ?? step}${quest}`, quest_title: `Quest ${quest}`, place: `OSM ${quest}`,
+    back: `q${quest}-s${step}-back-abc.jpg`, front: `q${quest}-s${step}-front-def.jpg`, taken_at: "2026-11-23T10:00:00+00:00", ...over,
   };
 }

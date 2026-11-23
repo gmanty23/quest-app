@@ -7,6 +7,7 @@ export type Candidate = S["Candidate"];
 export type Bubble = S["Bubble"];
 export type Trip = S["Trip"];
 export type Stamp = S["Stamp"];
+export type SubquestProof = S["SubquestProof"];
 export type Profile = S["Profile"];
 export type FieldNote = S["FieldNote"];
 export type Constraint = S["Constraint"];

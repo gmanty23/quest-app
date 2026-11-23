@@ -68,6 +68,15 @@ export const api = {
     request<StateView>("/field-notes/helpful", "POST", { category, quest_id }),
   archetype: () => request<StateView>("/archetype", "POST"),
   details: (quest_id: string) => request<StateView>(`/quests/${encodeURIComponent(quest_id)}/details`, "POST"),
+  /** BeReal step proof: data URLs of the back photo and the optional selfie. */
+  proof: (quest_id: string, step: number, back: string, front?: string | null) =>
+    request<StateView>(`/missions/${encodeURIComponent(quest_id)}/subquests/${step}/proof`, "POST", { back, front: front ?? null }),
+  unproof: (quest_id: string, step: number) =>
+    request<StateView>(`/missions/${encodeURIComponent(quest_id)}/subquests/${step}/proof`, "DELETE"),
   telemetry: () => request<Telemetry>("/dev/telemetry"),
   reset: () => request<StateView>("/dev/reset", "POST"),
 };
+
+/** The URL of a stored step photo (served by the backend from data/photos/). */
+export const photoUrl = (trip_id: string, name: string) =>
+  `${API_URL}/photos/${encodeURIComponent(trip_id)}/${encodeURIComponent(name)}`;

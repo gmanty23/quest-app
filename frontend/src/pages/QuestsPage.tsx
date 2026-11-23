@@ -174,6 +174,7 @@ function QuestsView({ state }: { state: StateView }) {
         <div className="space-y-4 px-6 pb-32">
           {state.active_missions.map((m) => (
             <ActiveMissionCard key={m.quest_id} candidate={m} bubbleNames={names} bubbleStyles={styles} anchorLabel={trip.anchor?.label}
+              tripId={trip.trip_id} proofs={trip.proofs ?? []} onError={fail}
               loadDetails={() => details.mutateAsync(m.quest_id)}
               onComplete={() => setCompleting(m.quest_id)} onAbandon={() => setAbandoning(m.quest_id)} onNotes={() => setNotesFor(m.quest_id)} />
           ))}

@@ -7,8 +7,8 @@ import { TripList } from "./TripList";
 function setup() {
   const state = makeState();
   state.trips.push({ trip_id: "trip_2", name: "Tokyo weekend", city: "tokyo", created_at: "", n_bubbles: 3, n_stamps: 1,
-    archetype_title: "Renaissance Wanderer", bubble_names: ["Renaissance Architecture", "Gelato", "Piazzas"] });
-  state.trips.push({ trip_id: "trip_3", name: "Empty one", city: "taipei", created_at: "", n_bubbles: 0, n_stamps: 0, archetype_title: null, bubble_names: [] });
+    archetype_title: "Renaissance Wanderer", bubble_names: ["Renaissance Architecture", "Gelato", "Piazzas"], proofs: [] });
+  state.trips.push({ trip_id: "trip_3", name: "Empty one", city: "taipei", created_at: "", n_bubbles: 0, n_stamps: 0, archetype_title: null, bubble_names: [], proofs: [] });
   const onSwitch = vi.fn(), onCreate = vi.fn();
   render(<TripList state={state} onSwitch={onSwitch} onCreate={onCreate} />);
   return { onSwitch, onCreate };

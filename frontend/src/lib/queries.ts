@@ -33,6 +33,10 @@ export const useAbandon = () =>
 export const usePin = () => useStateMutation((v: { id: string; pinned: boolean }) => api.pin(v.id, v.pinned));
 export const useAsk = () => useStateMutation((v: { quest_id: string; question: string }) => api.ask(v.quest_id, v.question));
 export const useHelpful = () => useStateMutation((v: { category: NoteType; quest_id?: string }) => api.helpful(v.category, v.quest_id));
+export const useProof = () =>
+  useStateMutation((v: { quest_id: string; step: number; back: string; front?: string | null }) =>
+    api.proof(v.quest_id, v.step, v.back, v.front));
+export const useUnproof = () => useStateMutation((v: { quest_id: string; step: number }) => api.unproof(v.quest_id, v.step));
 export const useArchetype = () => useStateMutation(() => api.archetype());
 /** Two-stage missions (Phase 2 P4): write the full mission of one quest (once; later calls read the stored one). */
 export const useDetails = () => useStateMutation((quest_id: string) => api.details(quest_id));
