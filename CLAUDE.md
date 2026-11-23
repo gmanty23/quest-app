@@ -8,9 +8,9 @@ English only (code, comments, UI, docs).
 
 ## Current phase
 1. **Done: the SKELETON** (S0–S7 of `docs/SKELETON_SPEC.md`) **and Bubbles v2** (interests, drop, themes, similar-interest merging; one interest set per traveller since #95),
-   Developer Mode v2 and the "Why this quest?" sheets. It implemented **no learning method** (only the `passthrough` placeholder); plug-ins so far: `bandit` (T1), `fewshot` (T5), `chain_of_thoughts` (T6).
+   Developer Mode v2 and the "Why this quest?" sheets. It implemented **no learning method** (only the `passthrough` placeholder); plug-ins so far: `bandit` (T1), `al_none` / `al_random` / `al_entropy` / `al_thompson` (T4, probe strategies on the bandit), `random` / `static` (T2 / T3 control baselines), `fewshot` (T5), `chain_of_thoughts` (T6).
    The whole state on one page: `docs/SKELETON_BRIEFING.md`. Build history: `docs/SKELETON_PLAN.md`, `docs/BUBBLES_V2_PLAN.md`, `docs/NIGHT_REPORT.md` (historical).
-2. **Now: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md` (the bandit, plug-in A / T1, is done: `backend/learners/bandit_ucb.py`).
+2. **Now: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md` (done: the bandit, plug-in A / T1, `backend/learners/bandit_ucb.py`; the active-learning probe strategies, B / T4, `backend/learners/active_learning.py`).
    Recipe and gotchas: `docs/HOW_TO_ADD_A_LEARNER.md`.
 3. **Then: evaluation harness and comparison**: `docs/EVALUATION_PLAN.md` (task T8 is the critical path).
 
@@ -49,7 +49,7 @@ backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at Ope
   app/badges.py, explain.py        icons/themes lookup; plain-language labels for Developer Mode
   app/prompts/           DRAFT prompt templates (<call>.v1.txt)
   learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder; __init__.py = registry)
-  tests/                 pytest (644) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
+  tests/                 pytest (695) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
 data/       cities/, seed_state.json (committed, a blank trip); user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/ (runtime, gitignored)
 eval/       evaluation harness (stub: task T8)
 docs/       context documents (start with SKELETON_BRIEFING.md)
@@ -63,6 +63,7 @@ README.md   install, how it works, what the team does next, feature list with st
 - Live tests (REAL OpenRouter calls, cost money, opt-in): `cd backend && pytest -m live -s` (prints the run's cost; refuses to start below `LIVE_MIN_REMAINING_USD`)
 - LLM budget: `LLM_BUDGET_USD` in `backend/.env` (default 5.0); spend = all-time `cost_usd` in `data/llm_usage.jsonl`
 - Live smoke run (REAL calls, ~$0.004, writes `docs/LIVE_RUN_REPORT.md`): `cd backend && python scripts/live_smoke.py` (`--boards N`, `--no-write`)
+- Live learner run (REAL calls, ~$0.06–0.10, every learner × 4 boards with a simulated traveller, writes `docs/LIVE_LEARNERS_REPORT.md`, harvests missions to `data/live_harvest/`): `cd backend && LLM_MOCK=0 GEO_MOCK=0 python scripts/live_learners.py` (`--learners ...`, `--boards N`, `--harvest N`, `--traveller generic|specific`, `--model <id>` / `--mission-model <id>` to A/B the card / full-mission writer, `--reasoning low|medium|high|none` the thinking effort, `--out <file>`, `--no-write`); add reviewed missions to the mock bank: `python scripts/live_learners.py --promote <harvest file> --pick 0 3 ...`
 - Frontend: `cd frontend && npm install && npm run dev`
 - Frontend tests / build: `cd frontend && npm test && npm run build`
 - Regenerate the TypeScript API types after changing a backend route: `cd frontend && npm run gen:api` (needs the Python env active)
@@ -96,7 +97,7 @@ README.md   install, how it works, what the team does next, feature list with st
 - **Randomness is seeded** (`numpy.random.Generator`) so runs are reproducible.
 - **The Learner interface in `backend/learners/base.py` is a team contract.** Do not change its
   signature without asking and recording it in `docs/DECISIONS.md`.
-- **Board = 6 cards: the learner's 3 exploit + 2 probe, plus 1 wildcard added by the skeleton after `select`. LLM generates 10 short candidates (5 + 3 + 2).** Bubbles per prompt K = 5 (3 + 2). (Phase 2, DECISIONS #74.)
+- **Board = 6 cards: the learner's 3 exploit + 2 probe, plus 1 wildcard added by the skeleton after `select`. LLM generates 12 short candidates (5 exploit + 5 probe + 2 wildcard).** Bubbles per prompt K = 5 (3 + 2). (Phase 2, DECISIONS #74, #105.)
 - **City is configuration** (`data/cities/<city>.json`, `CITY` env = the fallback city of a fresh install). The curated
   destinations are **Taipei** (hand-written) and **Tokyo** (hand-picked places in `backend/scripts/cities.json`, built by
   `backend/scripts/build_city.py`) (DECISIONS #96, #99). A trip in a city without a file asks for a destination again.
