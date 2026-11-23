@@ -5,14 +5,14 @@ import { JournalDialog } from "@/components/passport/JournalDialog";
 import { Stamp } from "@/components/passport/Stamp";
 import { TripGallery } from "@/components/proofs/TripGallery";
 import { TripRecap } from "@/components/proofs/TripRecap";
+import { TrophyShelf } from "@/components/trophies/TrophyShelf";
 import { Chip } from "@/components/ui/sheet";
 import { cityLabel } from "@/lib/format";
-import { useAppState, usePin } from "@/lib/queries";
+import { useAppState } from "@/lib/queries";
 import { ErrorBox } from "./QuestsPage";
 
 export function PassportPage() {
   const { data: state, error } = useAppState();
-  const pin = usePin();
   const [openId, setOpenId] = useState<string | null>(null);
   const [tab, setTab] = useState<"stamps" | "gallery">("stamps");
   const [galleryTrip, setGalleryTrip] = useState<string | null>(null);
@@ -27,15 +27,21 @@ export function PassportPage() {
   const pastWithPhotos = state.trips.filter((t) => t.trip_id !== trip.trip_id && (t.proofs ?? []).length > 0);
   const shown = galleryTrip && galleryTrip !== trip.trip_id ? pastWithPhotos.find((t) => t.trip_id === galleryTrip) : undefined;
   const galleryProofs = shown ? shown.proofs ?? [] : trip.proofs ?? [];
+  const minutes = stamps.reduce((n, s) => {
+    const ms = Date.parse(s.completed_at) - Date.parse(s.started_at);
+    return Number.isFinite(ms) && ms > 0 ? n + ms / 60000 : n;
+  }, 0);
   const finish = (
     <button type="button" onClick={() => setRecap(true)} aria-label="Finish trip"
-      className="flex items-center gap-1.5 rounded-full border border-primary/25 bg-card px-3.5 py-3 text-sm font-medium text-primary">
+      className="flex items-center gap-1.5 rounded-full border-2 border-foreground bg-card shadow-sticker-sm hover:bg-accent px-3.5 py-3 font-display text-sm font-bold text-primary">
       <Flag className="size-4" aria-hidden /> Finish trip
     </button>
   );
   return (
     <>
       <Header eyebrow="Passport · Collected moments" title={`Active Journal: ${cityLabel(city)}`} action={finish} />
+      <TrophyShelf trophies={state.trophies ?? []} />
+
       <div role="tablist" aria-label="Passport view" className="glass shadow-soft mx-6 mb-3 flex rounded-full border border-border/60 p-1">
         {([["stamps", `Stamps · ${stamps.length}`, StampIcon], ["gallery", `Gallery · ${(trip.proofs ?? []).length}`, Images]] as const).map(([id, label, Icon]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
@@ -83,10 +89,9 @@ export function PassportPage() {
         </div>
       )}
 
-      <JournalDialog stamp={open} styles={state.bubble_styles} busy={pin.isPending} onOpenChange={(o) => !o && setOpenId(null)}
-        onPin={(id, pinned) => pin.mutate({ id, pinned })} />
+      <JournalDialog stamp={open} styles={state.bubble_styles} onOpenChange={(o) => !o && setOpenId(null)} />
       <TripRecap open={recap} onOpenChange={setRecap} tripId={trip.trip_id} tripName={trip.name} city={city}
-        proofs={trip.proofs ?? []} stamps={stamps.length} />
+        proofs={trip.proofs ?? []} stamps={stamps.length} minutes={minutes} trophies={state.trophies ?? []} since={trip.created_at} />
     </>
   );
 }

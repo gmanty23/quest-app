@@ -24,3 +24,4 @@ data/candidate_pool/
 eval/results/
 .DS_Store
 CLAUDE.local.md
+/backend/.env

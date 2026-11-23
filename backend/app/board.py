@@ -19,7 +19,7 @@ from . import wildcard as wc
 from .llm import CALLS, LLMService
 from .llm_schemas import QuestBatch
 from . import research
-from .models import BoardShownEvent, Candidate, SourceRef
+from .models import BoardShownEvent, Candidate, PlacePhoto, SourceRef
 from .selection import PromptBubbles, select_prompt_bubbles
 from .state import Store, skipped_ids
 from .tagging import fill_bubbles
@@ -118,7 +118,8 @@ def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | Non
             quest_id=make_quest_id(q.title, q.place_query), title=q.title, place_query=q.place_query,
             neighborhood=q.neighborhood, bubble_ids=list(q.used_bubble_ids), llm_role=q.role,
             new_tag=(q.new_tag or "").strip() or None if wild else None, hook=q.hook, indoor=q.indoor,
-            social_level=q.social_level, cost_tier=q.cost_tier, badge_motto=q.badge_motto, angle=q.angle.strip(),
+            social_level=max(q.social_level, 2) if q.talk else q.social_level,  # talking is never level 1 (#110)
+            talk=bool(q.talk), cost_tier=q.cost_tier, badge_motto=q.badge_motto, angle=q.angle.strip(),
             sources=cited(q.source_ids, sources or []),
         )  # the mission, sub-quests and field notes are written later by quest_details (Phase 2 P4)
         if pool is not None and bubbles is not None:
@@ -259,6 +260,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
             break
         retry_info = {"missing": missing, "dropped": sum(1 for a in audit if a["status"] == "dropped")}
 
+    _landmark_photos(survivors, geocoder.city)
     hist.favourite_ids, hist.probe_ids = set(pool.favourite_ids), set(pool.probe_ids)
     learner_cands = [c for c in survivors if c.llm_role != "wildcard"]  # learners never see wildcards (contract unchanged)
     scores = learner.score(learner_cands, hist)
@@ -286,6 +288,18 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         "wildcard_themes": themes,
     }
     return Prepared(events, fingerprint, learner.name, record)
+
+
+def _landmark_photos(cands: list[Candidate], city_cfg: dict) -> None:
+    """A card whose place IS a city landmark shows that landmark's photo right away (offline, chosen by code,
+    DECISIONS #101/#108); other places get theirs when the full mission is written."""
+    from .details import landmark_photo  # local: details imports the store
+
+    for c in cands:
+        if c.photo is None:
+            ph = landmark_photo(city_cfg, [c.osm_name, c.place_query])
+            if ph:
+                c.photo = PlacePhoto(**ph)
 
 
 def _log_board(learner: str, n_cands: int, scores: dict, cards) -> None:

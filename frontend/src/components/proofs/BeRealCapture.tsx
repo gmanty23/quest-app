@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { cameraSupported, fileToDataUrl, grabFrame, openCamera, stopStream } from "@/lib/camera";
+import { splitPrompt } from "@/lib/photoPrompt";
 import { BeRealPhoto } from "./BeRealPhoto";
 
 /** Seconds between the back shot and the automatic selfie (BeReal's "smile!" moment). */
@@ -13,6 +14,8 @@ type Phase = "back" | "front" | "review" | "fallback";
 interface Props {
   open: boolean;
   step: string;
+  /** The step's BeReal prompt (AI-written or code fallback, DECISIONS #107): what to shoot, then the selfie cue. */
+  prompt?: string | null;
   busy?: boolean;
   onSubmit: (back: string, front: string | null) => void;
   onOpenChange: (open: boolean) => void;
@@ -23,7 +26,8 @@ interface Props {
  * short countdown; the traveller reviews both and posts. Without a usable camera (no permission, an old browser, a
  * desktop without camera) the sheet asks for files instead: the photo is required, the selfie optional.
  */
-export function BeRealCapture({ open, step, busy, onSubmit, onOpenChange }: Props) {
+export function BeRealCapture({ open, step, prompt, busy, onSubmit, onOpenChange }: Props) {
+  const cue = splitPrompt(prompt);
   const [phase, setPhase] = useState<Phase>(() => (cameraSupported() ? "back" : "fallback"));
   const [back, setBack] = useState<string | null>(null);
   const [front, setFront] = useState<string | null>(null);
@@ -114,6 +118,10 @@ export function BeRealCapture({ open, step, busy, onSubmit, onOpenChange }: Prop
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Prove it!" description={step}>
       <div className="flex flex-col gap-4">
+        <p className="-mt-1 rounded-2xl border-2 border-foreground/85 bg-accent px-4 py-3 font-display text-lg font-bold leading-snug text-accent-foreground shadow-sticker-sm" data-testid="photo-prompt">
+          <span aria-hidden>📸 </span>{cue.scene}
+          <span className="mt-0.5 block text-sm font-semibold opacity-80">then {cue.selfie}</span>
+        </p>
         {live && (
           <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-black">
             {phase === "front" && back && <img src={back} alt="Your photo" className="absolute inset-0 size-full object-cover" />}
@@ -124,7 +132,7 @@ export function BeRealCapture({ open, step, busy, onSubmit, onOpenChange }: Prop
             {!ready && <p className="absolute inset-x-0 bottom-4 text-center text-sm text-white/80">Opening the camera…</p>}
             {phase === "front" && ready && (
               <p className="absolute inset-x-0 bottom-6 text-center text-2xl font-semibold text-white drop-shadow" aria-live="polite">
-                Smile! {countdown > 0 ? countdown : ""}
+                Now: {cue.selfie}! {countdown > 0 ? countdown : ""}
               </p>
             )}
           </div>

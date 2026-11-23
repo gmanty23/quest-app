@@ -1,14 +1,14 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeBubble, makeCandidate, makeCard, makeProof, makeStamp, makeState, makeTrip } from "@/test/fixtures";
+import { makeBubble, makeCandidate, makeCard, makeProof, makeStamp, makeState, makeTrip, makeTrophy } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 import { PassportPage } from "./PassportPage";
 import { QuestsPage } from "./QuestsPage";
 import { TripDnaPage } from "./TripDnaPage";
 
 vi.mock("@/lib/api", () => {
-  const fns = ["getState", "getBoard", "feedback", "settings", "bubble", "trip", "undo", "dnaText", "complete", "abandon", "pin", "ask", "helpful", "archetype", "details", "proof", "unproof"];
+  const fns = ["getState", "getBoard", "feedback", "settings", "bubble", "trip", "undo", "dnaText", "complete", "abandon", "pin", "ask", "helpful", "archetype", "details", "proof", "unproof", "searchPlaces"];
   return { api: Object.fromEntries(fns.map((f) => [f, vi.fn()])), ApiError: class extends Error {}, API_URL: "", photoUrl: (t: string, n: string) => `/photos/${t}/${n}` };
 });
 vi.mock("@/components/quests/QuestMap", () => ({ QuestMap: () => <div data-testid="quest-map" /> }));
@@ -106,12 +106,36 @@ describe("QuestsPage", () => {
     expect(A.settings).toHaveBeenCalledWith({ remove_constraint: "Tired" });
   });
 
-  it("sets the anchor from the landmark list", async () => {
+  it("sets the anchor by typing a place: landmarks first, then the map search", async () => {
     A.settings.mockResolvedValue(makeState());
+    A.searchPlaces.mockResolvedValue([{ name: "Dihua Street", lat: 25.06, lng: 121.51, neighborhood: "Datong" }]);
     renderWithProviders(<QuestsPage />);
     await userEvent.click(await screen.findByRole("button", { name: /I'm near/ }));
-    await userEvent.selectOptions(screen.getByLabelText("Landmark"), "Taipei 101");
+    await userEvent.type(screen.getByLabelText("Where are you?"), "taipei");
+    const list = await screen.findByRole("list", { name: "Matching places" });
+    expect(within(list).getByRole("button", { name: /Taipei 101/ })).toBeInTheDocument();
+    await waitFor(() => expect(A.searchPlaces).toHaveBeenCalledWith("taipei"));
+    expect(await within(list).findByRole("button", { name: /Dihua Street/ })).toBeInTheDocument();
+    await userEvent.click(within(list).getByRole("button", { name: /Taipei 101/ }));
     expect(A.settings).toHaveBeenCalledWith({ anchor: { lat: 25.0339, lng: 121.5645, label: "Taipei 101" } });
+  });
+
+  it("'Use my location' asks once and lists the nearest landmarks", async () => {
+    A.settings.mockResolvedValue(makeState());
+    const getCurrentPosition = vi.fn((ok: PositionCallback) =>
+      ok({ coords: { latitude: 25.037, longitude: 121.5 } } as GeolocationPosition));
+    Object.defineProperty(navigator, "geolocation", { value: { getCurrentPosition }, configurable: true });
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("button", { name: /I'm near/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Use my location/ }));
+    const near = await screen.findByRole("list", { name: "Landmarks near you" });
+    const rows = within(near).getAllByRole("button");
+    expect(rows[0]).toHaveTextContent("Longshan Temple"); // the closer one first, with its distance
+    expect(rows[0]).toHaveTextContent("km");
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: /exact spot/ }));
+    expect(A.settings).toHaveBeenCalledWith({ anchor: { lat: 25.037, lng: 121.5, label: "My location" } });
+    Reflect.deleteProperty(navigator, "geolocation");
   });
 
   it("completes a mission with rating, note and save-to-preferences", async () => {
@@ -124,7 +148,8 @@ describe("QuestsPage", () => {
     await userEvent.type(screen.getByLabelText("Personal note"), "hot springs, night views");
     await userEvent.click(screen.getByRole("button", { name: /Save to my preferences/ }));
     await userEvent.click(screen.getByRole("button", { name: "Save to Passport" }));
-    expect(A.complete).toHaveBeenCalledWith("q1", { stars: 5, note: "hot springs, night views", save_pref: true, pin: false });
+    expect(A.complete).toHaveBeenCalledWith("q1", { stars: 5, note: "hot springs, night views", save_pref: true });
+    expect(screen.queryByRole("button", { name: /Pin to Showcase/ })).not.toBeInTheDocument();
   });
 
   it("abandons a mission, asking for an optional reason", async () => {
@@ -138,18 +163,23 @@ describe("QuestsPage", () => {
   });
 
   it("a step is ticked only by a photo: no camera here, so the file fallback posts the photo and the selfie", async () => {
-    A.getState.mockResolvedValue(withMission());
+    const before = withMission();
+    before.active_missions = [makeCandidate(1, { photo_prompts: ["The smoke curling up, then your face mid-wish", "b", "c"] })];
+    A.getState.mockResolvedValue(before);
     const after = withMission();
     after.trip.proofs = [makeProof(1, 0)];
     A.proof.mockResolvedValue(after);
     renderWithProviders(<QuestsPage />);
     await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
     expect(screen.getByTestId("steps-done")).toHaveTextContent("0/3 proved");
+    expect(screen.getByTestId("estimate")).toHaveTextContent("≈ 45–60 min");
     const step = await screen.findByRole("checkbox", { name: /Step A1: take a photo/ });
     expect(step).not.toBeChecked();
     expect(within(step).getByTestId("step-icon")).toBeInTheDocument(); // #101
     await userEvent.click(step);
     const sheet = await screen.findByRole("dialog", { name: "Prove it!" });
+    expect(within(sheet).getByTestId("photo-prompt")).toHaveTextContent("The smoke curling up");
+    expect(within(sheet).getByTestId("photo-prompt")).toHaveTextContent("then your face mid-wish");
     const post = within(sheet).getByRole("button", { name: /Post & tick/ });
     expect(post).toBeDisabled(); // the photo is required
     await userEvent.upload(within(sheet).getByLabelText("Photo of the step"), new File(["back"], "back.jpg", { type: "image/jpeg" }));
@@ -160,6 +190,38 @@ describe("QuestsPage", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Prove it!" })).not.toBeInTheDocument());
     expect(screen.getByRole("checkbox", { name: /Step A1: proved/ })).toBeChecked();
     expect(screen.getByTestId("steps-done")).toHaveTextContent("1/3 proved");
+  });
+
+  it("a Speak local mission shows its chip and the phrase cards under the speaking step, read aloud on tap", async () => {
+    const speakSpy = vi.fn();
+    class Utterance { lang = ""; rate = 1; text: string; constructor(text: string) { this.text = text; } }
+    Object.assign(window, { speechSynthesis: { speak: speakSpy, cancel: vi.fn() }, SpeechSynthesisUtterance: Utterance });
+    const s = withMission();
+    s.active_missions = [makeCandidate(1, { talk: true, step_phrases: [{
+      step: 1, local: "おすすめは何ですか？", romanised: "Osusume wa nan desu ka?", en: "What do you recommend?",
+      hear_local: "これが人気ですよ。", hear_romanised: "Kore ga ninki desu yo.", hear_en: "This one is popular.", lang: "ja" }] })];
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
+    expect(screen.getByTestId("speak-local")).toHaveTextContent("Speak local");
+    const card = screen.getByTestId("phrase-card");
+    expect(card).toHaveTextContent("おすすめは何ですか？");
+    expect(card).toHaveTextContent("Osusume wa nan desu ka?");
+    expect(within(card).getByTestId("phrase-reply")).toHaveTextContent("This one is popular.");
+    await userEvent.click(within(card).getByRole("button", { name: /Hear/ }));
+    expect(speakSpy).toHaveBeenCalledTimes(1);
+    expect(speakSpy.mock.calls[0][0]).toMatchObject({ text: "おすすめは何ですか？", lang: "ja-JP" });
+    Reflect.deleteProperty(window, "speechSynthesis");
+    Reflect.deleteProperty(window, "SpeechSynthesisUtterance");
+  });
+
+  it("an active mission shows a live timer since the accept", async () => {
+    const s = withMission();
+    s.trip.mission_started = { q1: new Date(Date.now() - 65_000).toISOString() };
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<QuestsPage />);
+    await userEvent.click(await screen.findByRole("tab", { name: /Active Missions/ }));
+    expect(await screen.findByRole("timer")).toHaveTextContent(/Active 0:01:0\d/);
   });
 
   it("a proved step opens its photo and can be unticked", async () => {
@@ -439,13 +501,13 @@ describe("TripDnaPage", () => {
     expect(screen.getByText(/Your interests come with you/)).toBeInTheDocument();
   });
 
-  it("shows pinned stamps in the showcase", async () => {
+  it("no longer shows the showcase (it moved to Passport)", async () => {
     const s = makeState();
-    s.profile.stamps = [makeStamp(1, { pinned: true }), makeStamp(2, { pinned: false })];
+    s.profile.stamps = [makeStamp(1, { pinned: true })];
     A.getState.mockResolvedValue(s);
     renderWithProviders(<TripDnaPage />);
-    const showcase = await screen.findByRole("region", { name: "Traveler showcase" });
-    expect(within(showcase).getAllByTestId("stamp")).toHaveLength(1);
+    expect(await screen.findByText("Traveler Profile")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /showcase/i })).not.toBeInTheDocument();
   });
 });
 
@@ -454,15 +516,13 @@ describe("PassportPage", () => {
     const s = makeState();
     s.profile.stamps = [makeStamp(1), makeStamp(2, { city: "tokyo" })];
     A.getState.mockResolvedValue(s);
-    A.pin.mockResolvedValue(s);
     renderWithProviders(<PassportPage />);
     expect(await screen.findByText("1 stamp")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Open Quest 1" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Note 1")).toBeInTheDocument();
     expect(within(dialog).getByText("Taipei · A collected memory")).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole("button", { name: /Pin to Showcase/ }));
-    expect(A.pin).toHaveBeenCalledWith("q1", true);
+    expect(within(dialog).queryByRole("button", { name: /Pin/ })).not.toBeInTheDocument(); // pinning gave way to trophies (#111)
   });
 
   it("empty state", async () => {
@@ -487,6 +547,45 @@ describe("PassportPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Tokyo weekend" }));
     expect(screen.getByRole("region", { name: "Quest 7" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Step A7" })).toHaveAttribute("src", "/photos/trip_2/q7-s0-back-abc.jpg");
+  });
+
+  it("Trophies replace the Showcase: in progress with its count, earned with its tier, and a sheet with the levels", async () => {
+    const s = makeState();
+    s.trophies = [makeTrophy("missions", 6, { name: "Quest Hunter" }), makeTrophy("speed", 0, { name: "Speedrunner", tiers: [1, 3, 10] }),
+      makeTrophy("photos", 60, { name: "Shutterbug", tiers: [5, 20, 50], unit: "photos" })];
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<PassportPage />);
+    const shelf = await screen.findByRole("region", { name: "Trophies" });
+    expect(within(shelf).queryByRole("region", { name: "Showcase" })).not.toBeInTheDocument();
+    const inProgress = within(shelf).getByRole("list", { name: "In progress" });
+    expect(within(inProgress).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(
+      ["Quest Hunter: 6 of 15", "Speedrunner: 0 of 1"]); // gold is done: not in progress; closest first
+    const earned = within(shelf).getByRole("list", { name: "Earned" });
+    expect(within(earned).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(
+      ["Shutterbug: Gold", "Quest Hunter: Silver"]);
+    await userEvent.click(within(earned).getByRole("button", { name: "Quest Hunter: Silver" }));
+    const sheet = await screen.findByRole("dialog", { name: "Quest Hunter" });
+    const levels = within(sheet).getAllByRole("listitem");
+    expect(levels[1]).toHaveTextContent("Silver · 5 missions");
+    expect(levels[0]).toHaveTextContent("Bronze · 1 mission");
+    expect(levels[2]).toHaveTextContent("9 to go");
+  });
+
+  it("no trophies yet: a hint instead of the earned row", async () => {
+    const s = makeState();
+    s.trophies = [makeTrophy("missions", 0)];
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<PassportPage />);
+    expect(await screen.findByTestId("no-trophies")).toBeInTheDocument();
+  });
+
+  it("a journal entry shows how long the mission took", async () => {
+    const s = makeState();
+    s.profile.stamps = [makeStamp(1, { started_at: "2026-11-23T10:00:00+00:00", completed_at: "2026-11-23T11:05:00+00:00" })];
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<PassportPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Open Quest 1" }));
+    expect(await screen.findByTestId("done-in")).toHaveTextContent("Done in 1 h 05");
   });
 
   it("Finish trip opens the recap with the trip's numbers and gallery", async () => {

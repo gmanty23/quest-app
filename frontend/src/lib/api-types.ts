@@ -93,6 +93,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Places Search
+         * @description 'I'm near…' search (DECISIONS #105): the city's landmarks whose name or alias contains the words typed, then one
+         *     place found by the geocoder (cache → Photon → Nominatim, inside the city's box; mock mode: landmarks only).
+         *     An area is fine as a starting point here. Never calls the AI.
+         */
+        get: operations["get_places_search_places_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/undo": {
         parameters: {
             query?: never;
@@ -550,6 +572,11 @@ export interface components {
              * @enum {string}
              */
             llm_role: "exploit" | "probe" | "wildcard";
+            /**
+             * Talk
+             * @default false
+             */
+            talk: boolean;
             /** New Tag */
             new_tag?: string | null;
             /**
@@ -578,6 +605,20 @@ export interface components {
              */
             lore: string;
             photo?: components["schemas"]["PlacePhoto"] | null;
+            /**
+             * Photo Prompts
+             * @default []
+             */
+            photo_prompts: string[];
+            /**
+             * Step Phrases
+             * @default []
+             */
+            step_phrases: components["schemas"]["StepPhrase"][];
+            /** Est Min */
+            est_min?: number | null;
+            /** Est Max */
+            est_max?: number | null;
             /**
              * Has Details
              * @default false
@@ -1030,6 +1071,16 @@ export interface components {
             /** Osm Name */
             osm_name?: string | null;
             /**
+             * Talk
+             * @default false
+             */
+            talk: boolean;
+            /**
+             * Started At
+             * @default
+             */
+            started_at: string;
+            /**
              * Completed At
              * @default
              */
@@ -1100,6 +1151,34 @@ export interface components {
              * @default false
              */
             needs_interests: boolean;
+            /**
+             * Trophies
+             * @default []
+             */
+            trophies: components["schemas"]["Trophy"][];
+        };
+        /**
+         * StepPhrase
+         * @description A phrase card for a step where the traveller speaks (DECISIONS #110): what to say in the city's language, its
+         *     romanisation and meaning, and a typical reply to listen for. Checked in code (details.clean_step_phrases).
+         */
+        StepPhrase: {
+            /** Step */
+            step: number;
+            /** Local */
+            local: string;
+            /** Romanised */
+            romanised: string;
+            /** En */
+            en: string;
+            /** Hear Local */
+            hear_local?: string | null;
+            /** Hear Romanised */
+            hear_romanised?: string | null;
+            /** Hear En */
+            hear_en?: string | null;
+            /** Lang */
+            lang?: string | null;
         };
         /**
          * SubquestProof
@@ -1124,6 +1203,11 @@ export interface components {
              * @default
              */
             place: string;
+            /**
+             * Prompt
+             * @default
+             */
+            prompt: string;
             /** Back */
             back: string;
             /** Front */
@@ -1290,6 +1374,13 @@ export interface components {
              */
             active_missions: string[];
             /**
+             * Mission Started
+             * @default {}
+             */
+            mission_started: {
+                [key: string]: string;
+            };
+            /**
              * Proofs
              * @default []
              */
@@ -1333,6 +1424,29 @@ export interface components {
              * @default []
              */
             proofs: components["schemas"]["SubquestProof"][];
+        };
+        /** Trophy */
+        Trophy: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Icon */
+            icon: string;
+            /** Description */
+            description: string;
+            /** Unit */
+            unit: string;
+            /** Tiers */
+            tiers: number[];
+            /** Value */
+            value: number;
+            /** Level */
+            level: number;
+            /** Next Target */
+            next_target: number | null;
+            /** Earned At */
+            earned_at: (string | null)[];
         };
         /** ValidationError */
         ValidationError: {
@@ -1483,6 +1597,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StateView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_places_search_places_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Landmark"][];
                 };
             };
             /** @description Validation Error */

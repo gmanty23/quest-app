@@ -1,13 +1,15 @@
-import { BookOpen, Camera, RotateCcw, Trash2, Trophy, X } from "lucide-react";
+import { BookOpen, Camera, RotateCcw, Timer, Trash2, Trophy, X } from "lucide-react";
 import { useState } from "react";
 import { BeRealCapture } from "@/components/proofs/BeRealCapture";
 import { BeRealPhoto } from "@/components/proofs/BeRealPhoto";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { photoUrl } from "@/lib/api";
+import { formatElapsed } from "@/lib/format";
+import { useNow } from "@/lib/useNow";
 import { useProof, useUnproof } from "@/lib/queries";
 import type { Candidate, SubquestProof } from "@/lib/types";
-import { StepIcon } from "./MissionVisuals";
+import { PhraseCards, StepIcon } from "./MissionVisuals";
 import { CardShell } from "./QuestCard";
 
 interface Props {
@@ -18,6 +20,8 @@ interface Props {
   tripId: string;
   /** This trip's step photos (all missions); the card shows the ones of its own quest. */
   proofs: SubquestProof[];
+  /** When the mission was accepted (ISO): the live timer (DECISIONS #106). */
+  startedAt?: string | null;
   onComplete: () => void;
   onAbandon: () => void;
   onNotes: () => void;
@@ -29,7 +33,21 @@ interface Props {
  * An accepted mission: the subquest checklist, Complete, Abandon, Field Notes. A step is ticked only by a BeReal photo
  * (back camera + selfie), stored by the backend and collected in the trip gallery (Passport).
  */
-export function ActiveMissionCard({ candidate: c, tripId, proofs, onComplete, onAbandon, onNotes, onError, ...rest }: Props) {
+/** "Active 0:42:10" since the accept; amber once past the code's upper time estimate. */
+function MissionTimer({ startedAt, estMax }: { startedAt: string; estMax?: number | null }) {
+  const now = useNow(1000);
+  const ms = now - Date.parse(startedAt);
+  if (!Number.isFinite(ms)) return null;
+  const late = estMax != null && ms > estMax * 60_000;
+  return (
+    <p className={`mt-2 inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1 font-mono text-sm font-semibold tabular-nums ${late ? "border-amber-600 bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" : "border-secondary bg-secondary/10 text-secondary"}`}
+      data-testid="timer" role="timer" aria-label="Time since you accepted">
+      <Timer className="size-4" aria-hidden /> Active {formatElapsed(ms)}{late ? " · taking longer than planned" : ""}
+    </p>
+  );
+}
+
+export function ActiveMissionCard({ candidate: c, tripId, proofs, startedAt, onComplete, onAbandon, onNotes, onError, ...rest }: Props) {
   const [shooting, setShooting] = useState<number | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
   const proof = useProof();
@@ -48,9 +66,10 @@ export function ActiveMissionCard({ candidate: c, tripId, proofs, onComplete, on
     <CardShell
       candidate={c}
       {...rest}
+      metaExtra={startedAt ? <MissionTimer startedAt={startedAt} estMax={c.est_max} /> : undefined}
       headerAction={
         <button type="button" onClick={onNotes} aria-label="Open Field Notes"
-          className="shrink-0 rounded-full border border-primary/25 bg-card p-2.5 text-primary">
+          className="shrink-0 rounded-full border-2 border-foreground bg-card shadow-sticker-sm hover:bg-accent p-2.5 text-primary">
           <BookOpen className="size-5" aria-hidden />
         </button>
       }
@@ -84,6 +103,7 @@ export function ActiveMissionCard({ candidate: c, tripId, proofs, onComplete, on
                 <StepIcon text={s} />
                 <span className={p ? "text-muted-foreground line-through" : ""}>{s}</span>
               </button>
+              {!p && <div className="-mt-1 mb-3"><PhraseCards phrases={(c.step_phrases ?? []).filter((x) => x.step === i)} /></div>}
             </li>
           );
         })}
@@ -94,12 +114,13 @@ export function ActiveMissionCard({ candidate: c, tripId, proofs, onComplete, on
       </Button>
 
       {shooting != null && (
-        <BeRealCapture key={shooting} open step={steps[shooting] ?? ""} busy={proof.isPending}
+        <BeRealCapture key={shooting} open step={steps[shooting] ?? ""} prompt={c.photo_prompts?.[shooting]} busy={proof.isPending}
           onOpenChange={(o) => !o && setShooting(null)} onSubmit={(b, f) => post(shooting, b, f)} />
       )}
       <Sheet open={viewed != null} onOpenChange={(o) => !o && setViewing(null)} title="Step proved" description={viewed?.step_text} variant="center">
         {viewed && viewing != null && (
           <div className="flex flex-col gap-3">
+            {viewed.prompt && <p className="font-display text-sm font-semibold">📸 {viewed.prompt}</p>}
             <BeRealPhoto back={url(viewed.back)} front={viewed.front ? url(viewed.front) : null} alt={viewed.step_text} size="large" />
             <div className="flex gap-2">
               <Button variant="outline" className="h-12 flex-1 rounded-2xl" onClick={() => { setShooting(viewing); setViewing(null); }}>

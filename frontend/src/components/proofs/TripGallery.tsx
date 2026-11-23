@@ -22,14 +22,14 @@ export function TripGallery({ tripId, proofs, empty = "No photos yet. Tick a mis
     <div className="space-y-6" data-testid="trip-gallery">
       {groupByQuest(proofs).map((g) => (
         <section key={g.quest_id} aria-label={g.title}>
-          <h3 className="font-semibold">{g.title}</h3>
+          <h3 className="font-display text-lg font-bold">{g.title}</h3>
           {g.place && <p className="text-xs text-muted-foreground">{g.place}</p>}
-          <ul className="mt-2 grid grid-cols-2 gap-3">
-            {g.proofs.map((p) => (
-              <li key={`${p.quest_id}-${p.step}`}>
-                <button type="button" className="w-full text-left" onClick={() => setOpen(p)} aria-label={`Open the photo of ${p.step_text}`}>
-                  <BeRealPhoto back={url(p.back)} front={p.front ? url(p.front) : null} alt={p.step_text} />
-                  <span className="mt-1 line-clamp-2 block text-xs text-muted-foreground">{p.step_text}</span>
+          <ul className="mt-3 grid grid-cols-2 gap-4">
+            {g.proofs.map((p, i) => (
+              <li key={`${p.quest_id}-${p.step}`} className={i % 2 ? "rotate-1" : "-rotate-1"}>
+                <button type="button" className="polaroid w-full text-left transition-transform hover:rotate-0 hover:scale-[1.02]" onClick={() => setOpen(p)} aria-label={`Open the photo of ${p.step_text}`}>
+                  <BeRealPhoto back={url(p.back)} front={p.front ? url(p.front) : null} alt={p.step_text} className="rounded-sm" />
+                  <span className="mt-1.5 line-clamp-2 block font-display text-xs font-semibold leading-snug">{p.step_text}</span>
                 </button>
               </li>
             ))}
@@ -39,6 +39,7 @@ export function TripGallery({ tripId, proofs, empty = "No photos yet. Tick a mis
       <Sheet open={open != null} onOpenChange={(o) => !o && setOpen(null)} title={open?.quest_title || "Photo"} description={open?.step_text} variant="center">
         {open && (
           <div className="flex flex-col gap-2">
+            {open.prompt && <p className="font-display text-sm font-semibold">📸 {open.prompt}</p>}
             <BeRealPhoto key={`${open.quest_id}-${open.step}`} back={url(open.back)} front={open.front ? url(open.front) : null} alt={open.step_text} size="large" />
             {open.taken_at && <p className="text-center text-xs text-muted-foreground">{new Date(open.taken_at).toLocaleString()}</p>}
           </div>

@@ -55,9 +55,9 @@ class CallSpec:
 
 
 CALLS: dict[str, CallSpec] = {
-    "quest_batch": CallSpec(QuestBatch, version="v7", temperature=0.7, long=True, max_tokens=5000),  # short cards + city guide (#100)
-    "quest_retry": CallSpec(QuestBatch, version="v8", temperature=0.7, long=True, max_tokens=2500),
-    "quest_details": CallSpec(QuestDetails, version="v4", temperature=0.5, long=True, max_tokens=3500,
+    "quest_batch": CallSpec(QuestBatch, version="v8", temperature=0.7, long=True, max_tokens=5000),  # short cards + city guide (#100)
+    "quest_retry": CallSpec(QuestBatch, version="v9", temperature=0.7, long=True, max_tokens=2500),
+    "quest_details": CallSpec(QuestDetails, version="v6", temperature=0.5, long=True, max_tokens=3500,
                               model_setting="llm_mission_model"),  # on open / accept, grounded in sources (#85, #86)
     "research_queries": CallSpec(ResearchQueries, temperature=0.0, max_tokens=600),  # interest -> Wikipedia searches
     "web_research": CallSpec(WebFacts, temperature=0.0, max_tokens=900, web_results=3),  # G2: live web facts per interest

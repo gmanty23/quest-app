@@ -1,4 +1,4 @@
-import type { Anchor, BoardView, DnaTextResult, DeclineReason, NoteType, StateView, Telemetry } from "./types";
+import type { Anchor, BoardView, DnaTextResult, DeclineReason, Landmark, NoteType, StateView, Telemetry } from "./types";
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
@@ -58,7 +58,7 @@ export const api = {
     request<StateView>("/trips", "POST", body),
   undo: () => request<StateView>("/undo", "POST"),
   dnaText: (text: string) => request<DnaTextResult>("/dna/text", "POST", { text }),
-  complete: (id: string, body: { stars?: number | null; note?: string; save_pref?: boolean; pin?: boolean }) =>
+  complete: (id: string, body: { stars?: number | null; note?: string; save_pref?: boolean }) =>
     request<StateView>(`/missions/${id}/complete`, "POST", body),
   abandon: (id: string, reason?: DeclineReason, custom_text?: string) =>
     request<StateView>(`/missions/${id}/abandon`, "POST", { reason, custom_text }),
@@ -73,6 +73,8 @@ export const api = {
     request<StateView>(`/missions/${encodeURIComponent(quest_id)}/subquests/${step}/proof`, "POST", { back, front: front ?? null }),
   unproof: (quest_id: string, step: number) =>
     request<StateView>(`/missions/${encodeURIComponent(quest_id)}/subquests/${step}/proof`, "DELETE"),
+  /** "I'm near…" search: landmarks first, then one place from the map search (DECISIONS #105). */
+  searchPlaces: (q: string) => request<Landmark[]>(`/places/search?q=${encodeURIComponent(q)}`),
   telemetry: () => request<Telemetry>("/dev/telemetry"),
   reset: () => request<StateView>("/dev/reset", "POST"),
 };

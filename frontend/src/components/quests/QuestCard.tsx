@@ -1,7 +1,7 @@
-import { Check, ChevronDown, Info, Link2, MapPin, ScrollText, Sparkles, X } from "lucide-react";
+import { Check, ChevronDown, Clock, Info, Link2, MapPin, ScrollText, Sparkles, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { fitLabel, kmLabel } from "@/lib/format";
+import { estimateLabel, fitLabel, kmLabel } from "@/lib/format";
 import { styleFor } from "@/lib/icons";
 import type { Candidate, Card } from "@/lib/types";
 import { BubbleChip } from "./BubbleChip";
@@ -17,14 +17,17 @@ interface CommonProps {
   children?: ReactNode;
   /** Two-stage missions (Phase 2 P4): asks the backend to write the full mission; resolves when it is in the state. */
   loadDetails?: () => Promise<unknown>;
+  /** Under the meta line (the active mission's timer). */
+  metaExtra?: ReactNode;
 }
 
 /** The shared look of a mission card (board and active missions): title, tags, main mission, Story & Context. */
-export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel, onSetAnchor, headerAction, children, topExtra, className, loadDetails }: CommonProps & { topExtra?: ReactNode; className?: string }) {
+export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel, onSetAnchor, headerAction, children, topExtra, className, loadDetails, metaExtra }: CommonProps & { topExtra?: ReactNode; className?: string }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const km = kmLabel(c.distance_km, anchorLabel);
+  const est = estimateLabel(c.est_min, c.est_max);
   const ready = c.has_details || (!c.hook && !!c.main_mission); // old boards (before P4) carry the mission already
 
   function fetchDetails() {
@@ -43,11 +46,13 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
   }
 
   return (
-    <article className={`glass shadow-soft rounded-3xl border border-border/60 p-5 ${className ?? ""}`}>
+    <article className={`ticket relative rounded-3xl border-2 border-foreground/85 bg-card p-5 shadow-sticker ${className ?? ""}`}>
+      {/* the place's photo is shown right away (DECISIONS #108), with its credit */}
+      {c.photo && <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-[1.35rem] border-b-2 border-foreground/85"><PlacePhoto photo={c.photo} place={c.osm_name || c.place_query} variant="header" /></div>}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {topExtra}
-          <h2 className="text-xl font-semibold leading-snug tracking-tight">{c.title}</h2>
+          <h2 className="font-display text-[1.35rem] font-bold leading-tight tracking-tight">{c.title}</h2>
         </div>
         {headerAction}
       </div>
@@ -55,6 +60,11 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
         {c.bubble_ids.map((id) => (
           <BubbleChip key={id} name={bubbleNames[id] ?? id} style={styleFor(bubbleStyles, id)} />
         ))}
+        {c.talk && (
+          <span className="inline-flex -rotate-1 items-center gap-1 rounded-full border-2 border-secondary bg-secondary px-2.5 py-0.5 text-xs font-bold text-secondary-foreground" data-testid="speak-local">
+            <span aria-hidden>🗣</span> Speak local
+          </span>
+        )}
         {c.llm_role === "wildcard" && c.new_tag && c.bubble_ids.length === 0 && (
           <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-amber-400 px-2.5 py-0.5 text-xs text-amber-700 dark:text-amber-300" data-testid="new-tag">
             <Sparkles className="size-3" aria-hidden />{c.new_tag} · new
@@ -69,7 +79,9 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
             · Set where you are
           </button>
         ) : null}
+        {est && <span className="inline-flex items-center gap-1" data-testid="estimate"><Clock className="size-3.5" aria-hidden />{est}</span>}
       </p>
+      {metaExtra}
       {ready && c.main_mission ? (
         <p className="mt-3 text-sm">
           <span className="font-semibold">Main Mission:</span> {c.main_mission}
@@ -97,7 +109,7 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
         type="button"
         aria-expanded={open}
         onClick={toggle}
-        className="mt-3 flex w-full items-center justify-between rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm font-semibold"
+        className="mt-3 flex w-full items-center justify-between rounded-2xl border-2 border-dashed border-foreground/60 bg-card px-4 py-3 font-display text-sm font-bold hover:bg-accent/40"
       >
         <span className="flex items-center gap-2"><ScrollText className="size-4 text-primary" aria-hidden />Story &amp; mission</span>
         <ChevronDown className={`size-4 text-primary transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
@@ -121,8 +133,7 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
           {ready && (
             <>
               {/* scannable first (DECISIONS #101): the place's photo, the steps with icons; the story is one tap away */}
-              {c.photo && <PlacePhoto photo={c.photo} place={c.osm_name || c.place_query} />}
-              {c.subquests && c.subquests.length > 0 && <StepList steps={c.subquests} />}
+              {c.subquests && c.subquests.length > 0 && <StepList steps={c.subquests} phrases={c.step_phrases ?? []} />}
               {(c.lore || c.summary) && <Story text={c.lore || c.summary} />}
               {c.sources && c.sources.length > 0 && (
                 <div data-testid="sources">
@@ -169,7 +180,7 @@ export function QuestCard({ card, busy, accepted, onAccept, onDecline, onWhy, ..
       {...rest}
       headerAction={onWhy ? (
         <button type="button" onClick={onWhy} aria-label="Why this quest?" title="Why this quest?"
-          className="shrink-0 rounded-full border border-border bg-card p-2 text-muted-foreground hover:text-primary">
+          className="shrink-0 rounded-full border-2 border-foreground bg-card p-2 text-foreground shadow-sticker-sm hover:bg-accent">
           <Info className="size-4" aria-hidden />
         </button>
       ) : undefined}

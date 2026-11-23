@@ -19,16 +19,19 @@ export function BeRealPhoto({ back, front, alt, size = "tile", className }: Prop
   return (
     <div className={cn("relative overflow-hidden bg-muted", size === "thumb" ? "aspect-square rounded-lg" : "aspect-[3/4] rounded-2xl", className)}>
       <img src={main} alt={alt} className="absolute inset-0 size-full object-cover" loading="lazy" />
-      {inset && (
-        <button type="button" disabled={!canSwap} onClick={() => setSwapped(!swapped)}
-          aria-label={canSwap ? "Swap the two photos" : undefined} aria-hidden={canSwap ? undefined : true} tabIndex={canSwap ? 0 : -1}
-          className={cn(
-            "absolute overflow-hidden border-black/80 bg-muted shadow-md",
-            size === "thumb" ? "left-0.5 top-0.5 w-[40%] rounded-[4px] border" : size === "tile" ? "left-2 top-2 w-[32%] rounded-lg border-2" : "left-3 top-3 w-[30%] rounded-xl border-2",
-          )}>
-          <img src={inset} alt={front ? `${alt} (selfie)` : ""} className="aspect-[3/4] w-full object-cover" loading="lazy" />
-        </button>
-      )}
+      {inset && (() => {
+        const cls = cn(
+          "absolute overflow-hidden border-black/80 bg-muted shadow-md",
+          size === "thumb" ? "left-0.5 top-0.5 w-[40%] rounded-[4px] border" : size === "tile" ? "left-2 top-2 w-[32%] rounded-lg border-2" : "left-3 top-3 w-[30%] rounded-xl border-2",
+        );
+        const img = <img src={inset} alt={front ? `${alt} (selfie)` : ""} className="aspect-[3/4] w-full object-cover" loading="lazy" />;
+        // only the large view swaps; elsewhere the photo sits inside another button, so the inset is plain (no nested buttons)
+        return canSwap ? (
+          <button type="button" onClick={() => setSwapped(!swapped)} aria-label="Swap the two photos" className={cls}>{img}</button>
+        ) : (
+          <span className={cls}>{img}</span>
+        );
+      })()}
     </div>
   );
 }

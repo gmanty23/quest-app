@@ -48,9 +48,11 @@ backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at Ope
   app/suggest.py, pregen.py        background interest suggester; next board prepared in the background
   app/badges.py, explain.py        icons/themes lookup; plain-language labels for Developer Mode
   app/proofs.py          BeReal step photos: decode, check, store in data/photos/<trip_id>/ (DECISIONS #104)
+  app/timing.py, photo_prompts.py  mission time estimates (#106); rule-based BeReal prompts per step (#107)
+  app/trophies.py        tiered trophies derived from stamps and photos (#111)
   app/prompts/           DRAFT prompt templates (<call>.v1.txt)
   learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder; __init__.py = registry)
-  tests/                 pytest (654) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
+  tests/                 pytest (670) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
 data/       cities/, seed_state.json (committed, a blank trip); user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/ (runtime, gitignored)
 eval/       evaluation harness (stub: task T8)
 docs/       context documents (start with SKELETON_BRIEFING.md)

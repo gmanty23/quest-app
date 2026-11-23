@@ -25,12 +25,11 @@ export const useTrip = () =>
   useStateMutation((b: { trip_id?: string; name?: string; city?: string }) => api.trip(b));
 export const useUndo = () => useStateMutation(() => api.undo());
 export const useComplete = () =>
-  useStateMutation((v: { id: string; stars?: number | null; note?: string; save_pref?: boolean; pin?: boolean }) =>
-    api.complete(v.id, { stars: v.stars, note: v.note, save_pref: v.save_pref, pin: v.pin }));
+  useStateMutation((v: { id: string; stars?: number | null; note?: string; save_pref?: boolean }) =>
+    api.complete(v.id, { stars: v.stars, note: v.note, save_pref: v.save_pref }));
 export const useAbandon = () =>
   useStateMutation((v: { id: string; reason?: DeclineReason; custom_text?: string }) =>
     api.abandon(v.id, v.reason, v.custom_text));
-export const usePin = () => useStateMutation((v: { id: string; pinned: boolean }) => api.pin(v.id, v.pinned));
 export const useAsk = () => useStateMutation((v: { quest_id: string; question: string }) => api.ask(v.quest_id, v.question));
 export const useHelpful = () => useStateMutation((v: { category: NoteType; quest_id?: string }) => api.helpful(v.category, v.quest_id));
 export const useProof = () =>

@@ -97,7 +97,9 @@ def hard_filters(cands: list[Candidate], trip: Trip) -> tuple[list[Candidate], l
     audit: list[dict] = []
     for c in cands:
         reason = None
-        if c.social_level > trip.social_battery:
+        if c.talk and trip.social_battery < 2:  # a conversation quest on a quiet day (DECISIONS #110)
+            reason = "Speak local quest at social battery 1"
+        elif c.social_level > trip.social_battery:
             reason = f"social level {c.social_level} > battery {trip.social_battery}"
         elif "raining" in kinds and not c.indoor:
             reason = "raining: outdoor quest"

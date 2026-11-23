@@ -88,7 +88,7 @@ function QuestsView({ state }: { state: StateView }) {
     refresh.mutate(true, { onError: fail });
   }
   function submitComplete(id: string, r: Reflection) {
-    complete.mutate({ id, stars: r.stars, note: r.note, save_pref: r.save_pref, pin: r.pin }, {
+    complete.mutate({ id, stars: r.stars, note: r.note, save_pref: r.save_pref }, {
       onSuccess: () => { setCompleting(null); toast.show({ text: "Saved to your Passport" }); },
       onError: fail,
     });
@@ -101,7 +101,7 @@ function QuestsView({ state }: { state: StateView }) {
   const selectedCand = selected ? find(selected.id) : null;
   const action = (
     <button type="button" aria-label={view === "list" ? "Show map" : "Show list"} onClick={() => setView(view === "list" ? "map" : "list")}
-      className="rounded-full border border-primary/25 bg-card p-3 text-primary">
+      className="rounded-full border-2 border-foreground bg-card shadow-sticker-sm hover:bg-accent p-3 text-primary">
       {view === "list" ? <MapIcon className="size-5" aria-hidden /> : <List className="size-5" aria-hidden />}
     </button>
   );
@@ -174,7 +174,7 @@ function QuestsView({ state }: { state: StateView }) {
         <div className="space-y-4 px-6 pb-32">
           {state.active_missions.map((m) => (
             <ActiveMissionCard key={m.quest_id} candidate={m} bubbleNames={names} bubbleStyles={styles} anchorLabel={trip.anchor?.label}
-              tripId={trip.trip_id} proofs={trip.proofs ?? []} onError={fail}
+              tripId={trip.trip_id} proofs={trip.proofs ?? []} startedAt={trip.mission_started?.[m.quest_id]} onError={fail}
               loadDetails={() => details.mutateAsync(m.quest_id)}
               onComplete={() => setCompleting(m.quest_id)} onAbandon={() => setAbandoning(m.quest_id)} onNotes={() => setNotesFor(m.quest_id)} />
           ))}

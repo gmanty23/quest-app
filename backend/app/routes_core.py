@@ -17,6 +17,8 @@ from .board import NO_INTERESTS_HINT
 from .llm import LLMBudgetError, LLMConfigError
 from .signals import constraint_from_text
 from .state import NothingToUndo, get_store, now_iso
+from .trophies import Trophy, for_state as trophies_for_state
+from .util import normalise_place
 
 router = APIRouter()
 
@@ -86,6 +88,7 @@ class StateView(BaseModel):
     destinations: list[Destination] = []  # the curated cities, for the "Where are you travelling?" picker
     needs_destination: bool = False  # first run: show the destination picker before anything else
     needs_interests: bool = False  # interests were never given: ask "What are you into?" (once, DECISIONS #97)
+    trophies: list[Trophy] = []  # YouVersion-style badges, derived from stamps and photos (DECISIONS #111)
 
 
 def build_state_view() -> StateView:
@@ -140,6 +143,7 @@ def build_state_view() -> StateView:
             # or a trip whose city is no longer curated (a removed city file, an old CITY in .env; DECISIONS #99)
             needs_destination=((not st.profile.destination_chosen and len(st.trips) == 1 and st.board_counter == 0
                                 and not st.profile.interests_asked) or trip.city not in config.list_cities()),
+            trophies=trophies_for_state(st),
             needs_interests=not st.profile.interests_asked and not any(b.status == "active" for b in trip.bubbles.values()),
         )
 
@@ -248,6 +252,48 @@ def post_bubble_action(bubble_id: str, action: Literal["keep", "restore", "drop"
         store.emit(BubbleStatusChangeEvent(bubble_id=bubble_id, action=action,
                                            snapshot=b.model_copy(deep=True) if action == "drop" else None))
     return build_state_view()
+
+
+@router.get("/places/search", response_model=list[Landmark])
+def get_places_search(q: str = "") -> list[Landmark]:
+    """'I'm near…' search (DECISIONS #105): the city's landmarks whose name or alias contains the words typed, then one
+    place found by the geocoder (cache → Photon → Nominatim, inside the city's box; mock mode: landmarks only).
+    An area is fine as a starting point here. Never calls the AI."""
+    from .board import make_geocoder
+    from .verifier import match_landmark
+
+    query = q.strip()
+    if len(query) < 2:
+        return []
+    store = get_store()
+    with store.lock:
+        city_key = store.state.trip.city
+    try:
+        city = config.load_city(city_key)
+    except FileNotFoundError:
+        return []
+    out: list[Landmark] = []
+    words = normalise_place(query).split()
+
+    def add(name: str, lat: float, lng: float, hood: str = "") -> None:
+        if len(out) < 5 and normalise_place(name) not in {normalise_place(x.name) for x in out}:
+            out.append(Landmark(name=name, lat=lat, lng=lng, neighborhood=hood))
+
+    best = match_landmark(city, query)
+    if best:
+        add(best["name"], best["lat"], best["lng"], best.get("neighborhood", ""))
+    for lm in city.get("landmarks", []):
+        names = " ".join(normalise_place(n) for n in [lm["name"], *lm.get("aliases", [])])
+        if all(w in names for w in words):
+            add(lm["name"], lm["lat"], lm["lng"], lm.get("neighborhood", ""))
+    if len(out) < 5:
+        try:
+            r = make_geocoder(city_key).geocode(query)
+        except Exception:  # the network search is a bonus: the landmark matches are still answered
+            r = None
+        if r:
+            add(r.osm_name or query, r.lat, r.lng)
+    return out
 
 
 @router.post("/undo", response_model=StateView)

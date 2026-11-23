@@ -31,3 +31,5 @@ export type TripSummary = S["TripSummary"];
 export type Telemetry = S["Telemetry"];
 export type BubbleRow = S["BubbleRow"];
 export type EventRow = S["EventRow"];
+export type Trophy = S["Trophy"];
+export type StepPhrase = S["StepPhrase"];
