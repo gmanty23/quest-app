@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Theme tokens copied from reference/lovable-poc/src/styles.css (light theme only, oklch). */
+/* Theme: "travel scrapbook" (DECISIONS #122). Cream paper, ink, tomato, deep teal and mustard; hard sticker shadows. */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -10,6 +10,7 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --font-display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -35,28 +36,59 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.985 0.006 75);
-  --foreground: oklch(0.22 0.02 40);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 40);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 40);
-  --primary: oklch(0.56 0.16 40);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --note-survival: oklch(0.55 0.2 255);
-  --note-hint: oklch(0.56 0.13 85);
-  --secondary: oklch(0.968 0.007 70);
-  --secondary-foreground: oklch(0.25 0.03 40);
-  --muted: oklch(0.95 0.012 70);
-  --muted-foreground: oklch(0.52 0.025 50);
-  --accent: oklch(0.955 0.015 55);
-  --accent-foreground: oklch(0.25 0.03 40);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.91 0.015 65);
-  --input: oklch(0.91 0.015 65);
-  --ring: oklch(0.56 0.16 40 / 50%);
+  color-scheme: light;
+  --radius: 0.75rem;
+  --background: oklch(0.955 0.028 85);      /* cream paper */
+  --foreground: oklch(0.24 0.035 45);       /* warm ink */
+  --card: oklch(0.99 0.012 88);
+  --card-foreground: oklch(0.24 0.035 45);
+  --popover: oklch(0.99 0.012 88);
+  --popover-foreground: oklch(0.24 0.035 45);
+  --primary: oklch(0.62 0.2 32);            /* tomato */
+  --primary-foreground: oklch(0.985 0.012 88);
+  --note-survival: oklch(0.47 0.09 200);
+  --note-hint: oklch(0.6 0.13 75);
+  --secondary: oklch(0.47 0.09 200);        /* deep teal */
+  --secondary-foreground: oklch(0.985 0.012 88);
+  --muted: oklch(0.92 0.03 82);
+  --muted-foreground: oklch(0.47 0.035 50);
+  --accent: oklch(0.85 0.15 88);            /* mustard */
+  --accent-foreground: oklch(0.24 0.035 45);
+  --destructive: oklch(0.55 0.21 25);
+  --destructive-foreground: oklch(0.985 0.012 88);
+  --border: oklch(0.83 0.035 72);
+  --input: oklch(0.83 0.035 72);
+  --ring: oklch(0.62 0.2 32 / 50%);
+  --ink-shadow: oklch(0.24 0.035 45);
+  --paper-grain: 0.05;
+}
+
+/* "Night paper": the same palette after dark */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: oklch(0.2 0.02 50);
+    --foreground: oklch(0.94 0.025 85);
+    --card: oklch(0.255 0.025 50);
+    --card-foreground: oklch(0.94 0.025 85);
+    --popover: oklch(0.255 0.025 50);
+    --popover-foreground: oklch(0.94 0.025 85);
+    --primary: oklch(0.7 0.18 35);
+    --primary-foreground: oklch(0.18 0.02 45);
+    --note-survival: oklch(0.72 0.09 195);
+    --note-hint: oklch(0.8 0.13 85);
+    --secondary: oklch(0.72 0.09 195);
+    --secondary-foreground: oklch(0.18 0.02 45);
+    --muted: oklch(0.3 0.025 50);
+    --muted-foreground: oklch(0.74 0.03 75);
+    --accent: oklch(0.82 0.14 88);
+    --accent-foreground: oklch(0.2 0.02 45);
+    --border: oklch(0.4 0.025 55);
+    --input: oklch(0.4 0.025 55);
+    --ring: oklch(0.7 0.18 35 / 50%);
+    --ink-shadow: oklch(0.08 0.01 45);
+    --paper-grain: 0.08;
+  }
 }
 
 @layer base {
@@ -66,14 +98,42 @@
     color: var(--color-foreground);
     font-family: "Manrope", system-ui, sans-serif;
   }
+  h1, h2, h3, [role="dialog"] h2 { font-family: var(--font-display); }
+}
+
+/* paper texture: a tiny inline noise tile, very faint */
+@utility paper {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(circle at 20% 10%, color-mix(in oklab, var(--color-accent) 18%, transparent) 0, transparent 40%),
+    radial-gradient(circle at 90% 80%, color-mix(in oklab, var(--color-secondary) 10%, transparent) 0, transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+@utility font-display { font-family: var(--font-display); }
+/* hard "sticker" shadows in ink */
+@utility shadow-sticker { box-shadow: 4px 4px 0 0 var(--ink-shadow); }
+@utility shadow-sticker-sm { box-shadow: 2px 2px 0 0 var(--ink-shadow); }
+/* a quest card as a ticket: a perforated notch on both sides, a strip of tape on top */
+@utility ticket {
+  &::before {
+    content: ""; position: absolute; left: 50%; top: -11px; width: 76px; height: 22px; transform: translateX(-50%) rotate(-3deg);
+    background: color-mix(in oklab, var(--color-accent) 70%, transparent); border-radius: 2px; z-index: 2;
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--ink-shadow) 15%, transparent);
+  }
+}
+/* a polaroid frame */
+@utility polaroid {
+  background: var(--color-card); padding: 6px 6px 10px; border: 2px solid var(--color-foreground);
+  border-radius: 6px; box-shadow: 3px 3px 0 0 var(--ink-shadow);
 }
 
 @utility glass {
-  background: color-mix(in oklab, var(--color-card) 80%, transparent);
-  backdrop-filter: blur(12px) saturate(140%);
+  background: var(--color-card);
+  border-color: var(--color-foreground) !important;
+  border-width: 2px !important;
 }
 @utility shadow-soft {
-  box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--color-primary) 25%, transparent);
+  box-shadow: 3px 3px 0 0 var(--ink-shadow);
 }
 @utility scrollbar-hide {
   scrollbar-width: none;
@@ -102,3 +162,6 @@
 
 /* Leaflet map container */
 .quest-map { height: max(340px, calc(100dvh - 390px)); background: var(--color-muted); border-radius: var(--radius-3xl); overflow: hidden; }
+
+/* the search box draws its own look: no browser "clear" button */
+input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }

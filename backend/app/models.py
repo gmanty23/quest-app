@@ -88,6 +88,20 @@ class PlacePhoto(BaseModel):
     article: str = ""  # the Wikipedia article the photo illustrates
 
 
+class StepPhrase(BaseModel):
+    """A phrase card for a step where the traveller speaks (DECISIONS #123): what to say in the city's language, its
+    romanisation and meaning, and a typical reply to listen for. Checked in code (details.clean_step_phrases)."""
+
+    step: int  # index in the mission's subquests
+    local: str
+    romanised: str
+    en: str
+    hear_local: str | None = None
+    hear_romanised: str | None = None
+    hear_en: str | None = None
+    lang: str | None = None  # BCP 47 tag of the city's language (for the browser's read-aloud)
+
+
 class MissionDetails(BaseModel):
     """The full mission written by quest_details (Phase 2 P4). Stored in a QUEST_DETAILS_WRITTEN event."""
 
@@ -97,6 +111,24 @@ class MissionDetails(BaseModel):
     field_notes: list[FieldNote] = []
     sources: list[SourceRef] = []  # what the mission was written from (cited [S#] in the text)
     photo: PlacePhoto | None = None  # a photo of the place, chosen by code (DECISIONS #101); None in older events
+    photo_prompts: list[str] = []  # one BeReal photo idea per subquest (quest_details v5; [] in older events, #120)
+    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks (v6, DECISIONS #123)
+
+
+class SubquestProof(BaseModel):
+    """A BeReal-style proof that one step of a mission was done: a back-camera photo, plus a selfie from the front camera
+    taken a moment later. The image files live in data/photos/<trip_id>/ (gitignored); the event keeps only their names.
+    Not a learning signal (photos are never read by a learner or the LLM)."""
+
+    quest_id: str
+    step: int  # index in the mission's subquests
+    step_text: str  # the step's wording when the photo was taken
+    quest_title: str = ""
+    place: str = ""  # osm_name or place_query, for the gallery caption
+    prompt: str = ""  # the BeReal photo prompt shown for this step (DECISIONS #120)
+    back: str  # file name of the main (back-camera) photo
+    front: str | None = None  # file name of the selfie; None when only one camera was available
+    taken_at: str = ""
 
 
 class Archetype(BaseModel):
@@ -123,6 +155,8 @@ class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each tr
     seen_places: list[str] = []  # normalised place_query strings
     seen_points: list[list[float]] = []  # [lat, lng] of answered venues: a name in Han characters gives no key (#115)
     active_missions: list[str] = []  # quest_ids
+    mission_started: dict[str, str] = {}  # quest_id -> when it was accepted (the active-mission timer, DECISIONS #119)
+    proofs: list[SubquestProof] = []  # BeReal photos of this trip's mission steps, oldest first (the trip gallery)
 
     @field_validator("mobility", mode="before")
     @classmethod
@@ -138,13 +172,18 @@ class Candidate(BaseModel):  # validated LLM quest
     bubble_ids: list[str]  # 1-3 (exploit / probe, DECISIONS #81); [] for a wildcard
     inferred_bubble_ids: list[str] = []  # the ones code matched from the quest's text (the model left them out)
     llm_role: Literal["exploit", "probe", "wildcard"]
+    talk: bool = False  # a "Speak local" conversation quest (DECISIONS #123); never shown at social battery 1
     new_tag: str | None = None  # wildcard only: the brand-new interest this quest tests
     summary: str = ""
     hook: str = ""  # stage 1: the short card text (Phase 2 P4)
     angle: str = ""  # the specific link between the place and the interest (DECISIONS #85)
     sources: list[SourceRef] = []  # the research sources the card's angle cites
     lore: str = ""  # stage 2: the story paragraph, filled when the details are written
-    photo: PlacePhoto | None = None  # stage 2: a photo of the place with its credit (DECISIONS #101)
+    photo: PlacePhoto | None = None  # a photo of the place with its credit (DECISIONS #101); landmarks get it on the board
+    photo_prompts: list[str] = []  # one BeReal photo idea per subquest, same order (AI or code fallback, DECISIONS #120)
+    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks (DECISIONS #123)
+    est_min: int | None = None  # time estimate in minutes, computed in code (app/timing.py, DECISIONS #119)
+    est_max: int | None = None
     has_details: bool = False  # True once QUEST_DETAILS_WRITTEN filled lore / main_mission / subquests / field_notes
     main_mission: str = ""  # stage 2 (old boards: written by quest_batch v1/v2)
     subquests: list[str] = []
@@ -181,6 +220,8 @@ class Stamp(BaseModel):
     primary_bubble_id: str | None = None
     neighborhood: str = ""
     osm_name: str | None = None
+    talk: bool = False  # a "Speak local" mission (the Local Tongue trophy, DECISIONS #124)
+    started_at: str = ""  # when the mission was accepted: time taken = completed_at - started_at
     completed_at: str = ""
 
 
@@ -295,6 +336,23 @@ class MissionCompletedEvent(_Ev):
     stamp: Stamp
 
 
+class SubquestProofEvent(_Ev):
+    """A step of an active mission was proved with a photo (a retake replaces the step's earlier proof)."""
+
+    type: Literal["SUBQUEST_PROOF"] = "SUBQUEST_PROOF"
+    trip_id: str
+    proof: SubquestProof
+
+
+class SubquestProofRemovedEvent(_Ev):
+    """The traveller unticked a proved step: its photo leaves the gallery (the file stays on disk; the log is append-only)."""
+
+    type: Literal["SUBQUEST_PROOF_REMOVED"] = "SUBQUEST_PROOF_REMOVED"
+    trip_id: str
+    quest_id: str
+    step: int
+
+
 class StampPinChangeEvent(_Ev):
     type: Literal["STAMP_PIN_CHANGE"] = "STAMP_PIN_CHANGE"
     quest_id: str
@@ -364,7 +422,7 @@ Event = Annotated[
         BubbleStatusChangeEvent, SettingChangeEvent, HelpfulClickEvent, MissionAcceptedEvent,
         MissionAbandonedEvent, MissionCompletedEvent, StampPinChangeEvent, BoardShownEvent,
         FieldNoteAnsweredEvent, ArchetypeUpdatedEvent, TripCreatedEvent, TripSwitchedEvent, UndoEvent,
-        QuestDetailsWrittenEvent,
+        QuestDetailsWrittenEvent, SubquestProofEvent, SubquestProofRemovedEvent,
     ],
     Field(discriminator="type"),
 ]

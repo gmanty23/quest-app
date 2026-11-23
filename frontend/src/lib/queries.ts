@@ -25,14 +25,17 @@ export const useTrip = () =>
   useStateMutation((b: { trip_id?: string; name?: string; city?: string }) => api.trip(b));
 export const useUndo = () => useStateMutation(() => api.undo());
 export const useComplete = () =>
-  useStateMutation((v: { id: string; stars?: number | null; note?: string; save_pref?: boolean; pin?: boolean }) =>
-    api.complete(v.id, { stars: v.stars, note: v.note, save_pref: v.save_pref, pin: v.pin }));
+  useStateMutation((v: { id: string; stars?: number | null; note?: string; save_pref?: boolean }) =>
+    api.complete(v.id, { stars: v.stars, note: v.note, save_pref: v.save_pref }));
 export const useAbandon = () =>
   useStateMutation((v: { id: string; reason?: DeclineReason; custom_text?: string }) =>
     api.abandon(v.id, v.reason, v.custom_text));
-export const usePin = () => useStateMutation((v: { id: string; pinned: boolean }) => api.pin(v.id, v.pinned));
 export const useAsk = () => useStateMutation((v: { quest_id: string; question: string }) => api.ask(v.quest_id, v.question));
 export const useHelpful = () => useStateMutation((v: { category: NoteType; quest_id?: string }) => api.helpful(v.category, v.quest_id));
+export const useProof = () =>
+  useStateMutation((v: { quest_id: string; step: number; back: string; front?: string | null }) =>
+    api.proof(v.quest_id, v.step, v.back, v.front));
+export const useUnproof = () => useStateMutation((v: { quest_id: string; step: number }) => api.unproof(v.quest_id, v.step));
 export const useArchetype = () => useStateMutation(() => api.archetype());
 /** Two-stage missions (Phase 2 P4): write the full mission of one quest (once; later calls read the stored one). */
 export const useDetails = () => useStateMutation((quest_id: string) => api.details(quest_id));

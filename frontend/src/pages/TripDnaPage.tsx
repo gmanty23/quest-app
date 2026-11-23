@@ -1,7 +1,6 @@
 import { Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Header } from "@/components/layout/Header";
-import { Stamp } from "@/components/passport/Stamp";
 import { ArchetypeCard } from "@/components/dna/ArchetypeCard";
 import { BatterySlider } from "@/components/dna/BatterySlider";
 import { MobilitySlider } from "@/components/dna/MobilitySlider";
@@ -62,7 +61,6 @@ export function TripDnaPage({ onTripCreated }: { onTripCreated?: () => void } = 
   const fail = (e: Error) => setMsg(e.message);
   const bubbles = Object.values(t.bubbles);
   const isNew = (b: Bubble) => !!b.created_at && !!lastSeen.current && b.created_at > lastSeen.current;
-  const pinned = profile.stamps.filter((s) => s.pinned);
 
   return (
     <>
@@ -87,21 +85,6 @@ export function TripDnaPage({ onTripCreated }: { onTripCreated?: () => void } = 
         </div>
 
         <ArchetypeCard trip={t} busy={archetype.isPending} onRefresh={() => archetype.mutate(undefined, { onError: fail })} />
-
-        <section aria-label="Traveler showcase">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Traveler showcase (pinned)</p>
-          {pinned.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Pin a stamp in your Passport to show it here.</p>
-          ) : (
-            <ul className="scrollbar-hide flex gap-4 overflow-x-auto pb-2">
-              {pinned.map((s) => (
-                <li key={s.quest_id} className="flex w-24 shrink-0 flex-col items-center gap-1 text-center text-xs font-medium">
-                  <Stamp stamp={s} styles={state.bubble_styles} size="small" /> {s.title}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
 
         <section aria-label="Today's social battery">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Today's social battery</p>

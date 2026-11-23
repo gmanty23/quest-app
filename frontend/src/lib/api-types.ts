@@ -93,6 +93,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Places Search
+         * @description 'I'm near…' search (DECISIONS #118): the city's landmarks whose name or alias contains the words typed, then one
+         *     place found by the geocoder (cache → Photon → Nominatim, inside the city's box; mock mode: landmarks only).
+         *     An area is fine as a starting point here. Never calls the AI.
+         */
+        get: operations["get_places_search_places_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/undo": {
         parameters: {
             query?: never;
@@ -213,6 +235,48 @@ export interface paths {
         put?: never;
         /** Post Stamp Pin */
         post: operations["post_stamp_pin_stamps__quest_id___action__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/missions/{quest_id}/subquests/{step}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Proof
+         * @description Tick one step of an active mission with a BeReal photo (back + optional selfie). A retake replaces the proof.
+         *     Not a learning signal: nothing is sent to the learner or the LLM.
+         */
+        post: operations["post_proof_missions__quest_id__subquests__step__proof_post"];
+        /**
+         * Delete Proof
+         * @description Untick a proved step (its photo leaves the trip gallery).
+         */
+        delete: operations["delete_proof_missions__quest_id__subquests__step__proof_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/photos/{trip_id}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Photo */
+        get: operations["get_photo_photos__trip_id___name__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -508,6 +572,11 @@ export interface components {
              * @enum {string}
              */
             llm_role: "exploit" | "probe" | "wildcard";
+            /**
+             * Talk
+             * @default false
+             */
+            talk: boolean;
             /** New Tag */
             new_tag?: string | null;
             /**
@@ -536,6 +605,20 @@ export interface components {
              */
             lore: string;
             photo?: components["schemas"]["PlacePhoto"] | null;
+            /**
+             * Photo Prompts
+             * @default []
+             */
+            photo_prompts: string[];
+            /**
+             * Step Phrases
+             * @default []
+             */
+            step_phrases: components["schemas"]["StepPhrase"][];
+            /** Est Min */
+            est_min?: number | null;
+            /** Est Max */
+            est_max?: number | null;
             /**
              * Has Details
              * @default false
@@ -909,6 +992,13 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** ProofRequest */
+        ProofRequest: {
+            /** Back */
+            back: string;
+            /** Front */
+            front?: string | null;
+        };
         /** SettingsRequest */
         SettingsRequest: {
             /** Battery */
@@ -986,6 +1076,16 @@ export interface components {
             /** Osm Name */
             osm_name?: string | null;
             /**
+             * Talk
+             * @default false
+             */
+            talk: boolean;
+            /**
+             * Started At
+             * @default
+             */
+            started_at: string;
+            /**
              * Completed At
              * @default
              */
@@ -1056,6 +1156,72 @@ export interface components {
              * @default false
              */
             needs_interests: boolean;
+            /**
+             * Trophies
+             * @default []
+             */
+            trophies: components["schemas"]["Trophy"][];
+        };
+        /**
+         * StepPhrase
+         * @description A phrase card for a step where the traveller speaks (DECISIONS #123): what to say in the city's language, its
+         *     romanisation and meaning, and a typical reply to listen for. Checked in code (details.clean_step_phrases).
+         */
+        StepPhrase: {
+            /** Step */
+            step: number;
+            /** Local */
+            local: string;
+            /** Romanised */
+            romanised: string;
+            /** En */
+            en: string;
+            /** Hear Local */
+            hear_local?: string | null;
+            /** Hear Romanised */
+            hear_romanised?: string | null;
+            /** Hear En */
+            hear_en?: string | null;
+            /** Lang */
+            lang?: string | null;
+        };
+        /**
+         * SubquestProof
+         * @description A BeReal-style proof that one step of a mission was done: a back-camera photo, plus a selfie from the front camera
+         *     taken a moment later. The image files live in data/photos/<trip_id>/ (gitignored); the event keeps only their names.
+         *     Not a learning signal (photos are never read by a learner or the LLM).
+         */
+        SubquestProof: {
+            /** Quest Id */
+            quest_id: string;
+            /** Step */
+            step: number;
+            /** Step Text */
+            step_text: string;
+            /**
+             * Quest Title
+             * @default
+             */
+            quest_title: string;
+            /**
+             * Place
+             * @default
+             */
+            place: string;
+            /**
+             * Prompt
+             * @default
+             */
+            prompt: string;
+            /** Back */
+            back: string;
+            /** Front */
+            front?: string | null;
+            /**
+             * Taken At
+             * @default
+             */
+            taken_at: string;
         };
         /** Telemetry */
         Telemetry: {
@@ -1217,6 +1383,18 @@ export interface components {
              * @default []
              */
             active_missions: string[];
+            /**
+             * Mission Started
+             * @default {}
+             */
+            mission_started: {
+                [key: string]: string;
+            };
+            /**
+             * Proofs
+             * @default []
+             */
+            proofs: components["schemas"]["SubquestProof"][];
         };
         /** TripRequest */
         TripRequest: {
@@ -1251,6 +1429,34 @@ export interface components {
              * @default []
              */
             bubble_names: string[];
+            /**
+             * Proofs
+             * @default []
+             */
+            proofs: components["schemas"]["SubquestProof"][];
+        };
+        /** Trophy */
+        Trophy: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Icon */
+            icon: string;
+            /** Description */
+            description: string;
+            /** Unit */
+            unit: string;
+            /** Tiers */
+            tiers: number[];
+            /** Value */
+            value: number;
+            /** Level */
+            level: number;
+            /** Next Target */
+            next_target: number | null;
+            /** Earned At */
+            earned_at: (string | null)[];
         };
         /** ValidationError */
         ValidationError: {
@@ -1401,6 +1607,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StateView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_places_search_places_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Landmark"][];
                 };
             };
             /** @description Validation Error */
@@ -1622,6 +1859,104 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StateView"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_proof_missions__quest_id__subquests__step__proof_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quest_id: string;
+                step: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProofRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StateView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_proof_missions__quest_id__subquests__step__proof_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quest_id: string;
+                step: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StateView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_photo_photos__trip_id___name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

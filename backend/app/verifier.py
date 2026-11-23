@@ -94,6 +94,24 @@ def business_checks(cands: list[Candidate], pool: Pool, seen_places: set[str]) -
     return ok, audit
 
 
+def talk_allowed(battery: int) -> int:
+    """How many "Speak local" quests a board may have at this social battery: 0 / 1 / 2 (DECISIONS #125)."""
+    return max(0, min(2, battery - 1))
+
+
+def cap_talk(cands: list[Candidate], battery: int) -> int:
+    """Keep talk=True on the first `talk_allowed(battery)` candidates (in order) and turn the rest into ordinary quests,
+    so no card is lost. Returns how many were turned off. Enforced here, never trusted to the prompt (DECISIONS #125)."""
+    left, off = talk_allowed(battery), 0
+    for c in cands:
+        if c.talk:
+            if left > 0:
+                left -= 1
+            else:
+                c.talk, off = False, off + 1
+    return off
+
+
 def hard_filters(cands: list[Candidate], trip: Trip) -> tuple[list[Candidate], list[dict]]:
     """Social Battery, raining → indoor, budget_only → free/budget. Enforced here, never trusted to the prompt."""
     kinds = {c.kind for c in trip.session_constraints}
@@ -101,7 +119,9 @@ def hard_filters(cands: list[Candidate], trip: Trip) -> tuple[list[Candidate], l
     audit: list[dict] = []
     for c in cands:
         reason = None
-        if c.social_level > trip.social_battery:
+        if c.talk and trip.social_battery < 2:  # a conversation quest on a quiet day (DECISIONS #123)
+            reason = "Speak local quest at social battery 1"
+        elif c.social_level > trip.social_battery:
             reason = f"social level {c.social_level} > battery {trip.social_battery}"
         elif "raining" in kinds and not c.indoor:
             reason = "raining: outdoor quest"

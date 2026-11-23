@@ -13,7 +13,7 @@ export function BottomNav({ tab, onChange }: { tab: TabId; onChange: (t: TabId) 
   return (
     <nav
       aria-label="Main"
-      className="glass shadow-soft absolute inset-x-4 bottom-4 z-30 flex rounded-3xl border border-border/60 p-1.5"
+      className="absolute inset-x-4 bottom-4 z-30 flex rounded-3xl border-2 border-foreground bg-card p-1.5 shadow-sticker"
     >
       {TABS.map(({ id, label, Icon }) => (
         <button
@@ -23,8 +23,8 @@ export function BottomNav({ tab, onChange }: { tab: TabId; onChange: (t: TabId) 
           aria-selected={tab === id}
           onClick={() => onChange(id)}
           className={cn(
-            "flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-xs font-medium transition-colors",
-            tab === id ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground",
+            "flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 font-display text-xs font-bold transition-all",
+            tab === id ? "-rotate-2 bg-primary text-primary-foreground shadow-sticker-sm" : "text-muted-foreground hover:text-foreground",
           )}
         >
           <Icon className="size-5" aria-hidden />

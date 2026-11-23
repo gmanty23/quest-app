@@ -20,6 +20,7 @@ from . import config
 from .signals import KEYWORDS, constraint_from_text
 from .similarity import is_same
 from .util import normalise_place, slugify
+from .photo_prompts import fallback_prompt
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
 NEGATIVE_PREFIXES = ("avoid ", "no ", "not into ", "don't like ", "do not like ", "hate ", "skip ", "stay away from ")
@@ -133,8 +134,14 @@ class MockLLM:
             lm = match_landmark(city_cfg, t["place_query"])
             return lm is not None and haversine(anchor["lat"], anchor["lng"], lm["lat"], lm["lng"]) > radius
 
+        # a well-behaved "LLM" writes "Speak local" quests as quest_batch.v10 asks: one exploit at battery 2, one exploit + one
+        # probe at battery 3 (#123, #125); want_talk[0] = how many the current role still wants
+        want_talk = [1 if battery >= 2 else 0]
+
         def pref(t: dict) -> float:  # a well-behaved "LLM" respects hints; the verifier enforces them anyway
             s = 0.0
+            if want_talk[0] > 0 and t.get("talk"):
+                s += 0.5
             if too_far(t):
                 s -= 8
             if "raining" in kinds and not t["indoor"]:
@@ -176,7 +183,7 @@ class MockLLM:
                 "used_bubble_ids": ids, "role": role, "hook": t.get("hook") or f"{why} {t['main_mission']}",
                 "indoor": t["indoor"], "social_level": t["social_level"], "cost_tier": t["cost_tier"],
                 "badge_motto": t["badge_motto"], "angle": t.get("angle") or f"{t['place_query']} fits: {why}",
-                "source_ids": [], "new_tag": new_tag,
+                "source_ids": [], "new_tag": new_tag, "talk": bool(t.get("talk")) and battery >= 2,
             }
 
         favs, probes = ctx.get("favourites", []), ctx.get("probes", [])
@@ -195,15 +202,20 @@ class MockLLM:
                 ids = [a["id"]] + ([b["id"]] if b else [])
                 names = " + ".join([a["name"]] + ([b["name"]] if b else []))
                 quests.append(make(t, "exploit", ids, f"You like {names}."))
+                if t.get("talk"):
+                    want_talk[0] = 0
+        want_talk[0] = 1 if battery >= 3 else 0
         for i in range(n_probe):
             if probes:
                 p = probes[i % len(probes)]
-                # as quest_batch.v8 asks: some probes also fit a favourite (positions 3 and 4), so probe cards differ in
+                # as quest_batch.v8+ asks: some probes also fit a favourite (positions 3 and 4), so probe cards differ in
                 # k / fit / uncertainty and the probe strategies (T4) have something to choose between
                 f = favs[i % len(favs)] if favs and i in (2, 3) else None
                 t = take(theme_for(p["name"], bank), p["name"])
                 if t is not None:
                     quests.append(make(t, "probe", [p["id"]] + ([f["id"]] if f else []), f"Testing whether {p['name']} is for you."))
+                    if t.get("talk"):
+                        want_talk[0] = 0
         # wildcards: a NEW interest from the bank's wildcard themes, never one the traveller already has / dropped
         known = list(ctx.get("existing_names", [])) + [x[2:].replace("_", " ") for x in ctx.get("dropped_slugs", [])]
         themes = list(bank["wildcards"])
@@ -377,7 +389,9 @@ class MockLLM:
         extras = [n for n in extras if n["title"] not in have]
         order = rng.permutation(len(extras))
         notes += [extras[i] for i in order[: int(rng.integers(0, len(extras) + 1))]][: 12 - len(notes)]
-        return {"lore": lore, "main_mission": mission, "subquests": subs, "field_notes": notes}
+        return {"lore": lore, "main_mission": mission, "subquests": subs, "field_notes": notes,
+                "photo_prompts": [fallback_prompt(x) for x in subs],
+                "step_phrases": list(t.get("step_phrases", [])) if t else []}  # hand-written phrase cards (#123)  # the code rules stand in for the AI's ideas (#120)
 
     # ---- archetype ---------------------------------------------------------------------------------------------
     def _archetype(self, ctx: dict) -> dict:
