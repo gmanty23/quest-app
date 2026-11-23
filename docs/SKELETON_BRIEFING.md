@@ -7,7 +7,7 @@
 > **Phase 2 update (18 Nov 2026, branch `task/phase2-real-ai`, see `docs/PHASE2_PLAN.md` and DECISIONS #66–#76):** this briefing
 > describes the skeleton *before* Phase 2. Since then the real OpenRouter path runs (budget guard, repair + funnel retry with
 > feedback, no LLM call under the lock), and the board has **6 cards**: the learner's 3 exploit + 2 probe, plus a "Something new"
-> wildcard added by the skeleton after `select` (`quest_batch.v2` writes 10 quests: 5 + 3 + 2). Probes no longer test brand-new
+> wildcard added by the skeleton after `select` (`quest_batch.v2` wrote 10 quests: 5 + 3 + 2; since `quest_batch.v8`, 12 = 5 + 5 + 2, DECISIONS #105; `v9` adds the tailoring rules, #110). Probes no longer test brand-new
 > interests; the `wildcard_tag` on a probe described below is gone. The Learner signatures are unchanged. Missions are written
 > in two stages (P4): the board has short cards (a hook), and `quest_details` writes the full mission on open / accept, stored
 > as a 19th event type, `QUEST_DETAILS_WRITTEN`.
@@ -101,7 +101,7 @@ Every LLM call uses a strict JSON schema, Pydantic validation, one retry on a fa
 2. **`quest_batch` LLM call** (temperature 0.7): asks for **8 quests = 5 exploit** (use 1–2 favourites) **+ 3 probe** (use exactly 1 probe bubble each). The first probe may carry a **`wildcard_tag`**: a brand-new interest (a new *suggested* bubble if its card reaches the board).
    The prompt also carries the social battery, active constraints as hints, places to avoid, and which note style (LORE/HINT/SURVIVAL) the traveller found helpful.
 3. **Verification funnel** (`verifier.verify`), all in code: (a) *business rules*: 1–2 known bubble ids, exploit uses favourites only, probe uses exactly 1 probe bubble, place not already seen and not duplicated; (b) *hard filters*: `social_level ≤ social_battery`, raining → indoor, budget-only → cost free/budget;
-   (c) *geocoding* of survivors (Nominatim with the city viewbox, bounded, ≤ 1 request/s, cached; in mock mode the city's landmark list; unresolved → dropped); (d) *distance*: Haversine from the manual "I'm near…" anchor; tired / too far → keep ≤ 1.0 km; no anchor → skipped ("Set where you are").
+   (c) *geocoding* of survivors (Nominatim with the city viewbox, bounded, ≤ 1 request/s, cached; the result's name must match the query: Latin names word by word (#109), names only in Chinese by sound via pinyin, otherwise only a curated landmark places it (#111); in mock mode the city's landmark list; unresolved → dropped); (d) *distance*: Haversine from the manual "I'm near…" anchor; tired / too far → keep ≤ 1.0 km; no anchor → skipped ("Set where you are").
    Every row is kept in an **audit** (kept / dropped, stage, reason). If fewer than 5 survive, one retry call runs (excluding the places already proposed); the board then shows what survived.
 4. **`learner.score(cands, hist)`** → `{quest_id: p}` (`{}` allowed: `passthrough`). 5. **`learner.select(cands, scores, hist)`** → up to 5 `Card`s via the shared helper `select_exploit_probe` (section 8).
 6. The board is committed as one **`BOARD_SHOWN`** event (cards, the verified candidates, scores, audit, cost, latency); a copy of the verified candidates is saved to `data/candidate_pool/<city>/<n>.json` (the evaluation hook).
@@ -266,7 +266,7 @@ Every LLM call uses a strict JSON schema, Pydantic validation, one retry on a fa
 | reset_d | `bool` | `False` |
 | status | `one of ['active', 'suggested', 'avoided']]` | `None` |
 
-**Trip owns its interests.** `Trip.bubbles` (θ, v, d, status live there), `Trip.archetype`, `Trip.dropped` (slugs dropped from this trip: never re-suggested here, typing re-adds), `Trip.seen_places` (normalised place strings), `Trip.active_missions` (quest ids).
+**Trip owns its interests.** `Trip.bubbles` (θ, v, d, status live there), `Trip.archetype`, `Trip.dropped` (slugs dropped from this trip: never re-suggested here, typing re-adds), `Trip.seen_places` (normalised place strings: the quest's query plus every name of its venue, `Candidate.venue_keys`, DECISIONS #109), `Trip.active_missions` (quest ids).
 `Profile` only holds what is about the person: display name, stamps (Passport), helpful-note counts, the frequent-constraints library. A new trip is **blank** by default or loads another trip's bubbles (status, θ, origin, theme kept; v = 1 and d = 0 reset).
 
 **Bubble semantics.** `status`: `active` (a real interest), `suggested` (an idea; θ = 0 until you Keep it, which sets θ ≥ 0.4), `avoided` (never write quests about it; Restore → active with θ = 0.2).
@@ -682,7 +682,7 @@ Adaptability maps to parameters: `ETA = rigid .25 / balanced .35 / flexible .50`
 ### 9.1 Plug-in A: Bandit with a UCB probe (`bandit`, task T1, the first one, owned by the skeleton owner)
 **Learns from:** a weight θ and a precision v per bubble, online, from every `y` that is not null.
 - **Fit** `p(m) = σ( (1/k) Σ_{i∈S_m} θ_i )`.  **Uncertainty** `u(m) = sqrt( Σ_{i∈S_m} (1/k)² / v_i )`.  **Probe score** `p(m) + ν·u(m)`.
-- **score**: return `p(m)` for every candidate. **select**: `select_exploit_probe(cands, scores, probe_fn, hist.rng, hist.board_context())`; exploit cards = the 3 highest `p` among candidates whose bubbles are all favourites; probe cards = the 2 highest `p + ν·u` among probe candidates (the helper prefers two different bubbles). Card `p` is the fit estimate; `u` may be filled too.
+- **score**: return `p(m)` for every candidate. **select**: `select_exploit_probe(cands, scores, probe_fn, hist.rng, hist.board_context())`; exploit cards = the highest `p` among candidates whose bubbles are all favourites, one per favourite when the pool allows (`spread_exploit`, DECISIONS #108); probe cards = the 2 highest `p + ν·u` among probe candidates (the helper prefers two different bubbles). Card `p` is the fit estimate; `u` may be filled too.
 - **update** (use `p` *before* the update, only when `y` is not null), for each bubble i of the quest:
   `θ_i ← clip(θ_i + η (y − p)/k − λ θ_i / k, −2, 2)`, `v_i ← v_i + 1/k²`. Write it as `BubbleDelta(bubble_id, dtheta = new − old, dv = 1/k², dd, reset_d, status)` through `hist.apply_bubble_deltas(self.name, deltas)`; never mutate `hist.bubbles`.
 - **Decline counter d**: accept → `reset_d = True` for the quest's bubbles; a "not interested" decline on a **one-bubble** quest → `dd = +1`.
@@ -701,8 +701,8 @@ Adaptability maps to parameters: `ETA = rigid .25 / balanced .35 / flexible .50`
 - Pitfalls: use `p` before updating; `k = 2` divides both the step and the decay by k and adds `1/k²` to v; clip after the update; `y = null` → no update at all (constraints are not taste); Undo/replay will re-run `update` through events, so keep `update` deterministic.
 
 ### 9.2 Baselines (controls for the comparison)
-- **0a Random board** (`random`, T2): 5 candidates sampled uniformly with `hist.rng`; `p = 0.5` for all (variant: `p = ā`, the share accepted so far); `why = "Random pick (control)"`; `update` is a no-op: ā is recomputed from `hist.past` on each call (learners are re-created per call, see the gotchas in section 8).
-- **0b Static prior** (`static`, T3): initial θ only (typed bubbles 0.8, others 0), η = 0; `p(m) = σ((1/k) Σ θ⁰_i)`; board = top 5 by `p` (no probes); `update` does nothing. Worked example: `{"typed": 0.69, "typed_plus_untyped_pair": 0.599, "others": 0.5}` (typed bubble 69.0 %, typed + untyped pair 59.9 %, everything else 50.0 %, forever).
+- **0a Random board** (`random`, T2, done: `backend/learners/baselines.py`): the usual 3 exploit + 2 probe board, each pool drawn uniformly with `hist.rng`; `p = ā`, the mean answer y of the trip's past answers (0.5 before any), the same on every card; `why = "Random pick (control) · Because: …"`; `update` is a no-op (ā is recomputed from `hist.past`) (DECISIONS #114).
+- **0b Static prior** (`static`, T3, done: `backend/learners/baselines.py`): initial θ only (typed bubbles 0.8, others 0), η = 0; `p(m) = σ((1/k) Σ θ⁰_i)`; the usual 3 exploit + 2 probe board, each pool by highest `p` (greedy, no exploration bonus); θ⁰ is read from the bubble's origin (`user_explicit` = typed), never from its current θ (DECISIONS #114); `update` does nothing. Worked example: `{"typed": 0.69, "typed_plus_untyped_pair": 0.599, "others": 0.5}` (typed bubble 69.0 %, typed + untyped pair 59.9 %, everything else 50.0 %, forever).
 
 ### 9.3 B: Active-learning probe strategies (`al_*`, T4; subclass the bandit and override only `probe_fn(remaining, rng, n=2)`, returning the best remaining candidates by the strategy's score, no duplicates; exploit cards unchanged)
 
@@ -797,7 +797,7 @@ Suggested grouping (a starting point): **bandit family** T1, T4, T15 · **LLM le
 ## 11. Glossary
 **Bubble**: a short interest tag with θ, v, d, status. **θ (theta)**: preference weight in [−2, 2]. **v**: precision/evidence; uncertainty = 1/√v. **d**: consecutive "not interested" declines on one-bubble quests. **σ(θ)**: logistic function, read as a fit estimate.
 **Exploit / probe**: a card built from favourites (a safe bet) / a card that tests an uncertain interest. **Wildcard**: a probe that tests a brand-new interest. **Favourite**: one of the top 3 active bubbles. **Candidate**: a verified LLM-written quest. **Card**: a candidate on the board with role, `p`, `u`, `why`.
-**Board**: 5 cards (3 exploit + 2 probe) from 8 candidates. **Learner**: a plug-in implementing `score` / `select` / `update`. **Passthrough**: the placeholder learner. **y**: the learning signal in [0, 1] or null. **Constraint**: a session-level situational filter or hint (never taste).
+**Board**: 5 cards (3 exploit + 2 probe) from up to 10 candidates (5 + 5, DECISIONS #105), plus the skeleton's wildcard. **Learner**: a plug-in implementing `score` / `select` / `update`. **Passthrough**: the placeholder learner. **y**: the learning signal in [0, 1] or null. **Constraint**: a session-level situational filter or hint (never taste).
 **Event / replay / Undo**: the append-only log, rebuilding state from it, and removing the last answer by skipping it. **Mock mode**: deterministic fixtures instead of an LLM and a landmark list instead of Nominatim. **Trip**: a loadout that owns its bubbles, constraints, anchor, battery and archetype.
 
 ---

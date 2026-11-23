@@ -1,12 +1,13 @@
 """Board generation: bubble selection -> quest_batch -> raw->Candidate -> verify -> (1 targeted retry with feedback)
 -> learner -> BOARD_SHOWN.
 
-# TODO(prompt-review): the variables below fill DRAFT templates (prompts/quest_batch.v7.txt, prompts/quest_retry.v8.txt)
+# TODO(prompt-review): the variables below fill DRAFT templates (prompts/quest_batch.v9.txt, prompts/quest_retry.v9.txt)
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,12 +20,12 @@ from . import wildcard as wc
 from .llm import CALLS, LLMService
 from .llm_schemas import QuestBatch
 from . import research
-from .models import BoardShownEvent, Candidate, SourceRef
+from .models import BoardShownEvent, Candidate, PlacePhoto, SourceRef
 from .selection import PromptBubbles, select_prompt_bubbles
 from .state import Store, skipped_ids
 from .tagging import fill_bubbles
 from .util import make_quest_id, normalise_place
-from .verifier import Geocoder, Pool, verify
+from .verifier import Geocoder, Pool, cap_talk, verify
 
 def make_geocoder(trip_city: str) -> Geocoder:
     s = config.get_settings()
@@ -70,6 +71,8 @@ def shortfall(survivors: list[Candidate]) -> dict[str, int]:
 # How to avoid each kind of drop next time (shown to the model in the retry; plain, specific, short).
 FIX_HINTS = {
     "place not found": "Use the exact, well-known name of a real place in the city, the way a map search writes it.",
+    "map lookup failed or timed out": "The map service could not check these names in time (not your mistake); keep using "
+                                      "exact names of real places.",
     "too broad": "Name one specific venue (a building, temple, museum, park, market or street), not a district, city or area.",
     "place already seen": "Choose places that are not in the do-not-reuse list.",
     "duplicate place in batch": "Every quest needs its own place.",
@@ -106,6 +109,18 @@ def retry_variables(audit: list[dict], missing: dict[str, int]) -> dict[str, str
     }
 
 
+# "Probe: …" / "Wildcard – …" always; the bare word only before a capitalised word ("Probe Rituals at …"), so a title that
+# uses the verb ("Probe the tunnels under Beitou") keeps it (titles are sentence case)
+ROLE_PREFIX = re.compile(r"^\s*(?:(?i:probe|exploit|wildcard)(?i:\s+quest)?\s*[:\-–]\s*|(?i:probe|exploit|wildcard)\s+(?=[A-Z]))")
+
+
+def clean_title(title: str) -> str:
+    """The model sometimes leaks the card's role into its title ("Probe Rituals at…", "Wildcard: Snap street art…", live run
+    23 Nov 2026): the traveller never sees roles. Strip it and keep the first letter upper case."""
+    t = ROLE_PREFIX.sub("", title or "", count=1).strip()
+    return (t[:1].upper() + t[1:]) if t else (title or "").strip()
+
+
 def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | None = None,
                   sources: list | None = None) -> list[Candidate]:
     """RawQuest (a short card) -> Candidate. Wildcards keep no bubble ids and carry their new_tag; nothing is created here (a bubble
@@ -115,10 +130,11 @@ def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | Non
     for q in raw.quests:
         wild = q.role == "wildcard"
         c = Candidate(
-            quest_id=make_quest_id(q.title, q.place_query), title=q.title, place_query=q.place_query,
+            quest_id=make_quest_id(q.title, q.place_query), title=clean_title(q.title), place_query=q.place_query,
             neighborhood=q.neighborhood, bubble_ids=list(q.used_bubble_ids), llm_role=q.role,
             new_tag=(q.new_tag or "").strip() or None if wild else None, hook=q.hook, indoor=q.indoor,
-            social_level=q.social_level, cost_tier=q.cost_tier, badge_motto=q.badge_motto, angle=q.angle.strip(),
+            social_level=max(q.social_level, 2) if q.talk else q.social_level,  # talking is never level 1 (#123)
+            talk=bool(q.talk), cost_tier=q.cost_tier, badge_motto=q.badge_motto, angle=q.angle.strip(),
             sources=cited(q.source_ids, sources or []),
         )  # the mission, sub-quests and field notes are written later by quest_details (Phase 2 P4)
         if pool is not None and bubbles is not None:
@@ -195,7 +211,8 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         helpful = dict(st.profile.helpful_counts)
         counter, seed = st.board_counter, int(st.seed)
         fingerprint = state_fingerprint(st, learner.name)
-        replaced = [normalise_place(c.candidate.place_query) for c in st.visible_board()]  # one-round exclusion (#39)
+        replaced = [k for c in st.visible_board()  # one-round exclusion (#39), every name of the venue (#109)
+                    for k in (c.candidate.venue_keys or [normalise_place(c.candidate.place_query)])]
         rng = np.random.default_rng([seed, counter])
         hist = build_history(store, rng)
         hist.bubbles = trip.bubbles
@@ -250,7 +267,9 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         cost += res.cost_usd
         cands = [c for c in to_candidates(res.output, pool, trip.bubbles, sources + events) if c.place_query]  # type: ignore[arg-type]
         have = {normalise_place(c.place_query) for c in survivors}
-        vr = verify([c for c in cands if normalise_place(c.place_query) not in have], pool, trip, geocoder, set(exclude))
+        used = {k for c in survivors for k in c.venue_keys}  # a retry must not bring back a venue of the first pass (#109)
+        vr = verify([c for c in cands if normalise_place(c.place_query) not in have], pool, trip, geocoder, set(exclude) | used,
+                    prior=survivors)  # also < 20 m from a first-pass survivor = the same venue
         survivors += vr.survivors
         audit += [{**row, "attempt": attempt + 1} for row in vr.audit]
         asked = list(dict.fromkeys(asked + [normalise_place(c.place_query) for c in cands]))
@@ -259,6 +278,8 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
             break
         retry_info = {"missing": missing, "dropped": sum(1 for a in audit if a["status"] == "dropped")}
 
+    cap_talk(survivors, trip.social_battery)  # at most 0 / 1 / 2 "Speak local" quests by battery (#125)
+    _landmark_photos(survivors, geocoder.city)
     hist.favourite_ids, hist.probe_ids = set(pool.favourite_ids), set(pool.probe_ids)
     learner_cands = [c for c in survivors if c.llm_role != "wildcard"]  # learners never see wildcards (contract unchanged)
     scores = learner.score(learner_cands, hist)
@@ -286,6 +307,18 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         "wildcard_themes": themes,
     }
     return Prepared(events, fingerprint, learner.name, record)
+
+
+def _landmark_photos(cands: list[Candidate], city_cfg: dict) -> None:
+    """A card whose place IS a city landmark shows that landmark's photo right away (offline, chosen by code,
+    DECISIONS #101/#121); other places get theirs when the full mission is written."""
+    from .details import landmark_photo  # local: details imports the store
+
+    for c in cands:
+        if c.photo is None:
+            ph = landmark_photo(city_cfg, [c.osm_name, c.place_query])
+            if ph:
+                c.photo = PlacePhoto(**ph)
 
 
 def _log_board(learner: str, n_cands: int, scores: dict, cards) -> None:

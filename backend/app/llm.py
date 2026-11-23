@@ -55,9 +55,9 @@ class CallSpec:
 
 
 CALLS: dict[str, CallSpec] = {
-    "quest_batch": CallSpec(QuestBatch, version="v7", temperature=0.7, long=True, max_tokens=5000),  # short cards + city guide (#100)
-    "quest_retry": CallSpec(QuestBatch, version="v8", temperature=0.7, long=True, max_tokens=2500),
-    "quest_details": CallSpec(QuestDetails, version="v4", temperature=0.5, long=True, max_tokens=3500,
+    "quest_batch": CallSpec(QuestBatch, version="v10", temperature=0.7, long=True, max_tokens=6000),  # 12 cards, 5 probes (#105), tailored (#110), talk (#123)
+    "quest_retry": CallSpec(QuestBatch, version="v10", temperature=0.7, long=True, max_tokens=2500),
+    "quest_details": CallSpec(QuestDetails, version="v6", temperature=0.5, long=True, max_tokens=3500,
                               model_setting="llm_mission_model"),  # on open / accept, grounded in sources (#85, #86)
     "research_queries": CallSpec(ResearchQueries, temperature=0.0, max_tokens=600),  # interest -> Wikipedia searches
     "web_research": CallSpec(WebFacts, temperature=0.0, max_tokens=900, web_results=3),  # G2: live web facts per interest
@@ -334,6 +334,43 @@ def is_reasoning_model(model: str) -> bool:
     return any(h in m for h in REASONING_MODEL_HINTS)
 
 
+# Gemini 3.x think by default (medium) and accept low | medium | high; "minimal" is rejected by 3.8 Flash (checked 23 Nov 2026)
+THINKING_BY_DEFAULT_HINTS = ("google/gemini-3",)
+
+
+def reasoning_effort_for(model: str, effort: str) -> str | None:
+    """The `reasoning.effort` to send for this model, or None to send no reasoning field."""
+    if effort == "none":
+        return None
+    m = model.lower()
+    if any(m.startswith(h) for h in THINKING_BY_DEFAULT_HINTS) or is_reasoning_model(m):
+        return effort
+    return None
+
+
+def reasoning_tokens_of(usage: Any) -> int | None:
+    """Hidden thinking tokens of a reply (usage.completion_tokens_details.reasoning_tokens), when reported."""
+    details = getattr(usage, "completion_tokens_details", None)
+    if details is None:
+        details = (getattr(usage, "model_extra", None) or {}).get("completion_tokens_details")
+    if isinstance(details, dict):
+        n = details.get("reasoning_tokens")
+    else:
+        n = getattr(details, "reasoning_tokens", None)
+    return int(n) if isinstance(n, (int, float)) else None
+
+
+# Models that refuse `temperature` (OpenRouter's supported_parameters, checked 23 Nov 2026). With require_parameters on,
+# sending it makes OpenRouter answer 404 "No endpoints found", and every call silently falls back to the fallback model.
+NO_TEMPERATURE_HINTS = ("anthropic/claude-haiku-5", "anthropic/claude-sonnet-5", "anthropic/claude-opus-5",
+                        "anthropic/claude-fable")
+
+
+def takes_temperature(model: str) -> bool:
+    m = model.lower()
+    return not any(m.startswith(h) for h in NO_TEMPERATURE_HINTS)
+
+
 # ---- the service ---------------------------------------------------------------------------------------
 class LLMService:
     """One entry point for every LLM call: `call(call_type, variables, context)`.
@@ -396,6 +433,7 @@ class LLMService:
             messages = [{"role": "user", "content": prompt}] + (repair if retry_reason == "validation" and repair else [])
             t0 = time.perf_counter()
             pt = ct = 0
+            rt: int | None = None
             rep: float | None = None
             text = ""
             cites: list[dict] = []
@@ -405,6 +443,7 @@ class LLMService:
                 usage = getattr(resp, "usage", None)
                 pt = int(getattr(usage, "prompt_tokens", 0) or 0)
                 ct = int(getattr(usage, "completion_tokens", 0) or 0)
+                rt = reasoning_tokens_of(usage)
                 rep = reported_cost(usage)
                 text = resp.choices[0].message.content or ""
                 cites = citations_of(resp.choices[0].message)
@@ -421,7 +460,7 @@ class LLMService:
                 lat = time.perf_counter() - t0
                 c = rep if rep is not None else cost_usd(model, pt, ct) + (WEB_SEARCH_USD if spec.web_results else 0.0)
                 self._log(call_type, model, spec.version, pt, ct, c, lat, True, attempt,
-                          cost_source=self._source(model, rep), retry_reason=retry_reason)
+                          cost_source=self._source(model, rep), retry_reason=retry_reason, reasoning_tokens=rt)
                 return LLMResult(out, True, call_type, model, spec.version, total_cost + c, total_latency + lat,
                                  pt, ct, attempt, errors, cites)
             lat = time.perf_counter() - t0
@@ -430,7 +469,7 @@ class LLMService:
             total_latency += lat
             errors.append(err)
             self._log(call_type, model, spec.version, pt, ct, c, lat, False, attempt, error=err,
-                      cost_source=self._source(model, rep), retry_reason=retry_reason)
+                      cost_source=self._source(model, rep), retry_reason=retry_reason, reasoning_tokens=rt)
             if retry_reason is None:  # first attempt failed: decide what comes next
                 if invalid and text:
                     repair = [{"role": "assistant", "content": text[:12000]},
@@ -445,17 +484,20 @@ class LLMService:
         extra: dict = {"provider": {"require_parameters": True}, "usage": {"include": True}}  # usage.cost in the reply
         if spec.web_results:  # live web search; Exa pinned for a predictable price ($0.007 per search, checked 19 Nov 2026)
             extra["plugins"] = [{"id": "web", "engine": "exa", "max_results": spec.web_results}]
-        if is_reasoning_model(model):
-            extra["reasoning"] = {"effort": "low"}
-        return {
+        effort = reasoning_effort_for(model, self.s.llm_reasoning_effort)
+        if effort:
+            extra["reasoning"] = {"effort": effort}
+        req = {
             "model": model,
             "messages": messages,
-            "temperature": spec.temperature,
             "max_tokens": spec.max_tokens,
             "timeout": self.s.llm_timeout_long_s if spec.long else self.s.llm_timeout_s,
             "response_format": {"type": "json_schema", "json_schema": {"name": call_type, "strict": True, "schema": schema}},
             "extra_body": extra,
         }
+        if takes_temperature(model):
+            req["temperature"] = spec.temperature
+        return req
 
     def _get_client(self) -> Any:
         if self._client is None:
@@ -478,12 +520,14 @@ class LLMService:
 
     def _log(self, call_type: str, model: str, version: str, pt: int, ct: int, cost: float, latency: float,
              ok: bool, attempt: int, error: str | None = None, cost_source: str | None = None,
-             retry_reason: str | None = None) -> None:
+             retry_reason: str | None = None, reasoning_tokens: int | None = None) -> None:
         row = {
             "t": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "call_type": call_type, "model": model,
             "prompt_version": version, "prompt_tokens": pt, "completion_tokens": ct, "cost_usd": cost,
             "latency_s": round(latency, 4), "ok": ok, "attempt": attempt,
         }
+        if reasoning_tokens is not None:
+            row["reasoning_tokens"] = reasoning_tokens  # hidden thinking, already counted in completion_tokens
         if cost_source:
             row["cost_source"] = cost_source
         if retry_reason:

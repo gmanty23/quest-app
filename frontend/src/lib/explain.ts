@@ -49,7 +49,7 @@ export const ORIGIN_WORDS: Record<string, string> = {
 };
 
 export const GLOSSARY: { term: string; plain: string }[] = [
-  { term: "Liking (θ)", plain: "How much the app thinks you like this interest, from −2 (avoid) to +2 (love). It only moves when you Keep, Restore, type or drop an interest, because the placeholder learner does not learn." },
+  { term: "Liking (θ)", plain: "How much the app thinks you like this interest, from −2 (avoid) to +2 (love). It moves when you Keep, Restore, type or drop an interest, and, with a learning method such as the bandit, after every answer that says something about your taste." },
   { term: "Fit estimate (σ(θ))", plain: "The same number as a percentage. It is an estimate, not a calibrated probability." },
   { term: "Confidence (v)", plain: "How much evidence backs the liking. It starts empty; a learning method fills it as you accept, decline and rate quests." },
   { term: "Declines in a row (d)", plain: "How many times in a row you said 'not interested' to a quest built only on this interest. A learner can use it to stop suggesting it." },

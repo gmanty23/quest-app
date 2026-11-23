@@ -33,7 +33,67 @@ function Entry({ r, technical }: { r: Row; technical: boolean }) {
   );
 }
 
-interface Notes { traveller_model?: string; evidence?: string[] }
+interface BanditCard {
+  quest_id: string; title: string; role?: string; p: number; u: number; ucb: number;
+  probe_score?: number | null; chosen?: boolean; // active-learning strategies (T4, DECISIONS #106); null = random order
+}
+interface Notes {
+  traveller_model?: string; evidence?: string[]; eta?: number; nu?: number; cards?: BanditCard[];
+  strategy?: string; strategy_text?: string; probe_pool?: BanditCard[];
+}
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+/** The probe score a strategy used (older boards only have the UCB score); null means the strategy picked at random. */
+const probeScore = (c: BanditCard) => (c.probe_score === undefined ? c.ucb.toFixed(3) : c.probe_score === null ? "random" : c.probe_score.toFixed(3));
+
+/** What the bandit computed for each card: fit p, uncertainty u and the probe score (DECISIONS #104); for the
+ *  active-learning strategies (T4) also which rule chose the quests to test and every quest it could choose from. */
+function BanditNumbers({ notes, technical }: { notes: Notes; technical: boolean }) {
+  if (!notes.cards?.length || notes.nu == null) return null;
+  const pool = notes.probe_pool ?? [];
+  return (
+    <section aria-label="How the bandit chose" data-testid="bandit-numbers">
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">How the bandit chose</h3>
+      <p className="mb-2 text-xs text-muted-foreground">
+        Safe picks have the highest fit. {notes.strategy_text ?? "Quests to test have the best fit + an exploration bonus for interests with little evidence."}
+        {" "}(Exploration weight {notes.nu}, learning speed {notes.eta}; both set by "How quickly should the app adapt to you?".)
+      </p>
+      <table className="w-full text-xs">
+        <thead><tr className="text-left text-muted-foreground"><th className="py-1 font-medium">Quest</th><th className="font-medium">Role</th><th className="text-right font-medium">Fit</th><th className="text-right font-medium">Unsure</th><th className="text-right font-medium">Probe score</th></tr></thead>
+        <tbody>
+          {notes.cards.map((c) => (
+            <tr key={c.quest_id} className="border-t border-border/60">
+              <td className="py-1 pr-2">{c.title}{technical && <span className="block font-mono text-[10px] text-muted-foreground">{c.quest_id}</span>}</td>
+              <td>{c.role === "probe" ? "test" : "safe"}</td>
+              <td className="text-right">{pct(c.p)}</td>
+              <td className="text-right">{technical ? c.u.toFixed(3) : pct(c.u)}</td>
+              <td className="text-right">{c.role === "probe" ? probeScore(c) : "–"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {pool.length > 0 && (
+        <details className="mt-2 text-xs" data-testid="probe-pool">
+          <summary className="cursor-pointer text-muted-foreground">
+            All {pool.length} quests it could test ({pool.filter((c) => c.chosen).length} chosen{notes.strategy && technical ? `, strategy “${notes.strategy}”` : ""})
+          </summary>
+          <table className="mt-1 w-full">
+            <tbody>
+              {pool.map((c) => (
+                <tr key={c.quest_id} className="border-t border-border/60">
+                  <td className="py-1 pr-2">{c.chosen ? "✓ " : ""}{c.title}{technical && <span className="block font-mono text-[10px] text-muted-foreground">{c.quest_id}</span>}</td>
+                  <td className="text-right">{pct(c.p)}</td>
+                  <td className="text-right">{technical ? c.u.toFixed(3) : pct(c.u)}</td>
+                  <td className="text-right">{probeScore(c)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+    </section>
+  );
+}
 
 /** What a reasoning learner (chain of thoughts) wrote before it scored this board. Nothing for other learners. */
 function Reasoning({ notes }: { notes: Notes }) {
@@ -64,6 +124,7 @@ export function BoardTab({ t, technical }: { t: Telemetry; technical: boolean })
         {technical && <p className="mt-2 font-mono text-[10px] text-muted-foreground">{String(lb.prompt_version)} · {String(lb.latency_s)}s · ${Number(lb.cost_usd ?? 0).toFixed(4)} · scores: {JSON.stringify(lb.scores ?? {})}</p>}
       </div>
       <Reasoning notes={(lb.learner_notes as Notes | undefined) ?? {}} />
+      <BanditNumbers notes={(lb.learner_notes as Notes | undefined) ?? {}} technical={technical} />
       <section aria-label="Research">
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           Sources the AI was given ({((lb.research as Row[] | undefined) ?? []).length})

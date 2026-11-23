@@ -199,7 +199,28 @@
    ],
    "hook": "Follow the steam and the longest queues through Taipei's biggest night market, then hunt down one snack you have never tasted before.",
    "angle": "Shilin grew around the old Cixian Temple and the Shilin Public Market, and many locals still call it the city's largest night market.",
-   "lore": "Shilin Night Market grew around Cixian Temple and the old Shilin Public Market, where traders gathered long before the lanes filled with neon. Today the streets off Dadong Road come alive every evening with giant fried chicken cutlets, oyster omelettes and shaved ice, while a food court sits below the rebuilt market hall. Many visitors find it the busiest of Taipei's night markets. The local way to enjoy it is simple: queue where the locals queue, share small plates with friends, and keep moving so the stalls can keep cooking."
+   "lore": "Shilin Night Market grew around Cixian Temple and the old Shilin Public Market, where traders gathered long before the lanes filled with neon. Today the streets off Dadong Road come alive every evening with giant fried chicken cutlets, oyster omelettes and shaved ice, while a food court sits below the rebuilt market hall. Many visitors find it the busiest of Taipei's night markets. The local way to enjoy it is simple: queue where the locals queue, share small plates with friends, and keep moving so the stalls can keep cooking.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 1,
+     "local": "我要這個，謝謝。",
+     "romanised": "Wǒ yào zhège, xièxie.",
+     "en": "I'll have this one, thanks.",
+     "hear_local": "要辣嗎？",
+     "hear_romanised": "Yào là ma?",
+     "hear_en": "Do you want it spicy?"
+    },
+    {
+     "step": 1,
+     "local": "不要辣，謝謝。",
+     "romanised": "Bú yào là, xièxie.",
+     "en": "Not spicy, thanks.",
+     "hear_local": null,
+     "hear_romanised": null,
+     "hear_en": null
+    }
+   ]
   },
   {
    "theme": "night_markets",
@@ -271,7 +292,28 @@
    ],
    "hook": "A compact market of old-school Taiwanese snacks: pick one savoury and one sweet bite, and find out why locals keep coming back.",
    "angle": "Ningxia is a small night market loved by locals for classic Taiwanese snacks such as oyster omelettes and deep-fried taro balls.",
-   "lore": "Ningxia Night Market is short enough to walk in a few minutes, yet many Taipei residents call it their favourite. It sits close to the old Jiancheng Circle, a historic food hub of Datong District, and keeps that tradition of simple, well-made snacks: oyster omelettes, braised pork rice, and deep-fried taro balls filled with salted egg yolk and pork floss. Because it is small, stalls compete on quality rather than size, and the queues tell you where to go. It is a good place to eat like a local rather than like a tourist."
+   "lore": "Ningxia Night Market is short enough to walk in a few minutes, yet many Taipei residents call it their favourite. It sits close to the old Jiancheng Circle, a historic food hub of Datong District, and keeps that tradition of simple, well-made snacks: oyster omelettes, braised pork rice, and deep-fried taro balls filled with salted egg yolk and pork floss. Because it is small, stalls compete on quality rather than size, and the queues tell you where to go. It is a good place to eat like a local rather than like a tourist.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 1,
+     "local": "請問你們的招牌是什麼？",
+     "romanised": "Qǐngwèn nǐmen de zhāopái shì shénme?",
+     "en": "Excuse me, what's your signature dish?",
+     "hear_local": "這個最有名！",
+     "hear_romanised": "Zhège zuì yǒumíng!",
+     "hear_en": "This one is the most famous!"
+    },
+    {
+     "step": 2,
+     "local": "這裡有人坐嗎？",
+     "romanised": "Zhèlǐ yǒu rén zuò ma?",
+     "en": "Is anyone sitting here?",
+     "hear_local": "沒有，請坐。",
+     "hear_romanised": "Méiyǒu, qǐng zuò.",
+     "hear_en": "No, please sit."
+    }
+   ]
   },
   {
    "theme": "night_markets",
@@ -348,7 +390,28 @@
    ],
    "hook": "Watch dumpling makers fold paper-thin wrappers behind the glass, then learn the spoon-and-chopsticks trick that keeps the soup inside.",
    "angle": "Din Tai Fung began as a cooking-oil shop on Xinyi Road and turned to xiaolongbao in the early 1970s, building a worldwide name on its soup dumplings.",
-   "lore": "Din Tai Fung started in 1958 as a small cooking-oil shop on Xinyi Road. When the oil trade declined, the founders began steaming xiaolongbao in the early 1970s, and the dumplings soon became more famous than the shop. Its kitchens are known for precise, thin wrappers with many folds, made in full view of the customers. Today there are branches around the world, but the Xinyi Road area is where the story began. Ordering a steamer here is a small pilgrimage for many food lovers."
+   "lore": "Din Tai Fung started in 1958 as a small cooking-oil shop on Xinyi Road. When the oil trade declined, the founders began steaming xiaolongbao in the early 1970s, and the dumplings soon became more famous than the shop. Its kitchens are known for precise, thin wrappers with many folds, made in full view of the customers. Today there are branches around the world, but the Xinyi Road area is where the story began. Ordering a steamer here is a small pilgrimage for many food lovers.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 0,
+     "local": "請問要等多久？",
+     "romanised": "Qǐngwèn yào děng duōjiǔ?",
+     "en": "Excuse me, how long is the wait?",
+     "hear_local": "大概二十分鐘。",
+     "hear_romanised": "Dàgài èrshí fēnzhōng.",
+     "hear_en": "About twenty minutes."
+    },
+    {
+     "step": 1,
+     "local": "我要一籠小籠包，謝謝。",
+     "romanised": "Wǒ yào yì lóng xiǎolóngbāo, xièxie.",
+     "en": "One basket of xiaolongbao, please.",
+     "hear_local": "還要別的嗎？",
+     "hear_romanised": "Hái yào bié de ma?",
+     "hear_en": "Anything else?"
+    }
+   ]
   },
   {
    "theme": "street_food",
@@ -469,7 +532,28 @@
    ],
    "hook": "Eat like a student in the lanes around Taiwan Normal University: one big, cheap, satisfying meal and a drink to carry home.",
    "angle": "Shida Night Market grew in the lanes next to National Taiwan Normal University, feeding students with filling, low-cost food.",
-   "lore": "Shida takes its name from National Taiwan Normal University, known in Chinese as Shida. The lanes around the campus filled with cheap eateries for students, and later with clothes shops and cafés. The area became so popular that residents complained about crowds and noise, and the market became quieter and more food-focused. It is still a good place for lu wei, where you pick ingredients from a tray and have them simmered in a spiced broth, and for generous portions at student prices."
+   "lore": "Shida takes its name from National Taiwan Normal University, known in Chinese as Shida. The lanes around the campus filled with cheap eateries for students, and later with clothes shops and cafés. The area became so popular that residents complained about crowds and noise, and the market became quieter and more food-focused. It is still a good place for lu wei, where you pick ingredients from a tray and have them simmered in a spiced broth, and for generous portions at student prices.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 1,
+     "local": "請問你推薦什麼？",
+     "romanised": "Qǐngwèn nǐ tuījiàn shénme?",
+     "en": "Excuse me, what do you recommend?",
+     "hear_local": "這個套餐很受歡迎。",
+     "hear_romanised": "Zhège tàocān hěn shòu huānyíng.",
+     "hear_en": "This set meal is very popular."
+    },
+    {
+     "step": 1,
+     "local": "內用，謝謝。",
+     "romanised": "Nèiyòng, xièxie.",
+     "en": "For here, thanks.",
+     "hear_local": "內用還是外帶？",
+     "hear_romanised": "Nèiyòng háishì wàidài?",
+     "hear_en": "For here or to go?"
+    }
+   ]
   },
   {
    "theme": "local_markets",
@@ -505,7 +589,28 @@
    ],
    "hook": "Old shopfronts, sacks of mushrooms, herbs and dried fruit: walk Taipei's oldest trading street and find out what three mysterious ingredients are for.",
    "angle": "Dihua Street in Dadaocheng has traded dried goods, herbs and fabrics since the 19th century and is still the city's busiest Lunar New Year shopping street.",
-   "lore": "Dihua Street was the commercial spine of Dadaocheng, the riverside district that boomed in the 19th century when tea and other goods were shipped from its wharf. Its shophouses, many rebuilt with ornate facades during the Japanese era, still sell dried mushrooms, scallops, herbal medicine and fabric. Before Lunar New Year the street fills with shoppers buying snacks and gifts. In recent years young designers and tea rooms have moved into restored buildings, so old trades and new ideas now share the same arcades."
+   "lore": "Dihua Street was the commercial spine of Dadaocheng, the riverside district that boomed in the 19th century when tea and other goods were shipped from its wharf. Its shophouses, many rebuilt with ornate facades during the Japanese era, still sell dried mushrooms, scallops, herbal medicine and fabric. Before Lunar New Year the street fills with shoppers buying snacks and gifts. In recent years young designers and tea rooms have moved into restored buildings, so old trades and new ideas now share the same arcades.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 1,
+     "local": "請問這個是做什麼用的？",
+     "romanised": "Qǐngwèn zhège shì zuò shénme yòng de?",
+     "en": "Excuse me, what is this used for?",
+     "hear_local": "這個可以燉湯。",
+     "hear_romanised": "Zhège kěyǐ dùn tāng.",
+     "hear_en": "You can use it to make soup."
+    },
+    {
+     "step": 1,
+     "local": "這個多少錢？",
+     "romanised": "Zhège duōshǎo qián?",
+     "en": "How much is this?",
+     "hear_local": null,
+     "hear_romanised": null,
+     "hear_en": null
+    }
+   ]
   },
   {
    "theme": "local_markets",

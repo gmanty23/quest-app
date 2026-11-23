@@ -1,0 +1,69 @@
+{
+ "display_name": "Alice M.",
+ "trip_name": "Taipei (specific interests)",
+ "bubbles": [
+  {
+   "id": "b_edward_yang_films",
+   "name": "Edward Yang Films",
+   "theta": 0.8,
+   "status": "active",
+   "origin": "user_explicit"
+  },
+  {
+   "id": "b_detention_game",
+   "name": "Detention (Video Game)",
+   "theta": 0.8,
+   "status": "active",
+   "origin": "user_explicit"
+  },
+  {
+   "id": "b_jimmy_liao_books",
+   "name": "Jimmy Liao Picture Books",
+   "theta": 0.8,
+   "status": "active",
+   "origin": "user_explicit"
+  },
+  {
+   "id": "b_colonial_architecture",
+   "name": "Japanese Colonial Architecture",
+   "theta": 0.8,
+   "status": "active",
+   "origin": "user_explicit"
+  },
+  {
+   "id": "b_speakeasy_bars",
+   "name": "Hidden Speakeasy Bars",
+   "theta": 0.8,
+   "status": "active",
+   "origin": "user_explicit"
+  },
+  {
+   "id": "b_bubble_tea_history",
+   "name": "Bubble Tea History",
+   "theta": 0.8,
+   "status": "active",
+   "origin": "user_explicit"
+  },
+  {
+   "id": "b_night_markets",
+   "name": "Night Markets",
+   "theta": 0.8,
+   "status": "active",
+   "origin": "user_explicit"
+  },
+  {
+   "id": "b_temples_shrines",
+   "name": "Temples & Shrines",
+   "theta": 0.8,
+   "status": "active",
+   "origin": "user_explicit"
+  },
+  {
+   "id": "b_hiking_trails",
+   "name": "Hiking Trails",
+   "theta": 0.8,
+   "status": "active",
+   "origin": "user_explicit"
+  }
+ ]
+}

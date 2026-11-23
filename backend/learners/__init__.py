@@ -1,10 +1,17 @@
 """Learner plug-ins. Adding a learner = one file + one line in LEARNERS (docs/HOW_TO_ADD_A_LEARNER.md)."""
+from .active_learning import ALEntropy, ALNone, ALRandom, ALThompson
+from .bandit_ucb import BanditUCB
+from .baselines import RandomBoard, StaticPrior
 from .base import Feedback, History, Learner
 from .cot import CoT
 from .fewshot import FewShot
 from .passthrough import Passthrough
 
-LEARNERS: dict[str, type] = {"passthrough": Passthrough, "fewshot": FewShot, "chain_of_thoughts": CoT}
+LEARNERS: dict[str, type] = {"passthrough": Passthrough, "bandit": BanditUCB, "fewshot": FewShot, "chain_of_thoughts": CoT,
+                             # T4 active-learning probe strategies: the bandit with another probe rule (DECISIONS #106)
+                             "al_none": ALNone, "al_random": ALRandom, "al_entropy": ALEntropy, "al_thompson": ALThompson,
+                             # T2 / T3 control baselines: same board shape, no learning (DECISIONS #114)
+                             "random": RandomBoard, "static": StaticPrior}
 
 
 def make_learner(name: str) -> Learner:
@@ -14,4 +21,5 @@ def make_learner(name: str) -> Learner:
         raise KeyError(f"unknown learner '{name}' (available: {sorted(LEARNERS)})") from None
 
 
-__all__ = ["LEARNERS", "make_learner", "Feedback", "History", "Learner", "Passthrough", "FewShot", "CoT"]
+__all__ = ["LEARNERS", "make_learner", "Feedback", "History", "Learner", "Passthrough", "BanditUCB", "FewShot", "CoT",
+           "ALNone", "ALRandom", "ALEntropy", "ALThompson", "RandomBoard", "StaticPrior"]

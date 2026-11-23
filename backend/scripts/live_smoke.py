@@ -50,6 +50,31 @@ def prepare_temp_state(real_usage: bool = True) -> Path:
     return tmp
 
 
+def keep_geo_cache(tmp: Path, real: Path | None = None) -> int:
+    """Merge a live run's geocode lookups back into the real cache (DECISIONS #116): without it every run repeats the same
+    Photon lookups, and bursts of them got our IP refused. Adds only what the real cache lacks or holds under older rules;
+    failed lookups were never cached. Returns how many entries were added."""
+    import json as _json
+
+    from app.verifier import cache_valid
+
+    real = real or REAL_DATA / "geo_cache.json"
+    src = tmp / "geo_cache.json"
+    if not src.exists():
+        return 0
+    try:
+        new = _json.loads(src.read_text(encoding="utf-8"))
+        old = _json.loads(real.read_text(encoding="utf-8")) if real.exists() else {}
+    except (OSError, ValueError):
+        return 0
+    add = {k: v for k, v in new.items() if cache_valid(v) and (k not in old or not cache_valid(old[k]))}
+    if add:
+        part = real.with_suffix(".tmp")
+        part.write_text(_json.dumps({**old, **add}, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(part, real)
+    return len(add)
+
+
 class UsageWindow:
     """Rows appended to the real usage log since `start()`."""
 
@@ -75,6 +100,7 @@ def board_summary(ev, rows: list[dict], wall: float, label: str) -> dict:
     return {
         "label": label, "cards": len(ev.cards), "roles": dict(roles), "written": len(ev.audit),
         "kept": sum(1 for a in ev.audit if a["status"] == "kept"), "drops": dict(drops), "reasons": dict(reasons),
+        "not_found": [a["place_query"] for a in ev.audit if a["status"] == "dropped" and a["reason"] == "place not found"],
         "retry": ev.retry, "wildcard": next((c.candidate.new_tag for c in ev.cards if c.role == "wildcard"), None),
         "wildcard_note": ev.wildcard_note, "note": ev.note, "board_latency_s": round(ev.latency_s, 2),
         "wall_s": round(wall, 2), "llm_latency_s": round(llm_lat, 2), "other_latency_s": round(max(0.0, ev.latency_s - llm_lat), 2),
@@ -88,12 +114,13 @@ def board_summary(ev, rows: list[dict], wall: float, label: str) -> dict:
 
 
 def per_call(rows: list[dict]) -> dict[str, dict]:
-    out: dict[str, dict] = defaultdict(lambda: {"n": 0, "pt": 0, "ct": 0, "cost": 0.0, "lat": [], "failed": 0})
+    out: dict[str, dict] = defaultdict(lambda: {"n": 0, "pt": 0, "ct": 0, "rt": 0, "cost": 0.0, "lat": [], "failed": 0})
     for r in rows:
         d = out[r["call_type"]]
         d["n"] += 1
         d["pt"] += r.get("prompt_tokens", 0)
         d["ct"] += r.get("completion_tokens", 0)
+        d["rt"] += r.get("reasoning_tokens") or 0  # hidden thinking, part of the output tokens
         d["cost"] += r.get("cost_usd", 0.0)
         d["lat"].append(r.get("latency_s", 0.0))
         d["failed"] += 0 if r.get("ok") else 1
@@ -197,6 +224,8 @@ def main(argv: list[str] | None = None) -> int:
     report = render_report(s, boards, pregen, mission, per_call(rows), rows, before, after, store.state.trip.mobility,
                            anchor.label if anchor else None)
     print("\n" + report)
+    if not args.mock_ok:
+        print(f"geocode cache: {keep_geo_cache(tmp)} new entries kept in data/geo_cache.json")
     if not args.no_write:
         REPORT.write_text(report, encoding="utf-8")
         print(f"written: {REPORT.relative_to(REPO)}")

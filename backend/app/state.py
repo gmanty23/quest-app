@@ -21,6 +21,8 @@ from .models import (
 )
 from .models import Bubble
 from .badges import theme_for
+from .photo_prompts import prompts_for
+from .timing import estimate_minutes
 from .util import normalise_place
 
 _EVENT_ADAPTER = TypeAdapter(Event)
@@ -110,9 +112,17 @@ def _answer(state: AppState, quest_id: str) -> None:
 def _see(state: AppState, quest_id: str) -> None:
     c = state.candidates.get(quest_id)
     if c:
-        p = normalise_place(c.place_query)
-        if p not in state.trip.seen_places:
-            state.trip.seen_places.append(p)
+        for p in [normalise_place(c.place_query), *c.venue_keys]:  # venue_keys: every name of the venue (#109)
+            if p and p not in state.trip.seen_places:
+                state.trip.seen_places.append(p)
+        if c.lat is not None and c.lng is not None and [c.lat, c.lng] not in state.trip.seen_points:
+            state.trip.seen_points.append([c.lat, c.lng])  # the same venue under another name is < 20 m away (#115)
+
+
+def _estimated(c: Candidate) -> Candidate:
+    """The candidate with its time estimate (code, DECISIONS #119): derived on replay, so old logs get it too."""
+    lo, hi = estimate_minutes(len(c.subquests) if c.subquests else 0, c.distance_km)
+    return c.model_copy(update={"est_min": lo, "est_max": hi})
 
 
 def _clear_board(state: AppState) -> None:
@@ -213,16 +223,28 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
     elif t == "MISSION_ACCEPTED":
         if ev.quest_id not in trip.active_missions:
             trip.active_missions.append(ev.quest_id)
+        trip.mission_started.setdefault(ev.quest_id, ev.t)  # the active-mission timer starts here (#119)
         _answer(state, ev.quest_id)
     elif t == "MISSION_ABANDONED":
         if ev.quest_id in trip.active_missions:
             trip.active_missions.remove(ev.quest_id)
+        trip.mission_started.pop(ev.quest_id, None)
         _see(state, ev.quest_id)
     elif t == "MISSION_COMPLETED":
         if ev.quest_id in trip.active_missions:
             trip.active_missions.remove(ev.quest_id)
+        trip.mission_started.pop(ev.quest_id, None)
         prof.stamps = [s for s in prof.stamps if s.quest_id != ev.quest_id] + [ev.stamp.model_copy(deep=True)]
         _see(state, ev.quest_id)
+    elif t == "SUBQUEST_PROOF":  # one proof per (quest, step): a retake replaces it
+        owner = state.trips.get(ev.trip_id)
+        if owner is not None:
+            pr = ev.proof
+            owner.proofs = [x for x in owner.proofs if (x.quest_id, x.step) != (pr.quest_id, pr.step)] + [pr.model_copy()]
+    elif t == "SUBQUEST_PROOF_REMOVED":
+        owner = state.trips.get(ev.trip_id)
+        if owner is not None:
+            owner.proofs = [x for x in owner.proofs if (x.quest_id, x.step) != (ev.quest_id, ev.step)]
     elif t == "STAMP_PIN_CHANGE":
         for s in prof.stamps:
             if s.quest_id == ev.quest_id:
@@ -232,10 +254,10 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             normalise_place(c.candidate.place_query) for c in state.visible_board()
         ]
         for c in ev.candidates:
-            state.candidates[c.quest_id] = c.model_copy(deep=True)
+            state.candidates[c.quest_id] = _estimated(c.model_copy(deep=True))
         for card in ev.cards:
-            state.candidates[card.candidate.quest_id] = card.candidate.model_copy(deep=True)
-        state.board = [c.model_copy(deep=True) for c in ev.cards]
+            state.candidates[card.candidate.quest_id] = _estimated(card.candidate.model_copy(deep=True))
+        state.board = [c.model_copy(deep=True, update={"candidate": _estimated(c.candidate)}) for c in ev.cards]
         state.board_answered = []
         state.board_counter += 1
         state.board_meta = {
@@ -250,14 +272,17 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         d = ev.details
         fill = {"lore": d.lore, "main_mission": d.main_mission, "subquests": list(d.subquests),
                 "field_notes": [n.model_copy() for n in d.field_notes], "has_details": True,
-                "photo": d.photo.model_copy() if d.photo else None}
+                "photo_prompts": prompts_for(list(d.subquests), list(d.photo_prompts)),  # AI's, else code rules (#120)
+                "step_phrases": [x.model_copy() for x in d.step_phrases if 0 <= x.step < len(d.subquests)]}  # #123
+        if d.photo:  # else keep the landmark photo the board already gave the card
+            fill["photo"] = d.photo.model_copy()
         if d.sources:  # the mission's [S#] numbering (the card's cited sources come first in it)
             fill["sources"] = [x.model_copy() for x in d.sources]
         if ev.quest_id in state.candidates:
-            state.candidates[ev.quest_id] = state.candidates[ev.quest_id].model_copy(update=fill)
+            state.candidates[ev.quest_id] = _estimated(state.candidates[ev.quest_id].model_copy(update=fill))
         for card in state.board:
             if card.candidate.quest_id == ev.quest_id:
-                card.candidate = card.candidate.model_copy(update=fill)
+                card.candidate = _estimated(card.candidate.model_copy(update=fill))
     elif t == "FIELD_NOTE_ANSWERED":
         state.extra_notes.setdefault(ev.quest_id, []).append(ev.note.model_copy())
     elif t == "ARCHETYPE_UPDATED":

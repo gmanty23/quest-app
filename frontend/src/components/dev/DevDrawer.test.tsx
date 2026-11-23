@@ -214,7 +214,7 @@ describe("Interests", () => {
     await userEvent.click(within(d).getByRole("button", { name: "What do these words mean?" }));
     const g = within(d).getByLabelText("Glossary");
     expect(within(g).getByText("Liking (θ)")).toBeInTheDocument();
-    expect(within(g).getByText(/does not learn/)).toBeInTheDocument();
+    expect(within(g).getByText(/after every answer that says something about your taste/)).toBeInTheDocument();
     await userEvent.click(within(d).getByRole("button", { name: "Hide" }));
     expect(within(d).queryByLabelText("Glossary")).not.toBeInTheDocument();
   });
@@ -256,6 +256,43 @@ describe("Last board", () => {
     expect(r).toHaveTextContent("“Loves street food; skips hikes.”");
     expect(r).toHaveTextContent("Accepted the dumpling crawl (mission1)");
     expect(within(d).getByText(/written by the “chain of thoughts” learner's pipeline/)).toBeInTheDocument();
+    A.telemetry.mockResolvedValue(telemetry());
+  });
+
+  it("shows the bandit's fit, uncertainty and probe score per card (DECISIONS #104)", async () => {
+    const base = telemetry();
+    A.telemetry.mockResolvedValue(telemetry({ last_board: { ...(base.last_board as object), learner: "bandit",
+      learner_notes: { eta: 0.35, nu: 0.45, cards: [
+        { quest_id: "q1", title: "Lanterns of Shilin", role: "exploit", p: 0.69, u: 1, ucb: 1.14 },
+        { quest_id: "q2", title: "Tea at Maokong", role: "probe", p: 0.5, u: 1, ucb: 0.95 },
+      ] } } }));
+    const d = await openDrawer("Last board");
+    const r = await within(d).findByRole("region", { name: "How the bandit chose" });
+    expect(r).toHaveTextContent("Lanterns of Shilin");
+    expect(r).toHaveTextContent("69%");
+    expect(r).toHaveTextContent("0.950");
+    expect(within(d).queryByRole("region", { name: "How the learner reasoned" })).toBeNull();
+    expect(within(d).queryByTestId("probe-pool")).toBeNull(); // older boards: no probe pool
+    A.telemetry.mockResolvedValue(telemetry());
+  });
+
+  it("shows an active-learning strategy's rule and every quest it could test (T4, DECISIONS #106)", async () => {
+    const base = telemetry();
+    A.telemetry.mockResolvedValue(telemetry({ last_board: { ...(base.last_board as object), learner: "al_entropy",
+      learner_notes: { eta: 0.35, nu: 0.45, strategy: "entropy", strategy_text: "Quests to test are the ones the app can predict least.",
+        cards: [{ quest_id: "q2", title: "Tea at Maokong", role: "probe", p: 0.5, u: 1, ucb: 0.95, probe_score: 1 }],
+        probe_pool: [
+          { quest_id: "q2", title: "Tea at Maokong", p: 0.5, u: 1, ucb: 0.95, probe_score: 1, chosen: true },
+          { quest_id: "q3", title: "Skyline Walk", p: 0.64, u: 0.53, ucb: 0.87, probe_score: 0.487, chosen: false },
+        ] } } }));
+    const d = await openDrawer("Last board");
+    const r = await within(d).findByRole("region", { name: "How the bandit chose" });
+    expect(r).toHaveTextContent("can predict least");
+    expect(r).toHaveTextContent("1.000");
+    const pool = within(r).getByTestId("probe-pool");
+    expect(pool).toHaveTextContent("All 2 quests it could test (1 chosen");
+    expect(pool).toHaveTextContent("✓ Tea at Maokong");
+    expect(pool).toHaveTextContent("0.487");
     A.telemetry.mockResolvedValue(telemetry());
   });
 

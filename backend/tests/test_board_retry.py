@@ -129,3 +129,16 @@ def test_a_missing_wildcard_is_asked_for_alone_and_a_failed_one_leaves_five_card
     llm = ScriptedLLM(good_wildcard=False, retry_ok=False)  # the retry does not help either
     ev = build_board(store, llm=llm)
     assert all(c.role != "wildcard" for c in ev.cards) and "no 'something new' card" in ev.wildcard_note
+
+
+def test_role_words_are_stripped_from_titles():
+    """Live run (23 Nov 2026): "Probe Rituals at Xingtian Temple", "Wildcard: Snap street art in Treasure Hill"."""
+    from app.board import clean_title
+
+    assert clean_title("Probe Rituals at Xingtian Temple") == "Rituals at Xingtian Temple"
+    assert clean_title("Wildcard: Snap street art in Treasure Hill") == "Snap street art in Treasure Hill"
+    assert clean_title("Probe the tunnels under Beitou") == "Probe the tunnels under Beitou"  # the verb, not a role label
+    assert clean_title("PROBE: Sip oolong in Maokong") == "Sip oolong in Maokong"
+    assert clean_title("Wildcard quest: climb Maokong") == "Climb Maokong"
+    assert clean_title("Probing the past at Bopiliao") == "Probing the past at Bopiliao"  # only the role word itself
+    assert clean_title("Find the dragon pillars") == "Find the dragon pillars"

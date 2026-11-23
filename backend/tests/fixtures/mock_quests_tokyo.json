@@ -478,7 +478,28 @@
    ],
    "hook": "Duck under red lanterns into a narrow alley of tiny grills by Shinjuku Station, squeeze onto a counter and let the smoke and the sizzle choose your dinner.",
    "angle": "Omoide Yokocho, 'Memory Lane', keeps the cramped counters of a post-war black market alive next to Shinjuku's skyscrapers.",
-   "lore": "After the war, black markets grew around Tokyo's big stations, selling food and drink when everything was scarce. By the tracks of Shinjuku Station, one of them became a cluster of tiny eateries that survived fires and redevelopment. Today Omoide Yokocho is a pair of narrow alleys lined with yakitori and offal grills, where a few customers sit shoulder to shoulder at each counter. The smoke, the paper lanterns and the clatter of trains overhead give a feel of post-war Tokyo, a short walk from the skyscrapers of Nishi-Shinjuku."
+   "lore": "After the war, black markets grew around Tokyo's big stations, selling food and drink when everything was scarce. By the tracks of Shinjuku Station, one of them became a cluster of tiny eateries that survived fires and redevelopment. Today Omoide Yokocho is a pair of narrow alleys lined with yakitori and offal grills, where a few customers sit shoulder to shoulder at each counter. The smoke, the paper lanterns and the clatter of trains overhead give a feel of post-war Tokyo, a short walk from the skyscrapers of Nishi-Shinjuku.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 1,
+     "local": "ここ、空いていますか？",
+     "romanised": "Koko, aite imasu ka?",
+     "en": "Is this seat free?",
+     "hear_local": "どうぞ。",
+     "hear_romanised": "Dōzo.",
+     "hear_en": "Go ahead."
+    },
+    {
+     "step": 2,
+     "local": "おすすめは何ですか？",
+     "romanised": "Osusume wa nan desu ka?",
+     "en": "What do you recommend?",
+     "hear_local": "これが人気ですよ。",
+     "hear_romanised": "Kore ga ninki desu yo.",
+     "hear_en": "This one is popular."
+    }
+   ]
   },
   {
    "theme": "night_markets",
@@ -518,7 +539,28 @@
    ],
    "hook": "Six narrow alleys hold a couple of hundred bars so small that five strangers make a crowd: pick one, take a stool and let the bartender tell you its story.",
    "angle": "Golden Gai's low wooden buildings are a rare survivor of post-war Shinjuku, packed with bars that seat only a handful of people.",
-   "lore": "Golden Gai is a block of six alleys next to Hanazono Shrine, filled with around two hundred tiny bars, each often seating only five to ten people. The low two-storey buildings date from the post-war years, and the area survived the property boom when much of Shinjuku was rebuilt. Writers, film-makers and musicians made it their place to drink, and many bars still have a theme: jazz, horror films, punk, books. Some welcome visitors, others are for regulars; a sign at the door often tells you which, and the cover charge."
+   "lore": "Golden Gai is a block of six alleys next to Hanazono Shrine, filled with around two hundred tiny bars, each often seating only five to ten people. The low two-storey buildings date from the post-war years, and the area survived the property boom when much of Shinjuku was rebuilt. Writers, film-makers and musicians made it their place to drink, and many bars still have a theme: jazz, horror films, punk, books. Some welcome visitors, others are for regulars; a sign at the door often tells you which, and the cover charge.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 1,
+     "local": "チャージはいくらですか？",
+     "romanised": "Chāji wa ikura desu ka?",
+     "en": "How much is the cover charge?",
+     "hear_local": null,
+     "hear_romanised": null,
+     "hear_en": null
+    },
+    {
+     "step": 2,
+     "local": "このお店は何年目ですか？",
+     "romanised": "Kono omise wa nan-nen-me desu ka?",
+     "en": "How many years has this bar been open?",
+     "hear_local": "もう三十年になります。",
+     "hear_romanised": "Mō sanjū-nen ni narimasu.",
+     "hear_en": "It's been thirty years now."
+    }
+   ]
   },
   {
    "theme": "night_markets",
@@ -595,7 +637,19 @@
    ],
    "hook": "Plastic stools, red lanterns and bowls of stew that have simmered all day: Asakusa's Hoppy Street feeds locals, sumo fans and theatre-goers in the open air.",
    "angle": "Hoppy Street is named after the cheap beer-flavoured drink its open-air stew shops have served since the post-war years.",
-   "lore": "Just west of Sensō-ji, a short street of izakaya puts its tables outside under red lanterns. Locals call it Hoppy Street after Hoppy, a malty low-alcohol drink that people mixed with shōchū when beer was expensive after the war. The speciality is nikomi, beef offal or tendon simmered for hours until soft, often in miso. Asakusa was Tokyo's entertainment district, full of theatres and cinemas, and the street still has an easy, noisy, old-downtown mood from lunchtime into the night."
+   "lore": "Just west of Sensō-ji, a short street of izakaya puts its tables outside under red lanterns. Locals call it Hoppy Street after Hoppy, a malty low-alcohol drink that people mixed with shōchū when beer was expensive after the war. The speciality is nikomi, beef offal or tendon simmered for hours until soft, often in miso. Asakusa was Tokyo's entertainment district, full of theatres and cinemas, and the street still has an easy, noisy, old-downtown mood from lunchtime into the night.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 2,
+     "local": "煮込みをひとつください。",
+     "romanised": "Nikomi o hitotsu kudasai.",
+     "en": "One nikomi stew, please.",
+     "hear_local": "お飲み物は？",
+     "hear_romanised": "O-nomimono wa?",
+     "hear_en": "Anything to drink?"
+    }
+   ]
   },
   {
    "theme": "street_food",
@@ -635,7 +689,28 @@
    ],
    "hook": "Follow the smell of sweet omelette and grilled scallops through the lanes of Tsukiji, where restaurant chefs still shop for knives and dried bonito.",
    "angle": "Tsukiji's outer market served the old wholesale fish market for decades and kept its food stalls and kitchen shops after the move to Toyosu.",
-   "lore": "For over eighty years Tsukiji was home to the largest fish market in the world, and around its walls grew an 'outer market' of shops selling everything restaurants need: knives, dried bonito, seaweed, tea, tableware. When the wholesale market moved to Toyosu in 2018, the outer market stayed. Today its narrow lanes are full of stalls selling tamagoyaki, the slightly sweet rolled omelette that sushi cooks make, grilled seafood and fresh sushi, and chefs still come early in the morning to shop."
+   "lore": "For over eighty years Tsukiji was home to the largest fish market in the world, and around its walls grew an 'outer market' of shops selling everything restaurants need: knives, dried bonito, seaweed, tea, tableware. When the wholesale market moved to Toyosu in 2018, the outer market stayed. Today its narrow lanes are full of stalls selling tamagoyaki, the slightly sweet rolled omelette that sushi cooks make, grilled seafood and fresh sushi, and chefs still come early in the morning to shop.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 1,
+     "local": "卵焼きをひとつください。",
+     "romanised": "Tamagoyaki o hitotsu kudasai.",
+     "en": "One tamagoyaki, please.",
+     "hear_local": "はい、どうぞ。",
+     "hear_romanised": "Hai, dōzo.",
+     "hear_en": "Here you go."
+    },
+    {
+     "step": 3,
+     "local": "写真を撮ってもいいですか？",
+     "romanised": "Shashin o totte mo ii desu ka?",
+     "en": "May I take a photo?",
+     "hear_local": "大丈夫ですよ。",
+     "hear_romanised": "Daijōbu desu yo.",
+     "hear_en": "That's fine."
+    }
+   ]
   },
   {
    "theme": "street_food",
@@ -783,7 +858,28 @@
    ],
    "hook": "Vendors shout prices for tuna, dried squid, spices and sneakers in a crowded market that runs along and under the Yamanote tracks from Ueno Station.",
    "angle": "Ameyoko grew from a post-war black market that sold sweets, then American goods, beside Ueno Station.",
-   "lore": "After the war, a black market grew along the railway between Ueno and Okachimachi. Sweet potato candy was sold here when sugar was scarce, and the street became Ameya-Yokochō, 'candy shop alley'; others link the name to the American army goods that later filled its stalls. Today Ameyoko is a noisy market of around four hundred shops selling fresh fish, dried seafood, spices, nuts, clothes and shoes. At the end of the year it is packed with people buying food for New Year."
+   "lore": "After the war, a black market grew along the railway between Ueno and Okachimachi. Sweet potato candy was sold here when sugar was scarce, and the street became Ameya-Yokochō, 'candy shop alley'; others link the name to the American army goods that later filled its stalls. Today Ameyoko is a noisy market of around four hundred shops selling fresh fish, dried seafood, spices, nuts, clothes and shoes. At the end of the year it is packed with people buying food for New Year.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 3,
+     "local": "これは何ですか？",
+     "romanised": "Kore wa nan desu ka?",
+     "en": "What is this?",
+     "hear_local": "干し貝柱です。",
+     "hear_romanised": "Hoshi-kaibashira desu.",
+     "hear_en": "It's dried scallop."
+    },
+    {
+     "step": 3,
+     "local": "これをください。",
+     "romanised": "Kore o kudasai.",
+     "en": "This one, please.",
+     "hear_local": null,
+     "hear_romanised": null,
+     "hear_en": null
+    }
+   ]
   },
   {
    "theme": "local_markets",
@@ -823,7 +919,19 @@
    ],
    "hook": "A whole street for restaurant kitchens: lacquer bowls, chef's knives, paper lanterns and plastic food so real it makes you hungry.",
    "angle": "Kappabashi is the wholesale street where Tokyo's restaurants buy their equipment, including the replica food in their windows.",
-   "lore": "Between Ueno and Asakusa runs Kappabashi-dōgu-gai, a street of shops that sell everything a restaurant needs: knives, pots, tableware, noren curtains, lanterns and signs. Its name is linked to a local legend in which kappa, the river spirits of folklore, helped a merchant dig a canal. The most famous products are sanpuru, the plastic or wax food samples shown in restaurant windows across Japan, which became common in the twentieth century. A giant chef's head on top of a building marks the start of the street."
+   "lore": "Between Ueno and Asakusa runs Kappabashi-dōgu-gai, a street of shops that sell everything a restaurant needs: knives, pots, tableware, noren curtains, lanterns and signs. Its name is linked to a local legend in which kappa, the river spirits of folklore, helped a merchant dig a canal. The most famous products are sanpuru, the plastic or wax food samples shown in restaurant windows across Japan, which became common in the twentieth century. A giant chef's head on top of a building marks the start of the street.",
+   "talk": true,
+   "step_phrases": [
+    {
+     "step": 2,
+     "local": "初心者におすすめの包丁はどれですか？",
+     "romanised": "Shoshinsha ni osusume no hōchō wa dore desu ka?",
+     "en": "Which knife do you recommend for a beginner?",
+     "hear_local": "この三徳包丁が使いやすいですよ。",
+     "hear_romanised": "Kono santoku-bōchō ga tsukaiyasui desu yo.",
+     "hear_en": "This santoku knife is easy to use."
+    }
+   ]
   },
   {
    "theme": "local_markets",

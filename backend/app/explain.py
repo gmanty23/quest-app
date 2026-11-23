@@ -46,6 +46,8 @@ def plain_reason(reason: str | None, status: str = "dropped") -> str:
         return "It wasn't about any of your interests"
     if reason == "place not found":
         return "The place wasn't found on the map"
+    if reason == "map lookup failed or timed out":
+        return "The map service didn't answer in time, so the place couldn't be checked"
     m = re.match(r"([\d.]+) km > ([\d.]+) km(?: \((.*)\))?", reason)
     if m:
         if m.group(3) and "range" in m.group(3):  # "How far will you go?" (DECISIONS #82)

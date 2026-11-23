@@ -17,18 +17,21 @@ def quests(**over):
 
 def test_quest_batch_shape():
     qs = quests()
-    assert len(qs) == 10
+    assert len(qs) == 12
     ex = [q for q in qs if q.role == "exploit"]
     pr = [q for q in qs if q.role == "probe"]
     wi = [q for q in qs if q.role == "wildcard"]
-    assert (len(ex), len(pr), len(wi)) == (5, 3, 2)
+    assert (len(ex), len(pr), len(wi)) == (5, 5, 2)
     allowed_fav = {"b_night_markets", "b_temples_shrines", "b_street_food"}
     for q in ex:
         assert 1 <= len(q.used_bubble_ids) <= 2 and set(q.used_bubble_ids) <= allowed_fav
-    for q in pr:
-        assert q.used_bubble_ids in (["b_museum_days"], ["b_hiking_trails"]) and q.new_tag is None
+    for q in pr:  # exactly 1 probe id, plus up to 2 favourites (quest_batch.v8: some probes also fit a favourite)
+        probe_ids = [b for b in q.used_bubble_ids if b in ("b_museum_days", "b_hiking_trails")]
+        assert len(probe_ids) == 1 and set(q.used_bubble_ids) - set(probe_ids) <= allowed_fav and q.new_tag is None
+    assert {q.used_bubble_ids[0] for q in pr} == {"b_museum_days", "b_hiking_trails"}  # both probe interests used
+    assert any(len(q.used_bubble_ids) == 1 for q in pr) and any(len(q.used_bubble_ids) == 2 for q in pr)
     assert all(q.used_bubble_ids == [] and q.new_tag for q in wi)
-    assert len({q.place_query for q in qs}) == 10  # every quest at a different place
+    assert len({q.place_query for q in qs}) == 12  # every quest at a different place
     assert all(q.hook and q.badge_motto for q in qs)  # short cards: the mission comes later (quest_details)
 
 

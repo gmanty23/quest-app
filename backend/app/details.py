@@ -5,7 +5,7 @@ The result is stored as a QUEST_DETAILS_WRITTEN event, so it is written once per
 never calls the AI again, and a second open just reads it. A per-quest lock makes a double tap (or "open" racing the
 background call after "accept") cost one call, not two. The LLM call runs without the store lock.
 
-# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v4.txt)
+# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v6.txt)
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import threading
 from . import config
 from .llm import CALLS, LLMConfigError, LLMService
 from . import research
-from .models import FieldNote, MissionDetails, PlacePhoto, QuestDetailsWrittenEvent, SourceRef
+from .models import FieldNote, MissionDetails, PlacePhoto, QuestDetailsWrittenEvent, SourceRef, StepPhrase
 from .util import normalise_place
 from .state import Store
 
@@ -71,7 +71,7 @@ def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict, list,
             "city": st.trip.city.title(), "title": c.title, "place": c.osm_name or c.place_query,
             "neighborhood": c.neighborhood or "–", "hook": c.hook or c.summary or "–", "indoor": "yes" if c.indoor else "no",
             "social_level": str(c.social_level), "cost_tier": c.cost_tier, "interests": ", ".join(interests),
-            "social_battery": str(st.trip.social_battery),
+            "social_battery": str(st.trip.social_battery), "talk": "true" if c.talk else "false",
             "helpful_counts": ", ".join(f"{k} {v}" for k, v in st.profile.helpful_counts.items()),
         }
         try:
@@ -115,6 +115,9 @@ def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -
                                    **_phrase(n, context["language"])) for n in out.field_notes],  # type: ignore[attr-defined]
             sources=[SourceRef(**s.ref()) for s in srcs],
             photo=PlacePhoto(**photo) if photo else None,
+            photo_prompts=[p.strip() for p in getattr(out, "photo_prompts", []) or []],  # checked by the reducer (#120)
+            step_phrases=clean_step_phrases(getattr(out, "step_phrases", []) or [], len(out.subquests),  # type: ignore[attr-defined]
+                                            context["language"]),
         )
         with store.lock:
             if store.state.candidates[quest_id].has_details:  # written meanwhile by another path: keep that one
@@ -154,6 +157,29 @@ def _phrase(n, lang: str = "zh-Hant") -> dict:
     if n.type != "SURVIVAL" or not all(parts):
         return {}
     return {**dict(zip(("phrase_zh", "phrase_pinyin", "phrase_en"), parts)), "phrase_lang": lang}
+
+
+def clean_step_phrases(raw: list, n_steps: int, lang: str) -> list[StepPhrase]:
+    """Phrase cards for the steps where the traveller speaks (DECISIONS #123), checked in code: the step must exist and the
+    phrase, its romanisation and its meaning must all be there; at most 2 per step; the reply is kept only when whole."""
+    out: list[StepPhrase] = []
+    per_step: dict[int, int] = {}
+    for r in raw:
+        def get(k: str):
+            return r.get(k) if isinstance(r, dict) else getattr(r, k, None)
+
+        step = get("step")  # 0 is a real step: never coerce it with `or`
+        ask = [str(get(k) or "").strip() for k in ("local", "romanised", "en")]
+        if isinstance(step, bool) or not isinstance(step, int) or not 0 <= step < n_steps or not all(ask) \
+                or per_step.get(step, 0) >= 2:
+            continue
+        hear = [str(get(k) or "").strip() for k in ("hear_local", "hear_romanised", "hear_en")]
+        whole = all(hear)
+        out.append(StepPhrase(step=step, local=ask[0], romanised=ask[1], en=ask[2], lang=lang,
+                              hear_local=hear[0] if whole else None, hear_romanised=hear[1] if whole else None,
+                              hear_en=hear[2] if whole else None))
+        per_step[step] = per_step.get(step, 0) + 1
+    return out
 
 
 def details_in_background(store: Store, quest_id: str) -> bool:

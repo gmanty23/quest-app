@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from . import controls
@@ -11,8 +12,10 @@ from .flows import UNSET, pre_classify, record_feedback, resolve_wildcard
 from .llm import LLMConfigError, LLMService
 from .models import (
     ArchetypeUpdatedEvent, Archetype, BubbleExtractedEvent, FieldNote, FieldNoteAnsweredEvent, HelpfulClickEvent,
-    MissionAbandonedEvent, MissionCompletedEvent, NoteType, Stamp, StampPinChangeEvent,
+    MissionAbandonedEvent, MissionCompletedEvent, NoteType, Stamp, StampPinChangeEvent, SubquestProof,
+    SubquestProofEvent, SubquestProofRemovedEvent,
 )
+from .proofs import BadPhoto, decode_photo, photo_path, save_photo
 from .routes_core import StateView, build_state_view, llm_http_error
 from .state import get_store, now_iso
 from .pregen import pregenerate
@@ -115,6 +118,8 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
             quest_id=quest_id, title=cand.title, city=store.state.trip.city, stars=req.stars, note=note, pinned=req.pin,
             badge_motto=cand.badge_motto, primary_bubble_id=cand.bubble_ids[0] if cand.bubble_ids else None,
             neighborhood=cand.neighborhood, osm_name=cand.osm_name, completed_at=now_iso(),
+            started_at=store.state.trip.mission_started.get(quest_id, ""),  # time taken (DECISIONS #119)
+            talk=cand.talk,  # the Local Tongue trophy (#124)
         )
         store.emit(MissionCompletedEvent(quest_id=quest_id, stamp=stamp))  # not undoable: the stamp stays
     if proposals:
@@ -157,6 +162,66 @@ def post_stamp_pin(quest_id: str, action: str) -> StateView:
             raise HTTPException(404, "unknown stamp")
         store.emit(StampPinChangeEvent(quest_id=quest_id, pinned=(action == "pin")))
     return build_state_view()
+
+
+# ---- BeReal step proofs (a photo is required to tick a subquest) ------------------------------------
+class ProofRequest(BaseModel):
+    back: str  # data URL of the back-camera photo (required)
+    front: str | None = None  # data URL of the front-camera selfie (optional: one-camera devices, file fallback)
+
+
+def _step_of(store, quest_id: str, step: int):
+    cand = _active(store, quest_id)
+    if not 0 <= step < len(cand.subquests or []):
+        raise HTTPException(404, "unknown step of this mission")
+    return cand
+
+
+@router.post("/missions/{quest_id}/subquests/{step}/proof", response_model=StateView)
+def post_proof(quest_id: str, step: int, req: ProofRequest) -> StateView:
+    """Tick one step of an active mission with a BeReal photo (back + optional selfie). A retake replaces the proof.
+    Not a learning signal: nothing is sent to the learner or the LLM."""
+    try:
+        back = decode_photo(req.back)
+        front = decode_photo(req.front) if req.front else None
+    except BadPhoto as e:
+        raise HTTPException(422, str(e)) from None
+    store = get_store()
+    with store.lock:
+        cand = _step_of(store, quest_id, step)
+        trip_id = store.state.trip.trip_id
+        try:
+            back_name = save_photo(trip_id, quest_id, step, "back", *back)
+            front_name = save_photo(trip_id, quest_id, step, "front", *front) if front else None
+        except BadPhoto as e:
+            raise HTTPException(422, str(e)) from None
+        store.emit(SubquestProofEvent(trip_id=trip_id, proof=SubquestProof(
+            quest_id=quest_id, step=step, step_text=cand.subquests[step], quest_title=cand.title,
+            place=cand.osm_name or cand.place_query, back=back_name, front=front_name, taken_at=now_iso(),
+            prompt=cand.photo_prompts[step] if step < len(cand.photo_prompts) else "",
+        )))
+    return build_state_view()
+
+
+@router.delete("/missions/{quest_id}/subquests/{step}/proof", response_model=StateView)
+def delete_proof(quest_id: str, step: int) -> StateView:
+    """Untick a proved step (its photo leaves the trip gallery)."""
+    store = get_store()
+    with store.lock:
+        _step_of(store, quest_id, step)
+        trip = store.state.trip
+        if not any((p.quest_id, p.step) == (quest_id, step) for p in trip.proofs):
+            raise HTTPException(404, "this step has no photo")
+        store.emit(SubquestProofRemovedEvent(trip_id=trip.trip_id, quest_id=quest_id, step=step))
+    return build_state_view()
+
+
+@router.get("/photos/{trip_id}/{name}", response_class=FileResponse)
+def get_photo(trip_id: str, name: str) -> FileResponse:
+    p = photo_path(trip_id, name)
+    if p is None:
+        raise HTTPException(404, "unknown photo")
+    return FileResponse(p, headers={"Cache-Control": "private, max-age=31536000, immutable"})  # names are content hashes
 
 
 # ---- the full mission (two-stage generation, Phase 2 P4) ----------------------------------------------

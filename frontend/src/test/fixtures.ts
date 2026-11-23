@@ -1,4 +1,4 @@
-import type { Bubble, Candidate, Card, StateView, Stamp, Trip } from "@/lib/types";
+import type { Bubble, Candidate, Card, StateView, Stamp, SubquestProof, Trip, Trophy } from "@/lib/types";
 
 export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candidate {
   return {
@@ -10,7 +10,7 @@ export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candida
       { type: "HINT", title: `Hint ${i}`, text: `Hint text ${i}`, source_ids: [] },
       { type: "SURVIVAL", title: `Survival ${i}`, text: `Survival text ${i}`, source_ids: [] },
     ], lat: 25.03 + i / 1000, lng: 121.5, distance_km: null, osm_name: `OSM ${i}`, new_tag: null,
-    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, inferred_bubble_ids: [], angle: "", sources: [], ...over, // a candidate whose full mission is written (P4)
+    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, inferred_bubble_ids: [], angle: "", sources: [], venue_keys: [], photo_prompts: [], est_min: 45, est_max: 60, talk: false, step_phrases: [], ...over, // a candidate whose full mission is written (P4)
   };
 }
 
@@ -50,7 +50,7 @@ export function makeTrip(over: Partial<Trip> = {}): Trip {
   return {
     trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", bubbles: makeBubbles(), dropped: [], archetype: null,
     archetype_needs_refresh: false, top3_ids: [], anchor: null, session_constraints: [], social_battery: 2,
-    adaptability: "balanced", mobility: "city", learner: "passthrough", seen_places: [], active_missions: [], ...over,
+    adaptability: "balanced", mobility: "city", learner: "passthrough", seen_places: [], seen_points: [], active_missions: [], proofs: [], mission_started: {}, ...over,
   };
 }
 
@@ -58,7 +58,7 @@ export function makeStamp(i: number, over: Partial<Stamp> = {}): Stamp {
   return {
     quest_id: `q${i}`, title: `Quest ${i}`, city: "taipei", stars: 4, note: `Note ${i}`, pinned: false,
     badge_motto: `Motto ${i}`, primary_bubble_id: "b_night_markets", neighborhood: `Hood ${i}`, osm_name: `OSM ${i}`,
-    completed_at: "", ...over,
+    talk: false, started_at: "", completed_at: "", ...over,
   };
 }
 
@@ -69,7 +69,7 @@ export function makeState(over: Partial<StateView> = {}): StateView {
       helpful_counts: { LORE: 0, HINT: 0, SURVIVAL: 0 }, stamps: [],
       constraint_library: [], destination_chosen: true, interests_asked: true,
     },
-    trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 3, n_stamps: 0, archetype_title: null, bubble_names: ["Night Markets", "Museum Days"] }],
+    trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 3, n_stamps: 0, archetype_title: null, bubble_names: ["Night Markets", "Museum Days"], proofs: [] }],
     board: [1, 2, 3, 4, 5, 6].map((i) => makeCard(i)), board_accepted: [], board_meta: { board_id: 1, learner: "passthrough" },
     active_missions: [], extra_notes: {}, cities: ["taipei", "tokyo"],
     landmarks: [{ name: "Taipei 101", lat: 25.0339, lng: 121.5645, neighborhood: "Xinyi" }, { name: "Longshan Temple", lat: 25.0372, lng: 121.4999, neighborhood: "Wanhua" }],
@@ -80,11 +80,29 @@ export function makeState(over: Partial<StateView> = {}): StateView {
       { key: "taipei", label: "Taipei", country: "Taiwan", region: "Taiwan" },
       { key: "tokyo", label: "Tokyo", country: "Japan", region: "Japan" },
     ],
-    needs_destination: false, needs_interests: false,
+    needs_destination: false, needs_interests: false, trophies: [],
     themes: THEMES,
     bubble_styles: { b_night_markets: { icon: "moon", color: "#4c3a8a", theme: "nightlife", theme_color: "#4c3a8a" },
       b_museum_days: { icon: "palette", color: "#a21caf", theme: "culture", theme_color: "#7c2d12" },
       b_avoid_tourist_traps: { icon: "compass", color: "#c2410c", theme: "other", theme_color: "#78716c" } },
     ...over,
+  };
+}
+
+export function makeProof(quest: number, step: number, over: Partial<SubquestProof> = {}): SubquestProof {
+  return {
+    quest_id: `q${quest}`, step, step_text: `Step ${"ABC"[step] ?? step}${quest}`, quest_title: `Quest ${quest}`, place: `OSM ${quest}`,
+    prompt: `Prompt ${"ABC"[step] ?? step}${quest}`, back: `q${quest}-s${step}-back-abc.jpg`, front: `q${quest}-s${step}-front-def.jpg`, taken_at: "2026-11-23T10:00:00+00:00", ...over,
+  };
+}
+
+/** A trophy as the backend computes it (app/trophies.py): level = tiers reached by value. */
+export function makeTrophy(id: string, value: number, over: Partial<Trophy> = {}): Trophy {
+  const tiers = over.tiers ?? [1, 5, 15];
+  const level = tiers.filter((n) => value >= n).length;
+  return {
+    id, name: over.name ?? id[0].toUpperCase() + id.slice(1), icon: "trophy", description: `About ${id}.`, unit: "missions", tiers, value, level,
+    next_target: level < 3 ? tiers[level] : null,
+    earned_at: tiers.map((n, i) => (value >= n ? `2026-11-2${i}T10:00:00+00:00` : null)), ...over,
   };
 }

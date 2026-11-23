@@ -21,6 +21,9 @@ data/photos/
 data/archive/
 # generated evaluation candidate pools (the frozen pool for the demo city is added with `git add -f`, task T9)
 data/candidate_pool/
+data/live_harvest/
 eval/results/
 .DS_Store
 CLAUDE.local.md
+.claude/
+/backend/.env

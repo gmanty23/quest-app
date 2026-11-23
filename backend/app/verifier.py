@@ -6,6 +6,7 @@ Nominatim tells you a place exists and where; NOT its opening hours or prices.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 import re
@@ -14,9 +15,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
+
+log = logging.getLogger("quest.verifier")
 from typing import Callable
 
 import httpx
+from pypinyin import Style, lazy_pinyin
 
 from . import config
 from .models import Anchor, Candidate, Constraint, Trip
@@ -90,6 +94,24 @@ def business_checks(cands: list[Candidate], pool: Pool, seen_places: set[str]) -
     return ok, audit
 
 
+def talk_allowed(battery: int) -> int:
+    """How many "Speak local" quests a board may have at this social battery: 0 / 1 / 2 (DECISIONS #125)."""
+    return max(0, min(2, battery - 1))
+
+
+def cap_talk(cands: list[Candidate], battery: int) -> int:
+    """Keep talk=True on the first `talk_allowed(battery)` candidates (in order) and turn the rest into ordinary quests,
+    so no card is lost. Returns how many were turned off. Enforced here, never trusted to the prompt (DECISIONS #125)."""
+    left, off = talk_allowed(battery), 0
+    for c in cands:
+        if c.talk:
+            if left > 0:
+                left -= 1
+            else:
+                c.talk, off = False, off + 1
+    return off
+
+
 def hard_filters(cands: list[Candidate], trip: Trip) -> tuple[list[Candidate], list[dict]]:
     """Social Battery, raining → indoor, budget_only → free/budget. Enforced here, never trusted to the prompt."""
     kinds = {c.kind for c in trip.session_constraints}
@@ -97,7 +119,9 @@ def hard_filters(cands: list[Candidate], trip: Trip) -> tuple[list[Candidate], l
     audit: list[dict] = []
     for c in cands:
         reason = None
-        if c.social_level > trip.social_battery:
+        if c.talk and trip.social_battery < 2:  # a conversation quest on a quiet day (DECISIONS #123)
+            reason = "Speak local quest at social battery 1"
+        elif c.social_level > trip.social_battery:
             reason = f"social level {c.social_level} > battery {trip.social_battery}"
         elif "raining" in kinds and not c.indoor:
             reason = "raining: outdoor quest"
@@ -157,20 +181,82 @@ def names_an_area(query: str) -> bool:
     return last[0] in AREA_WORDS
 
 
-def name_matches(query: str, name: str, city_words: set[str]) -> bool:
+# Words that say what KIND of place it is: two different night markets share them ("Jingmei Night Market" is not "Shilin
+# Tourist Night Market"), so they cannot carry a match alone (DECISIONS #109). Stems as `_words` makes them (no final s).
+CATEGORY_WORDS = frozenset(_w.rstrip("s") for _w in (
+    "night market street old museum temple shrine park art house tea cafe coffee trail mountain river riverside garden "
+    "hall center centre creative cultural culture national historic historical history memorial square plaza library "
+    "gallery station road lane alley bridge lake hill peak forest botanical zoo palace tower building complex village "
+    "shop store bookstore restaurant bar theatre theater cinema hot spring spa tourist food snack craft design scenic "
+    "area site heritage ancient public main new little big great walk path point district").split())
+# Results that are not a place to spend an hour: a car charger, a map board, an office, a clinic (live run, 23 Nov 2026).
+NOT_VENUE_KEYS = {"office"}
+NOT_VENUE_VALUES = {"charging_station", "information", "board", "guidepost", "map", "atm", "toilets", "vending_machine",
+                    "parking_entrance", "parking_space", "fuel", "bench", "waste_basket", "post_box", "clinic", "doctors",
+                    "dentist", "pharmacy", "car_wash", "bicycle_parking", "motorcycle_parking"}
+
+
+def is_venue(key: str, value: str) -> bool:
+    return key not in NOT_VENUE_KEYS and value not in NOT_VENUE_VALUES
+
+
+# Wade-Giles / Taiwan spellings folded onto Hanyu pinyin (applied to both sides): "Lungshan" ~ "Longshan",
+# "Hsimen" ~ "Ximen", "Taipei" ~ "Taibei". Order matters ("ch" before "c", "hs" before "s"). Hokkien names (Tamsui) and
+# translated names (Red House) do not fold: those rely on the landmark list (DECISIONS #111).
+_LOOSE_FOLDS = (("hs", "x"), ("tz", "z"), ("ts", "z"), ("zh", "j"), ("ch", "j"), ("q", "j"), ("c", "z"), ("k", "g"),
+                ("p", "b"), ("t", "d"), ("ung", "ong"), ("ien", "ian"), ("ih", "i"))
+
+
+def loose(s: str) -> str:
+    s = re.sub(r"[^a-z]", "", s.lower())
+    for a, b in _LOOSE_FOLDS:
+        s = s.replace(a, b)
+    return s
+
+
+def romanise(name: str) -> list[str]:
+    """Tone-less pinyin syllables of the Han characters of a name ('景美夜市' -> jing mei ye shi). Kana, digits and other
+    scripts give nothing."""
+    out: list[str] = []
+    for piece in lazy_pinyin(name, style=Style.NORMAL, errors="ignore"):
+        out += re.findall(r"[a-z]+", piece.lower())
+    return out
+
+
+def sound_matches(query: str, name: str, city_words: set[str]) -> bool:
+    """A name with no Latin letters (景美夜市, 象山) is compared by sound: at least half of the query's proper-name words
+    (city, filler and category words removed) must equal a run of 1-4 consecutive pinyin syllables of the name. A query
+    with no proper-name word ('Tea House'), a translated name ('The Red House' -> 小紅厝月經博物館) or a kana name cannot
+    be checked this way and is rejected; a curated landmark can still place it (DECISIONS #111)."""
+    proper = _words(query) - city_words - CATEGORY_WORDS
+    syl = romanise(name)
+    if not proper or not syl:
+        return False
+    runs = {loose("".join(syl[i:i + k])) for k in range(1, 5) for i in range(len(syl) - k + 1)}
+    return sum(loose(w) in runs for w in proper) / len(proper) >= 0.5
+
+
+def name_matches(query: str, name: str, city_words: set[str], by_sound: bool = True) -> bool:
     """A result in Latin script must contain more than half of the query's distinctive words (city name and filler words
-    removed): 'Taipei City Urban Garden' must not become 'Urban Redevelopment office'. Results named in another script
-    (國立故宮博物院) cannot be compared word by word and pass."""
+    removed): 'Taipei City Urban Garden' must not become 'Urban Redevelopment office'. And when the query has words that
+    are not about the kind of place (its proper name: Jingmei, Jiufen, Jade), at least half of THOSE must be in the result:
+    'Jingmei Night Market' must not become 'Shilin Tourist Night Market' (DECISIONS #109). Results named in another script
+    (國父百年誕辰紀念館) are compared by sound (`sound_matches`, DECISIONS #111) in a city whose place names romanise to
+    pinyin; elsewhere (Tokyo: kanji read as pinyin never match romaji) such a name cannot be checked and is accepted."""
     if not re.search(r"[A-Za-z]", name):
-        return True
+        return sound_matches(query, name, city_words) if by_sound else True
     q = _words(query) - city_words
     if not q:
         return True
-    return len(q & _words(name)) / len(q) > 0.5
+    n = _words(name)
+    if len(q & n) / len(q) <= 0.5:
+        return False
+    proper = q - CATEGORY_WORDS
+    return not proper or len(proper & n) / len(proper) >= 0.5
 
 
 def best_of(rows: list[tuple[float, float, str, str, str, str]], query: str = "",
-            city_words: frozenset[str] = frozenset()) -> tuple[float, float, str, bool] | None:
+            city_words: frozenset[str] = frozenset(), by_sound: bool = True) -> tuple[float, float, str, bool] | None:
     """rows = (lat, lng, name, osm_key, osm_value, addresstype), in the provider's order. The best non-area result
     (venues before streets before transport) whose name matches the query, or a broad flag when the query names an area
     (its top answer is an area, or it ends in 'District' / 'City'…), or None."""
@@ -179,7 +265,8 @@ def best_of(rows: list[tuple[float, float, str, str, str, str]], query: str = ""
     if is_broad(rows[0][3], rows[0][4], rows[0][5]) or (query and names_an_area(query)):
         lat, lng, name, *_ = rows[0]
         return lat, lng, name, True
-    places = [r for r in rows if not is_broad(r[3], r[4], r[5]) and (not query or name_matches(query, r[2], set(city_words)))]
+    places = [r for r in rows if not is_broad(r[3], r[4], r[5]) and is_venue(r[3], r[4])
+              and (not query or name_matches(query, r[2], set(city_words), by_sound))]
     if not places:
         return None
     lat, lng, name, *_ = sorted(places, key=lambda r: rank(r[3], r[4]))[0]  # stable: provider order within a rank
@@ -212,8 +299,20 @@ def match_landmark(city: dict, query: str) -> dict | None:
     return best if best_score >= 0.6 else None
 
 
+# Cache entries written before the stricter place match (DECISIONS #109), the check of Chinese-only names (#111) or its
+# limit to pinyin cities (#115) may hold a wrong place or a wrong miss: looked up again once. Misses carry the version too.
+CACHE_VERSION = 4
 _PHOTON_DOWN_UNTIL: dict[str, float] = {}  # photon_url -> monotonic time: a simple circuit breaker shared by every board
 PHOTON_COOLDOWN_S = 300.0
+PHOTON_STATS = {"lookups": 0, "failed": 0, "skipped": 0}  # since the process started (the live scripts print it)
+
+
+def cache_valid(hit: dict | None) -> bool:
+    """A landmark / rule entry, or a lookup or miss made with the current rules. Older ones, and old-format misses (None),
+    are looked up again once: a stricter rule may have caused the miss."""
+    if hit is None:
+        return False
+    return hit.get("provider") in ("landmark", "rule") or hit.get("v", 1) >= CACHE_VERSION
 
 
 class Geocoder:
@@ -235,6 +334,8 @@ class Geocoder:
         self.provider, self.photon_url, self.parallel = provider, photon_url.rstrip("/"), max(1, parallel)
         self.fallback_budget_s = fallback_budget_s  # max seconds of sequential Nominatim fallback per batch
         self.city_words = frozenset(_words(f"{city.get('label', '')} {city.get('city', '')} {city.get('country', '')} city"))
+        # names in Han characters are checked by their pinyin only where pinyin is the city's romanisation (#115)
+        self.by_sound = (city.get("language") or {}).get("romanisation", "pinyin") == "pinyin"
         self._last_request: float | None = None
         self._cache: dict = self._load()
         self._cache_lock = threading.Lock()
@@ -260,11 +361,11 @@ class Geocoder:
 
     def _remember(self, key: str, value: dict | None) -> None:
         with self._cache_lock:
-            self._cache[key] = value
+            self._cache[key] = {**value, "v": CACHE_VERSION} if value else {"miss": True, "v": CACHE_VERSION}
             self._save()
 
     def _from_cache(self, hit: dict | None) -> GeoResult | None:
-        if not hit:
+        if not hit or hit.get("miss"):
             return None
         return GeoResult(hit["lat"], hit["lng"], hit["osm_name"], "cache", bool(hit.get("broad")))  # old entries: not broad
 
@@ -274,14 +375,16 @@ class Geocoder:
         return self.geocode_many([query], box, bias)[query]
 
     def geocode_many(self, queries: list[str], box: tuple[str, dict] | None = None,
-                     bias: tuple[float, float] | None = None) -> dict[str, GeoResult | None]:
+                     bias: tuple[float, float] | None = None, unchecked: set[str] | None = None) -> dict[str, GeoResult | None]:
+        """`unchecked` (optional) collects the names no map service could check (down, refusing us, out of time): their
+        None means "not checked", not "not found"."""
         out: dict[str, GeoResult | None] = {}
         todo: list[str] = []
         for q in dict.fromkeys(queries):
             if self.mock:
                 lm = match_landmark(self.city, q)
                 out[q] = GeoResult(lm["lat"], lm["lng"], lm["name"], "landmark") if lm else None
-            elif self._key(q, box) in self._cache:  # never query the same string twice (None = known miss)
+            elif self._key(q, box) in self._cache and cache_valid(self._cache[self._key(q, box)]):  # a known miss is {"miss": True}
                 out[q] = self._from_cache(self._cache[self._key(q, box)])
             else:
                 todo.append(q)
@@ -293,8 +396,15 @@ class Geocoder:
             with ThreadPoolExecutor(max_workers=self.parallel) as pool:  # Photon: a few requests at once (fair use)
                 for q, r in zip(todo, pool.map(lambda q: self._photon_safe(q, vb, bias), todo)):
                     found[q] = r
+            with self._cache_lock:  # process-wide tally: an outage shows in the live reports (#116)
+                PHOTON_STATS["lookups"] += len(found)
+                PHOTON_STATS["failed"] += sum(1 for r in found.values() if r == "error")
             if found and all(r == "error" for r in found.values()):  # down or refusing us: skip it for a while
                 _PHOTON_DOWN_UNTIL[self.photon_url] = time.monotonic() + PHOTON_COOLDOWN_S
+                log.warning("Photon failed every lookup of this batch (down, or refusing this IP after too many requests); "
+                            "using Nominatim (1 request/s) for %d min", int(PHOTON_COOLDOWN_S // 60))
+        elif self.provider == "photon" and todo:  # in its cooldown: straight to Nominatim
+            PHOTON_STATS["skipped"] += len(todo)
         t0 = self._clock()
         for q in todo:
             r, source, transient = found.get(q), "photon", False
@@ -308,6 +418,8 @@ class Geocoder:
                     except (httpx.HTTPError, ValueError):  # offline, 429, 5xx, timeout: fall back, do not cache
                         r, transient = None, True
             out[q] = self._settle(q, box, r, source, transient)
+            if transient and out[q] is None and unchecked is not None:
+                unchecked.add(q)
         return out
 
     def _settle(self, query: str, box, r: tuple | None, source: str, transient: bool) -> GeoResult | None:
@@ -364,7 +476,7 @@ class Geocoder:
             p = f.get("properties", {})
             lng, lat = f["geometry"]["coordinates"][:2]
             rows.append((float(lat), float(lng), p.get("name") or query, p.get("osm_key", ""), p.get("osm_value", ""), ""))
-        return best_of(rows, query, self.city_words)
+        return best_of(rows, query, self.city_words, self.by_sound)
 
     def _nominatim(self, query: str, vb: dict | None = None) -> tuple[float, float, str, bool] | None:
         with self._nominatim_lock:  # ≤ 1 request per second, whichever thread asks
@@ -377,6 +489,7 @@ class Geocoder:
             params = {
                 "q": f"{query}, {self.city.get('label', '')}".strip(", "), "format": "jsonv2", "limit": "5",
                 "viewbox": f"{vb['west']},{vb['north']},{vb['east']},{vb['south']}", "bounded": "1",
+                "accept-language": "en",  # an English name where the map has one (Photon: lang=en)
             }
             self.http_calls += 1
             with self._client() as c:
@@ -387,7 +500,71 @@ class Geocoder:
             name = top.get("name") or str(top.get("display_name", "")).split(",")[0] or query
             rows.append((float(top["lat"]), float(top["lon"]), name, top.get("category", ""), top.get("type", ""),
                          top.get("addresstype", "")))
-        return best_of(rows, query, self.city_words)
+        return best_of(rows, query, self.city_words, self.by_sound)
+
+
+MAP_UNCHECKED = "map lookup failed or timed out"  # not the place's fault: Photon down and Nominatim out of time (#115)
+SAME_VENUE_KM = 0.02  # ~the same map point; real neighbours can be 33 m apart (Din Tai Fung on Yongkang Street)
+
+
+def landmark_key(city: dict, text: str) -> str | None:
+    """The city landmark this name means, when it is the landmark's name or alias, possibly with words that only say what
+    kind of place it is ('Xiangshan Park' = alias 'xiangshan'). Stricter than `match_landmark` on purpose: 'Huaxi Street
+    Night Market' must not become Raohe."""
+    n = normalise_place(text)
+    if not n:
+        return None
+    nw = set(n.split())
+    city_words = _words(f"{city.get('label', '')} {city.get('city', '')}")
+    for lm in city.get("landmarks", []):
+        for a in [lm["name"], *lm.get("aliases", [])]:
+            aw = set(normalise_place(a).split())
+            if aw and aw <= nw and {w.rstrip("s") for w in nw - aw} <= CATEGORY_WORDS | city_words:
+                return normalise_place(lm["name"])
+    return None
+
+
+def map_name_is_specific(query: str, osm_name: str, city_words: set[str]) -> bool:
+    """The map's name names THIS venue only when it carries every proper-name word of the query: 'Din Tai Fung Yongkang
+    Street' -> map 'Din Tai Fung' is a chain name shared by every branch, so it cannot identify the venue."""
+    proper = _words(query) - city_words - CATEGORY_WORDS
+    return bool(osm_name) and proper <= _words(osm_name)
+
+
+def venue_keys(c: Candidate, city: dict) -> list[str]:
+    """Every name of the quest's venue: the query, the map's name (when it is specific), the landmark either one is
+    (DECISIONS #109). Two branches of a chain still meet as one venue only when < 20 m apart (`same_venue_checks`)."""
+    city_words = _words(f"{city.get('label', '')} {city.get('city', '')}")
+    osm = c.osm_name or ""
+    specific = map_name_is_specific(c.place_query, osm, city_words)
+    keys = [normalise_place(c.place_query), normalise_place(osm) if specific else "",
+            landmark_key(city, c.place_query), landmark_key(city, osm) if specific else None]
+    return list(dict.fromkeys(k for k in keys if k))
+
+
+def same_venue_checks(cands: list[Candidate], seen: set[str], city: dict, prior: list[Candidate] = (),  # type: ignore[assignment]
+                      seen_points: list[list[float]] = ()) -> tuple[list[Candidate], list[dict]]:  # type: ignore[assignment]
+    """After geocoding: drop a quest whose venue was already seen under another name, or that is the same venue as an
+    earlier quest of this batch or of `prior` (the first pass's survivors, on a retry): a shared name or < 20 m apart.
+    `seen_points` = where the traveller's answered venues are: < 20 m from one = already seen, whatever its name (a map
+    name in Han characters gives no key, #115). Sets `venue_keys` on the survivors."""
+    ok: list[Candidate] = []
+    audit: list[dict] = []
+    for c in cands:
+        c = c.model_copy(update={"venue_keys": venue_keys(c, city)})
+        hit = next((k for k in c.venue_keys if k in seen), None)
+        if hit is None and c.lat is not None and c.lng is not None and any(
+                haversine(lat, lng, c.lat, c.lng) < SAME_VENUE_KM for lat, lng in seen_points):
+            hit = "the same map point"
+        twin = next((o for o in [*prior, *ok] if set(o.venue_keys) & set(c.venue_keys)
+                     or (o.lat is not None and c.lat is not None and haversine(o.lat, o.lng, c.lat, c.lng) < SAME_VENUE_KM)), None)
+        if hit:
+            audit.append(_row(c, "dropped", f"place already seen (as {hit})", stage="geocode"))
+        elif twin:
+            audit.append(_row(c, "dropped", f"same place as another quest ({twin.title})", stage="geocode"))
+        else:
+            ok.append(c)
+    return ok, audit
 
 
 @dataclass
@@ -429,9 +606,10 @@ def distance_filter(cands: list[Candidate], anchor: Anchor | None, constraints: 
 
 
 def verify(cands: list[Candidate], pool: Pool, trip: Trip, geocoder: Geocoder,
-           exclude: frozenset[str] | set[str] = frozenset()) -> VerifyResult:
+           exclude: frozenset[str] | set[str] = frozenset(), prior: list[Candidate] = ()) -> VerifyResult:  # type: ignore[assignment]
     """business checks → hard filters → geocode survivors → distance. Returns survivors (with lat/lng/km) + audit.
-    `exclude` = extra normalised places to avoid (the board being replaced: one-round exclusion, DECISIONS #39)."""
+    `exclude` = extra normalised places to avoid (the board being replaced: one-round exclusion, DECISIONS #39).
+    `prior` = quests already kept for this board (a retry): no venue twin of them may pass."""
     audit: list[dict] = []
     stage1, a = business_checks(cands, pool, set(trip.seen_places) | set(exclude))
     audit += a
@@ -442,11 +620,13 @@ def verify(cands: list[Candidate], pool: Pool, trip: Trip, geocoder: Geocoder,
     sources: dict[str, str] = {}
     anchor = trip.anchor
     bias = (anchor.lat, anchor.lng) if anchor else (geocoder.city["center"]["lat"], geocoder.city["center"]["lng"])
-    found = geocoder.geocode_many([c.place_query for c in stage2], box, bias)  # one batch: parallel with Photon
+    unchecked: set[str] = set()
+    found = geocoder.geocode_many([c.place_query for c in stage2], box, bias, unchecked)  # one batch: parallel with Photon
     for c in stage2:
         g = found.get(c.place_query)
         if g is None:
-            audit.append(_row(c, "dropped", "place not found", stage="geocode"))
+            reason = MAP_UNCHECKED if c.place_query in unchecked else "place not found"
+            audit.append(_row(c, "dropped", reason, stage="geocode"))
             continue
         if g.broad:
             audit.append(_row(c, "dropped", f"too broad: an area, not a place ({g.osm_name})", stage="geocode"))
@@ -454,6 +634,9 @@ def verify(cands: list[Candidate], pool: Pool, trip: Trip, geocoder: Geocoder,
         c = c.model_copy(update={"lat": g.lat, "lng": g.lng, "osm_name": g.osm_name})
         sources[c.quest_id] = g.source
         located.append(c)
+    located, a = same_venue_checks(located, set(trip.seen_places) | set(exclude), geocoder.city, list(prior),
+                                  trip.seen_points)
+    audit += a
     survivors, a, needs_anchor = distance_filter(located, trip.anchor, trip.session_constraints, mobility.radius_km(trip))
     audit += a
     for c in survivors:

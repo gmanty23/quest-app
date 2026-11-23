@@ -41,6 +41,20 @@ def select_prompt_bubbles(trip: Trip, board_counter: int = 0) -> PromptBubbles:
     return PromptBubbles(favs, probes, avoid)
 
 
+def spread_exploit(ranked: list[Candidate], n: int) -> list[Candidate]:
+    """One exploit card per favourite (DECISIONS #108): walk the ranked pool and take a quest only if it brings a favourite
+    no chosen quest covers yet (a pair quest covers both); then fill what is left in rank order. Without it the top
+    interest's single-interest quests always win and the whole board is about one interest."""
+    chosen: list[Candidate] = []
+    covered: set[str] = set()
+    for c in ranked:
+        if len(chosen) < n and not set(c.bubble_ids) <= covered:
+            chosen.append(c)
+            covered |= set(c.bubble_ids)
+    chosen += [c for c in ranked if c not in chosen][: n - len(chosen)]
+    return chosen
+
+
 def select_exploit_probe(
     cands: list[Candidate],
     scores: dict[str, float] | None,
@@ -64,7 +78,7 @@ def select_exploit_probe(
 
     if scores:
         exploit_pool = sorted(exploit_pool, key=lambda c: -scores.get(c.quest_id, 0.0))  # stable: LLM order on ties
-    exploit = exploit_pool[: config.BOARD_EXPLOIT]
+    exploit = spread_exploit(exploit_pool, config.BOARD_EXPLOIT)
 
     ordered = probe_fn(list(probe_pool), rng, config.BOARD_PROBE) if probe_fn else list(probe_pool)
     probes: list[Candidate] = []
