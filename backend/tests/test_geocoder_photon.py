@@ -12,7 +12,7 @@ import pytest
 
 from app import config
 from app.models import Candidate, Trip
-from app.verifier import Geocoder, Pool, best_of, is_broad, verify
+from app.verifier import CACHE_VERSION, Geocoder, Pool, best_of, is_broad, loose, name_matches, romanise, verify
 
 
 @pytest.fixture
@@ -126,11 +126,35 @@ def test_results_are_cached_and_never_feed_the_ai(city, tmp_path):
     assert len(calls) == n and again["Ximending"].source == "cache" and again["Taipei"].broad  # broad is remembered too
 
 
-def test_a_legacy_cache_entry_still_works(city, tmp_path):
-    (tmp_path / "geo_cache.json").write_text('{"taipei|ximending": {"lat": 25.04, "lng": 121.50, "osm_name": "Ximending"}}')
-    g = geo(city, tmp_path, lambda r: (_ for _ in ()).throw(AssertionError("no request expected")))
+def test_a_legacy_cache_entry_is_looked_up_again_once(city, tmp_path):
+    """DECISIONS #109: entries written before the stricter place match may hold a wrong place (Jingmei -> Shilin)."""
+    import json
+
+    (tmp_path / "geo_cache.json").write_text('{"taipei|ximending": {"lat": 1.0, "lng": 1.0, "osm_name": "Somewhere Else"}}')
+    calls = []
+    g = geo(city, tmp_path, photon_handler(calls))
     r = g.geocode("Ximending")
-    assert r.source == "cache" and not r.broad
+    assert calls == [("photon", "Ximending")] and r.osm_name == "Ximending"
+    saved = json.loads((tmp_path / "geo_cache.json").read_text())["taipei|ximending"]
+    assert saved["v"] == CACHE_VERSION
+    g2 = geo(city, tmp_path, lambda r: (_ for _ in ()).throw(AssertionError("no request expected")))
+    assert g2.geocode("Ximending").source == "cache"  # a current entry is used as before
+
+
+def test_wrong_places_from_the_live_run_are_rejected():
+    """Real cases from docs/LIVE_LEARNERS_REPORT.md (23 Nov 2026)."""
+    cw = frozenset({"taipei", "taiwan", "city"})
+    row = lambda name, key="amenity", value="marketplace": (25.0, 121.5, name, key, value, "")  # noqa: E731
+    assert best_of([row("Shilin Tourist Night Market")], "Jingmei Night Market", cw) is None
+    assert best_of([row("Shengkeng Old Street", "highway", "pedestrian")], "Jiufen Old Street", cw) is None
+    assert best_of([row("Museum of Contemporary Art Taipei", "tourism", "museum")], "Museum of Jade Art", cw) is None
+    assert best_of([row("Huaxi Night Market")], "Huaxi Street Night Market", cw)[2] == "Huaxi Night Market"
+    assert best_of([row("Taipei Fine Arts Museum", "tourism", "museum")], "Taipei Fine Arts Museum", cw) is not None
+    # not a venue: the supercharger and the trail's map board lose to the park, and alone they are no match at all
+    park = best_of([row("Taipei Expo Park Supercharger", "amenity", "charging_station"),
+                    row("Taipei Expo Park", "leisure", "park")], "Taipei Expo Park", cw)
+    assert park[2] == "Taipei Expo Park"
+    assert best_of([row("Taipei Grand Trail Section 5 Guide Map", "tourism", "information")], "Taipei Grand Trail", cw) is None
 
 
 def test_the_verifier_drops_an_area_with_a_reason(city, tmp_path):
@@ -168,7 +192,7 @@ def test_a_name_that_says_area_is_an_area_and_fuzzy_mismatches_are_refused():
     city_words = {"taipei", "taiwan", "city"}
     assert not name_matches("Taipei City Urban Garden", "Urban Redevelopment office, New Taipei City Government", city_words)
     assert name_matches("Raohe Street Night Market", "Raohe Night Market", city_words)
-    assert name_matches("National Palace Museum", "國立故宮博物院", city_words)  # another script: cannot compare, accepted
+    assert not name_matches("National Palace Museum", "國立故宮博物院", city_words)  # translated: the landmark list places it (#111)
     assert best_of([(1, 1, "Taipei Main Station", "railway", "station", "")], "Taipei City", frozenset(city_words))[3] is True
 
 
@@ -185,8 +209,10 @@ def test_the_nominatim_fallback_has_a_time_budget(city, tmp_path):
 
     g = Geocoder(city, tmp_path / "geo_cache.json", "x", mock=False, transport=httpx.MockTransport(h), provider="photon",
                  photon_url="https://photon.test", clock=lambda: clock["t"], sleep=lambda s: None, fallback_budget_s=6.0)
-    out = g.geocode_many(["Nowhere A", "Nowhere B", "Nowhere C", "Nowhere D"])
+    unchecked: set[str] = set()
+    out = g.geocode_many(["Nowhere A", "Nowhere B", "Nowhere C", "Nowhere D"], unchecked=unchecked)
     assert len(calls) == 2 and all(v is None for v in out.values())  # 2 fallbacks fit in 6 s, the rest wait for next time
+    assert unchecked == {"Nowhere C", "Nowhere D"}  # not checked, which is not the same as not found (#115)
     import json as _j
     cached = _j.loads((tmp_path / "geo_cache.json").read_text())
     assert len(cached) == 2  # only the names really asked are cached as misses; the others are retried next board
@@ -220,3 +246,41 @@ def test_the_city_name_or_an_area_name_is_never_a_fuzzy_landmark(city, tmp_path,
     out = g.geocode_many(["Taipei", "Xinyi District", "Taipei 101"])
     assert out["Taipei"].broad and out["Xinyi District"].broad
     assert out["Taipei 101"].source == "landmark" and not out["Taipei 101"].broad
+
+
+# ---- Chinese-only names are compared by sound (DECISIONS #111; cases from the live run of 23 Nov 2026) -----------------
+@pytest.mark.parametrize("query,name", [
+    ("The Red House", "小紅厝月經博物館"),            # a translated name: cannot be checked by sound
+    ("Chen San Ding", "國父百年誕辰紀念館"),          # one syllable in common is not the place
+    ("Tea House", "茶館"),                            # no proper-name word to check
+    ("Taipei Confucius Temple", "臺北孔廟"),          # translated: the landmark list places it
+    ("Meiji Shrine", "とうきょう"),                   # kana: no syllables
+])
+def test_a_chinese_only_name_that_does_not_sound_like_the_query_is_rejected(query, name):
+    assert not name_matches(query, name, {"taipei"})
+
+
+@pytest.mark.parametrize("query,name", [
+    ("Xiangshan Park", "象山"), ("Jingmei Night Market", "景美夜市"), ("Lungshan Temple", "龍山寺"),
+    ("Dadaocheng Wharf", "大稻埕碼頭"), ("Hsimenting", "西門町"),
+])
+def test_a_chinese_only_name_that_sounds_like_the_query_passes(query, name):
+    assert name_matches(query, name, {"taipei"})
+
+
+def test_romanise_and_loose_spellings():
+    assert romanise("景美夜市") == ["jing", "mei", "ye", "shi"] and romanise("とうきょう") == []
+    assert loose("Lungshan") == loose("longshan") and loose("Hsimen") == loose("ximen") and loose("Taipei") == loose("taibei")
+    assert loose("Tsai") == loose("cai") and loose("Shih") == loose("shi")
+
+
+def test_a_wrong_chinese_only_result_falls_back_to_the_landmark_or_nothing(city, tmp_path):
+    def h(request):
+        q = request.url.params.get("q", "")
+        if "photon" in str(request.url):
+            return httpx.Response(200, json={"features": [feature("國父百年誕辰紀念館", "tourism", "museum")]})
+        return httpx.Response(200, json=[])
+    g = geo(city, tmp_path, h)
+    r = g.geocode("Longshan Temple")  # a curated landmark: placed at its own coordinates, not at the wrong museum
+    assert r.source == "landmark" and r.osm_name == "Longshan Temple"
+    assert g.geocode("Chen San Ding") is None

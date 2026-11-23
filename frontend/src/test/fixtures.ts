@@ -10,7 +10,7 @@ export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candida
       { type: "HINT", title: `Hint ${i}`, text: `Hint text ${i}`, source_ids: [] },
       { type: "SURVIVAL", title: `Survival ${i}`, text: `Survival text ${i}`, source_ids: [] },
     ], lat: 25.03 + i / 1000, lng: 121.5, distance_km: null, osm_name: `OSM ${i}`, new_tag: null,
-    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, inferred_bubble_ids: [], angle: "", sources: [], ...over, // a candidate whose full mission is written (P4)
+    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, inferred_bubble_ids: [], angle: "", sources: [], venue_keys: [], ...over, // a candidate whose full mission is written (P4)
   };
 }
 
@@ -50,7 +50,7 @@ export function makeTrip(over: Partial<Trip> = {}): Trip {
   return {
     trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", bubbles: makeBubbles(), dropped: [], archetype: null,
     archetype_needs_refresh: false, top3_ids: [], anchor: null, session_constraints: [], social_battery: 2,
-    adaptability: "balanced", mobility: "city", learner: "passthrough", seen_places: [], active_missions: [], ...over,
+    adaptability: "balanced", mobility: "city", learner: "passthrough", seen_places: [], seen_points: [], active_missions: [], ...over,
   };
 }
 

@@ -586,6 +586,11 @@ export interface components {
             distance_km?: number | null;
             /** Osm Name */
             osm_name?: string | null;
+            /**
+             * Venue Keys
+             * @default []
+             */
+            venue_keys: string[];
         };
         /** Card */
         Card: {
@@ -1202,6 +1207,11 @@ export interface components {
              * @default []
              */
             seen_places: string[];
+            /**
+             * Seen Points
+             * @default []
+             */
+            seen_points: number[][];
             /**
              * Active Missions
              * @default []

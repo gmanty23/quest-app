@@ -51,6 +51,26 @@ def test_replay_equals_live_state(tmp_path):
     assert (tmp_path / "d" / "user_state.json").exists()
 
 
+def test_an_answer_marks_every_name_of_the_venue_seen(tmp_path):
+    """DECISIONS #109: 'Confucius Temple' answered -> 'Taipei Confucius Temple' is seen too; replay gives the same."""
+    s = store(tmp_path)
+    c = cand("q1", "Confucius Temple").model_copy(update={"venue_keys": ["confucius temple", "taipei confucius temple"]})
+    s.emit(board(c))
+    s.emit(FeedbackEvent(quest_id="q1", kind="decline", y=0.0))
+    assert {"confucius temple", "taipei confucius temple"} <= set(s.state.trip.seen_places)
+    assert replay(s.initial(), s.events).model_dump() == s.state.model_dump()
+
+
+def test_an_answer_remembers_where_the_venue_is(tmp_path):
+    """#115: a map name in Han characters gives no key, so the venue's point is remembered too (replay gives the same)."""
+    s = store(tmp_path)
+    c = cand("q1", "Chun Shui Tang").model_copy(update={"osm_name": "春水堂人文茶館", "lat": 25.0331, "lng": 121.5301})
+    s.emit(board(c))
+    s.emit(FeedbackEvent(quest_id="q1", kind="decline", y=0.0))
+    assert s.state.trip.seen_points == [[25.0331, 121.5301]]
+    assert replay(s.initial(), s.events).model_dump() == s.state.model_dump()
+
+
 def test_decline_marks_seen_and_removes_card(tmp_path):
     s = store(tmp_path)
     s.emit(board(cand("q1"), cand("q2", "Shilin Night Market")))

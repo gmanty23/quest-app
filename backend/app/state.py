@@ -110,9 +110,11 @@ def _answer(state: AppState, quest_id: str) -> None:
 def _see(state: AppState, quest_id: str) -> None:
     c = state.candidates.get(quest_id)
     if c:
-        p = normalise_place(c.place_query)
-        if p not in state.trip.seen_places:
-            state.trip.seen_places.append(p)
+        for p in [normalise_place(c.place_query), *c.venue_keys]:  # venue_keys: every name of the venue (#109)
+            if p and p not in state.trip.seen_places:
+                state.trip.seen_places.append(p)
+        if c.lat is not None and c.lng is not None and [c.lat, c.lng] not in state.trip.seen_points:
+            state.trip.seen_points.append([c.lat, c.lng])  # the same venue under another name is < 20 m away (#115)
 
 
 def _clear_board(state: AppState) -> None:

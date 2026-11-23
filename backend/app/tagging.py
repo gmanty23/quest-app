@@ -16,6 +16,10 @@ from .models import Bubble, Candidate
 from .similarity import tokens
 
 MATCH_SHARE = 0.5  # share of an interest's content words that must appear in the quest's text
+# Words that describe a mood or a time, not what a place is (DECISIONS #108): a hook saying "quiet" or "tranquil" made
+# temples and museums "Quiet Cafés", "a perfect day" matched "Museum Days". Ignored unless the interest has nothing else.
+TAG_IGNORE = frozenset(tokens("quiet tranquil peaceful serene calm scenic local hidden secret day days time trip experience "
+                              "adventure adventures lover lovers"))
 
 
 def quest_tokens(c: Candidate) -> frozenset[str]:
@@ -27,6 +31,7 @@ def match_score(b: Bubble, qt: frozenset[str]) -> float:
     best = 0.0
     for name in [b.name, *b.aliases]:
         bt = tokens(name)
+        bt = (bt - TAG_IGNORE) or bt
         if bt:
             best = max(best, len(bt & qt) / len(bt))
     return best

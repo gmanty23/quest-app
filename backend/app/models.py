@@ -121,6 +121,7 @@ class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each tr
     adaptability: Literal["rigid", "balanced", "flexible"] = "balanced"  # used by learners later
     learner: str = "passthrough"
     seen_places: list[str] = []  # normalised place_query strings
+    seen_points: list[list[float]] = []  # [lat, lng] of answered venues: a name in Han characters gives no key (#115)
     active_missions: list[str] = []  # quest_ids
 
     @field_validator("mobility", mode="before")
@@ -156,6 +157,9 @@ class Candidate(BaseModel):  # validated LLM quest
     lng: float | None = None
     distance_km: float | None = None
     osm_name: str | None = None
+    # every name this venue goes by (normalised place_query, the map's name, the city landmark it is), set by the verifier;
+    # all of them become "seen" when the quest is answered, so the same venue under another name is not offered again (#109)
+    venue_keys: list[str] = []
 
 
 class Card(BaseModel):
