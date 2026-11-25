@@ -131,7 +131,7 @@ def event_kind(e) -> str:
     return {
         "FEEDBACK": "feedback", "LEARNER_UPDATE": "feedback", "CONSTRAINT_ADDED": "constraint", "CONSTRAINT_REMOVED": "constraint",
         "BUBBLE_EXTRACTED": "interest", "BUBBLE_STATUS_CHANGE": "interest", "SETTING_CHANGE": "setting", "BOARD_SHOWN": "board",
-        "MISSION_ACCEPTED": "mission", "MISSION_ABANDONED": "mission", "MISSION_COMPLETED": "mission", "STAMP_PIN_CHANGE": "mission",
+        "MISSION_ACCEPTED": "mission", "MISSION_ABANDONED": "mission", "MISSION_COMPLETED": "mission", "STAMP_PIN_CHANGE": "mission", "STAMP_ART_ADDED": "mission",
         "HELPFUL_CLICK": "note", "FIELD_NOTE_ANSWERED": "note", "QUEST_DETAILS_WRITTEN": "note", "ARCHETYPE_UPDATED": "interest", "TRIP_CREATED": "trip",
         "TRIP_SWITCHED": "trip", "UNDO": "undo",
     }.get(e.type, "other")
@@ -188,6 +188,8 @@ def event_label(e, n: Names) -> str:  # noqa: C901 (one flat dispatch is the cle
             return f"How far you'll go: {LABELS.get(legacy_level(v), v)}"
         if e.setting == "display_name":
             return f"Name changed to {v}"
+        if e.setting == "ai_stamps":
+            return "AI stamp pictures turned on" if v else "AI stamp pictures turned off"
         return f"{e.setting.replace('_', ' ').capitalize()}: {v}"
     if t == "BOARD_SHOWN":
         return f"Board #{n.board_no.get(e.id, '?')}: {e.learner} picked {len(e.cards)} of {len(e.candidates)} verified quests"
@@ -199,6 +201,8 @@ def event_label(e, n: Names) -> str:  # noqa: C901 (one flat dispatch is the cle
         return f"Mission completed: {n.quest(e.quest_id)}" + (f" ({e.stamp.stars}★)" if e.stamp.stars else "")
     if t == "STAMP_PIN_CHANGE":
         return f"Stamp {'pinned to' if e.pinned else 'unpinned from'} your showcase: {n.quest(e.quest_id)}"
+    if t == "STAMP_ART_ADDED":
+        return f"Stamp picture drawn ({'Seal + AI, retired' if e.mode == 'hybrid' else 'full AI'}) for {n.quest(e.quest_id)}"
     if t == "HELPFUL_CLICK":
         return f"You found a {e.category.lower()} note helpful"
     if t == "FIELD_NOTE_ANSWERED":

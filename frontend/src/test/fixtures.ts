@@ -1,4 +1,4 @@
-import type { Bubble, Candidate, Card, StateView, Stamp, SubquestProof, Trip, Trophy } from "@/lib/types";
+import type { Bubble, Candidate, Card, StateView, Stamp, SubquestProof, Trip, TripStampStyle, Trophy } from "@/lib/types";
 
 export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candidate {
   return {
@@ -10,7 +10,7 @@ export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candida
       { type: "HINT", title: `Hint ${i}`, text: `Hint text ${i}`, source_ids: [] },
       { type: "SURVIVAL", title: `Survival ${i}`, text: `Survival text ${i}`, source_ids: [] },
     ], lat: 25.03 + i / 1000, lng: 121.5, distance_km: null, osm_name: `OSM ${i}`, new_tag: null,
-    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, inferred_bubble_ids: [], angle: "", sources: [], venue_keys: [], photo_prompts: [], est_min: 45, est_max: 60, talk: false, step_phrases: [], ...over, // a candidate whose full mission is written (P4)
+    hook: `Hook ${i}`, lore: `Lore ${i}`, has_details: true, inferred_bubble_ids: [], angle: "", sources: [], venue_keys: [], photo_prompts: [], est_min: 45, est_max: 60, talk: false, step_phrases: [], place_approx: false, ...over, // a candidate whose full mission is written (P4)
   };
 }
 
@@ -58,7 +58,16 @@ export function makeStamp(i: number, over: Partial<Stamp> = {}): Stamp {
   return {
     quest_id: `q${i}`, title: `Quest ${i}`, city: "taipei", stars: 4, note: `Note ${i}`, pinned: false,
     badge_motto: `Motto ${i}`, primary_bubble_id: "b_night_markets", neighborhood: `Hood ${i}`, osm_name: `OSM ${i}`,
-    talk: false, started_at: "", completed_at: "", ...over,
+    talk: false, started_at: "", completed_at: "", trip_id: "trip_1", art: {}, ...over,
+  };
+}
+
+/** A trip's stamp style as backend/app/stamp_art.py picks it (DECISIONS #126). */
+export function makeTripStyle(over: Partial<TripStampStyle> = {}): TripStampStyle {
+  return {
+    trip_id: "trip_1", city: "taipei", city_label: "Taipei", shape: "round", border: "perforated", font: "grotesk",
+    palette: "harbour", ink: "#1f5f6b", paper: "#f6efe0", accent: "#e4572e", ink_words: "deep teal and tomato red",
+    art_style: "a hand-carved linocut print with bold, confident lines", ...over,
   };
 }
 
@@ -67,7 +76,7 @@ export function makeState(over: Partial<StateView> = {}): StateView {
     profile: {
       display_name: "Alice M.",
       helpful_counts: { LORE: 0, HINT: 0, SURVIVAL: 0 }, stamps: [],
-      constraint_library: [], destination_chosen: true, interests_asked: true,
+      constraint_library: [], destination_chosen: true, interests_asked: true, ai_stamps: true,
     },
     trip: makeTrip(), trips: [{ trip_id: "trip_1", name: "Taipei", city: "taipei", created_at: "", n_bubbles: 3, n_stamps: 0, archetype_title: null, bubble_names: ["Night Markets", "Museum Days"], proofs: [] }],
     board: [1, 2, 3, 4, 5, 6].map((i) => makeCard(i)), board_accepted: [], board_meta: { board_id: 1, learner: "passthrough" },
@@ -80,7 +89,7 @@ export function makeState(over: Partial<StateView> = {}): StateView {
       { key: "taipei", label: "Taipei", country: "Taiwan", region: "Taiwan" },
       { key: "tokyo", label: "Tokyo", country: "Japan", region: "Japan" },
     ],
-    needs_destination: false, needs_interests: false, trophies: [],
+    needs_destination: false, needs_interests: false, trophies: [], stamp_styles: {}, stamp_art_modes: ["full"],
     themes: THEMES,
     bubble_styles: { b_night_markets: { icon: "moon", color: "#4c3a8a", theme: "nightlife", theme_color: "#4c3a8a" },
       b_museum_days: { icon: "palette", color: "#a21caf", theme: "culture", theme_color: "#7c2d12" },

@@ -17,6 +17,7 @@ from .models import (
 )
 from .proofs import BadPhoto, decode_photo, photo_path, save_photo
 from .routes_core import StateView, build_state_view, llm_http_error
+from .stamp_art import ART_MODES, active_modes, generate_stamp_art
 from .state import get_store, now_iso
 from .pregen import pregenerate
 from .suggest import maybe_suggest
@@ -120,10 +121,15 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
             neighborhood=cand.neighborhood, osm_name=cand.osm_name, completed_at=now_iso(),
             started_at=store.state.trip.mission_started.get(quest_id, ""),  # time taken (DECISIONS #119)
             talk=cand.talk,  # the Local Tongue trophy (#124)
+            trip_id=store.state.trip.trip_id,  # its trip's stamp style (#126)
         )
         store.emit(MissionCompletedEvent(quest_id=quest_id, stamp=stamp))  # not undoable: the stamp stays
     if proposals:
         _llm_guard(lambda: register_bubbles(store, proposals, "passport_note", llm))
+    with store.lock:
+        modes = active_modes(store.state)
+    for mode in modes:  # the stamp's AI pictures, drawn after the reply (#126); the code stamp shows meanwhile
+        bg.add_task(generate_stamp_art, store, quest_id, mode)
     bg.add_task(maybe_suggest, store)
     bg.add_task(pregenerate, store)
     return build_state_view()
@@ -161,6 +167,23 @@ def post_stamp_pin(quest_id: str, action: str) -> StateView:
         if quest_id not in {s.quest_id for s in store.state.profile.stamps}:
             raise HTTPException(404, "unknown stamp")
         store.emit(StampPinChangeEvent(quest_id=quest_id, pinned=(action == "pin")))
+    return build_state_view()
+
+
+@router.post("/stamps/{quest_id}/art/{mode}", response_model=StateView)
+def post_stamp_art(quest_id: str, mode: str) -> StateView:
+    """Draw (or draw again) a stamp's AI picture; mode is `full` (DECISIONS #126, #131). Waits for the image model;
+    one real call (~$0.034). Works on stamps earned before #126 too."""
+    if mode not in ART_MODES:
+        raise HTTPException(422, "mode must be full")
+    store = get_store()
+    with store.lock:
+        if quest_id not in {s.quest_id for s in store.state.profile.stamps}:
+            raise HTTPException(404, "unknown stamp")
+        if not store.state.profile.ai_stamps:
+            raise HTTPException(409, "AI stamp pictures are off: turn them on in Developer Mode → System")
+    if not _llm_guard(lambda: generate_stamp_art(store, quest_id, mode, redraw=True)):
+        raise HTTPException(502, "the image model returned no picture; the code-drawn stamp stays")
     return build_state_view()
 
 

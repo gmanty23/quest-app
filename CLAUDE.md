@@ -52,7 +52,7 @@ backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at Ope
   app/trophies.py        tiered trophies derived from stamps and photos (#124)
   app/prompts/           DRAFT prompt templates (<call>.v1.txt)
   learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder; __init__.py = registry)
-  tests/                 pytest (775) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
+  tests/                 pytest (825) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
 data/       cities/, seed_state.json (committed, a blank trip); user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/ (runtime, gitignored)
 eval/       evaluation harness (stub: task T8)
 docs/       context documents (start with SKELETON_BRIEFING.md)
@@ -66,12 +66,15 @@ README.md   install, how it works, what the team does next, feature list with st
 - Live tests (REAL OpenRouter calls, cost money, opt-in): `cd backend && pytest -m live -s` (prints the run's cost; refuses to start below `LIVE_MIN_REMAINING_USD`)
 - LLM budget: `LLM_BUDGET_USD` in `backend/.env` (default 5.0); spend = all-time `cost_usd` in `data/llm_usage.jsonl`
 - Live smoke run (REAL calls, ~$0.004, writes `docs/LIVE_RUN_REPORT.md`): `cd backend && python scripts/live_smoke.py` (`--boards N`, `--no-write`)
+- Real stamp pictures (REAL image calls, ~$0.04 each; stop the backend first, it writes `data/events.jsonl`): `cd backend && LLM_MOCK=0 python scripts/draw_stamps.py --stamps 3` (`--image-model <id>`, `--dry-run`); in the app the Full AI stamp is drawn on Complete (on by default, Developer Mode → System → *AI stamp pictures* turns it off, #128, #131)
 - Live learner run (REAL calls, ~$0.06–0.10, every learner × 4 boards with a simulated traveller, writes `docs/LIVE_LEARNERS_REPORT.md`, harvests missions to `data/live_harvest/`): `cd backend && LLM_MOCK=0 GEO_MOCK=0 python scripts/live_learners.py` (`--learners ...`, `--boards N`, `--harvest N`, `--traveller generic|specific`, `--model <id>` / `--mission-model <id>` to A/B the card / full-mission writer, `--reasoning low|medium|high|none` the thinking effort, `--out <file>`, `--no-write`); add reviewed missions to the mock bank: `python scripts/live_learners.py --promote <harvest file> --pick 0 3 ...`
+- Blind mission-writer A/B (REAL calls, ~$1.5–2, cap `--cap 3`, DECISIONS #129): `cd backend && LLM_MOCK=0 python scripts/mission_ab.py build` (cards + frozen sources, free), `... run --dry-run` (estimate), `LLM_MOCK=0 GEO_MOCK=0 python scripts/mission_ab.py run`, then `python scripts/mission_ab.py page` (blind rating page `rate.html` + `data.json`, published as an Artifact; picks saved per rater) and `python scripts/mission_ab.py score docs/live_runs/mission_ab/ratings_*.csv` writes `docs/LIVE_MISSIONS_REPORT.md`
+- Blind idea-finder A/B (the card writer `quest_batch`; REAL calls, ~$2, cap `--cap 3`, DECISIONS #130): `cd backend && LLM_MOCK=0 python scripts/idea_ab.py build` (5 travellers, frozen prompts, ~$0.01 research), `... run --dry-run`, `LLM_MOCK=0 GEO_MOCK=0 python scripts/idea_ab.py run`, `python scripts/idea_ab.py page` (rating page; the model is revealed after each pick), `python scripts/idea_ab.py score <ratings.csv|db.json>` writes `docs/LIVE_IDEAS_REPORT.md`
 - Frontend: `cd frontend && npm install && npm run dev`
 - Frontend tests / build: `cd frontend && npm test && npm run build`
 - Regenerate the TypeScript API types after changing a backend route: `cd frontend && npm run gen:api` (needs the Python env active)
-- Real-mode switches: `LLM_MOCK=0`, `GEO_MOCK=0` (with a real contact in `NOMINATIM_USER_AGENT`); `PREGEN=0` turns background pre-generation off
-- Mock mode (default; no API key, no network): `LLM_MOCK=1` and `GEO_MOCK=1` in `backend/.env`
+- Real mode is the default (DECISIONS #131): `LLM_MOCK=0`, `GEO_MOCK=0` (with a real contact in `NOMINATIM_USER_AGENT`); models: `LLM_CARD_MODEL` / `LLM_MISSION_MODEL` = `openai/gpt-5.6-terra`, `LLM_MODEL` (every other call) = `google/gemini-3.8-flash`; `PREGEN=0` turns background pre-generation off; `STAMP_ART=full|off` (the Full AI stamp drawn on Complete, ~$0.034 each in real mode, DECISIONS #126, #131)
+- Mock mode (no API key, no network; no longer the default since #131): `LLM_MOCK=1` and `GEO_MOCK=1` in `backend/.env`
 - Add or rebuild a curated city (needs network; Wikipedia + Photon, User-Agent from `NOMINATIM_USER_AGENT`):
   add a row to `backend/scripts/cities.json` (hand-picked `include` list, or `auto_picks` from Wikipedia's nearby search),
   then `python backend/scripts/build_city.py <key>` (`--dry-run` to preview, `--all`)

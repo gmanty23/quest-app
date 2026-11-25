@@ -26,6 +26,16 @@ describe("QuestCard", () => {
     expect(screen.getByTestId("fit")).toHaveAttribute("title", expect.stringContaining("not a calibrated probability"));
   });
 
+  it("marks a quest placed at its neighbourhood as an approximate location (DECISIONS #132)", () => {
+    const card = makeCard(1);
+    card.candidate = { ...card.candidate, place_approx: true, distance_km: 1.234, osm_name: null };
+    setup(card, { anchorLabel: "Main Station" });
+    expect(screen.getByTestId("approx-place")).toHaveTextContent("approximate location");
+    expect(screen.getByText(/≈ 1\.2 km from Main Station/)).toBeInTheDocument();
+    setup(makeCard(2));
+    expect(screen.getAllByTestId("approx-place")).toHaveLength(1); // an exact place has no mark
+  });
+
   it("shows the role, the Because / Testing badge and the bubble chips", () => {
     setup(makeCard(1));
     expect(screen.getByTestId("role")).toHaveTextContent("exploit");

@@ -9,6 +9,7 @@ import { BubblePills } from "@/components/dna/BubblePills";
 import { BubbleInfoSheet } from "@/components/dna/BubbleInfoSheet";
 import { InterestInput } from "@/components/dna/InterestInput";
 import { TripList } from "@/components/dna/TripList";
+import { Stamp } from "@/components/passport/Stamp";
 import { useToast } from "@/components/Toast";
 import { cityLabel, initials, safeStorage, summarize } from "@/lib/format";
 import { stateKey, useAppState, useArchetype, useBubbleAction, useSettings, useTrip, useUndo } from "@/lib/queries";
@@ -58,6 +59,7 @@ export function TripDnaPage({ onTripCreated }: { onTripCreated?: () => void } = 
   if (!state) return <p className="px-6 pt-10 text-sm text-muted-foreground">Loading your profile…</p>;
 
   const { profile, trip: t } = state;
+  const pinned = profile.stamps.filter((s) => s.pinned); // every trip and city: the person's favourites (#133)
   const fail = (e: Error) => setMsg(e.message);
   const bubbles = Object.values(t.bubbles);
   const isNew = (b: Bubble) => !!b.created_at && !!lastSeen.current && b.created_at > lastSeen.current;
@@ -85,6 +87,23 @@ export function TripDnaPage({ onTripCreated }: { onTripCreated?: () => void } = 
         </div>
 
         <ArchetypeCard trip={t} busy={archetype.isPending} onRefresh={() => archetype.mutate(undefined, { onError: fail })} />
+
+        <section aria-label="Traveler showcase">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Traveler showcase (pinned)</p>
+          {pinned.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Pin your favourite missions from their Passport stamp to show them here.</p>
+          ) : (
+            <ul className="scrollbar-hide flex gap-4 overflow-x-auto pb-2">
+              {pinned.map((s) => (
+                <li key={s.quest_id} className="flex w-24 shrink-0 flex-col items-center gap-1 text-center text-xs font-medium">
+                  <Stamp stamp={s} styles={state.bubble_styles} size="small" tripStyle={state.stamp_styles?.[s.quest_id]} />
+                  <span>{s.title}</span>
+                  <span className="text-[10px] text-muted-foreground">{cityLabel(s.city)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section aria-label="Today's social battery">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Today's social battery</p>

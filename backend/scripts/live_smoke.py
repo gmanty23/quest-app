@@ -154,7 +154,8 @@ def main(argv: list[str] | None = None) -> int:
     if before["remaining_usd"] < s.live_min_remaining_usd:
         print(f"Refusing: ${before['remaining_usd']:.2f} left is below LIVE_MIN_REMAINING_USD (${s.live_min_remaining_usd:.2f})")
         return 2
-    print(f"Smoke run: {args.boards} boards + 1 mission | {s.llm_model} (fallback {s.llm_fallback_model}) | "
+    print(f"Smoke run: {args.boards} boards + 1 mission | cards {s.llm_card_model or s.llm_model}, missions {s.llm_mission_model or s.llm_model}, other {s.llm_model} "
+          f"(fallback {s.llm_fallback_model}) | "
           f"GEO_MOCK={int(s.geo_mock)} | budget left ${before['remaining_usd']:.4f} | temp state {tmp}")
 
     store = state.get_store()
@@ -244,7 +245,7 @@ def render_report(s, boards, pregen, mission, calls, rows, before, after, store_
         "REAL OpenRouter calls on a temporary copy of the state; usage logged to `data/llm_usage.jsonl`. No secrets in this file.",
         "",
         "## Setup",
-        f"- Models: `{s.llm_model}` (fallback `{s.llm_fallback_model}`); `GEO_MOCK={int(s.geo_mock)}` "
+        f"- Models: cards `{s.llm_card_model or s.llm_model}`, missions `{s.llm_mission_model or s.llm_model}`, other calls `{s.llm_model}` (fallback `{s.llm_fallback_model}`); `GEO_MOCK={int(s.geo_mock)}` "
         f"({'landmark list only' if s.geo_mock else 'real OpenStreetMap Nominatim + cache'}); city `{s.city}`; learner `passthrough`.",
         f"- Place lookup: `GEOCODER={s.geocoder}` (parallel {s.geo_parallel}, Nominatim fallback budget {s.geo_fallback_budget_s:g} s); "
         f"\"How far will you go?\" = `{store_mobility}`; anchor = {anchor_label or 'none'}.",

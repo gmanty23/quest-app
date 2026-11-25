@@ -26,7 +26,7 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const km = kmLabel(c.distance_km, anchorLabel);
+  const km = kmLabel(c.distance_km, anchorLabel, c.place_approx);
   const est = estimateLabel(c.est_min, c.est_max);
   const ready = c.has_details || (!c.hook && !!c.main_mission); // old boards (before P4) carry the mission already
 
@@ -74,6 +74,12 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
       <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
         <MapPin className="size-3.5" aria-hidden />
         <span>{c.neighborhood || c.osm_name || c.place_query}</span>
+        {c.place_approx && (
+          <span className="rounded-full border border-dashed border-muted-foreground/60 px-1.5 text-[10px] font-semibold"
+            title="The map could not find this exact place: it is shown at its neighbourhood" data-testid="approx-place">
+            approximate location
+          </span>
+        )}
         {km ? <span>· {km}</span> : onSetAnchor ? (
           <button type="button" className="font-medium text-primary underline-offset-2 hover:underline" onClick={onSetAnchor}>
             · Set where you are

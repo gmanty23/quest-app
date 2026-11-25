@@ -8,12 +8,13 @@ import { TripRecap } from "@/components/proofs/TripRecap";
 import { TrophyShelf } from "@/components/trophies/TrophyShelf";
 import { Chip } from "@/components/ui/sheet";
 import { cityLabel } from "@/lib/format";
-import { useAppState } from "@/lib/queries";
+import { isBeingDrawn, useAppState, usePin } from "@/lib/queries";
 import { ErrorBox } from "./QuestsPage";
 
 export function PassportPage() {
   const { data: state, error } = useAppState();
   const [openId, setOpenId] = useState<string | null>(null);
+  const pin = usePin();
   const [tab, setTab] = useState<"stamps" | "gallery">("stamps");
   const [galleryTrip, setGalleryTrip] = useState<string | null>(null);
   const [recap, setRecap] = useState(false);
@@ -53,9 +54,9 @@ export function PassportPage() {
 
       {tab === "stamps" ? (
         <>
-          <p className="mx-6 mb-4 flex items-center gap-2 border-b border-border pb-4 text-sm text-muted-foreground">
-            <Sparkles className="size-4 text-primary" aria-hidden /> {stamps.length} stamp{stamps.length === 1 ? "" : "s"}
-          </p>
+          <div className="mx-6 mb-4 flex items-center gap-2 border-b border-border pb-4 text-sm text-muted-foreground">
+            <p className="flex items-center gap-2"><Sparkles className="size-4 text-primary" aria-hidden /> {stamps.length} stamp{stamps.length === 1 ? "" : "s"}</p>
+          </div>
           {stamps.length === 0 ? (
             <p className="mx-6 rounded-3xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
               No stamps yet. Complete a mission to collect your first one.
@@ -65,9 +66,10 @@ export function PassportPage() {
               {stamps.map((s) => (
                 <li key={s.quest_id} className="flex flex-col items-center gap-2 text-center">
                   <button type="button" onClick={() => setOpenId(s.quest_id)} aria-label={`Open ${s.title}`}>
-                    <Stamp stamp={s} styles={state.bubble_styles} />
+                    <Stamp stamp={s} styles={state.bubble_styles} tripStyle={state.stamp_styles?.[s.quest_id]}
+                      drawing={isBeingDrawn(s, state.stamp_art_modes ?? [])} />
                   </button>
-                  <span className="text-sm font-semibold">{s.title}</span>
+                  <span className="text-sm font-semibold">{s.pinned && <span className="text-primary" aria-label="pinned to showcase">📌 </span>}{s.title}</span>
                 </li>
               ))}
             </ul>
@@ -89,7 +91,9 @@ export function PassportPage() {
         </div>
       )}
 
-      <JournalDialog stamp={open} styles={state.bubble_styles} onOpenChange={(o) => !o && setOpenId(null)} />
+      <JournalDialog stamp={open} styles={state.bubble_styles} tripStyle={open ? state.stamp_styles?.[open.quest_id] : undefined}
+        artModes={state.stamp_art_modes ?? []} onPin={(id, pinned) => pin.mutate({ id, pinned })} pinBusy={pin.isPending}
+        onOpenChange={(o) => !o && setOpenId(null)} />
       <TripRecap open={recap} onOpenChange={setRecap} tripId={trip.trip_id} tripName={trip.name} city={city}
         proofs={trip.proofs ?? []} stamps={stamps.length} minutes={minutes} trophies={state.trophies ?? []} since={trip.created_at} />
     </>

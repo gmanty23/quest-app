@@ -16,6 +16,7 @@ from .badges import THEME_COLOR, THEMES, style_for
 from .board import NO_INTERESTS_HINT
 from .llm import LLMBudgetError, LLMConfigError
 from .signals import constraint_from_text
+from .stamp_art import TripStampStyle, active_modes, styles_by_quest
 from .state import NothingToUndo, get_store, now_iso
 from .trophies import Trophy, for_state as trophies_for_state
 from .util import normalise_place
@@ -89,6 +90,8 @@ class StateView(BaseModel):
     needs_destination: bool = False  # first run: show the destination picker before anything else
     needs_interests: bool = False  # interests were never given: ask "What are you into?" (once, DECISIONS #97)
     trophies: list[Trophy] = []  # YouVersion-style badges, derived from stamps and photos (DECISIONS #124)
+    stamp_styles: dict[str, TripStampStyle] = {}  # quest_id -> its trip's stamp style, picked in code (DECISIONS #126)
+    stamp_art_modes: list[str] = []  # the AI stamp pictures drawn on Complete: STAMP_ART's, [] while the switch is off
 
 
 def build_state_view() -> StateView:
@@ -144,6 +147,8 @@ def build_state_view() -> StateView:
             needs_destination=((not st.profile.destination_chosen and len(st.trips) == 1 and st.board_counter == 0
                                 and not st.profile.interests_asked) or trip.city not in config.list_cities()),
             trophies=trophies_for_state(st),
+            stamp_styles=styles_by_quest(st),
+            stamp_art_modes=active_modes(st),
             needs_interests=not st.profile.interests_asked and not any(b.status == "active" for b in trip.bubbles.values()),
         )
 
@@ -204,6 +209,7 @@ class SettingsRequest(BaseModel):
     learner: str | None = None
     city: str | None = None
     display_name: str | None = None
+    ai_stamps: bool | None = None  # Developer Mode: draw the AI stamp pictures on Complete (#128)
     add_constraint: str | None = None
     remove_constraint: str | None = None
 
@@ -233,6 +239,8 @@ def post_settings(req: SettingsRequest) -> StateView:
             store.emit(SettingChangeEvent(setting="city", value=req.city.lower()))
         if req.display_name is not None and req.display_name.strip():
             store.emit(SettingChangeEvent(setting="display_name", value=req.display_name.strip()))
+        if req.ai_stamps is not None and req.ai_stamps != store.state.profile.ai_stamps:
+            store.emit(SettingChangeEvent(setting="ai_stamps", value=req.ai_stamps))
         if req.add_constraint is not None and req.add_constraint.strip():
             store.emit(ConstraintAddedEvent(constraint=constraint_from_text(req.add_constraint)))
         if req.remove_constraint is not None:

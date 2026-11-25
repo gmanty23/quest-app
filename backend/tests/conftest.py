@@ -43,6 +43,9 @@ PINNED_ENV = {
     "GEO_FALLBACK_BUDGET_S": "6",
     "RESEARCH": "off",  # live sources only in real mode; tests use fake transports
     "LLM_MISSION_MODEL": "openai/gpt-4.1",
+    "LLM_CARD_MODEL": "",  # empty = LLM_MODEL, so tests that set LLM_MODEL steer the cards too
+    "STAMP_ART": "full",
+    "STAMP_IMAGE_MODEL": "google/gemini-3.1-flash-lite-image",
 }
 
 

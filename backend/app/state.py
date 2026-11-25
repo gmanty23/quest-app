@@ -115,7 +115,8 @@ def _see(state: AppState, quest_id: str) -> None:
         for p in [normalise_place(c.place_query), *c.venue_keys]:  # venue_keys: every name of the venue (#109)
             if p and p not in state.trip.seen_places:
                 state.trip.seen_places.append(p)
-        if c.lat is not None and c.lng is not None and [c.lat, c.lng] not in state.trip.seen_points:
+        if (c.lat is not None and c.lng is not None and not c.place_approx  # a neighbourhood centre is no venue (#132)
+                and [c.lat, c.lng] not in state.trip.seen_points):
             state.trip.seen_points.append([c.lat, c.lng])  # the same venue under another name is < 20 m away (#115)
 
 
@@ -218,6 +219,8 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             state.profile.destination_chosen = True
         elif ev.setting == "display_name":
             prof.display_name = v
+        elif ev.setting == "ai_stamps":  # Developer Mode switch (#128)
+            prof.ai_stamps = bool(v)
     elif t == "HELPFUL_CLICK":
         prof.helpful_counts[ev.category] = prof.helpful_counts.get(ev.category, 0) + 1
     elif t == "MISSION_ACCEPTED":
@@ -241,6 +244,11 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         if owner is not None:
             pr = ev.proof
             owner.proofs = [x for x in owner.proofs if (x.quest_id, x.step) != (pr.quest_id, pr.step)] + [pr.model_copy()]
+    elif t == "STAMP_ART_ADDED":  # a drawn stamp picture (#126); a redraw replaces the variant
+        for s in prof.stamps:
+            if s.quest_id == ev.quest_id:
+                s.art = {**s.art, ev.mode: ev.file}
+                s.trip_id = s.trip_id or ev.trip_id
     elif t == "SUBQUEST_PROOF_REMOVED":
         owner = state.trips.get(ev.trip_id)
         if owner is not None:

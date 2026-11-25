@@ -241,6 +241,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stamps/{quest_id}/art/{mode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Stamp Art
+         * @description Draw (or draw again) a stamp's AI picture; mode is `full` (DECISIONS #126, #131). Waits for the image model;
+         *     one real call (~$0.034). Works on stamps earned before #126 too.
+         */
+        post: operations["post_stamp_art_stamps__quest_id__art__mode__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/missions/{quest_id}/subquests/{step}/proof": {
         parameters: {
             query?: never;
@@ -670,6 +691,11 @@ export interface components {
             /** Osm Name */
             osm_name?: string | null;
             /**
+             * Place Approx
+             * @default false
+             */
+            place_approx: boolean;
+            /**
              * Venue Keys
              * @default []
              */
@@ -982,6 +1008,11 @@ export interface components {
              * @default false
              */
             interests_asked: boolean;
+            /**
+             * Ai Stamps
+             * @default true
+             */
+            ai_stamps: boolean;
         };
         /** PromptRow */
         PromptRow: {
@@ -1014,6 +1045,8 @@ export interface components {
             city?: string | null;
             /** Display Name */
             display_name?: string | null;
+            /** Ai Stamps */
+            ai_stamps?: boolean | null;
             /** Add Constraint */
             add_constraint?: string | null;
             /** Remove Constraint */
@@ -1090,6 +1123,18 @@ export interface components {
              * @default
              */
             completed_at: string;
+            /**
+             * Trip Id
+             * @default
+             */
+            trip_id: string;
+            /**
+             * Art
+             * @default {}
+             */
+            art: {
+                [key: string]: string;
+            };
         };
         /** StateView */
         StateView: {
@@ -1161,6 +1206,18 @@ export interface components {
              * @default []
              */
             trophies: components["schemas"]["Trophy"][];
+            /**
+             * Stamp Styles
+             * @default {}
+             */
+            stamp_styles: {
+                [key: string]: components["schemas"]["TripStampStyle"];
+            };
+            /**
+             * Stamp Art Modes
+             * @default []
+             */
+            stamp_art_modes: string[];
         };
         /**
          * StepPhrase
@@ -1404,6 +1461,36 @@ export interface components {
             name?: string | null;
             /** City */
             city?: string | null;
+        };
+        /**
+         * TripStampStyle
+         * @description What every stamp of one trip shares. Picked in code (never by the LLM), the same for the same trip id.
+         */
+        TripStampStyle: {
+            /** Trip Id */
+            trip_id: string;
+            /** City */
+            city: string;
+            /** City Label */
+            city_label: string;
+            /** Shape */
+            shape: string;
+            /** Border */
+            border: string;
+            /** Font */
+            font: string;
+            /** Palette */
+            palette: string;
+            /** Ink */
+            ink: string;
+            /** Paper */
+            paper: string;
+            /** Accent */
+            accent: string;
+            /** Ink Words */
+            ink_words: string;
+            /** Art Style */
+            art_style: string;
         };
         /**
          * TripSummary
@@ -1846,6 +1933,38 @@ export interface operations {
             path: {
                 quest_id: string;
                 action: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StateView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_stamp_art_stamps__quest_id__art__mode__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quest_id: string;
+                mode: string;
             };
             cookie?: never;
         };

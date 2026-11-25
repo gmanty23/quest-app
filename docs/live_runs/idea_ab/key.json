@@ -1,0 +1,32 @@
+{
+ "q1": {
+  "A": "openai/gpt-5.6-terra",
+  "B": "anthropic/claude-sonnet-5.5",
+  "C": "google/gemini-3.8-flash",
+  "D": "anthropic/claude-opus-5.5"
+ },
+ "q2": {
+  "A": "anthropic/claude-sonnet-5.5",
+  "B": "openai/gpt-5.6-terra",
+  "C": "google/gemini-3.8-flash",
+  "D": "anthropic/claude-opus-5.5"
+ },
+ "q3": {
+  "A": "anthropic/claude-opus-5.5",
+  "B": "anthropic/claude-sonnet-5.5",
+  "C": "google/gemini-3.8-flash",
+  "D": "openai/gpt-5.6-terra"
+ },
+ "q4": {
+  "A": "anthropic/claude-opus-5.5",
+  "B": "anthropic/claude-sonnet-5.5",
+  "C": "google/gemini-3.8-flash",
+  "D": "openai/gpt-5.6-terra"
+ },
+ "q5": {
+  "A": "openai/gpt-5.6-terra",
+  "B": "google/gemini-3.8-flash",
+  "C": "anthropic/claude-opus-5.5",
+  "D": "anthropic/claude-sonnet-5.5"
+ }
+}

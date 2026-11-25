@@ -56,6 +56,25 @@ def research_photo(srcs: list, place: str, city_cfg: dict) -> dict | None:
     return None
 
 
+def mission_variables(card: dict, city: str, city_cfg: dict, interests: list[str], social_battery: int = 2,
+                      helpful_counts: dict[str, int] | None = None) -> tuple[dict[str, str], str]:
+    """The `quest_details` prompt variables of one card, except `sources` (pure; also used by scripts/mission_ab.py so
+    the A/B sends exactly what the app sends). `card` has the Candidate's fields. Returns (variables, language tag)."""
+    counts = helpful_counts if helpful_counts is not None else {"LORE": 0, "HINT": 0, "SURVIVAL": 0}
+    lang = config.city_language(city_cfg)
+    variables = {
+        "city": city.title(), "title": card["title"], "place": card.get("osm_name") or card["place_query"],
+        "neighborhood": card.get("neighborhood") or "–", "hook": card.get("hook") or card.get("summary") or "–",
+        "indoor": "yes" if card.get("indoor") else "no", "social_level": str(card.get("social_level", 2)),
+        "cost_tier": card.get("cost_tier", "budget"), "interests": ", ".join(interests),
+        "social_battery": str(social_battery), "talk": "true" if card.get("talk") else "false",
+        "helpful_counts": ", ".join(f"{k} {v}" for k, v in counts.items()),
+        "city_guide": config.city_guide(city_cfg), "language": lang["name"], "romanisation": lang["romanisation_hint"],
+        "angle": card.get("angle") or "(none given: find the real connection in the sources, or keep it general)",
+    }
+    return variables, lang["tag"]
+
+
 def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict, list, dict | None] | None:
     """Snapshot what the prompt needs (under the store lock), then fetch the sources and the photo (without it).
     None when the details already exist."""
@@ -67,21 +86,13 @@ def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict, list,
         names = [st.trip.bubbles[b].name if b in st.trip.bubbles else b.replace("b_", "").replace("_", " ").title()
                  for b in c.bubble_ids]
         interests = names or ([f"{c.new_tag} (a new idea to test)"] if c.new_tag else ["their interests"])
-        variables = {
-            "city": st.trip.city.title(), "title": c.title, "place": c.osm_name or c.place_query,
-            "neighborhood": c.neighborhood or "–", "hook": c.hook or c.summary or "–", "indoor": "yes" if c.indoor else "no",
-            "social_level": str(c.social_level), "cost_tier": c.cost_tier, "interests": ", ".join(interests),
-            "social_battery": str(st.trip.social_battery), "talk": "true" if c.talk else "false",
-            "helpful_counts": ", ".join(f"{k} {v}" for k, v in st.profile.helpful_counts.items()),
-        }
         try:
             city_cfg = config.load_city(st.trip.city)
         except FileNotFoundError:  # a city no longer curated (DECISIONS #99): the defaults
             city_cfg = {}
-        lang = config.city_language(city_cfg)
-        variables.update(city_guide=config.city_guide(city_cfg), language=lang["name"], romanisation=lang["romanisation_hint"])
-        context = {"quest": c.model_dump(), "city": st.trip.city, "interests": interests, "language": lang["tag"]}
-        variables["angle"] = c.angle or "(none given: find the real connection in the sources, or keep it general)"
+        variables, lang_tag = mission_variables(c.model_dump(), st.trip.city, city_cfg, interests, st.trip.social_battery,
+                                                st.profile.helpful_counts)
+        context = {"quest": c.model_dump(), "city": st.trip.city, "interests": interests, "language": lang_tag}
         card_refs = list(c.sources)
         photo = landmark_photo(city_cfg, [c.osm_name, c.place_query])  # code picks the photo, never the AI (#101)
     # live sources (no store lock): the card's cited articles + the place itself on Wikipedia (DECISIONS #85)

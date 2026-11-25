@@ -38,7 +38,14 @@ export const SOURCE_WORDS: Record<string, string> = {
   nominatim: "an OpenStreetMap search (Nominatim)",
   photon: "an OpenStreetMap search (Photon)",
   cache: "an earlier saved lookup",
+  approximate: "its neighbourhood (the exact place was not on the map)",
+  "name variant": "a simpler spelling of the name",
 };
+
+/** "photon, name variant" -> "an OpenStreetMap search (Photon), a simpler spelling of the name" (DECISIONS #132). */
+export function sourceLabel(source: unknown): string {
+  return String(source).split(", ").map((p) => SOURCE_WORDS[p] ?? p).join(", ");
+}
 
 export const STATUS_WORDS: Record<string, string> = { active: "Active", suggested: "Suggested", avoided: "Avoided" };
 
@@ -94,7 +101,8 @@ export function whyThisQuest(card: Card, trip: Trip, names: Record<string, strin
   if (kinds.has("raining")) checks.push({ ok: !!c.indoor, text: c.indoor ? "Indoor, so fine while it's raining" : "Outdoor, but raining is switched on" });
   else checks.push({ ok: true, text: c.indoor ? "An indoor quest" : "An outdoor quest" });
   if (kinds.has("budget_only")) checks.push({ ok: c.cost_tier === "free" || c.cost_tier === "budget", text: `Within your budget-only day (cost level: ${c.cost_tier})` });
-  checks.push({ ok: true, text: c.osm_name ? `A real place on the map: ${c.osm_name}${audit?.source ? ` (found via ${SOURCE_WORDS[String(audit.source)] ?? String(audit.source)})` : ""}` : `Place: ${c.place_query}` });
+  if (c.place_approx) checks.push({ ok: true, text: `Approximate location: the map could not find “${c.place_query}”, so it is placed at its neighbourhood${c.neighborhood ? ` (${c.neighborhood})` : ""}` });
+  else checks.push({ ok: true, text: c.osm_name ? `A real place on the map: ${c.osm_name}${audit?.source ? ` (found via ${sourceLabel(audit.source)})` : ""}` : `Place: ${c.place_query}` });
   if (c.distance_km != null) {
     const tired = kinds.has("tired") || kinds.has("too_far");
     const level = mobilityLevel(trip.mobility);

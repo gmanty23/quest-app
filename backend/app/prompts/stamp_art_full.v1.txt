@@ -1,0 +1,30 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: stamp_art_full | version: v1 | owner: ? | last reviewed: never
+# DECISIONS #126: the whole trip stamp drawn by the image model (the A/B partner of stamp_art_hybrid).
+<task>
+Draw one complete travel passport stamp that remembers a mission a traveller just completed in {city}.
+</task>
+
+<mission>
+Place: {place}
+Neighbourhood: {neighborhood}
+Mission: {title}
+What it was about: {interest}
+Motto: {motto}
+</mission>
+
+<style>
+Every stamp of this trip shares this look, so keep it exactly:
+- Shape: {shape} with {border}.
+- Art style: {art_style}.
+- Only two inks: {inks}, slightly uneven like a real ink stamp.
+Inside the stamp: one clear picture of the place, an object or a moment from the mission that someone who was there
+would recognise, drawn simply so it still reads when the stamp is small.
+</style>
+
+<rules>
+- The only text allowed is the place name "{place}" and the city "{city}", spelled exactly like that, in capital
+  letters around or under the picture. No other words, numbers or logos.
+- The stamp is centred on a plain off-white background with a margin around it; nothing else in the image.
+- No people's faces up close, no photo realism.
+</rules>

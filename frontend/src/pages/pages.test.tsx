@@ -1,14 +1,14 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeBubble, makeCandidate, makeCard, makeProof, makeStamp, makeState, makeTrip, makeTrophy } from "@/test/fixtures";
+import { makeBubble, makeCandidate, makeCard, makeProof, makeStamp, makeState, makeTrip, makeTripStyle, makeTrophy } from "@/test/fixtures";
 import { renderWithProviders } from "@/test/utils";
 import { PassportPage } from "./PassportPage";
 import { QuestsPage } from "./QuestsPage";
 import { TripDnaPage } from "./TripDnaPage";
 
 vi.mock("@/lib/api", () => {
-  const fns = ["getState", "getBoard", "feedback", "settings", "bubble", "trip", "undo", "dnaText", "complete", "abandon", "pin", "ask", "helpful", "archetype", "details", "proof", "unproof", "searchPlaces"];
+  const fns = ["getState", "getBoard", "feedback", "settings", "bubble", "trip", "undo", "dnaText", "complete", "abandon", "pin", "ask", "helpful", "archetype", "details", "proof", "unproof", "searchPlaces", "stampArt"];
   return { api: Object.fromEntries(fns.map((f) => [f, vi.fn()])), ApiError: class extends Error {}, API_URL: "", photoUrl: (t: string, n: string) => `/photos/${t}/${n}` };
 });
 vi.mock("@/components/quests/QuestMap", () => ({ QuestMap: () => <div data-testid="quest-map" /> }));
@@ -138,7 +138,7 @@ describe("QuestsPage", () => {
     Reflect.deleteProperty(navigator, "geolocation");
   });
 
-  it("completes a mission with rating, note and save-to-preferences", async () => {
+  it("completes a mission with rating, note, save-to-preferences and Pin to Showcase", async () => {
     A.getState.mockResolvedValue(withMission());
     A.complete.mockResolvedValue(makeState({ profile: { ...makeState().profile, stamps: [makeStamp(1)] } }));
     renderWithProviders(<QuestsPage />);
@@ -147,9 +147,9 @@ describe("QuestsPage", () => {
     await userEvent.click(screen.getByRole("radio", { name: "5 stars" }));
     await userEvent.type(screen.getByLabelText("Personal note"), "hot springs, night views");
     await userEvent.click(screen.getByRole("button", { name: /Save to my preferences/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Pin to Showcase/ }));
     await userEvent.click(screen.getByRole("button", { name: "Save to Passport" }));
-    expect(A.complete).toHaveBeenCalledWith("q1", { stars: 5, note: "hot springs, night views", save_pref: true });
-    expect(screen.queryByRole("button", { name: /Pin to Showcase/ })).not.toBeInTheDocument();
+    expect(A.complete).toHaveBeenCalledWith("q1", { stars: 5, note: "hot springs, night views", save_pref: true, pin: true });
   });
 
   it("abandons a mission, asking for an optional reason", async () => {
@@ -501,13 +501,22 @@ describe("TripDnaPage", () => {
     expect(screen.getByText(/Your interests come with you/)).toBeInTheDocument();
   });
 
-  it("no longer shows the showcase (it moved to Passport)", async () => {
+  it("shows the pinned stamps of every trip and city in the Traveler showcase (#133)", async () => {
     const s = makeState();
-    s.profile.stamps = [makeStamp(1, { pinned: true })];
+    s.profile.stamps = [makeStamp(1, { pinned: true }), makeStamp(2), makeStamp(3, { pinned: true, city: "tokyo", title: "Ramen alley" })];
     A.getState.mockResolvedValue(s);
     renderWithProviders(<TripDnaPage />);
-    expect(await screen.findByText("Traveler Profile")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: /showcase/i })).not.toBeInTheDocument();
+    const showcase = await screen.findByRole("region", { name: "Traveler showcase" });
+    expect(within(showcase).getAllByTestId("stamp")).toHaveLength(2);
+    expect(within(showcase).getByText("Quest 1")).toBeInTheDocument();
+    expect(within(showcase).getByText("Ramen alley")).toBeInTheDocument();
+    expect(within(showcase).queryByText("Quest 2")).not.toBeInTheDocument();
+  });
+
+  it("an empty showcase says how to pin", async () => {
+    renderWithProviders(<TripDnaPage />);
+    const showcase = await screen.findByRole("region", { name: "Traveler showcase" });
+    expect(within(showcase).getByText(/Pin your favourite missions/)).toBeInTheDocument();
   });
 });
 
@@ -522,7 +531,45 @@ describe("PassportPage", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Note 1")).toBeInTheDocument();
     expect(within(dialog).getByText("Taipei · A collected memory")).toBeInTheDocument();
-    expect(within(dialog).queryByRole("button", { name: /Pin/ })).not.toBeInTheDocument(); // pinning gave way to trophies (#124)
+    A.pin.mockResolvedValue(makeState());
+    await userEvent.click(within(dialog).getByRole("button", { name: "Pin to Showcase" })); // back next to trophies (#133)
+    expect(A.pin).toHaveBeenCalledWith("q1", true);
+  });
+
+  it("trip stamps: the Full AI picture, the seal while it is drawn, and a redraw from the journal (#126, #131)", async () => {
+    const s = makeState({ stamp_art_modes: ["full"] });
+    const fresh = new Date(Date.now() - 5_000).toISOString();
+    s.profile.stamps = [makeStamp(1, { art: { hybrid: "stamp-q1-hybrid-old.png", full: "stamp-q1-full-def.png" } }),
+      makeStamp(2, { completed_at: fresh })];
+    s.stamp_styles = { q1: makeTripStyle(), q2: makeTripStyle() };
+    A.getState.mockResolvedValue(s);
+    A.stampArt.mockResolvedValue(s);
+    renderWithProviders(<PassportPage />);
+    await screen.findByText("2 stamps");
+    expect(screen.queryByRole("radiogroup", { name: "Stamp look" })).not.toBeInTheDocument(); // no A/B switch any more
+    const grid = () => screen.getAllByTestId("stamp");
+    expect(grid().map((e) => e.dataset.look)).toEqual(["full", "classic"]);
+    expect(grid()[0].querySelector("img")?.getAttribute("src")).toContain("stamp-q1-full-def.png"); // never the old hybrid
+    expect(within(grid()[1]).getByTestId("stamp-drawing")).toBeInTheDocument(); // being drawn: the seal pulses
+    expect(grid()[1].querySelector("circle[stroke]")?.getAttribute("stroke")).toBe("#b8860b"); // the original gold seal
+    await userEvent.click(screen.getByRole("button", { name: "Open Quest 1" }));
+    const art = await screen.findByTestId("stamp-art");
+    expect(within(art).getByText(/linocut/)).toBeInTheDocument(); // the trip's style
+    await userEvent.click(within(art).getByRole("button", { name: /Draw again/ }));
+    expect(A.stampArt).toHaveBeenCalledWith("q1", "full");
+  });
+
+  it("trip stamps: with the AI pictures switched off the journal offers no Draw button (#128)", async () => {
+    const s = makeState({ stamp_art_modes: [] });
+    s.profile.stamps = [makeStamp(1)];
+    s.stamp_styles = { q1: makeTripStyle() };
+    A.getState.mockResolvedValue(s);
+    renderWithProviders(<PassportPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Open Quest 1" }));
+    const art = await screen.findByTestId("stamp-art");
+    expect(within(art).queryByRole("button", { name: /Draw/ })).not.toBeInTheDocument();
+    expect(within(art).getByText(/AI stamp pictures are off/)).toBeInTheDocument();
+    expect(screen.getAllByTestId("stamp")[0].dataset.look).toBe("classic");
   });
 
   it("empty state", async () => {

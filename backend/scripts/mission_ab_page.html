@@ -1,0 +1,314 @@
+<title>Mission Taste Test</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one card per screen; the card as a taped ticket on top, its missions below (2 columns wide, tabs on a phone). Palette and faces follow the app's travel-scrapbook look. */
+:root {
+  --paper: #f6f0e3; --sheet: #fffdf7; --ink: #1f2a2e; --muted: #5d676a; --line: #d9cfbb;
+  --tomato: #d9472b; --teal: #1d5e63; --mustard: #e3a92b; --flag: #b3261e; --good: #2e7d4f;
+  --shadow: #1f2a2e;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #161c1e; --sheet: #1f2729; --ink: #ece6d8; --muted: #a3aba9; --line: #364244;
+  --tomato: #f0745a; --teal: #6cc0c4; --mustard: #f0c25a; --flag: #ff8a80; --good: #7fd19e; --shadow: #000; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #161c1e; --sheet: #1f2729; --ink: #ece6d8; --muted: #a3aba9; --line: #364244;
+  --tomato: #f0745a; --teal: #6cc0c4; --mustard: #f0c25a; --flag: #ff8a80; --good: #7fd19e; --shadow: #000; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper) }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15 }
+h1 { font-size: 1.6rem; font-weight: 800 }
+h2 { font-size: 1.45rem; font-weight: 800 }
+h3 { font-size: 1.05rem; font-weight: 800 }
+.eyebrow { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+button { font: inherit; color: inherit; cursor: pointer }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px }
+
+/* sticky top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); padding-block: 14px 10px;
+  border-bottom: 2px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px }
+.top .grow { flex: 1 1 260px; min-width: 0 }
+.bar { height: 8px; border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; margin-top: 6px; background: var(--sheet) }
+.bar > div { height: 100%; background: var(--teal); width: 0; transition: width .3s }
+.status { font-size: .8rem; color: var(--muted) }
+.dots { display: flex; flex-wrap: wrap; gap: 4px }
+.dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sheet); font-size: .7rem; font-weight: 600;
+  display: grid; place-items: center; padding: 0; font-variant-numeric: tabular-nums }
+.dot.done { background: var(--teal); color: var(--sheet); border-color: var(--teal) }
+.dot.here { box-shadow: 0 0 0 3px var(--mustard) }
+
+/* the card: a taped ticket */
+.ticket { position: relative; background: var(--sheet); border: 2px solid var(--ink); border-radius: 14px; padding: 22px 22px 18px;
+  box-shadow: 5px 5px 0 var(--shadow); display: flex; flex-direction: column; gap: 10px; margin-top: 8px }
+.ticket::before { content: ""; position: absolute; top: -12px; left: 32px; width: 92px; height: 22px; background: var(--mustard); opacity: .85; transform: rotate(-3deg) }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: .88rem }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { border: 1.5px solid var(--teal); color: var(--teal); border-radius: 99px; padding: 1px 10px; font-size: .78rem; font-weight: 600 }
+.hook { font-size: 1.02rem; max-width: 70ch; margin: 0 }
+.angle { font-size: .88rem; color: var(--muted); max-width: 75ch; margin: 0 }
+details.src summary { cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--teal) }
+.src ul { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: .85rem; max-width: 90ch }
+.src a { color: var(--teal) }
+
+/* missions */
+.how { font-size: .88rem; color: var(--muted); margin: 0; max-width: 90ch }
+.tabs { display: none; gap: 6px; flex-wrap: wrap }
+.tab { border: 2px solid var(--ink); background: var(--sheet); border-radius: 10px; padding: 6px 14px; font-weight: 600 }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--sheet) }
+.tab .fav { color: var(--tomato) }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start }
+.m { background: var(--sheet); border: 2px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.m.picked { border-color: var(--tomato); box-shadow: 4px 4px 0 var(--tomato) }
+.m.flagged { border-style: dashed }
+.mhead { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.label { font-family: var(--display); font-weight: 800; font-size: 1.5rem; width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 50%; display: grid; place-items: center; flex: none }
+.m p { margin: 0 }
+.lead { font-weight: 600 }
+.m ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px }
+.notes { display: flex; flex-direction: column; gap: 6px; font-size: .86rem }
+.note-type { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--teal) }
+.phrase { color: var(--muted); font-style: italic }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1.5px dashed var(--line) }
+.pick { border: 2px solid var(--tomato); color: var(--tomato); background: transparent; border-radius: 99px; padding: 6px 14px; font-weight: 700 }
+.pick[aria-pressed="true"] { background: var(--tomato); color: var(--sheet) }
+.flagbtn { border: 2px solid var(--line); background: transparent; border-radius: 99px; padding: 6px 12px; font-weight: 600; color: var(--muted) }
+.flagbtn[aria-pressed="true"] { border-color: var(--flag); color: var(--flag) }
+.flagnote { width: 100%; font: inherit; font-size: .86rem; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 8px }
+details.stars summary { cursor: pointer; font-size: .84rem; color: var(--muted) }
+.starrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; font-size: .84rem; margin-top: 6px }
+.starbtns { display: flex; gap: 2px }
+.star { border: none; background: transparent; padding: 0 2px; font-size: 1.15rem; color: var(--line); line-height: 1 }
+.star.on { color: var(--mustard) }
+.skip { color: var(--muted); font-style: italic }
+
+.nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap }
+.btn { border: 2px solid var(--ink); background: var(--sheet); border-radius: 10px; padding: 8px 16px; font-weight: 700; box-shadow: 3px 3px 0 var(--shadow) }
+.btn.primary { background: var(--teal); color: var(--sheet); border-color: var(--teal) }
+.btn:disabled { opacity: .45; cursor: default; box-shadow: none }
+.hint { font-size: .84rem; color: var(--muted) }
+.empty { background: var(--sheet); border: 2px dashed var(--line); border-radius: 14px; padding: 28px; text-align: center; color: var(--muted) }
+.done-box { background: var(--sheet); border: 2px solid var(--good); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px }
+.done-box textarea { width: 100%; min-height: 120px; font: .78rem/1.4 ui-monospace, monospace; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px }
+
+@media (max-width: 899px) {
+  .grid { grid-template-columns: minmax(0, 1fr) }
+  .tabs { display: flex }
+  .m:not(.active) { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .bar > div { transition: none } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="grow">
+      <h1>Mission taste test</h1>
+      <div class="bar" role="progressbar" aria-label="Cards answered" aria-valuemin="0" id="bar"><div id="barfill"></div></div>
+      <div class="status" id="status">Loading the missions…</div>
+    </div>
+    <div class="dots" id="dots" aria-label="Jump to a card"></div>
+  </header>
+  <main id="main" class="wrap" aria-live="polite">
+    <div class="empty">Loading the 15 cards and their missions…</div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const STORE_KEY = "mission-taste-test-v1";
+  let data = null, idx = 0, active = {}, choices = {}, db = null, docRef = null, saving = false, dirty = false, timer = null;
+  let saveMode = "local";
+
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return n;
+  };
+  const safeUrl = (u) => (typeof u === "string" && u.startsWith("https://")) ? u : null;
+  const cardChoice = (cid) => (choices[cid] ||= { fav: null, flags: {}, notes: {}, stars: {}, seen: [] });
+  const answered = () => data ? data.cards.filter((c) => choices[c.id]?.fav).length : 0;
+
+  function loadLocal() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { return {}; } }
+  function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ choices, idx })); } catch {} }
+
+  function setStatus() {
+    const n = answered(), total = data ? data.cards.length : 0;
+    document.getElementById("barfill").style.width = total ? (100 * n / total) + "%" : "0";
+    const bar = document.getElementById("bar");
+    bar.setAttribute("aria-valuemax", total); bar.setAttribute("aria-valuenow", n);
+    const where = saveMode === "shared" ? (saving || dirty ? "Saving…" : "Saved") : "Saved on this device only (export the CSV when you finish)";
+    document.getElementById("status").textContent = `${n} of ${total} cards answered · ${where}`;
+  }
+
+  function queueSave() {
+    saveLocal(); dirty = true; setStatus();
+    if (!docRef) return;
+    clearTimeout(timer); timer = setTimeout(flush, 700);
+  }
+  async function flush() {
+    if (!docRef || saving || !dirty) return;
+    saving = true; dirty = false; setStatus();
+    try { await docRef.set({ choices, updated: new Date().toISOString() }); }
+    catch (e) { saveMode = "local"; docRef = null; }
+    saving = false; setStatus();
+    if (dirty) flush();
+  }
+
+  function renderDots() {
+    const box = document.getElementById("dots"); box.replaceChildren();
+    data.cards.forEach((c, i) => box.append(el("button", {
+      type: "button", class: "dot" + (choices[c.id]?.fav ? " done" : "") + (i === idx ? " here" : ""),
+      "aria-label": `Card ${i + 1}${choices[c.id]?.fav ? " (answered)" : ""}`, "aria-current": i === idx ? "step" : false,
+      text: i + 1, onclick: () => go(i) })));
+  }
+
+  function missionView(card, label, m) {
+    const ch = cardChoice(card.id);
+    const picked = ch.fav === label, flagged = !!ch.flags[label];
+    const notes = (m.field_notes || []).map((n) => el("div", {},
+      el("span", { class: "note-type", text: (n.type || "") + " " }),
+      el("strong", { text: n.title || "" }), ": ", n.text || "",
+      n.phrase_local ? el("span", { class: "phrase", text: ` · ${n.phrase_local}${n.phrase_romanised ? " (" + n.phrase_romanised + ")" : ""}${n.phrase_en ? " = " + n.phrase_en : ""}` }) : null));
+    const flagNote = el("input", { class: "flagnote", id: `note-${card.id}-${label}`, type: "text", placeholder: "What looks invented? (optional)",
+      value: ch.notes[label] || "", oninput: (e) => { ch.notes[label] = e.target.value; queueSave(); } });
+    flagNote.hidden = !flagged;
+    const stars = el("details", { class: "stars" }, el("summary", { text: "Add stars (optional)" }),
+      ...Object.entries(data.criteria).map(([k, hint]) => el("div", { class: "starrow" },
+        el("span", { title: hint, text: k }),
+        el("div", { class: "starbtns", role: "radiogroup", "aria-label": `${k} for mission ${label}` },
+          ...[1, 2, 3, 4, 5].map((v) => el("button", {
+            type: "button", class: "star" + ((ch.stars[label]?.[k] || 0) >= v ? " on" : ""), role: "radio",
+            "aria-checked": ch.stars[label]?.[k] === v ? "true" : "false", "aria-label": `${v} of 5`, text: "★",
+            onclick: () => { const s = (ch.stars[label] ||= {}); s[k] = s[k] === v ? undefined : v; queueSave(); render(); } }))))));
+    if (Object.keys(ch.stars[label] || {}).some((k) => ch.stars[label][k])) stars.open = true;
+    return el("article", { class: "m" + (picked ? " picked" : "") + (flagged ? " flagged" : "") + (active[card.id] === label ? " active" : ""), "aria-label": `Mission ${label}` },
+      el("div", { class: "mhead" }, el("div", { class: "label", "aria-hidden": "true", text: label }),
+        el("span", { class: "eyebrow", text: `Mission ${label}` })),
+      el("p", { class: "lead", text: m.main_mission || "" }),
+      el("p", { text: m.lore || "" }),
+      el("div", {}, el("div", { class: "eyebrow", text: "Steps" }), el("ol", {}, ...(m.subquests || []).map((s) => el("li", { text: s })))),
+      notes.length ? el("div", { class: "notes" }, el("div", { class: "eyebrow", text: "Field notes" }), ...notes) : null,
+      el("div", { class: "actions" },
+        el("button", { type: "button", class: "pick", "aria-pressed": picked ? "true" : "false", text: picked ? "♥ My pick" : "Prefer this one",
+          onclick: () => { ch.fav = picked ? null : label; queueSave(); render(); } }),
+        el("button", { type: "button", class: "flagbtn", "aria-pressed": flagged ? "true" : "false", text: "⚑ Looks invented",
+          onclick: () => { if (flagged) delete ch.flags[label]; else ch.flags[label] = true; queueSave(); render(); } }),
+        flagNote),
+      stars);
+  }
+
+  function render() {
+    renderDots(); setStatus();
+    const main = document.getElementById("main"); main.replaceChildren();
+    if (idx >= data.cards.length) return renderDone(main);
+    const card = data.cards[idx], ch = cardChoice(card.id);
+    const labels = Object.keys(card.missions);
+    if (!active[card.id]) active[card.id] = labels[0];
+    for (const l of labels) if (!ch.seen.includes(l)) ch.seen.push(l);
+    const sources = card.sources.length
+      ? card.sources.map((s) => { const u = safeUrl(s.url); return el("li", {},
+          el("strong", { text: `[${s.id}] ` }), u ? el("a", { href: u, target: "_blank", rel: "noopener", text: s.title }) : s.title, ": ", s.text); })
+      : [el("li", { text: "No sources: any specific name, date or “filmed here” claim is unsupported." })];
+    main.append(
+      el("section", { class: "ticket", "aria-label": "The card" },
+        el("div", { class: "eyebrow", text: `Card ${idx + 1} of ${data.cards.length}` }),
+        el("h2", { text: card.title }),
+        el("div", { class: "meta" }, el("span", { text: card.place }), card.neighborhood ? el("span", { text: card.neighborhood }) : null),
+        el("div", { class: "chips" }, ...card.interests.map((i) => el("span", { class: "chip", text: i }))),
+        el("p", { class: "hook", text: card.hook }),
+        card.angle ? el("p", { class: "angle", text: "Angle given to the writers: " + card.angle }) : null,
+        el("details", { class: "src" }, el("summary", { text: `Sources the writers were given (${card.sources.length})` }), el("ul", {}, ...sources))),
+      el("p", { class: "how", text: "Read the missions and press “Prefer this one” on the one you would open first. Flag any mission whose claims you cannot find in the sources above. Length is not quality." }),
+      el("div", { class: "tabs", role: "tablist", "aria-label": "Missions" }, ...labels.map((l) => el("button", {
+        type: "button", class: "tab", role: "tab", "aria-selected": active[card.id] === l ? "true" : "false",
+        onclick: () => { active[card.id] = l; render(); } }, `Mission ${l}`, ch.fav === l ? el("span", { class: "fav", text: " ♥" }) : null))),
+      labels.length ? el("div", { class: "grid" }, ...labels.map((l) => missionView(card, l, card.missions[l])))
+        : el("div", { class: "empty", text: "No writer produced a mission for this card. Skip it." }),
+      el("div", { class: "nav" },
+        el("button", { type: "button", class: "btn", disabled: idx === 0, text: "← Back", onclick: () => go(idx - 1) }),
+        el("span", { class: "hint", text: ch.fav ? `Your pick: Mission ${ch.fav}` : "Pick one mission to count this card" }),
+        el("button", { type: "button", class: "btn primary", text: idx === data.cards.length - 1 ? "Finish" : "Next →", onclick: () => go(idx + 1) })));
+  }
+
+  function csv() {
+    const fields = ["rater", "card_id", "label", ...Object.keys(data.criteria), "unsupported_claims", "favourite", "comment"];
+    const q = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const lines = [fields.join(",")];
+    for (const c of data.cards) {
+      const ch = choices[c.id]; if (!ch?.fav) continue;
+      for (const l of Object.keys(c.missions)) {
+        const st = ch.stars[l] || {};
+        lines.push([ "", c.id, l, ...Object.keys(data.criteria).map((k) => st[k] || ""), ch.flags[l] ? 1 : 0, ch.fav === l ? 1 : 0, ch.notes[l] || "" ].map(q).join(","));
+      }
+    }
+    return lines.join("\n") + "\n";
+  }
+
+  async function renderDone(main) {
+    const n = answered(), total = data.cards.length;
+    const text = el("textarea", { id: "csv", readonly: true, "aria-label": "Your ratings as CSV" }); text.value = csv();
+    const msg = el("span", { class: "hint" });
+    const exportBtn = el("button", { type: "button", class: "btn", text: "Save CSV file", onclick: async () => {
+      const d = await Promise.resolve(window.claude?.use?.("downloads")).catch(() => null);
+      if (!d) { msg.textContent = "Saving files is not available here: copy the text instead."; return; }
+      try { await d.save({ filename: "ratings_mine.csv", data: text.value }); msg.textContent = "Saved."; }
+      catch { msg.textContent = "Not saved: copy the text instead."; } } });
+    const copyBtn = el("button", { type: "button", class: "btn", text: "Copy CSV", onclick: async () => {
+      try { await navigator.clipboard.writeText(text.value); msg.textContent = "Copied."; }
+      catch { text.select(); msg.textContent = "Selected: press Ctrl+C."; } } });
+    main.append(el("section", { class: "done-box" },
+      el("h2", { text: n === total ? "All cards answered. Thank you!" : `${n} of ${total} cards answered` }),
+      el("p", { text: saveMode === "shared"
+        ? "Your picks are saved with this page; Claude reads them from there. Which writer is which stays hidden until the report."
+        : "Your picks are kept in this browser only. Save or copy the CSV and send it to the team." }),
+      el("div", { class: "nav" }, el("button", { type: "button", class: "btn", text: "← Back to the cards", onclick: () => go(0) }), exportBtn, copyBtn, msg),
+      text));
+  }
+
+  function go(i) { idx = Math.max(0, Math.min(i, data.cards.length)); saveLocal(); render(); window.scrollTo({ top: 0 }); }
+
+  async function connect() {
+    try {
+      const [dbNs, user] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
+      if (!dbNs || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      db = dbNs; docRef = db.doc("ratings/" + id);
+      const timeout = new Promise((r) => setTimeout(() => r(null), 10000));
+      const snap = await Promise.race([docRef.get(), timeout]);
+      if (snap && snap.exists) {
+        const remote = snap.data().choices || {};
+        for (const [cid, ch] of Object.entries(remote)) if (!choices[cid]?.fav || ch.fav) choices[cid] = { flags: {}, notes: {}, stars: {}, seen: [], ...ch };
+      }
+      saveMode = "shared";
+      if (Object.keys(choices).length) { dirty = true; flush(); }
+      if (data) render();
+    } catch { docRef = null; saveMode = "local"; if (data) setStatus(); }
+  }
+
+  async function start() {
+    const local = loadLocal(); choices = local.choices || {}; idx = local.idx || 0;
+    try {
+      const r = await fetch("data.json"); data = await r.json();
+    } catch {
+      document.getElementById("main").replaceChildren(el("div", { class: "empty", text: "The missions could not be loaded. Reload the page." }));
+      document.getElementById("status").textContent = "Not loaded";
+      return;
+    }
+    idx = Math.min(idx, data.cards.length);
+    render();
+  }
+  start(); connect();
+})();
+</script>

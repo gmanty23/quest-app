@@ -351,7 +351,7 @@ def render(s, results: list[dict], before: dict, after: dict, n_boards: int, har
         "learning numbers are one run of a simulation, not evidence. No secrets in this file.",
         "",
         "## Setup",
-        f"- Models: cards `{s.llm_model}` (fallback `{s.llm_fallback_model}`), full missions `{s.llm_mission_model}`; reasoning effort `{s.llm_reasoning_effort}`; `GEO_MOCK={int(s.geo_mock)}`, `GEOCODER={s.geocoder}` ({photon_status()}); "
+        f"- Models: cards `{s.llm_card_model or s.llm_model}`, other calls `{s.llm_model}` (fallback `{s.llm_fallback_model}`), full missions `{s.llm_mission_model or s.llm_model}`; reasoning effort `{s.llm_reasoning_effort}`; `GEO_MOCK={int(s.geo_mock)}`, `GEOCODER={s.geocoder}` ({photon_status()}); "
         f"city `{s.city}`; seed {seed}; {n_boards} boards per learner; anchor Taipei 101; traveller `{traveller}` "
         f"(interests: {', '.join(results[0]['names'].values()) if results else '-'}).",
         f"- Prompts: {', '.join(f'{k}.{v.version}' for k, v in CALLS.items() if k.startswith(('quest', 'fewshot', 'cot')))}.",
@@ -502,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pick", type=int, nargs="*", default=[], help="with --promote: the harvest indices to add")
     ap.add_argument("--traveller", choices=sorted(TRAVELLERS), default="generic",
                     help="generic = the test seed (9 broad interests); specific = films, a game, books, architecture…")
-    ap.add_argument("--model", help="the model that writes the quest cards, for this run only (LLM_MODEL); A/B tests")
+    ap.add_argument("--model", help="the model that writes the quest cards, for this run only (LLM_CARD_MODEL); A/B tests")
     ap.add_argument("--mission-model", help="the model that writes the full missions (harvest), for this run only "
                                             "(LLM_MISSION_MODEL); A/B tests")
     ap.add_argument("--reasoning", choices=["low", "medium", "high", "none"],
@@ -523,7 +523,7 @@ def main(argv: list[str] | None = None) -> int:
     TASTES.clear()
     TASTES.update(tastes)  # in place: the helpers' default argument is this dict
     if args.model:
-        os.environ["LLM_MODEL"] = args.model
+        os.environ["LLM_CARD_MODEL"] = args.model
     if args.mission_model:
         os.environ["LLM_MISSION_MODEL"] = args.mission_model
     if args.reasoning:
@@ -542,7 +542,7 @@ def main(argv: list[str] | None = None) -> int:
     if before["remaining_usd"] < s.live_min_remaining_usd:
         print(f"Refusing: ${before['remaining_usd']:.2f} left is below LIVE_MIN_REMAINING_USD (${s.live_min_remaining_usd:.2f})")
         return 2
-    print(f"Live learner run: {len(args.learners)} learners x {args.boards} boards | {s.llm_model} | GEO_MOCK={int(s.geo_mock)} | "
+    print(f"Live learner run: {len(args.learners)} learners x {args.boards} boards | cards {s.llm_card_model or s.llm_model} | GEO_MOCK={int(s.geo_mock)} | "
           f"budget left ${before['remaining_usd']:.4f}")
 
     per = -(-args.harvest // len(args.learners)) if args.harvest > 0 else 0  # spread the harvest over the learners

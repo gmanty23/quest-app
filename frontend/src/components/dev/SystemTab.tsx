@@ -1,6 +1,6 @@
 import { RotateCcw, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useReset, useUndo } from "@/lib/queries";
+import { useReset, useSettings, useUndo } from "@/lib/queries";
 import type { StateView, Telemetry } from "@/lib/types";
 import { Card, Chip } from "./parts";
 
@@ -33,6 +33,8 @@ export function BudgetBar({ t }: { t: Telemetry }) {
 export function SystemTab({ t, state, technical }: { t: Telemetry; state: StateView; technical: boolean }) {
   const undo = useUndo();
   const reset = useReset();
+  const settings = useSettings();
+  const aiStamps = Boolean(state.profile.ai_stamps);
   const spend = t.llm_spend as { total_cost_usd: number; n_calls: number; by_call: Record<string, { calls: number; cost_usd: number }> };
   const max = Math.max(1, ...Object.values(spend.by_call).map((v) => v.calls));
   return (
@@ -43,6 +45,20 @@ export function SystemTab({ t, state, technical }: { t: Telemetry; state: StateV
           <Button variant="outline" size="sm" disabled={reset.isPending}
             onClick={() => { if (window.confirm("Archive the event log and reset to the seed state?")) reset.mutate(); }}><RotateCcw aria-hidden /> Reset to seed</Button>
         </div>
+        <label className="mt-3 flex items-start gap-2 text-xs">
+          <input type="checkbox" role="switch" className="mt-0.5 accent-primary" checked={aiStamps} disabled={settings.isPending}
+            onChange={(e) => settings.mutate({ ai_stamps: e.target.checked })} aria-label="AI stamp pictures" />
+          <span>
+            <span className="font-semibold">AI stamp pictures</span>
+            <span className="block text-muted-foreground">
+              {aiStamps
+                ? (state.stamp_art_modes.length
+                  ? `On: completing a mission draws its stamp with AI in this trip's style${t.llm_mock ? " (simulated, free)" : " (~$0.03 each)"}.`
+                  : "On, but STAMP_ART=off in backend/.env: nothing is drawn.")
+                : "Off: stamps keep the code-drawn wax seal; no image calls."}
+            </span>
+          </span>
+        </label>
       </Card>
       <Card title="The AI behind the app">
         <div className="flex flex-wrap gap-1.5">

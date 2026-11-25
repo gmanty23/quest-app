@@ -29,9 +29,9 @@ export function fitLabel(p: number | null | undefined): string {
   return p == null ? "No estimate (no learning method selected)" : `Fit estimate ${Math.round(p * 100)}%`;
 }
 
-export function kmLabel(km: number | null | undefined, anchorLabel: string | undefined): string | null {
+export function kmLabel(km: number | null | undefined, anchorLabel: string | undefined, approx = false): string | null {
   if (km == null) return null;
-  return `${km < 0.1 ? "<0.1" : km.toFixed(1)} km from ${anchorLabel ?? "you"}`;
+  return `${approx ? "≈ " : ""}${km < 0.1 ? "<0.1" : km.toFixed(1)} km from ${anchorLabel ?? "you"}`;
 }
 
 export function safeStorage() {

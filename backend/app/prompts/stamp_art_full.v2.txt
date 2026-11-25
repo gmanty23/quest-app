@@ -1,0 +1,36 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: stamp_art_full | version: v2 | owner: ? | last reviewed: never
+# DECISIONS #131: the only stamp picture (Full AI). v1 + fixes seen in real stamps: the interest was written as a sign
+# ("MOVIES SET IN TAIPEI") and the city was misspelled ("TAIAPEI").
+<task>
+Draw one complete travel passport stamp that remembers a mission a traveller just completed in {city}.
+</task>
+
+<mission>
+Place: {place}
+Neighbourhood: {neighborhood}
+Mission: {title}
+Theme (for the picture only, never write it): {interest}
+Mood: {motto}
+</mission>
+
+<style>
+Every stamp of this trip shares this look, so the stamps sit together like a set. Keep it exactly:
+- Shape: {shape} with {border}.
+- Art style: {art_style}.
+- Only two inks: {inks}, slightly uneven like a real ink stamp, on off-white paper.
+Inside the stamp: one clear picture of the place, an object or a moment from the mission that someone who was there
+would recognise, drawn simply and boldly so it still reads when the stamp is shown small (about 130 pixels wide).
+</style>
+
+<rules>
+- The only text in the whole image is the place name and the city, in capital letters around or under the picture:
+  place: {place}
+  city: {city}
+  Copy both letter by letter. If the place name is long, curve it along the edge or use a smaller size; never shorten,
+  translate or invent words.
+- No other words anywhere: no signs, banners, speech bubbles, labels, numbers, dates or logos inside the picture. The
+  theme and the mood guide what you draw, they are never written.
+- The stamp is centred on a plain off-white background with a margin around it; nothing else in the image.
+- No people's faces up close, no photo realism.
+</rules>

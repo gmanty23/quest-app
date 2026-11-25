@@ -1,5 +1,5 @@
 import { Check, X } from "lucide-react";
-import { SOURCE_WORDS } from "@/lib/explain";
+import { sourceLabel } from "@/lib/explain";
 import { learnerLabel } from "@/lib/format";
 import type { Telemetry } from "@/lib/types";
 import { Pipeline } from "./OverviewTab";
@@ -22,8 +22,10 @@ function Entry({ r, technical }: { r: Row; technical: boolean }) {
       </p>
       <p className="mt-1 pl-6 text-xs text-muted-foreground">
         {kept ? (
-          <>The AI proposed “{String(r.place_query)}”; found on the map as <strong>{String(r.osm_name ?? "–")}</strong>{km && <> · {km} from you</>}
-            {r.source ? <> · via {SOURCE_WORDS[String(r.source)] ?? String(r.source)}</> : null}</>
+          r.source === "approximate" ? (
+            <>The AI proposed “{String(r.place_query)}”; not on the map, so placed at <strong>its neighbourhood</strong> (approximate){km && <> · ≈ {km} from you</>}</>
+          ) : <>The AI proposed “{String(r.place_query)}”; found on the map as <strong>{String(r.osm_name ?? "–")}</strong>{km && <> · {km} from you</>}
+            {r.source ? <> · via {sourceLabel(r.source)}</> : null}</>
         ) : (
           <><strong className="text-foreground">{String(r.reason_plain)}</strong> · the AI proposed “{String(r.place_query)}”</>
         )}
@@ -114,6 +116,7 @@ function Reasoning({ notes }: { notes: Notes }) {
 export function BoardTab({ t, technical }: { t: Telemetry; technical: boolean }) {
   if (t.audit.length === 0) return <p className="text-sm text-muted-foreground">No board yet. Open the Quests tab and the first one is written.</p>;
   const kept = t.audit.filter((a) => a.status === "kept");
+  const approx = kept.filter((a) => a.source === "approximate").length; // placed at its neighbourhood (DECISIONS #132)
   const dropped = t.audit.filter((a) => a.status !== "kept");
   const lb = t.last_board as Record<string, unknown>;
   return (
@@ -144,7 +147,9 @@ export function BoardTab({ t, technical }: { t: Telemetry; technical: boolean })
         )}
       </section>
       <section aria-label="Passed the checks">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Passed every check ({kept.length})</h3>
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          Passed every check ({kept.length}{approx > 0 ? `, ${approx} at an approximate location` : ""})
+        </h3>
         <ul className="space-y-2">{kept.map((r, i) => <Entry key={i} r={r} technical={technical} />)}</ul>
       </section>
       {dropped.length > 0 && (

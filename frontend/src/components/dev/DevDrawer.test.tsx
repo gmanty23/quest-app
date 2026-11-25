@@ -440,6 +440,16 @@ describe("System", () => {
     expect(within(b).getByRole("meter", { name: "AI budget used" })).toHaveAttribute("aria-valuenow", "1.25");
   });
 
+  it("the AI stamp pictures switch: on by default, turning it off sends ai_stamps (#128, #131)", async () => {
+    A.settings.mockResolvedValue(makeState());
+    const d = await openDrawer("System");
+    const sw = await within(d).findByRole("switch", { name: "AI stamp pictures" });
+    expect(sw).toBeChecked();
+    expect(within(d).getByText(/draws its stamp with AI in this trip's style/)).toBeInTheDocument();
+    await userEvent.click(sw);
+    expect(A.settings).toHaveBeenCalledWith({ ai_stamps: false });
+  });
+
   it("warns when the AI budget is used up", async () => {
     A.telemetry.mockResolvedValue(telemetry({ spent_usd: 5, remaining_usd: 0 }));
     const d = await openDrawer("System");

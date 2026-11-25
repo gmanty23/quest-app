@@ -196,6 +196,7 @@ class Candidate(BaseModel):  # validated LLM quest
     lng: float | None = None
     distance_km: float | None = None
     osm_name: str | None = None
+    place_approx: bool = False  # the map did not find the place: lat/lng are its neighbourhood's centre (DECISIONS #132)
     # every name this venue goes by (normalised place_query, the map's name, the city landmark it is), set by the verifier;
     # all of them become "seen" when the quest is answered, so the same venue under another name is not offered again (#109)
     venue_keys: list[str] = []
@@ -223,6 +224,8 @@ class Stamp(BaseModel):
     talk: bool = False  # a "Speak local" mission (the Local Tongue trophy, DECISIONS #124)
     started_at: str = ""  # when the mission was accepted: time taken = completed_at - started_at
     completed_at: str = ""
+    trip_id: str = ""  # the trip it was earned in: its stamp style (DECISIONS #126); "" for stamps before #126
+    art: dict[str, str] = {}  # stamp art variant (hybrid | full) -> image file in data/photos/<trip_id>/ (#126)
 
 
 class Profile(BaseModel):  # about the PERSON (the interest set is per person too, carried by the current trip: #95)
@@ -233,6 +236,9 @@ class Profile(BaseModel):  # about the PERSON (the interest set is per person to
     # first-run flow (DECISIONS #97): set by the reducer, so replay rebuilds them
     destination_chosen: bool = False  # a city was picked (first-run screen or a trip created)
     interests_asked: bool = False  # the traveller has given interests once (typed in Trip DNA, or the seed had some)
+    # Developer Mode switch (DECISIONS #128, #131): draw the AI stamp picture on Complete (~$0.034 each in real mode).
+    # STAMP_ART=off turns the drawing off for the whole install.
+    ai_stamps: bool = True  # on by default since #131
 
 
 class ReasonPart(BaseModel):
@@ -310,7 +316,7 @@ class BubbleStatusChangeEvent(_Ev):
 
 class SettingChangeEvent(_Ev):
     type: Literal["SETTING_CHANGE"] = "SETTING_CHANGE"
-    setting: Literal["battery", "adaptability", "anchor", "learner", "city", "display_name", "mobility"]
+    setting: Literal["battery", "adaptability", "anchor", "learner", "city", "display_name", "mobility", "ai_stamps"]
     value: Any = None
 
 
@@ -342,6 +348,20 @@ class SubquestProofEvent(_Ev):
     type: Literal["SUBQUEST_PROOF"] = "SUBQUEST_PROOF"
     trip_id: str
     proof: SubquestProof
+
+
+class StampArtAddedEvent(_Ev):
+    """An image model drew one variant of a stamp (DECISIONS #126). Only the file name is kept; a redraw replaces it.
+    Not a learning signal."""
+
+    type: Literal["STAMP_ART_ADDED"] = "STAMP_ART_ADDED"
+    trip_id: str
+    quest_id: str
+    mode: Literal["hybrid", "full"]  # "hybrid" only in logs written before #131 (replayed, ignored by the UI)
+    file: str
+    model: str = ""
+    prompt_version: str = ""
+    cost_usd: float = 0.0
 
 
 class SubquestProofRemovedEvent(_Ev):
@@ -422,7 +442,7 @@ Event = Annotated[
         BubbleStatusChangeEvent, SettingChangeEvent, HelpfulClickEvent, MissionAcceptedEvent,
         MissionAbandonedEvent, MissionCompletedEvent, StampPinChangeEvent, BoardShownEvent,
         FieldNoteAnsweredEvent, ArchetypeUpdatedEvent, TripCreatedEvent, TripSwitchedEvent, UndoEvent,
-        QuestDetailsWrittenEvent, SubquestProofEvent, SubquestProofRemovedEvent,
+        QuestDetailsWrittenEvent, SubquestProofEvent, SubquestProofRemovedEvent, StampArtAddedEvent,
     ],
     Field(discriminator="type"),
 ]

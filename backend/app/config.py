@@ -17,14 +17,20 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=str(BACKEND_DIR / ".env"), extra="ignore")
 
     openrouter_api_key: str = ""
-    llm_model: str = "google/gemini-3.8-flash"  # cards and every other call; reasoning low (DECISIONS #113)
+    llm_model: str = "google/gemini-3.8-flash"  # every call except cards and missions; reasoning low (DECISIONS #113, #131)
     llm_fallback_model: str = "openai/gpt-4.1-mini"  # same strict json_schema behaviour as the primary (Phase 2 P0)
     llm_budget_usd: float = 5.0  # cumulative spend logged in llm_usage.jsonl; real calls stop at this amount
     llm_usage_path: str = ""  # default <data_dir>/llm_usage.jsonl (the live tests point it at the real data/ file)
     live_min_remaining_usd: float = 0.5  # `pytest -m live` and the smoke script refuse to start below this
     llm_timeout_s: float = 30.0  # per request (classification, answers)
     llm_timeout_long_s: float = 90.0  # per request that writes quests (long JSON output)
-    llm_mission_model: str = "google/gemini-3.8-flash"  # writes the full mission (quest_details) (DECISIONS #86, #113)
+    # the two calls the team rated blind (DECISIONS #129-#131): the cards (quest_batch / quest_retry) and the full mission
+    # (quest_details). Empty = LLM_MODEL. Every other call (rankers, classification, answers) stays on LLM_MODEL
+    llm_card_model: str = "openai/gpt-5.6-terra"
+    llm_mission_model: str = "openai/gpt-5.6-terra"  # writes the full mission (quest_details) (DECISIONS #86, #131)
+    # trip stamps (DECISIONS #126, #131): the whole stamp drawn by the image model on Complete (full) or nothing (off)
+    stamp_art: Literal["full", "off"] = "full"
+    stamp_image_model: str = "google/gemini-3.1-flash-lite-image"  # ~$0.04 per 1024 px image (checked 23 Nov 2026)
     # thinking effort sent to models that think (Gemini 3.x, OpenAI o-series / gpt-5). Thinking is billed as output and
     # counts against max_tokens. "none" sends nothing (the model's own default, medium for Gemini 3.8 Flash)
     llm_reasoning_effort: Literal["low", "medium", "high", "none"] = "low"
@@ -40,8 +46,8 @@ class Settings(BaseSettings):
     default_learner: str = "passthrough"
     fewshot_k: int = Field(default=5, ge=0, le=16)  # learner `fewshot`: up to K past missions as examples (0 = zero-shot)
     fewshot_examples: Literal["relevant", "recent"] = "relevant"  # relevant: shared interests first, recency second (#91)
-    llm_mock: bool = True
-    geo_mock: bool = True
+    llm_mock: bool = False  # real AI by default (DECISIONS #131); LLM_MOCK=1 = offline fixtures (tests always force it)
+    geo_mock: bool = False  # real place lookups by default; GEO_MOCK=1 = the city's landmark list only
     data_dir: str = "../data"
     seed: int = 42
     bubble_suggest_every: int = Field(default=3, ge=1)
@@ -142,5 +148,9 @@ LLM_PRICES = {
     "anthropic/claude-haiku-5.5": (0.10, 0.50),
     "anthropic/claude-sonnet-5.5": (2.00, 10.00),  # checked 23 Nov 2026 (model A/B, docs/LIVE_MODELS_REPORT.md)
     "google/gemini-3.8-flash": (0.83, 4.12),
+    "anthropic/claude-opus-5.5": (4.00, 20.00),  # checked 25 Nov 2026 (mission A/B, scripts/mission_ab.py)
+    "openai/gpt-5.6-terra": (2.00, 12.00),  # checked 25 Nov 2026 (mission A/B); no temperature
 }
+# An image whose cost OpenRouter does not report is charged this (conservative; gemini-3.1-flash-lite-image ~ $0.04)
+UNKNOWN_IMAGE_PRICE_USD = 0.10
 UNKNOWN_MODEL_PRICE = (5.00, 15.00)  # a model missing from the table is charged this (conservative), never $0

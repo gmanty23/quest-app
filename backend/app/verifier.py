@@ -142,6 +142,13 @@ class GeoResult:
     osm_name: str
     source: str  # cache | photon | nominatim | landmark
     broad: bool = False  # the name only matched a whole area (a city, a district): not a place for a quest (DECISIONS #83)
+    origin: str = ""  # who really found it, also for a cache hit: photon | nominatim | landmark | rule ("" = unknown)
+
+    @property
+    def from_map(self) -> bool:
+        """Found by a map service (not our fuzzy landmark list or the city-centre rule): the neighbourhood fallback of
+        DECISIONS #132 trusts only these."""
+        return self.origin in ("photon", "nominatim")
 
 
 # ---- what counts as a place (DECISIONS #83) ---------------------------------------------------------------------------
@@ -367,7 +374,8 @@ class Geocoder:
     def _from_cache(self, hit: dict | None) -> GeoResult | None:
         if not hit or hit.get("miss"):
             return None
-        return GeoResult(hit["lat"], hit["lng"], hit["osm_name"], "cache", bool(hit.get("broad")))  # old entries: not broad
+        return GeoResult(hit["lat"], hit["lng"], hit["osm_name"], "cache", bool(hit.get("broad")),  # old entries: not broad
+                         hit.get("provider", ""))
 
     # -- public
     def geocode(self, query: str, box: tuple[str, dict] | None = None, bias: tuple[float, float] | None = None) -> GeoResult | None:
@@ -383,7 +391,7 @@ class Geocoder:
         for q in dict.fromkeys(queries):
             if self.mock:
                 lm = match_landmark(self.city, q)
-                out[q] = GeoResult(lm["lat"], lm["lng"], lm["name"], "landmark") if lm else None
+                out[q] = GeoResult(lm["lat"], lm["lng"], lm["name"], "landmark", origin="landmark") if lm else None
             elif self._key(q, box) in self._cache and cache_valid(self._cache[self._key(q, box)]):  # a known miss is {"miss": True}
                 out[q] = self._from_cache(self._cache[self._key(q, box)])
             else:
@@ -429,7 +437,7 @@ class Geocoder:
             c = self.city.get("center", {"lat": 0.0, "lng": 0.0})
             if not transient:
                 self._remember(key, {"lat": c["lat"], "lng": c["lng"], "osm_name": query, "broad": True, "provider": "rule"})
-            return GeoResult(c["lat"], c["lng"], query, "rule", True)
+            return GeoResult(c["lat"], c["lng"], query, "rule", True, "rule")
         lm = match_landmark(self.city, query)
         if r is not None:
             lat, lng, name, broad = r
@@ -439,11 +447,11 @@ class Geocoder:
                 lat, lng, name, broad = r
                 source = "landmark"
             self._remember(key, {"lat": lat, "lng": lng, "osm_name": name, "broad": broad, "provider": source})
-            return GeoResult(lat, lng, name, source, broad)
+            return GeoResult(lat, lng, name, source, broad, source)
         if lm:  # nobody found it (or the network failed) but the landmark list knows it
             if not transient:
                 self._remember(key, {"lat": lm["lat"], "lng": lm["lng"], "osm_name": lm["name"], "provider": "landmark"})
-            return GeoResult(lm["lat"], lm["lng"], lm["name"], "landmark")
+            return GeoResult(lm["lat"], lm["lng"], lm["name"], "landmark", origin="landmark")
         if not transient:
             self._remember(key, None)
         return None
@@ -504,6 +512,37 @@ class Geocoder:
 
 
 MAP_UNCHECKED = "map lookup failed or timed out"  # not the place's fault: Photon down and Nominatim out of time (#115)
+APPROX = "approximate"  # audit `source` of a quest located at its neighbourhood (DECISIONS #132)
+
+
+def name_variants(query: str, city: dict) -> list[str]:
+    """Simpler spellings of a place name the map did not find (DECISIONS #132): without the city's own words, without
+    text in brackets, and each side of a " - " / ":" / "/" split that keeps >= 2 words. Pure; never the original; max 3.
+    'Causeway Bay Books Taipei' -> 'Causeway Bay Books'; 'National Human Rights Museum - Jing-Mei Park' -> both sides."""
+    city_words = _words(f"{city.get('label', '')} {city.get('city', '')}")
+    base = re.sub(r"\s+", " ", re.sub(r"[(（\[].*?[)）\]]", " ", query)).strip(" ,-")
+    out: list[str] = []
+
+    def add(v: str) -> None:  # >= 2 words and a proper name in them ("main hall" alone would match any temple)
+        v = re.sub(r"\s+", " ", v).strip(" ,-:/")
+        if (v and len(v.split()) >= 2 and _words(v) - city_words - CATEGORY_WORDS
+                and normalise_place(v) != normalise_place(query) and v not in out):
+            out.append(v)
+
+    def no_city(v: str) -> str:
+        return " ".join(w for w in v.split() if not (_words(w) and _words(w) <= city_words)) or v
+
+    add(base)
+    add(no_city(base))
+    for part in re.split(r"\s[-–—]\s|:|/", base):
+        add(no_city(part))
+    return out[:3]
+
+
+def neighbourhood_query(neighborhood: str) -> str:
+    """The neighbourhood as a map query: the part before a comma ('Datong, Taipei' -> 'Datong'); '' when not given."""
+    n = (neighborhood or "").split(",")[0].strip()
+    return "" if n in ("", "-", "–", "—") else n
 SAME_VENUE_KM = 0.02  # ~the same map point; real neighbours can be 33 m apart (Din Tai Fung on Yongkang Street)
 
 
@@ -553,11 +592,13 @@ def same_venue_checks(cands: list[Candidate], seen: set[str], city: dict, prior:
     for c in cands:
         c = c.model_copy(update={"venue_keys": venue_keys(c, city)})
         hit = next((k for k in c.venue_keys if k in seen), None)
-        if hit is None and c.lat is not None and c.lng is not None and any(
+        if hit is None and not c.place_approx and c.lat is not None and c.lng is not None and any(
                 haversine(lat, lng, c.lat, c.lng) < SAME_VENUE_KM for lat, lng in seen_points):
             hit = "the same map point"
+        exact = not c.place_approx  # an approximate point is a neighbourhood centre, not a venue (#132): names only
         twin = next((o for o in [*prior, *ok] if set(o.venue_keys) & set(c.venue_keys)
-                     or (o.lat is not None and c.lat is not None and haversine(o.lat, o.lng, c.lat, c.lng) < SAME_VENUE_KM)), None)
+                     or (exact and not o.place_approx and o.lat is not None and c.lat is not None
+                         and haversine(o.lat, o.lng, c.lat, c.lng) < SAME_VENUE_KM)), None)
         if hit:
             audit.append(_row(c, "dropped", f"place already seen (as {hit})", stage="geocode"))
         elif twin:
@@ -622,9 +663,26 @@ def verify(cands: list[Candidate], pool: Pool, trip: Trip, geocoder: Geocoder,
     bias = (anchor.lat, anchor.lng) if anchor else (geocoder.city["center"]["lat"], geocoder.city["center"]["lng"])
     unchecked: set[str] = set()
     found = geocoder.geocode_many([c.place_query for c in stage2], box, bias, unchecked)  # one batch: parallel with Photon
+    # a miss gets a second chance (DECISIONS #132): simpler spellings of the name, then the quest's neighbourhood
+    missed = [c for c in stage2 if found.get(c.place_query) is None]
+    variants = {c.quest_id: name_variants(c.place_query, geocoder.city) for c in missed}
+    by_variant = geocoder.geocode_many([v for vs in variants.values() for v in vs], box, bias) if missed else {}
+    via_variant: dict[str, GeoResult] = {}
+    for c in missed:
+        g = next((by_variant[v] for v in variants[c.quest_id] if by_variant.get(v) and not by_variant[v].broad), None)
+        if g:
+            via_variant[c.quest_id] = g
+    still = [c for c in missed if c.quest_id not in via_variant and neighbourhood_query(c.neighborhood)]
+    hoods = geocoder.geocode_many([neighbourhood_query(c.neighborhood) for c in still], box, bias) if still else {}
     for c in stage2:
-        g = found.get(c.place_query)
+        g = via_variant.get(c.quest_id) or found.get(c.place_query)
         if g is None:
+            h = hoods.get(neighbourhood_query(c.neighborhood)) if neighbourhood_query(c.neighborhood) else None
+            if h is not None and h.from_map:  # never the fuzzy landmark list or the whole-city centre: too vague / wrong
+                c = c.model_copy(update={"lat": h.lat, "lng": h.lng, "osm_name": None, "place_approx": True})
+                sources[c.quest_id] = APPROX
+                located.append(c)
+                continue
             reason = MAP_UNCHECKED if c.place_query in unchecked else "place not found"
             audit.append(_row(c, "dropped", reason, stage="geocode"))
             continue
@@ -632,7 +690,7 @@ def verify(cands: list[Candidate], pool: Pool, trip: Trip, geocoder: Geocoder,
             audit.append(_row(c, "dropped", f"too broad: an area, not a place ({g.osm_name})", stage="geocode"))
             continue
         c = c.model_copy(update={"lat": g.lat, "lng": g.lng, "osm_name": g.osm_name})
-        sources[c.quest_id] = g.source
+        sources[c.quest_id] = g.source if c.quest_id not in via_variant else f"{g.source}, name variant"
         located.append(c)
     located, a = same_venue_checks(located, set(trip.seen_places) | set(exclude), geocoder.city, list(prior),
                                   trip.seen_points)
@@ -640,5 +698,6 @@ def verify(cands: list[Candidate], pool: Pool, trip: Trip, geocoder: Geocoder,
     survivors, a, needs_anchor = distance_filter(located, trip.anchor, trip.session_constraints, mobility.radius_km(trip))
     audit += a
     for c in survivors:
-        audit.append(_row(c, "kept", None, stage="ok", source=sources.get(c.quest_id)))
+        why = f"approximate: located at its neighbourhood ({neighbourhood_query(c.neighborhood)})" if c.place_approx else None
+        audit.append(_row(c, "kept", why, stage="ok", source=sources.get(c.quest_id)))
     return VerifyResult(survivors, audit, needs_anchor, dropped=len(cands) - len(survivors))

@@ -99,7 +99,7 @@ def test_requests_carry_a_timeout_and_max_tokens_and_the_sdk_does_not_retry(real
     LLMService(client=c).call("quest_batch", __import__("tests.helpers", fromlist=["x"]).qb_vars(), {})
     s = config.get_settings()
     assert c.calls[0]["timeout"] == s.llm_timeout_s and c.calls[0]["max_tokens"] == 1500
-    assert c.calls[1]["timeout"] == s.llm_timeout_long_s and c.calls[1]["max_tokens"] == 6000
+    assert c.calls[1]["timeout"] == s.llm_timeout_long_s and c.calls[1]["max_tokens"] == 8000  # room for GPT-5.6-terra thinking (#131)
     svc = LLMService()
     assert svc._get_client().max_retries == 0  # no hidden SDK retries: every retry is ours and logged
 

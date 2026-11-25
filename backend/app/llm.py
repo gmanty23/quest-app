@@ -55,8 +55,12 @@ class CallSpec:
 
 
 CALLS: dict[str, CallSpec] = {
-    "quest_batch": CallSpec(QuestBatch, version="v10", temperature=0.7, long=True, max_tokens=6000),  # 12 cards, 5 probes (#105), tailored (#110), talk (#123)
-    "quest_retry": CallSpec(QuestBatch, version="v10", temperature=0.7, long=True, max_tokens=2500),
+    # 8000: GPT-5.6-terra used up to 4 354 (2 623 thinking) for 12 cards (#131); only the tokens used are billed
+    "quest_batch": CallSpec(QuestBatch, version="v10", temperature=0.7, long=True, max_tokens=8000,
+                             model_setting="llm_card_model"),  # 12 cards, 5 probes (#105), tailored (#110), talk (#123)
+    # 5000: GPT-5.6-terra thinks ~1 900 tokens before a batch (#131); only the tokens used are billed
+    "quest_retry": CallSpec(QuestBatch, version="v10", temperature=0.7, long=True, max_tokens=5000,
+                            model_setting="llm_card_model"),
     "quest_details": CallSpec(QuestDetails, version="v6", temperature=0.5, long=True, max_tokens=3500,
                               model_setting="llm_mission_model"),  # on open / accept, grounded in sources (#85, #86)
     "research_queries": CallSpec(ResearchQueries, temperature=0.0, max_tokens=600),  # interest -> Wikipedia searches
@@ -71,6 +75,56 @@ CALLS: dict[str, CallSpec] = {
     "fewshot_rank": CallSpec(RankerScores, version="v2", temperature=0.0, max_tokens=400),  # learner `fewshot` (#90, #91)
     "cot_rank": CallSpec(CoTRank, temperature=0.0, max_tokens=1200),  # learner `chain_of_thoughts` (#92-#94)
 }
+
+
+@dataclass(frozen=True)
+class ImageSpec:
+    """An image call (DECISIONS #126): text prompt in, one picture out. No json_schema (a picture has none); the image's
+    magic bytes are checked instead."""
+
+    version: str = "v1"
+    model_setting: str = "stamp_image_model"
+
+
+IMAGE_CALLS: dict[str, ImageSpec] = {
+    "stamp_art_full": ImageSpec(version="v2"),  # the whole stamp in the trip style (#126, #131)
+}
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+
+
+@dataclass
+class ImageResult:
+    data: bytes
+    ext: str  # jpg | png | webp
+    model: str
+    prompt_version: str
+    cost_usd: float = 0.0
+    latency_s: float = 0.0
+    attempts: int = 1
+
+
+def image_from_reply(message: Any) -> tuple[bytes, str] | None:
+    """The first picture of an OpenRouter image reply (`message.images[i].image_url.url`, a base64 data URL)."""
+    import base64
+
+    from .proofs import image_ext
+
+    images = getattr(message, "images", None)
+    if images is None:
+        images = (getattr(message, "model_extra", None) or {}).get("images")
+    for item in images or []:
+        url = item.get("image_url", {}).get("url", "") if isinstance(item, dict) else \
+            getattr(getattr(item, "image_url", None), "url", "")
+        if not url.startswith("data:image/") or ";base64," not in url:
+            continue
+        try:
+            data = base64.b64decode(url.split(";base64,", 1)[1])
+        except ValueError:
+            continue
+        ext = image_ext(data)
+        if ext and len(data) <= MAX_IMAGE_BYTES:
+            return data, ext
+    return None
 
 
 @dataclass
@@ -91,7 +145,8 @@ class LLMResult:
 
 # ---- prompt templates -----------------------------------------------------------------------------
 def prompt_path(call_type: str, version: str | None = None) -> Path:
-    return PROMPTS_DIR / f"{call_type}.{version or CALLS[call_type].version}.txt"
+    spec = CALLS.get(call_type) or IMAGE_CALLS[call_type]
+    return PROMPTS_DIR / f"{call_type}.{version or spec.version}.txt"
 
 
 def load_template(call_type: str, version: str | None = None) -> str:
@@ -362,12 +417,15 @@ def reasoning_tokens_of(usage: Any) -> int | None:
 
 # Models that refuse `temperature` (OpenRouter's supported_parameters, checked 23 Nov 2026). With require_parameters on,
 # sending it makes OpenRouter answer 404 "No endpoints found", and every call silently falls back to the fallback model.
+# The OpenAI gpt-5 reasoning models refuse it too (gpt-5 … gpt-5.6, checked 25 Nov 2026; the -image ones take it).
 NO_TEMPERATURE_HINTS = ("anthropic/claude-haiku-5", "anthropic/claude-sonnet-5", "anthropic/claude-opus-5",
-                        "anthropic/claude-fable")
+                        "anthropic/claude-fable", "openai/gpt-5")
 
 
 def takes_temperature(model: str) -> bool:
     m = model.lower()
+    if m.startswith("openai/gpt-5") and "-image" in m:
+        return True
     return not any(m.startswith(h) for h in NO_TEMPERATURE_HINTS)
 
 
@@ -395,6 +453,52 @@ class LLMService:
             raise LLMConfigError(MISSING_KEY_MESSAGE)
         self._check_budget()
         return self._real_call(call_type, spec, prompt, context or {})
+
+    def image(self, call_type: str, variables: dict[str, str], mock: Any = None) -> ImageResult | None:
+        """One picture from an image model (DECISIONS #126). Mock mode: `mock()` gives the bytes (no network). Real mode:
+        budget check before each attempt, one retry, then None (the caller keeps its code-drawn fallback). Every
+        attempt is one usage row."""
+        spec = IMAGE_CALLS[call_type]
+        # TODO(prompt-review): the rendered text comes from a DRAFT template
+        prompt = render(load_template(call_type, spec.version), variables)
+        if self.s.llm_mock:
+            from .proofs import image_ext
+
+            t0 = time.perf_counter()
+            data = mock() if mock else b""
+            ext = image_ext(data) if data else None
+            lat = time.perf_counter() - t0
+            self._log(call_type, "mock", spec.version, len(prompt) // 4, 0, 0.0, lat, bool(ext), 1)
+            return ImageResult(data, ext, "mock", spec.version, 0.0, lat) if ext else None
+        if not self.s.has_key:
+            raise LLMConfigError(MISSING_KEY_MESSAGE)
+        model = getattr(self.s, spec.model_setting, "") or self.s.llm_model
+        for attempt in (1, 2):
+            self._check_budget()
+            t0 = time.perf_counter()
+            pt = ct = 0
+            rep: float | None = None
+            try:
+                resp = self._get_client().chat.completions.create(
+                    model=model, messages=[{"role": "user", "content": prompt}], timeout=self.s.llm_timeout_long_s,
+                    extra_body={"modalities": ["image", "text"], "image_config": {"aspect_ratio": "1:1"},
+                                "usage": {"include": True}})
+                usage = getattr(resp, "usage", None)
+                pt = int(getattr(usage, "prompt_tokens", 0) or 0)
+                ct = int(getattr(usage, "completion_tokens", 0) or 0)
+                rep = reported_cost(usage)
+                got = image_from_reply(resp.choices[0].message)
+                err = None if got else "no image in the reply"
+            except Exception as e:  # network / API / timeout / malformed reply
+                got, err = None, f"{type(e).__name__}: {self._scrub(str(e))[:300]}"
+            lat = time.perf_counter() - t0
+            cost = rep if rep is not None else (config.UNKNOWN_IMAGE_PRICE_USD if got or ct else 0.0)
+            self._log(call_type, model, spec.version, pt, ct, cost, lat, got is not None, attempt, error=err,
+                      cost_source="openrouter" if rep is not None else "image_default",
+                      retry_reason="retry" if attempt > 1 else None)
+            if got:
+                return ImageResult(got[0], got[1], model, spec.version, cost, lat, attempt)
+        return None
 
     def _check_budget(self) -> None:
         """Refuse a real request once the logged spend reached the budget (mock calls are never blocked)."""

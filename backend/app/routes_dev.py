@@ -175,7 +175,8 @@ def get_telemetry(limit: int = 60) -> Telemetry:
         ]
         return Telemetry(
             learner=trip.learner, learners=sorted(LEARNERS), adaptability=trip.adaptability, llm_mock=s.llm_mock,
-            geo_mock=s.geo_mock, model="mock" if s.llm_mock else s.llm_model, bubbles=rows,
+            geo_mock=s.geo_mock, model="mock" if s.llm_mock else (f"cards {s.llm_card_model or s.llm_model} · missions "
+                                                f"{s.llm_mission_model or s.llm_model} · other {s.llm_model}"), bubbles=rows,
             last_board={k: v for k, v in meta.items() if k != "audit"}, audit=audit,
             events=events, n_events=len(store.events), llm_spend=usage_summary(s.usage_path),
             **budget_status(s),

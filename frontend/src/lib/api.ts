@@ -42,6 +42,7 @@ export interface SettingsPatch {
   learner?: string;
   city?: string;
   display_name?: string;
+  ai_stamps?: boolean; // Developer Mode: draw the AI stamp pictures on Complete (DECISIONS #128)
   add_constraint?: string;
   remove_constraint?: string;
 }
@@ -58,11 +59,14 @@ export const api = {
     request<StateView>("/trips", "POST", body),
   undo: () => request<StateView>("/undo", "POST"),
   dnaText: (text: string) => request<DnaTextResult>("/dna/text", "POST", { text }),
-  complete: (id: string, body: { stars?: number | null; note?: string; save_pref?: boolean }) =>
+  complete: (id: string, body: { stars?: number | null; note?: string; save_pref?: boolean; pin?: boolean }) =>
     request<StateView>(`/missions/${id}/complete`, "POST", body),
   abandon: (id: string, reason?: DeclineReason, custom_text?: string) =>
     request<StateView>(`/missions/${id}/abandon`, "POST", { reason, custom_text }),
   pin: (id: string, pinned: boolean) => request<StateView>(`/stamps/${id}/${pinned ? "pin" : "unpin"}`, "POST"),
+  /** Draw (again) one AI picture of a stamp (DECISIONS #126): one real image call in real mode. */
+  stampArt: (quest_id: string, mode: "full") =>
+    request<StateView>(`/stamps/${encodeURIComponent(quest_id)}/art/${mode}`, "POST"),
   ask: (quest_id: string, question: string) => request<StateView>("/field-notes/ask", "POST", { quest_id, question }),
   helpful: (category: NoteType, quest_id?: string) =>
     request<StateView>("/field-notes/helpful", "POST", { category, quest_id }),

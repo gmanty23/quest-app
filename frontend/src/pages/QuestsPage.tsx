@@ -88,7 +88,7 @@ function QuestsView({ state }: { state: StateView }) {
     refresh.mutate(true, { onError: fail });
   }
   function submitComplete(id: string, r: Reflection) {
-    complete.mutate({ id, stars: r.stars, note: r.note, save_pref: r.save_pref }, {
+    complete.mutate({ id, stars: r.stars, note: r.note, save_pref: r.save_pref, pin: r.pin }, {
       onSuccess: () => { setCompleting(null); toast.show({ text: "Saved to your Passport" }); },
       onError: fail,
     });

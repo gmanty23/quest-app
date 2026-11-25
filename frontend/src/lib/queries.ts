@@ -1,12 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type SettingsPatch } from "./api";
-import type { DeclineReason, NoteType, StateView } from "./types";
+import type { DeclineReason, NoteType, Stamp, StateView } from "./types";
 
 export const stateKey = ["state"] as const;
 
-/** The whole app state. Refetched on focus and every 30 s so background bubbles show up on their own. */
+/** The whole app state. Refetched on focus and every 30 s so background bubbles show up on their own; every 3 s while
+ * a stamp completed in the last 2 minutes still waits for its AI pictures (drawn after the reply, DECISIONS #126). */
 export function useAppState() {
-  return useQuery({ queryKey: stateKey, queryFn: api.getState, refetchOnWindowFocus: true, refetchInterval: 30_000 });
+  return useQuery({
+    queryKey: stateKey, queryFn: api.getState, refetchOnWindowFocus: true,
+    refetchInterval: (q) => (stampsBeingDrawn(q.state.data) ? 3_000 : 30_000),
+  });
+}
+
+export function stampsBeingDrawn(s: StateView | undefined, now = Date.now()): boolean {
+  return Boolean(s) && s!.profile.stamps.some((st) => isBeingDrawn(st, s!.stamp_art_modes ?? [], now));
+}
+
+/** A stamp completed in the last 2 minutes whose AI picture (`full`, DECISIONS #131) is still being drawn. */
+export function isBeingDrawn(st: Stamp, modes: string[], now = Date.now()): boolean {
+  const age = now - Date.parse(st.completed_at);
+  return modes.includes("full") && !(st.art ?? {}).full && age >= 0 && age < 120_000;
 }
 
 /** A mutation whose response is the new StateView: write it straight into the cache. */
@@ -25,11 +39,15 @@ export const useTrip = () =>
   useStateMutation((b: { trip_id?: string; name?: string; city?: string }) => api.trip(b));
 export const useUndo = () => useStateMutation(() => api.undo());
 export const useComplete = () =>
-  useStateMutation((v: { id: string; stars?: number | null; note?: string; save_pref?: boolean }) =>
-    api.complete(v.id, { stars: v.stars, note: v.note, save_pref: v.save_pref }));
+  useStateMutation((v: { id: string; stars?: number | null; note?: string; save_pref?: boolean; pin?: boolean }) =>
+    api.complete(v.id, { stars: v.stars, note: v.note, save_pref: v.save_pref, pin: v.pin }));
+/** Pin a stamp to the Traveler showcase on the profile, or unpin it (DECISIONS #133). */
+export const usePin = () => useStateMutation((v: { id: string; pinned: boolean }) => api.pin(v.id, v.pinned));
 export const useAbandon = () =>
   useStateMutation((v: { id: string; reason?: DeclineReason; custom_text?: string }) =>
     api.abandon(v.id, v.reason, v.custom_text));
+export const useStampArt = () =>
+  useStateMutation((quest_id: string) => api.stampArt(quest_id, "full"));
 export const useAsk = () => useStateMutation((v: { quest_id: string; question: string }) => api.ask(v.quest_id, v.question));
 export const useHelpful = () => useStateMutation((v: { category: NoteType; quest_id?: string }) => api.helpful(v.category, v.quest_id));
 export const useProof = () =>
