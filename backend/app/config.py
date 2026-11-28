@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     geo_parallel: int = Field(default=1, ge=1, le=8)  # Photon requests at once; bursts of 4 got our IP refused (#116)
     geo_fallback_budget_s: float = 15.0  # max seconds of (sequential) Nominatim fallback per batch: ~12 names at 1/s (#115)
     city: str = "taipei"
-    default_learner: str = "passthrough"
+    default_learner: str = "bandit"  # learner of new trips (DECISIONS #134); tests pin passthrough in conftest
     fewshot_k: int = Field(default=5, ge=0, le=16)  # learner `fewshot`: up to K past missions as examples (0 = zero-shot)
     fewshot_examples: Literal["relevant", "recent"] = "relevant"  # relevant: shared interests first, recency second (#91)
     llm_mock: bool = False  # real AI by default (DECISIONS #131); LLM_MOCK=1 = offline fixtures (tests always force it)

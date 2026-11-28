@@ -60,7 +60,7 @@ cd frontend && npm test && npm run build                      # 179 tests + type
 | `LLM_TIMEOUT_S` / `LLM_TIMEOUT_LONG_S` | `30` / `90` | per-request timeout in seconds (the long one for quest writing); a timeout goes straight to the fallback model |
 | `LIVE_MIN_REMAINING_USD` | `0.5` | `pytest -m live` and the smoke script refuse to start below this remaining budget |
 | `CITY` | `taipei` | fallback city of a fresh install until the traveller picks a destination (`data/cities/<city>.json`) |
-| `DEFAULT_LEARNER` | `passthrough` | learner of new trips (any name in `backend/learners/__init__.py`) |
+| `DEFAULT_LEARNER` | `bandit` | learner of new trips (any name in `backend/learners/__init__.py`) |
 | `SEED` | `42` | seeds every random choice, so boards are reproducible |
 | `DATA_DIR` | `../data` | where the event log, caches and the candidate pool are written |
 | `BUBBLE_SUGGEST_EVERY` / `BUBBLE_SUGGEST_MIN_MINUTES` | `3` / `10` | cadence of the background interest suggester |
