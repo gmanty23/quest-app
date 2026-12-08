@@ -3,7 +3,7 @@
 Plan: commit → pair bandit (F1) → fusion (T7) → harness changes for real runs → free rerun → real ablation → wrap up.
 Authorized by the owner (cap $20 for all real trial runs, DECISIONS #138). Commit after every stage.
 
-**Next to run:** Stage 5.1 `python eval/run.py measure --real` (≈ $0.07).
+**Next to run (if stopped):** Stage 5.3 `python eval/run.py run --profile full --real --name full-real --cap 20 --ai-workers 6` (resumes).
 
 | Stage | Status | Commit / run | Notes |
 |---|---|---|---|
@@ -18,7 +18,8 @@ Authorized by the owner (cap $20 for all real trial runs, DECISIONS #138). Commi
 ## Spend (real trial calls)
 | Run | $ |
 |---|---:|
-| total | 0.00 |
+| measure (11 boards × 3 AI learners) | 0.087 |
+| total | 0.087 |
 
 ## Resume instructions
 Every eval command resumes: re-run it with the same `--name` (finished episodes are skipped, real calls are cached).
@@ -29,3 +30,6 @@ Every eval command resumes: re-run it with the same `--name` (finished episodes 
 - 02:10 Stage 2 done: fusion + tests (868 backend tests pass).
 - 02:20 Stage 3 done: 874 backend tests pass; smoke run, Ctrl-C in the parallel AI phase and resume checked (no duplicates).
 - 02:25 Stage 4 done: full-mock resumed (+10,233 episodes: bandit_pairs, fusion), report rebuilt.
+- 02:30 Stage 5.1 measure done: fewshot $0.00207 / 3.0 s, chain_of_thoughts $0.00398 / 6.3 s, fusion $0.00185 / 2.6 s per board; 32 fresh calls, 0 failed. COST_PER_BOARD updated to these values.
+- 02:31 Stage 5.2 budget gate: projected main $9.98 + L9 ≈ $0.47 + L6 ≈ $3.4 + spent $0.09 ≈ $14 < $18 → no reduction (AI seeds 0–2 kept).
+- 02:32 Stage 5.3 started: full-real (all learners; the free ones rerun for free, the AI ones real).

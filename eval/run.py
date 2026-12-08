@@ -26,9 +26,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 # per board, measured on Gemini 3.8 Flash (LEARNER_TRIALS §7); `measure` refreshes them
-COST_PER_BOARD = {"fewshot": 0.0016, "chain_of_thoughts": 0.0032, "fusion": 0.0016}
+COST_PER_BOARD = {"fewshot": 0.00207, "chain_of_thoughts": 0.00398, "fusion": 0.00185}  # measured 9 Dec 2026
 SAFETY = 1.25  # estimate margin for the cap check
-SECONDS_PER_ROUND = {"fewshot": 2.5, "chain_of_thoughts": 5.0, "fusion": 2.5}  # real-call latency, for the ETA
+SECONDS_PER_ROUND = {"fewshot": 3.0, "chain_of_thoughts": 6.3, "fusion": 2.6}  # real-call latency, for the ETA
 FREE_SECONDS_PER_ROUND = 0.0007
 
 
