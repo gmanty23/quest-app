@@ -12,7 +12,7 @@ import json
 
 import numpy as np
 
-from eval import ASSETS
+from eval import ASSETS, budget
 
 from ..sim.catalogue import Catalogue
 from ..sim.traveller import Traveller
@@ -101,7 +101,8 @@ def make_answerer(a: dict, cat: Catalogue, seed: int, log: list):
     return answer_board
 
 
-def run(run, learners: list[str], real: bool, cap: float, city: str = "taipei", boards: int = 10, seeds: int = 2) -> None:
+def run(run, learners: list[str], real: bool, cap: float, city: str = "taipei", boards: int = 10, seeds: int = 2,
+        workers: int = 6) -> None:
     from eval import llm_cache, store
     from eval.run import COST_PER_BOARD, SAFETY
     from eval.runner import Condition, run_episode
@@ -122,21 +123,65 @@ def run(run, learners: list[str], real: bool, cap: float, city: str = "taipei", 
           + (f"≈ ${len(todo) * per_ep:.2f} real (spent ${run.spend():.2f}, cap ${cap:.2f})" if real else "mock: $0"))
     cond = Condition("actor", rounds=boards, s=0.0, m=0.0)
     n = 0
+    gate = budget.Gate(cap)
+
+    def play(learner, a, seed):
+        log: list = []
+        before = llm_cache.meter.usd
+        rec = run_episode(cat, learner, as_traveller(a), seed, cond, cost_meter=llm_cache.meter,
+                          board_answers=make_answerer(a, cat, seed, log))
+        rec.update(mock=not real, actor_log=log)
+        return rec, llm_cache.meter.usd - before
+
+    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+
+    it = iter(todo)
+    pending: dict = {}
+    stop = None
+    ex = ThreadPoolExecutor(workers)
+
+    def submit() -> bool:
+        nonlocal stop
+        u = next(it, None)
+        if u is None:
+            return False
+        est = per_ep * SAFETY if real else 0.0
+        if real and not gate.reserve(est):
+            stop = f"the trials cap: {gate.status()}"
+            return False
+        pending[ex.submit(play, *u)] = (u, est)
+        return True
+
+    def collect(f) -> None:
+        nonlocal n, stop
+        (learner, a, seed), est = pending.pop(f)
+        try:
+            rec, cost = f.result()
+        finally:
+            gate.release(est)
+        run.add_spend(cost)
+        run.append(rec)
+        n += 1
+        print(f"  {n}/{len(todo)} {learner} × {a['id']} seed {seed} (${cost:.4f})", flush=True)
+        if real and stop is None:
+            stop = budget.failing(llm_cache.meter)
+
     try:
-        for learner, a, seed in todo:
-            if real and run.spend() + per_ep * SAFETY > cap:
-                print(f"STOP at the cap (${run.spend():.2f} of ${cap:.2f}); raise --cap to continue")
+        for _ in range(workers):
+            if not submit():
                 break
-            log: list = []
-            before = llm_cache.meter.usd
-            rec = run_episode(cat, learner, as_traveller(a), seed, cond, cost_meter=llm_cache.meter,
-                              board_answers=make_answerer(a, cat, seed, log))
-            rec.update(mock=not real, actor_log=log)
-            run.add_spend(llm_cache.meter.usd - before)
-            run.append(rec)
-            n += 1
-            print(f"  {n}/{len(todo)} {learner} × {a['id']} seed {seed}", flush=True)
+        while pending:
+            finished, _ = wait(list(pending), return_when=FIRST_COMPLETED)
+            for f in finished:
+                collect(f)
+                if stop is None:
+                    submit()
+        ex.shutdown(wait=True)
+        if stop:
+            print(f"STOP: {stop}; finished episodes are kept, the same command resumes")
+            run.log(f"stopped: {stop}")
     except KeyboardInterrupt:
-        print(f"\nStopped after {n} episodes; run the same command to resume.")
+        ex.shutdown(wait=False, cancel_futures=True)
+        print(f"\nStopped after {n} episodes; run the same command to resume (calls in flight are cached).")
     finally:
         run.close()

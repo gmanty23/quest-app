@@ -15,7 +15,8 @@ from ..trials import AI_LEARNERS
 PLAIN = {"bandit": "bandit (UCB)", "al_none": "bandit, no exploration", "al_random": "bandit, random probes",
          "al_entropy": "bandit, entropy probes", "al_thompson": "bandit, Thompson probes", "fewshot": "few-shot AI",
          "chain_of_thoughts": "chain-of-thought AI", "random": "random (floor)", "static": "static prior",
-         "passthrough": "passthrough", ORACLE: "oracle (ceiling)"}
+         "passthrough": "passthrough", ORACLE: "oracle (ceiling)", "bandit_pairs": "bandit + pair likings",
+         "fusion": "fusion (bandit + AI)"}
 
 
 def _f(x, nd=3) -> str:

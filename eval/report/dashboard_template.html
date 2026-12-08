@@ -91,7 +91,7 @@ html{scroll-padding-top:72px}
 const S = /*__DATA__*/null;
 const q = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-const COL = {bandit:"#56B4E9",al_none:"#9fd8ff",al_random:"#2fd3a0",al_entropy:"#ffc04d",al_thompson:"#f29bd0",fewshot:"#ff8a4d",chain_of_thoughts:"#d36ba0",static:"#b8b8b8",random:"#7b8794",passthrough:"#cfcfcf",oracle:"#ffffff"};
+const COL = {bandit:"#56B4E9",al_none:"#9fd8ff",al_random:"#2fd3a0",al_entropy:"#ffc04d",al_thompson:"#f29bd0",fewshot:"#ff8a4d",chain_of_thoughts:"#d36ba0",bandit_pairs:"#7fd17f",fusion:"#c77dff",static:"#b8b8b8",random:"#7b8794",passthrough:"#cfcfcf",oracle:"#ffffff"};
 const nm = lr => (S.plain_names||{})[lr] || lr;
 const f = (x, d=3) => x == null || Number.isNaN(x) ? "–" : Number(x).toFixed(d);
 const V = S.verdict, T = S.trials, W0 = {...V.weights}, NAMES = (S.weights_doc||{}).names || {};

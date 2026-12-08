@@ -16,16 +16,37 @@ from pathlib import Path
 from eval import EVAL_DIR
 
 CACHE_PATH = EVAL_DIR / "cache" / "llm.sqlite"
-_lock = threading.Lock()
+_lock = threading.Lock()  # sqlite access
+_key_locks: dict[str, threading.Lock] = {}  # one in-flight call per key: parallel identical calls are paid once
 
 
 class Meter:
-    """Real spend of fresh (not cached) calls in this process."""
+    """Real spend of fresh (not cached) calls. `usd` / `meter()` read the CURRENT THREAD's spend (so concurrent
+    episodes attribute their own cost per board); `total_usd` is the whole process. `fails` counts calls that raised
+    (no key, budget) or came back not ok, for the failure gate."""
 
     def __init__(self) -> None:
-        self.usd = 0.0
+        self._local = threading.local()
+        self._lock = threading.Lock()
+        self.total_usd = 0.0
         self.calls = 0
         self.hits = 0
+        self.fails = 0
+
+    @property
+    def usd(self) -> float:
+        return getattr(self._local, "usd", 0.0)
+
+    def add(self, usd: float, ok: bool) -> None:
+        self._local.usd = self.usd + usd
+        with self._lock:
+            self.total_usd += usd
+            self.calls += 1
+            self.fails += 0 if ok else 1
+
+    def hit(self) -> None:
+        with self._lock:
+            self.hits += 1
 
     def __call__(self) -> float:
         return self.usd
@@ -67,27 +88,34 @@ def install(path: Path = CACHE_PATH, cls=None) -> None:
         model_id = getattr(self.s, spec.model_setting) if spec.model_setting else self.s.llm_model
         key = cache_key(call_type, str(model_id), variables, _state["repeat"])
         with _lock:
-            con = _db(path)
-            row = con.execute("SELECT output, meta FROM calls WHERE key = ?", (key,)).fetchone()
-            con.close()
-        if row:
-            meter.hits += 1
-            meta = json.loads(row[1])
-            return L.LLMResult(output=spec.output.model_validate_json(row[0]), ok=True, call_type=call_type,
-                               model=meta.get("model", str(model_id)), prompt_version=meta.get("prompt_version", ""),
-                               cost_usd=0.0, latency_s=0.0)
-        res = original(self, call_type, variables, context)
-        meter.usd += float(res.cost_usd or 0.0)
-        meter.calls += 1
-        if res.ok:
+            klock = _key_locks.setdefault(key, threading.Lock())
+        with klock:
             with _lock:
                 con = _db(path)
-                con.execute("INSERT OR REPLACE INTO calls VALUES (?, ?, ?, ?, ?)",
-                            (key, call_type, res.model, res.output.model_dump_json(),
-                             json.dumps({"model": res.model, "prompt_version": res.prompt_version, "cost_usd": res.cost_usd})))
-                con.commit()
+                row = con.execute("SELECT output, meta FROM calls WHERE key = ?", (key,)).fetchone()
                 con.close()
-        return res
+            if row:
+                meter.hit()
+                meta = json.loads(row[1])
+                return L.LLMResult(output=spec.output.model_validate_json(row[0]), ok=True, call_type=call_type,
+                                   model=meta.get("model", str(model_id)), prompt_version=meta.get("prompt_version", ""),
+                                   cost_usd=0.0, latency_s=0.0)
+            try:
+                res = original(self, call_type, variables, context)
+            except L.LLMConfigError:
+                meter.add(0.0, ok=False)
+                raise
+            meter.add(float(res.cost_usd or 0.0), ok=bool(res.ok))
+            if res.ok:
+                with _lock:
+                    con = _db(path)
+                    con.execute("INSERT OR REPLACE INTO calls VALUES (?, ?, ?, ?, ?)",
+                                (key, call_type, res.model, res.output.model_dump_json(),
+                                 json.dumps({"model": res.model, "prompt_version": res.prompt_version,
+                                             "cost_usd": res.cost_usd})))
+                    con.commit()
+                    con.close()
+            return res
 
     cls.call = cached_call  # type: ignore[method-assign]
     cls._eval_cached = True

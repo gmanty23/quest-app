@@ -2,7 +2,7 @@
 
 20 frozen boards (eval/assets/boards_stability_<city>.jsonl, built by eval/build_assets.py): the bandit plays archetypes
 A, B, D and E (seed 0, clean) and the state is saved at rounds 3, 6, 10, 15 and 20 (interests, past answers, candidates).
-`fewshot` and `chain_of_thoughts` score each board k = 3 times with the IDENTICAL prompt (same shuffle seed). The disk
+The AI learners (`fewshot`, `chain_of_thoughts`, `fusion`) score each board k = 3 times with the IDENTICAL prompt (same shuffle seed). The disk
 cache is keyed by the repeat number, so each repeat is a fresh call. Metrics: mean pairwise Kendall τ of the scores, and
 pass^3 = the same top-3 exploit cards in all 3 repeats.
 """
@@ -12,12 +12,12 @@ import json
 
 import numpy as np
 
-from eval import ASSETS
+from eval import ASSETS, budget
 
 SNAP_ROUNDS = (3, 6, 10, 15, 20)
 SNAP_TRAVELLERS = ("A", "B", "D", "E")
 K = 3
-LEARNERS = ("fewshot", "chain_of_thoughts")
+LEARNERS = ("fewshot", "chain_of_thoughts", "fusion")  # every AI learner (eval.trials.AI_LEARNERS)
 
 
 def build_boards(cat, travellers) -> list[dict]:
@@ -79,7 +79,7 @@ def run(run, real: bool, cap: float, city: str = "taipei") -> None:
           + (f", ≈ ${est:.2f} (spent ${run.spend():.2f}, cap ${cap:.2f})" if real else " (mock: $0)"))
     try:
         for learner, b, k in todo:
-            if real and run.spend() + COST_PER_BOARD[learner] * SAFETY > cap:
+            if real and budget.spent() + COST_PER_BOARD[learner] * SAFETY > cap:
                 print("STOP at the cap; raise --cap to continue")
                 break
             llm_cache.set_repeat(k)

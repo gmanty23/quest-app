@@ -7,7 +7,7 @@
             conj                                                E + mc_conj
             storm (s .5, invariance check, not scored)          archetypes + mc_typical
     L8      adapt_<rigid|balanced|flexible>_<clean|drift>       the TUNE population (held out from the verdict)
-The AI learners (fewshot, chain_of_thoughts) cost money per board, so they play a subset (LEARNER_TRIALS §7): the
+The AI learners (fewshot, chain_of_thoughts, fusion) cost money per board, so they play a subset (LEARNER_TRIALS §7): the
 archetypes × seeds 0-2 in clean, drift, noise_0.2 and storm. Their mock runs are pipeline checks, never ranked.
 L6 (Method Actor) and L9 (stability) have their own units (eval/trials/actor.py, eval/trials/stability.py).
 """
@@ -17,9 +17,9 @@ from dataclasses import dataclass
 
 from eval.runner import ORACLE, Condition
 
-BANDIT_FAMILY = ["bandit", "al_none", "al_random", "al_entropy", "al_thompson"]
+BANDIT_FAMILY = ["bandit", "al_none", "al_random", "al_entropy", "al_thompson", "bandit_pairs"]
 CONTROLS = ["random", "static", "passthrough"]
-AI_LEARNERS = ["fewshot", "chain_of_thoughts"]
+AI_LEARNERS = ["fewshot", "chain_of_thoughts", "fusion"]
 
 def _registry_extras() -> list[str]:
     """Learners added to the registry later (e.g. fusion, T7) take part automatically, played like the free learners.

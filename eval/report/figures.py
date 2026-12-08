@@ -12,7 +12,7 @@ from ..runner import ORACLE
 # Okabe-Ito + greys: the same learner keeps its colour in every figure
 COLOURS = {"bandit": "#0072B2", "al_none": "#56B4E9", "al_random": "#009E73", "al_entropy": "#E69F00",
            "al_thompson": "#CC79A7", "fewshot": "#D55E00", "chain_of_thoughts": "#882255", "static": "#999999",
-           "random": "#444444", "passthrough": "#BBBBBB", ORACLE: "#000000"}
+           "random": "#444444", "passthrough": "#BBBBBB", ORACLE: "#000000", "bandit_pairs": "#117733", "fusion": "#AA4499"}
 W = 6.8  # inches: report column width
 
 

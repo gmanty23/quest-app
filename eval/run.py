@@ -10,7 +10,8 @@
 
 Without --real every LLM call is the offline mock (LLM_MOCK=1): free, and the AI learners' results are pipeline checks
 only (marked "mock", never ranked). With --real, the AI learners make real calls: cached on disk (a re-run costs $0),
-stopped before the run's --cap would be crossed, and counted in LLM_BUDGET_USD as usual.
+stopped before --cap would be crossed. The cap is for ALL real trial runs together (eval/budget.py): every real run logs
+to eval/results/llm_usage_trials.jsonl and runs with LLM_BUDGET_USD = the cap, so data/llm_usage.jsonl is not used.
 """
 from __future__ import annotations
 
@@ -25,16 +26,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 # per board, measured on Gemini 3.8 Flash (LEARNER_TRIALS §7); `measure` refreshes them
-COST_PER_BOARD = {"fewshot": 0.0016, "chain_of_thoughts": 0.0032}
+COST_PER_BOARD = {"fewshot": 0.0016, "chain_of_thoughts": 0.0032, "fusion": 0.0016}
 SAFETY = 1.25  # estimate margin for the cap check
-SECONDS_PER_ROUND = {"fewshot": 2.5, "chain_of_thoughts": 5.0}  # real-call latency, for the ETA
+SECONDS_PER_ROUND = {"fewshot": 2.5, "chain_of_thoughts": 5.0, "fusion": 2.5}  # real-call latency, for the ETA
 FREE_SECONDS_PER_ROUND = 0.0007
 
 
-def setup_env(real: bool, run_dir: Path | None) -> None:
+def setup_env(real: bool, run_dir: Path | None, cap: float = 20.0) -> None:
     """Must run before anything imports app.config."""
     if real:
+        from eval.budget import TRIALS_USAGE
+
+        TRIALS_USAGE.parent.mkdir(parents=True, exist_ok=True)
         os.environ["LLM_MOCK"] = "0"
+        os.environ["LLM_USAGE_PATH"] = str(TRIALS_USAGE)  # the trials' own spend, checked against the trials cap
+        os.environ["LLM_BUDGET_USD"] = str(cap)
     else:
         os.environ["LLM_MOCK"] = "1"
         if run_dir is not None:
@@ -60,6 +66,19 @@ def _init_worker(city: str, real: bool, run_dir: str) -> None:
     _W["trav"] = {t.id: t for name in ("test", "tune") for t in population.load(name, city)}
 
 
+def _play_paid(cat, trav, unit, real: bool) -> tuple[dict, float]:
+    """One AI-learner episode in a worker thread; returns (record, this thread's fresh spend)."""
+    from eval import llm_cache
+    from eval.runner import run_episode
+    from eval.trials import CONDITIONS
+
+    cond, learner, tid, seed = unit
+    before = llm_cache.meter.usd
+    rec = run_episode(cat, learner, trav[tid], seed, CONDITIONS[cond], cost_meter=llm_cache.meter, trace=True)
+    rec["mock"] = not real
+    return rec, llm_cache.meter.usd - before
+
+
 def _play(unit: tuple[str, str, str, int]) -> dict:
     from eval.runner import run_episode
     from eval.trials import CONDITIONS
@@ -81,6 +100,10 @@ def all_units(args):
     from eval.trials import ALL_LEARNERS, PROFILES, units
 
     prof = PROFILES[args.profile]
+    if getattr(args, "ai_seeds", None):
+        from dataclasses import replace
+
+        prof = replace(prof, ai_seeds=list(args.ai_seeds))
     learners = args.learners or ALL_LEARNERS
     test, tune = population.load("test", args.city), population.load("tune", args.city)
     return prof, units(prof, strata(test), strata(tune), learners, args.conditions)
@@ -148,8 +171,8 @@ def cmd_run(args) -> None:
     from eval import RESULTS, store
 
     name = args.name or f"{args.profile}{'-real' if args.real else ''}"
-    setup_env(args.real, RESULTS / name)
-    from eval import llm_cache
+    setup_env(args.real, RESULTS / name, args.cap)
+    from eval import budget, llm_cache
     from eval.runner import run_episode
     from eval.sim import catalogue, population
     from eval.trials import AI_LEARNERS, CONDITIONS
@@ -164,7 +187,8 @@ def cmd_run(args) -> None:
     cost, secs = estimate(todo, args.real)
     print(f"run '{name}' ({mode}): {len(us) - len(todo)}/{len(us)} episodes already done, {len(todo)} to go "
           f"({len(free)} free, {len(paid)} AI-learner); ≈ {fmt_s(secs / max(1, args.workers))}"
-          + (f", real cost ≈ ${cost:.2f} (run spend so far ${run.spend():.2f}, cap ${args.cap:.2f})" if args.real else ""))
+          + (f", real cost ≈ ${cost:.2f} (this run ${run.spend():.2f}; all trials ${budget.spent():.2f} of cap ${args.cap:.2f})"
+             if args.real else ""))
     print("Ctrl-C stops safely; run the same command to resume.\n")
     t0, n = time.monotonic(), 0
     total = len(todo)
@@ -209,23 +233,10 @@ def cmd_run(args) -> None:
                     run.append(rec)
                     progress(rec)
         if paid:
-            llm_cache.install()
-            cat = catalogue.load(args.city)
-            trav = {t.id: t for t in population.load("test", args.city)}
-            for u in paid:
-                est = (rounds_of(u[0]) + 1) * COST_PER_BOARD[u[1]] * SAFETY if args.real else 0.0
-                if args.real and run.spend() + est > args.cap:
-                    print(f"\nSTOP: the next episode (≈ ${est:.3f}) would cross the cap (${run.spend():.2f} of "
-                          f"${args.cap:.2f} spent). Raise --cap to continue; finished episodes are kept.")
-                    run.log("stopped at the cap")
-                    break
-                before = llm_cache.meter.usd
-                rec = run_episode(cat, u[1], trav[u[2]], u[3], CONDITIONS[u[0]], cost_meter=llm_cache.meter,
-                                  trace=True)
-                rec["mock"] = not args.real
-                run.add_spend(llm_cache.meter.usd - before)
-                run.append(rec)
-                progress(rec)
+            stop = _run_paid(args, run, paid, progress)
+            if stop:
+                print(f"\nSTOP: {stop}. Finished episodes are kept; fix / raise --cap and run the same command.")
+                run.log(f"stopped: {stop}")
     except KeyboardInterrupt:
         run.close()
         run.log(f"interrupted after {n} new episodes")
@@ -234,6 +245,72 @@ def cmd_run(args) -> None:
     run.close()
     run.log(f"finished ({n} new episodes)")
     print(f"\nDone: {n} new episodes. Next: python eval/run.py report {name}")
+
+
+def _run_paid(args, run, paid, progress) -> str | None:
+    """AI-learner episodes in a thread pool (the calls are network-bound). Before an episode starts its estimated cost
+    is reserved against the trials cap; the failure gate stops a run whose calls keep failing. Ctrl-C: no new episodes,
+    the ones in flight finish and are saved (a second Ctrl-C abandons them; their calls are cached, so a resume is cheap)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from eval import budget, llm_cache
+    from eval.sim import catalogue, population
+
+    llm_cache.install()
+    cat = catalogue.load(args.city)
+    trav = {t.id: t for t in population.load("test", args.city)}
+    gate = budget.Gate(args.cap)
+    it = iter(paid)
+    pending: dict = {}
+    stop: str | None = None
+
+    def submit(ex) -> bool:
+        nonlocal stop
+        u = next(it, None)
+        if u is None:
+            return False
+        est = (rounds_of(u[0]) + 1) * COST_PER_BOARD[u[1]] * SAFETY if args.real else 0.0
+        if args.real and not gate.reserve(est):
+            stop = f"the next episode (≈ ${est:.3f}) would cross the cap: {gate.status()}"
+            return False
+        pending[ex.submit(_play_paid, cat, trav, u, args.real)] = est
+        return True
+
+    def collect(f) -> None:
+        nonlocal stop
+        est = pending.pop(f)
+        try:
+            rec, delta = f.result()
+        finally:
+            gate.release(est)
+        run.add_spend(delta)
+        run.append(rec)
+        progress(rec)
+        if args.real and stop is None:
+            stop = budget.failing(llm_cache.meter)
+
+    ex = ThreadPoolExecutor(max(1, args.ai_workers))
+    try:
+        for _ in range(max(1, args.ai_workers)):
+            if not submit(ex):
+                break
+        while pending:
+            finished, _ = wait(list(pending), return_when=FIRST_COMPLETED)
+            for f in finished:
+                collect(f)
+                if stop is None:
+                    submit(ex)
+    except KeyboardInterrupt:
+        print(f"\nCtrl-C: finishing {len(pending)} episode(s) in flight (Ctrl-C again to abandon them) ...", flush=True)
+        try:
+            for f in list(pending):
+                collect(f)
+        except KeyboardInterrupt:
+            pass
+        ex.shutdown(wait=False, cancel_futures=True)
+        raise
+    ex.shutdown(wait=True)
+    return stop
 
 
 def cmd_status(args) -> None:
@@ -293,7 +370,7 @@ def cmd_stability(args) -> None:
     from eval import RESULTS, store
 
     name = args.name or f"stability{'-real' if args.real else ''}"
-    setup_env(args.real, RESULTS / name)
+    setup_env(args.real, RESULTS / name, args.cap)
     from eval.trials import stability
 
     stability.run(store.Run(name), real=args.real, cap=args.cap, city=args.city)
@@ -303,18 +380,18 @@ def cmd_actor(args) -> None:
     from eval import RESULTS, store
 
     name = args.name or f"actor{'-real' if args.real else ''}"
-    setup_env(args.real, RESULTS / name)
+    setup_env(args.real, RESULTS / name, args.cap)
     from eval.trials import actor
 
     actor.run(store.Run(name), learners=args.learners, real=args.real, cap=args.cap, city=args.city,
-              boards=args.boards, seeds=args.seeds)
+              boards=args.boards, seeds=args.seeds, workers=args.ai_workers)
 
 
 def cmd_measure(args) -> None:
     if not args.real:
         raise SystemExit("measure makes real calls: add --real (≈ $0.05)")
-    setup_env(True, None)
-    from eval import llm_cache
+    setup_env(True, None, args.cap)
+    from eval import budget, llm_cache
     from eval.runner import run_episode
     from eval.sim import catalogue, population
     from eval.trials import AI_LEARNERS, CONDITIONS
@@ -329,7 +406,9 @@ def cmd_measure(args) -> None:
         run_episode(cat, learner, t, 777, cond, cost_meter=llm_cache.meter)
         boards = 11
         print(f"{learner}: ${(llm_cache.meter.usd - before) / boards:.5f} per board, "
-              f"{(time.monotonic() - t0) / boards:.1f} s per board ({boards} boards incl. the Mirror call)")
+              f"{(time.monotonic() - t0) / boards:.1f} s per board ({boards} boards incl. the Mirror call)", flush=True)
+    print(f"fresh calls {llm_cache.meter.calls}, failed {llm_cache.meter.fails}, cache hits {llm_cache.meter.hits}; "
+          f"all trials spent ${budget.spent():.4f}")
 
 
 def main(argv=None) -> None:
@@ -339,12 +418,14 @@ def main(argv=None) -> None:
     def common(p, run_args=True):
         p.add_argument("--city", default="taipei")
         p.add_argument("--real", action="store_true", help="real LLM calls for the AI learners (costs money)")
-        p.add_argument("--cap", type=float, default=20.0, help="max real spend of this run in USD")
+        p.add_argument("--cap", type=float, default=20.0, help="max real spend of ALL trial runs together, USD")
         if run_args:
             p.add_argument("--profile", default="full", choices=["smoke", "full"])
             p.add_argument("--learners", nargs="+")
             p.add_argument("--conditions", nargs="+")
             p.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+            p.add_argument("--ai-workers", type=int, default=6, help="parallel AI-learner episodes (threads)")
+            p.add_argument("--ai-seeds", type=int, nargs="+", help="override the profile's seeds for the AI learners")
 
     p = sub.add_parser("plan"); common(p); p.set_defaults(fn=cmd_plan)  # noqa: E702
     p = sub.add_parser("run"); common(p)  # noqa: E702
@@ -364,6 +445,7 @@ def main(argv=None) -> None:
     p.add_argument("--name")
     p.add_argument("--boards", type=int, default=10)
     p.add_argument("--seeds", type=int, default=2)
+    p.add_argument("--ai-workers", type=int, default=6)
     p.set_defaults(fn=cmd_actor)
     p = sub.add_parser("measure"); common(p, run_args=False); p.set_defaults(fn=cmd_measure)  # noqa: E702
     args = ap.parse_args(argv)

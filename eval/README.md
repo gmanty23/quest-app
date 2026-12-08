@@ -15,11 +15,17 @@ python eval/run.py report full                   # REPORT.md, summary.json, figu
 
 # real AI-learner calls (costs money; announce the estimate first, cap per run, cached on disk):
 python eval/run.py measure --real                                    # ≈ $0.05: real $ and seconds per board
-python eval/run.py run --profile full --real --cap 20                # the AI learners on the archetypes subset (≈ $6)
-python eval/run.py stability --real --cap 20                         # L9: 20 boards × 3 repeats × 2 AI learners (≈ $0.3)
+python eval/run.py run --profile full --real --cap 20                # the 3 AI learners on the archetypes subset (≈ $10)
+python eval/run.py stability --real --cap 20                         # L9: 20 boards × 3 repeats × 3 AI learners (≈ $0.45)
 python eval/run.py actor --learners <top 3> --real --cap 20          # L6 Method Actor (≈ $2–3)
 python eval/run.py report full-real                                  # picks up actor-real / stability-real
 ```
+
+**Money safety (real runs, DECISIONS #141).** `--cap` (default $20) is for ALL real trial runs together: every real run
+logs to `eval/results/llm_usage_trials.jsonl` (not `data/llm_usage.jsonl`) and runs with `LLM_BUDGET_USD` = the cap.
+An episode starts only if spend + in-flight estimates + its estimate stay under the cap; a run stops itself when more
+than 10 % of its fresh calls fail. AI-learner episodes run in parallel threads (`--ai-workers 6`); `--ai-seeds 0 1`
+shrinks the AI subset.
 
 **Stop and resume.** Ctrl-C at any time: finished episodes are on disk (`eval/results/<run>/units/*.jsonl`, one line per
 episode); run the same command again and it skips them. A changed config (profile, seeds, assets, mock/real) is refused

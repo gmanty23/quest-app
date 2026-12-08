@@ -286,3 +286,88 @@ def test_mock_actor_and_stability_run(cat, tmp_path):
     board = stability.load_boards("taipei")[0]
     scores, top = stability.score_board(board, "fewshot", "taipei")
     assert scores and len(top) <= 3
+
+
+# ---- money safety for the real runs (eval/budget.py, parallel AI episodes) -----------------------------------------------
+def test_parallel_identical_calls_are_paid_once(tmp_path):
+    import threading
+    import time
+    from types import SimpleNamespace
+
+    from app.llm import LLMResult
+    from app.llm_schemas import RankerScores
+    from eval import llm_cache
+
+    calls = []
+
+    class Slow:
+        s = SimpleNamespace(llm_mock=False, llm_model="m")
+
+        def call(self, call_type, variables, context=None):
+            calls.append(1)
+            time.sleep(0.05)
+            return LLMResult(output=RankerScores(scores=[]), ok=True, call_type=call_type, model="m", prompt_version="v2",
+                             cost_usd=0.01)
+
+    llm_cache.install(tmp_path / "c.sqlite", cls=Slow)
+    out = []
+    ts = [threading.Thread(target=lambda: out.append(Slow().call("fewshot_rank", {"x": "same"}).cost_usd)) for _ in range(6)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    assert len(calls) == 1 and sorted(out) == [0.0] * 5 + [0.01]
+
+
+def test_meter_is_per_thread_and_counts_failures():
+    import threading
+
+    from eval.llm_cache import Meter
+
+    m = Meter()
+    m.add(0.5, ok=True)
+    seen = []
+    t = threading.Thread(target=lambda: (m.add(0.2, ok=False), seen.append(m.usd)))
+    t.start()
+    t.join()
+    assert m.usd == 0.5 and seen == [0.2] and m.total_usd == pytest.approx(0.7) and (m.calls, m.fails) == (2, 1)
+
+
+def test_gate_counts_spend_and_work_in_flight(tmp_path):
+    from eval import budget
+
+    usage = tmp_path / "usage.jsonl"
+    usage.write_text(json.dumps({"cost_usd": 18.0}) + "\n")
+    g = budget.Gate(20.0, usage)
+    assert g.reserve(1.5) and not g.reserve(1.0)  # 18 + 1.5 in flight + 1.0 > 20
+    g.release(1.5)
+    assert g.reserve(1.0) and budget.spent(usage) == 18.0 and budget.spent(tmp_path / "none.jsonl") == 0.0
+
+
+def test_failure_gate():
+    from types import SimpleNamespace
+
+    from eval import budget
+
+    assert budget.failing(SimpleNamespace(calls=10, fails=9)) is None  # too few calls to judge
+    assert budget.failing(SimpleNamespace(calls=40, fails=3)) is None
+    assert "failed" in budget.failing(SimpleNamespace(calls=40, fails=6))
+
+
+def test_real_env_uses_the_trials_usage_file_and_cap(monkeypatch):
+    from eval import budget
+    from eval.run import setup_env
+
+    for k in ("LLM_MOCK", "LLM_USAGE_PATH", "LLM_BUDGET_USD", "GEO_MOCK"):
+        monkeypatch.setenv(k, "unset")
+    setup_env(True, None, 17.5)
+    import os
+
+    assert os.environ["LLM_MOCK"] == "0" and os.environ["LLM_USAGE_PATH"] == str(budget.TRIALS_USAGE)
+    assert os.environ["LLM_BUDGET_USD"] == "17.5" and os.environ["GEO_MOCK"] == "1"
+
+
+def test_new_learners_are_in_the_trials():
+    from eval.trials import AI_LEARNERS, BANDIT_FAMILY, RANKED
+
+    assert "fusion" in AI_LEARNERS and "bandit_pairs" in BANDIT_FAMILY and {"fusion", "bandit_pairs"} <= set(RANKED)
