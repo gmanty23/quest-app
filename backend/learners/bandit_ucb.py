@@ -64,12 +64,14 @@ def new_status(b: Bubble, theta: float, d: int) -> str | None:
     return None
 
 
-def update_deltas(bs: list[Bubble], y: float, kind: str, eta: float) -> list[BubbleDelta]:
-    """The bandit update for one answer with signal y on a quest about the interests `bs` (p computed before)."""
+def update_deltas(bs: list[Bubble], y: float, kind: str, eta: float, p: float | None = None) -> list[BubbleDelta]:
+    """The bandit update for one answer with signal y on a quest about the interests `bs` (p computed before; a
+    subclass with extra terms in its fit, such as the pair bandit, passes its own p)."""
     k = len(bs)
     if k == 0:
         return []
-    p = fit([b.theta for b in bs])
+    if p is None:
+        p = fit([b.theta for b in bs])
     out = []
     for b in bs:
         theta = max(-config.THETA_CLIP, min(config.THETA_CLIP, b.theta + eta * (y - p) / k - config.LAMBDA * b.theta / k))

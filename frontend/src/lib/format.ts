@@ -14,6 +14,7 @@ const LEARNER_LABELS: Record<string, string> = {
   al_thompson: "active learning: Thompson",
   random: "random (control)",
   static: "static prior (control)",
+  bandit_pairs: "bandit with pair likings",
 };
 
 /** A learner's id as people read it: "chain_of_thoughts" -> "chain of thoughts" (ids stay as they are in technical views). */

@@ -47,7 +47,7 @@ DRAFT templates (see SKELETON_SPEC §9).
 | T12 | Per-method card explanations + method switch polish in the UI | T1 | S–M | |
 | T13 | Small live user test (protocol, sessions, questionnaire) | T1 + 2 methods | M | |
 | T14 | Report sections + video | results | M | |
-| T15 | Future work F1/F2 (only if time) | T1 | M | |
+| T15 | Future work F1/F2 (only if time) | T1 | M | Gonzalo: F1 done as `bandit_pairs` (9 Dec 2026, DECISIONS #139); F2 not started |
 | T16 | Bubble similarity: embedding pre-filter for `bubble_relate` (nearest existing bubbles → LLM judge), compare with the lexical fallback and the LLM-only judge on `backend/tests/fixtures/bubble_pairs.json` (add Chinese pairs); a bubble-side twin of F2 | skeleton (done), key | S–M | |
 
 **Open until T8** (waiting by design, not bugs): the T4 ablation run, tuning `AL_THOMPSON_S` (0.5–1.5 on one persona,
@@ -116,7 +116,7 @@ Examples: cold start p_B .50 (u 1.0), p_L .80 → linear .650, logit .667, gated
 gradient −0.39, α .5 → w .695. Hedge L_B 1.6, L_L 2.1, β 2 → w_B .731.
 
 ## Future work (only if there is time)
-- **F1 Pair features:** p = σ((1/k)Σθ_i + [k=2]·θ_ij); θ_ij ← clip(θ_ij + η_pair(y−p) − λθ_ij), η_pair ≈ η/2;
+- **F1 Pair features** (built: `learners/bandit_pairs.py`, #139; θ_ij is replayed from `hist.past` on every call): p = σ((1/k)Σθ_i + [k=2]·θ_ij); θ_ij ← clip(θ_ij + η_pair(y−p) − λθ_ij), η_pair ≈ η/2;
   v_ij += 1; u gains 1/v_ij. Fixes the "likes the pair, not each alone" persona (E): θ_AC2 −0.3, θ_Ren −0.2,
   θ_pair 1.2 → pair 0.721 (0.438 without), singles 0.426 / 0.450.
 - **F2 Embedding similarity:** e = sentence embedding (e.g. sentence-transformers all-MiniLM-L6-v2, cached);
