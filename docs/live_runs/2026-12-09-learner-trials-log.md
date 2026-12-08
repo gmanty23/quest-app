@@ -3,7 +3,7 @@
 Plan: commit → pair bandit (F1) → fusion (T7) → harness changes for real runs → free rerun → real ablation → wrap up.
 Authorized by the owner (cap $20 for all real trial runs, DECISIONS #138). Commit after every stage.
 
-**Next to run:** Stage 4: `python eval/run.py run --profile full --name full-mock` (resume adds the new learners), then `report full-mock`.
+**Next to run:** Stage 5.1 `python eval/run.py measure --real` (≈ $0.07).
 
 | Stage | Status | Commit / run | Notes |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Authorized by the owner (cap $20 for all real trial runs, DECISIONS #138). Commi
 | 1 `bandit_pairs` (F1) | done | (this commit) | small gain on pair tastes: the skeleton writes quests about single top interests (DECISIONS #139) |
 | 2 `fusion` (T7) | done | (this commit) | rules gated / linear / logit; rule 4 + Hedge not built (DECISIONS #140) |
 | 3 Harness for real runs | done | (this commit) | own usage file + one $20 cap, parallel AI episodes, failure gate (DECISIONS #141); interrupt + resume checked |
-| 4 Free rerun + check | todo | `full-mock` (resume) | |
+| 4 Free rerun + check | done | `full-mock` (92,994 episodes) | qualifiers (free, AI learners mock): bandit 71.5 = entropy 71.5 (P(win) .50 each) > Thompson 70.8 > pairs 70.4 > random probes 70.2 > no exploration 70.0; pairs on conj .781 vs bandit .780 (oracle .849) |
 | 5 Real ablation | todo | `measure`, `full-real`, `stability-real`, `actor-real` | |
 | 6 Wrap up | todo | | |
 
@@ -28,3 +28,4 @@ Every eval command resumes: re-run it with the same `--name` (finished episodes 
 - 01:56 Stage 1 done: bandit_pairs + tests (860 backend tests pass, frontend green).
 - 02:10 Stage 2 done: fusion + tests (868 backend tests pass).
 - 02:20 Stage 3 done: 874 backend tests pass; smoke run, Ctrl-C in the parallel AI phase and resume checked (no duplicates).
+- 02:25 Stage 4 done: full-mock resumed (+10,233 episodes: bandit_pairs, fusion), report rebuilt.
