@@ -61,12 +61,13 @@ def build_report(run: store.Run, weights_path=None, figures: bool = True, actor:
     verdict = V.verdict(T, wdoc)
     fried = V.friedman_l1(recs)
     pair = V.pairwise_l1(recs, verdict["ranking"][0]) if verdict["ranking"] else {}
+    subset = V.subset_check(recs, verdict.get("winner"))
     cfg = run.load_config()
     strip = {t: ({lr: {k: v for k, v in row.items() if k != "values"} for lr, row in blk.items()}
                  if isinstance(blk, dict) and all(isinstance(r, dict) for r in blk.values()) else blk)
              for t, blk in T.items()}
     summary = _clean({"run": run.name, "config": cfg, "n_episodes": len(recs), "trials": strip, "verdict": verdict,
-                      "friedman_l1": fried, "pairwise_l1": pair, "weights_doc": wdoc, "plain_names": PLAIN,
+                      "friedman_l1": fried, "pairwise_l1": pair, "subset_check": subset, "weights_doc": wdoc, "plain_names": PLAIN,
                       "companions": {"actor": len(actor_recs), "stability": len(stab_recs)},
                       "curves": curves(recs)})
     (run.dir / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
@@ -113,8 +114,8 @@ def markdown(s: dict) -> str:
              f"**Simulation** ({'REAL AI-learner calls' if cfg.get('real') else 'mock: the AI learners are pipeline checks, not ranked'}). "
              f"Profile `{cfg.get('profile')}`, {s['n_episodes']} episodes, commit `{cfg.get('commit')}`. "
              f"Weights: {s['weights_doc'].get('status', '')}.", "",
-             "Scores run from 0 = `random` to 100 = an oracle that knows the hidden taste (L6 and Practicality: min-max across "
-             "the learners that played them).", ""]
+             "Scores run from 0 = `random` to 100 = an oracle that knows the hidden taste (L6 too when its anchors were run; "
+             "Practicality: min-max across the learners).", ""]
     lines += ["## Verdict", "", f"**Winner: {PLAIN.get(v.get('winner'), v.get('winner'))}** — {v.get('rule')}.", ""]
     trials = list(v["weights"])
     lines += ["## Scoreboard", "", "| Learner | " + " | ".join(f"{t} {names.get(t, '')}" for t in trials) + " | Total | P(win) |",
@@ -168,11 +169,30 @@ def markdown(s: dict) -> str:
         lines += ["", "## L5 Mirror Test", "", "| Learner | Kendall τ [95 % CI] |", "|---|---|"]
         for lr, row in sorted(T["L5"].items(), key=lambda kv: -(kv[1]["mean"] or -9)):
             lines.append(f"| {PLAIN.get(lr, lr)} | {_f(row['mean'])} [{_f(row['lo'])}, {_f(row['hi'])}] |")
+    sc = s.get("subset_check") or {}
+    if sc.get("conditions"):
+        conds = list(sc["conditions"])
+        lines += ["", f"## Same-trips check (the {sc['n']} trips the AI learners played)", "",
+                  "The AI learners are scored on this subset (cost); the free learners on the whole population. Here every "
+                  "learner is on the same trips (hit rate, rounds 6+). Paired Wilcoxon of the winner against each learner "
+                  "on clean (Holm-corrected).", "",
+                  "| Learner | " + " | ".join(conds) + " | winner − learner (clean) | p (Holm) |",
+                  "|---|" + "---:|" * len(conds) + "---:|---:|"]
+        order = sorted(sc["conditions"]["clean"], key=lambda lr: -sc["conditions"]["clean"][lr]) if "clean" in sc["conditions"] else []
+        for lr in order:
+            pr = sc.get("paired", {}).get(lr)
+            diff = sc["conditions"]["clean"].get(v.get("winner"), float("nan")) - sc["conditions"]["clean"][lr]
+            lines.append(f"| {PLAIN.get(lr, lr)} | " + " | ".join(_f(sc["conditions"][c].get(lr)) for c in conds)
+                         + f" | {_f(diff) if pr else '–'} | {_f(pr['p_holm']) if pr else '–'} |")
     if "L6" in T:
-        lines += ["", "## L6 Method Actor", "", "| Learner | exploit accept r4–10 [95 % CI] | actor fit 1–5 | episodes | mock |",
-                  "|---|---|---:|---:|---|"]
-        for lr, row in T["L6"].items():
-            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(row['mean'])} [{_f(row['lo'])}, {_f(row['hi'])}] | {_f(row['fit'], 2)} | {row['n']} | {row['mock']} |")
+        scale = next(iter(T["L6"].values())).get("scale", "min-max over finalists")
+        lines += ["", "## L6 Method Actor", "", f"Scale: {scale}.", "",
+                  "| Learner | exploit accept r4–10 [95 % CI] | actor fit 1–5 [95 % CI] | score | episodes | mock |",
+                  "|---|---|---|---:|---:|---|"]
+        for lr, row in sorted(T["L6"].items(), key=lambda kv: -(kv[1]["fit"] or 0)):
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(row['mean'])} [{_f(row['lo'])}, {_f(row['hi'])}] | "
+                         f"{_f(row['fit'], 2)} [{_f(row.get('fit_lo'), 2)}, {_f(row.get('fit_hi'), 2)}] | "
+                         f"{_f(row['score'], 0) if row.get('score') is not None else '–'} | {row['n']} | {row['mock']} |")
     if "L8" in T:
         lines += ["", "## L8 Adaptability sweep (TUNE population, not scored)", "", "| Condition | Learner | hit rate | recovery |", "|---|---|---:|---:|"]
         for c, d in sorted(T["L8"].items()):

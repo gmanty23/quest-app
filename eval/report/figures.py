@@ -8,6 +8,7 @@ import numpy as np
 
 from .. import metrics as M
 from ..runner import ORACLE
+from ..trials import AI_LEARNERS
 
 # Okabe-Ito + greys: the same learner keeps its colour in every figure
 COLOURS = {"bandit": "#0072B2", "al_none": "#56B4E9", "al_random": "#009E73", "al_entropy": "#E69F00",
@@ -69,17 +70,26 @@ def all_figures(s: dict, recs: list[dict], out: Path) -> list[Path]:
     clean, drift = _by(recs, "clean"), _by(recs, "drift")
     T, v = s["trials"], s["verdict"]
 
-    if clean:  # F1 learning curves
-        fig, ax = plt.subplots(figsize=(W, 3))
-        for lr, rs in clean.items():
-            x, m, lo, hi = _band([M.per_round_hits(r) for r in rs])
-            ax.plot(x, m, color=COLOURS.get(lr), lw=1.4, label=_name(s, lr), ls="--" if lr in (ORACLE, "random") else "-")
-            ax.fill_between(x, lo, np.minimum(hi, 1.0), color=COLOURS.get(lr), alpha=0.10, lw=0)
-        ax.axvspan(0.5, M.COLD + 0.5, color="#eeeeee", zorder=0)
-        ax.set(xlabel="round (board)", ylabel="exploit hit rate", title="F1 Learning curves, clean League (simulation)",
-               ylim=(0, 1.02))
-        ax.legend(ncol=4, fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18))
-        paths += _save(fig, out, "F1_learning_curves")
+    if clean:  # F1 learning curves: F1 on the full population (free learners), F1b on the AI learners' subset (everyone)
+        ai_played = {(r["traveller"], r["seed"]) for lr in AI_LEARNERS for r in clean.get(lr, [])}
+        views = [("F1_learning_curves", "F1 Learning curves, clean League, all travellers (simulation)",
+                  {lr: rs for lr, rs in clean.items() if lr not in AI_LEARNERS})]
+        if ai_played:
+            views.append(("F1b_learning_curves_ai_subset",
+                          f"F1b Same {len(ai_played)} trips for every learner (the AI learners' subset)",
+                          {lr: [r for r in rs if (r["traveller"], r["seed"]) in ai_played] for lr, rs in clean.items()}))
+        for fname, title, data in views:
+            fig, ax = plt.subplots(figsize=(W, 3))
+            for lr, rs in data.items():
+                if not rs:
+                    continue
+                x, m, lo, hi = _band([M.per_round_hits(r) for r in rs])
+                ax.plot(x, m, color=COLOURS.get(lr), lw=1.4, label=_name(s, lr), ls="--" if lr in (ORACLE, "random") else "-")
+                ax.fill_between(x, lo, np.minimum(hi, 1.0), color=COLOURS.get(lr), alpha=0.08, lw=0)
+            ax.axvspan(0.5, M.COLD + 0.5, color="#eeeeee", zorder=0)
+            ax.set(xlabel="round (board)", ylabel="exploit hit rate", title=title, ylim=(0, 1.02))
+            ax.legend(ncol=4, fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18))
+            paths += _save(fig, out, fname)
 
         oracle = {(r["traveller"], r["seed"]): r for r in clean.get(ORACLE, [])}  # F2 cumulative regret
         fig, ax = plt.subplots(figsize=(W, 3))
@@ -236,7 +246,8 @@ def all_figures(s: dict, recs: list[dict], out: Path) -> list[Path]:
         for i in range(len(lrs)):
             for j in range(len(trials) + 1):
                 if not np.isnan(mat[i, j]):
-                    ax.text(j, i, f"{mat[i, j]:.0f}", ha="center", va="center", fontsize=6, color="white" if mat[i, j] > 60 else "black")
+                    ax.text(j, i, f"{abs(mat[i, j]) if round(mat[i, j]) == 0 else mat[i, j]:.0f}", ha="center", va="center", fontsize=6,
+                            color="white" if mat[i, j] > 60 else "black")
         ax.set_title("F16 Scoreboard (weights: " + ", ".join(f"{t} {v['weights'][t]:g}" for t in trials) + ")")
         paths += _save(fig, out, "F16_scoreboard")
 

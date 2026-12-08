@@ -133,10 +133,30 @@ def trial_tables(recs: list[dict], actor_recs: list[dict] | None = None, stab_re
     if actor_recs:
         A = by(actor_recs).get("actor", {})
         acc = {lr: S.mean_ci(list(M.per_traveller(rs, M.actor_accept).values())) for lr, rs in A.items()}
-        fit = {lr: S.mean_ci(list(M.per_traveller(rs, M.actor_fit).values()))[0] for lr, rs in A.items()}
-        sc = minmax({lr: a[0] for lr, a in acc.items()})
+        fit_ci = {lr: S.mean_ci(list(M.per_traveller(rs, M.actor_fit).values())) for lr, rs in A.items()}
+        fit = {lr: v[0] for lr, v in fit_ci.items()}
+        anchors = ("random", ORACLE)
+        if all(a in A for a in anchors):
+            # same 0-100 scale as L1-L5: random (floor) and the oracle on the actor's written hidden taste (ceiling),
+            # on the actors × seeds they share (DECISIONS #142); the anchors themselves are not finalists
+            per = {lr: {f"{r['traveller']}|{r['seed']}": M.actor_accept(r) for r in rs} for lr, rs in A.items()}
+            per = {lr: {k: v for k, v in d.items() if v is not None} for lr, d in per.items()}
+            mr = float(np.mean(list(per["random"].values()))) if per["random"] else 0.0
+            mo = float(np.mean(list(per[ORACLE].values()))) if per[ORACLE] else 0.0
+            if mo > mr:
+                sc = {lr: scaled(per[lr], per["random"], per[ORACLE])[0] for lr in A if lr not in anchors}
+                scale = "random → oracle"
+            else:  # the trial does not discriminate: never turn noise or an inverted scale into a score
+                sc = {}
+                scale = (f"INVALID: the oracle ({mo:.3f}) does not beat random ({mr:.3f}) on accepts, so the actor's "
+                         "decisions do not follow the written taste; not scored")
+        else:  # no anchors run: min-max over the finalists (exaggerates small gaps; flagged in the report)
+            sc = minmax({lr: a[0] for lr, a in acc.items()})
+            scale = "min-max over finalists"
         T["L6"] = {lr: {"mean": acc[lr][0], "lo": acc[lr][1], "hi": acc[lr][2], "fit": fit[lr], "score": sc.get(lr),
-                        "n": len(A[lr]), "mock": any(r.get("mock") for r in A[lr])} for lr in A}
+                        "n": len(A[lr]), "mock": any(r.get("mock") for r in A[lr]), "scale": scale,
+                        "fit_lo": fit_ci[lr][1], "fit_hi": fit_ci[lr][2],
+                        "anchor": lr in ("random", ORACLE) and scale != "min-max over finalists"} for lr in A}
     T["P"] = practicality(C.get("clean", {}), stab_recs)
     if stab_recs:
         T["L9"] = stability_table(stab_recs)
@@ -249,7 +269,8 @@ def verdict(T: dict, weights_doc: dict, include_mock: bool = False, n_finalists:
     decision = _decide(ranking, totals, pw, P)
     missing = [t for t in FINALS_ONLY if t in weights_doc["weights"] and t not in f_weights]
     if stage == "qualifiers" and missing:
-        decision["rule"] += f" (qualifiers only: {', '.join(missing)} not run yet, or only on the mock)"
+        decision["rule"] += (f" (qualifiers only: {', '.join(missing)} has no valid score: not run, only on the mock, "
+                             "or flagged as not discriminating)")
     return {"stage": stage, "weights": used, "all_weights": weights, "scores": scores, "totals": totals,
             "qualifier_totals": q_totals, "qualifier_ranking": q_ranking, "finalists_suggested": q_ranking[:n_finalists],
             "complete": ranking, "ranking": ranking, "p_win": pw, "mock": mock, "dropped_mock": dropped_mock,
@@ -270,3 +291,27 @@ def pairwise_l1(recs: list[dict], best: str) -> dict:
     if best not in vals:
         return {}
     return S.wilcoxon_vs(vals[best], {k: v for k, v in vals.items() if k != best})
+
+
+def subset_check(recs: list[dict], winner: str | None) -> dict:
+    """Every learner on the SAME trips the AI learners played (archetypes × AI seeds), so AI learners (scored on that
+    subset) and free learners (scored on the whole population) can be compared directly; paired Wilcoxon (Holm) of the
+    winner against each learner on clean, per (traveller, seed)."""
+    C = by(recs)
+    keys = {(r["traveller"], r["seed"]) for lr, rs in C.get("clean", {}).items() if lr in AI_LEARNERS
+            for r in rs if not r.get("mock")}
+    if not keys:
+        return {}
+    out: dict = {"n": len(keys), "conditions": {}, "paired": {}}
+    per: dict[str, dict[str, float]] = {}
+    for cond in ("clean", "noise_0.2", "storm"):
+        for lr, rs in C.get(cond, {}).items():
+            v = {f"{r['traveller']}|{r['seed']}": M.hit_rate(r) for r in rs if (r["traveller"], r["seed"]) in keys}
+            v = {k: x for k, x in v.items() if x is not None}
+            if v:
+                out["conditions"].setdefault(cond, {})[lr] = float(np.mean(list(v.values())))
+                if cond == "clean":
+                    per[lr] = v
+    if winner in per:
+        out["paired"] = S.wilcoxon_vs(per[winner], {lr: v for lr, v in per.items() if lr != winner and lr in RANKED})
+    return out

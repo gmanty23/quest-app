@@ -79,7 +79,7 @@ US6, US9–US12; everyone: US7, US8, D1, D3, and each logs their own failures fo
 
 ### TE-L: do the learning methods learn? (simulated, mostly free; owner A)
 
-Full design, formulas and figures: `docs/LEARNER_TRIALS.md`. **Built 9 Dec 2026** (`eval/`, how to run: `eval/README.md`, DECISIONS #137, #138): L0–L5, L6 (mock tested; real run pending), L7 verdict (equal weights for now), L8, L9. Contestants: `bandit`, `al_none`, `al_random`, `al_entropy`,
+Full design, formulas and figures: `docs/LEARNER_TRIALS.md`. **Built 9 Dec 2026** (`eval/`, how to run: `eval/README.md`, DECISIONS #137, #138): L0–L5, L6, L7 verdict (equal weights for now), L8, L9. **Real run 9 Dec 2026** (`docs/LIVE_TRIALS_REPORT.md`): fusion wins the qualifiers; L6 did not discriminate (LLM travellers accept ~85 % of anything), DECISIONS #142. Contestants: `bandit`, `al_none`, `al_random`, `al_entropy`,
 `al_thompson`, `fewshot`, `chain_of_thoughts` (+ T7 fusion if it lands). Baselines: `random` (floor, score 0), `static`
 and `passthrough` (no learning), and an **oracle** that knows θ\* (ceiling, score 100). All runs are paired: same
 travellers, frozen candidate pool, seeds.

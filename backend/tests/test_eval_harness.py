@@ -371,3 +371,33 @@ def test_new_learners_are_in_the_trials():
     from eval.trials import AI_LEARNERS, BANDIT_FAMILY, RANKED
 
     assert "fusion" in AI_LEARNERS and "bandit_pairs" in BANDIT_FAMILY and {"fusion", "bandit_pairs"} <= set(RANKED)
+
+
+def test_l6_uses_anchors_and_refuses_an_inverted_scale():
+    from eval.runner import ORACLE
+
+    def recs(lr, acc):  # one actor episode per (actor, seed) with a given exploit accept share on boards 4-10
+        rows = [{"r": r, "ex_n": 3, "ex_ans": 3, "ex_acc": acc if r >= 4 else 0, "fit_sum": 3.0, "fit_n": 1}
+                for r in range(1, 11)]
+        return [{"condition": "actor", "learner": lr, "traveller": f"a{i}", "seed": 0, "rounds": rows} for i in range(4)]
+
+    ok = recs("random", 1) + recs(ORACLE, 3) + recs("bandit", 2)
+    T = V.trial_tables([], ok, [])
+    assert T["L6"]["bandit"]["score"] == pytest.approx(50.0) and T["L6"]["random"]["anchor"]
+    bad = recs("random", 3) + recs(ORACLE, 1) + recs("bandit", 2)
+    T = V.trial_tables([], bad, [])
+    assert T["L6"]["bandit"]["score"] is None and T["L6"]["bandit"]["scale"].startswith("INVALID")
+
+
+def test_same_trips_check_compares_on_the_ai_subset():
+    def ep(lr, tid, seed, acc, mock=False):
+        rows = [{"r": r, "ex_n": 3, "ex_ans": 3, "ex_acc": acc} for r in range(1, 26)]
+        return {"condition": "clean", "learner": lr, "traveller": tid, "seed": seed, "rounds": rows, "mock": mock}
+
+    recs = [ep("fusion", f"A{i}", s, 3) for i in range(3) for s in range(2)]
+    recs += [ep("bandit", f"A{i}", s, 2) for i in range(3) for s in range(2)]
+    recs += [ep("bandit", f"mc{i}", 0, 0) for i in range(20)]  # outside the AI subset: ignored here
+    out = V.subset_check(recs, "fusion")
+    assert out["n"] == 6 and out["conditions"]["clean"]["bandit"] == pytest.approx(2 / 3)
+    assert "bandit" in out["paired"]
+    assert V.subset_check([ep("fusion", "A0", 0, 3, mock=True)], "fusion") == {}
