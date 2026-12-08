@@ -39,7 +39,7 @@ DRAFT templates (see SKELETON_SPEC §9).
 | T4 | Active-learning probe strategies B (none, random, uncertainty, Thompson) + ablation run | T1, T8 | S–M | Gonzalo — strategies done (decisions #105, #106: probe pool 3 → 5); the ablation run waits for T8 |
 | T5 | Few-shot ranker C (recent / similar examples, K values, optional calibration) | skeleton, key | M | done (no calibration yet; decision #90) |
 | T6 | Chain-of-thought ranker D (+ self-consistency N = 3) | T5 | S–M | done: `chain_of_thoughts` (self-consistency dropped by the owner; decisions #92–#94) |
-| T7 | Fusion E (rules 1–4, Hedge optional) | T1, T5 | M | |
+| T7 | Fusion E (rules 1–4, Hedge optional) | T1, T5 | M | Gonzalo: done 9 Dec 2026 as `fusion` (rules 1–3, gated default; rule 4 and Hedge not built, DECISIONS #140) |
 | T8 | Evaluation harness: personas, saved candidate pool loader, `eval/run.py`, metrics, plots | skeleton | L (critical path) | |
 | T9 | Generate + freeze the saved candidate pool for the demo city (needs key) | skeleton, key | S | |
 | T10 | Review and version all DRAFT prompt templates (`docs/PROMPTS.md`) | skeleton | S–M | |

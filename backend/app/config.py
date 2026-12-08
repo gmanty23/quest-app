@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     default_learner: str = "bandit"  # learner of new trips (DECISIONS #134); tests pin passthrough in conftest
     fewshot_k: int = Field(default=5, ge=0, le=16)  # learner `fewshot`: up to K past missions as examples (0 = zero-shot)
     fewshot_examples: Literal["relevant", "recent"] = "relevant"  # relevant: shared interests first, recency second (#91)
+    fusion_rule: Literal["gated", "linear", "logit"] = "gated"  # learner `fusion` (T7, #140): how bandit and AI fits combine
+    fusion_w: float = Field(default=0.5, ge=0.0, le=1.0)  # `fusion` linear / logit: weight of the bandit's fit
     llm_mock: bool = False  # real AI by default (DECISIONS #131); LLM_MOCK=1 = offline fixtures (tests always force it)
     geo_mock: bool = False  # real place lookups by default; GEO_MOCK=1 = the city's landmark list only
     data_dir: str = "../data"

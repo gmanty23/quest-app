@@ -6,6 +6,7 @@ from .baselines import RandomBoard, StaticPrior
 from .base import Feedback, History, Learner
 from .cot import CoT
 from .fewshot import FewShot
+from .fusion import Fusion
 from .passthrough import Passthrough
 
 LEARNERS: dict[str, type] = {"passthrough": Passthrough, "bandit": BanditUCB, "fewshot": FewShot, "chain_of_thoughts": CoT,
@@ -14,7 +15,9 @@ LEARNERS: dict[str, type] = {"passthrough": Passthrough, "bandit": BanditUCB, "f
                              # T2 / T3 control baselines: same board shape, no learning (DECISIONS #114)
                              "random": RandomBoard, "static": StaticPrior,
                              # F1 pair features: the bandit + a liking per pair of interests (DECISIONS #139)
-                             "bandit_pairs": BanditPairs}
+                             "bandit_pairs": BanditPairs,
+                             # T7 fusion: the bandit's fit blended with the few-shot AI ranker (DECISIONS #140)
+                             "fusion": Fusion}
 
 
 def make_learner(name: str) -> Learner:
@@ -25,4 +28,4 @@ def make_learner(name: str) -> Learner:
 
 
 __all__ = ["LEARNERS", "make_learner", "Feedback", "History", "Learner", "Passthrough", "BanditUCB", "FewShot", "CoT",
-           "ALNone", "ALRandom", "ALEntropy", "ALThompson", "RandomBoard", "StaticPrior", "BanditPairs"]
+           "ALNone", "ALRandom", "ALEntropy", "ALThompson", "RandomBoard", "StaticPrior", "BanditPairs", "Fusion"]

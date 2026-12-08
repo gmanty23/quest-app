@@ -8,7 +8,7 @@ English only (code, comments, UI, docs).
 
 ## Current phase
 1. **Done: the SKELETON** (S0–S7 of `docs/SKELETON_SPEC.md`) **and Bubbles v2** (interests, drop, themes, similar-interest merging; one interest set per traveller since #95),
-   Developer Mode v2 and the "Why this quest?" sheets. It implemented **no learning method** (only the `passthrough` placeholder); plug-ins so far: `bandit` (T1), `al_none` / `al_random` / `al_entropy` / `al_thompson` (T4, probe strategies on the bandit), `random` / `static` (T2 / T3 control baselines), `fewshot` (T5), `chain_of_thoughts` (T6).
+   Developer Mode v2 and the "Why this quest?" sheets. It implemented **no learning method** (only the `passthrough` placeholder); plug-ins so far: `bandit` (T1), `al_none` / `al_random` / `al_entropy` / `al_thompson` (T4, probe strategies on the bandit), `random` / `static` (T2 / T3 control baselines), `fewshot` (T5), `chain_of_thoughts` (T6), `fusion` (T7, bandit + few-shot), `bandit_pairs` (F1, pair likings).
    The whole state on one page: `docs/SKELETON_BRIEFING.md`. Build history: `docs/SKELETON_PLAN.md`, `docs/BUBBLES_V2_PLAN.md`, `docs/NIGHT_REPORT.md` (historical).
 2. **Now: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md` (done: the bandit, plug-in A / T1, `backend/learners/bandit_ucb.py`; the active-learning probe strategies, B / T4, `backend/learners/active_learning.py`).
    Recipe and gotchas: `docs/HOW_TO_ADD_A_LEARNER.md`.
@@ -53,7 +53,7 @@ backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at Ope
   app/trophies.py        tiered trophies derived from stamps and photos (#124)
   app/prompts/           DRAFT prompt templates (<call>.v1.txt)
   learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder; __init__.py = registry)
-  tests/                 pytest (853) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
+  tests/                 pytest (868) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
 data/       cities/, seed_state.json (committed, a blank trip); user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/ (runtime, gitignored)
 eval/       learner trials (T8): sim/ (catalogue, candidate generator, traveller), runner.py, trials/, metrics/stats/verdict, report/; assets/ (hand-written catalogue + actors, generated populations); results/ + cache/ gitignored
 docs/       context documents (start with SKELETON_BRIEFING.md)

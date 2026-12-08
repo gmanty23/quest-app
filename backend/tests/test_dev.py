@@ -24,7 +24,7 @@ def tele(client, **p):
 
 def test_telemetry_shape_on_a_fresh_state(client):
     j = tele(client)
-    assert j["learner"] == "passthrough" and j["learners"] == ["al_entropy", "al_none", "al_random", "al_thompson", "bandit", "bandit_pairs", "chain_of_thoughts", "fewshot", "passthrough", "random", "static"] and j["adaptability"] == "balanced"
+    assert j["learner"] == "passthrough" and j["learners"] == ["al_entropy", "al_none", "al_random", "al_thompson", "bandit", "bandit_pairs", "chain_of_thoughts", "fewshot", "fusion", "passthrough", "random", "static"] and j["adaptability"] == "balanced"
     assert j["llm_mock"] and j["geo_mock"] and j["model"] == "mock"
     assert j["last_board"] == {} and j["audit"] == [] and j["events"] == [] and j["n_events"] == 0
     assert j["llm_spend"]["n_calls"] == 0 and j["llm_spend"]["total_cost_usd"] == 0

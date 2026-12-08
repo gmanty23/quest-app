@@ -15,6 +15,7 @@ const LEARNER_LABELS: Record<string, string> = {
   random: "random (control)",
   static: "static prior (control)",
   bandit_pairs: "bandit with pair likings",
+  fusion: "fusion (bandit + AI)",
 };
 
 /** A learner's id as people read it: "chain_of_thoughts" -> "chain of thoughts" (ids stay as they are in technical views). */

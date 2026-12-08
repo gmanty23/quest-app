@@ -32,6 +32,8 @@ PINNED_ENV = {
     "DEFAULT_LEARNER": "passthrough",
     "FEWSHOT_K": "5",
     "FEWSHOT_EXAMPLES": "relevant",
+    "FUSION_RULE": "gated",
+    "FUSION_W": "0.5",
     "PREGEN": "1",
     "LOG_LEVEL": "WARNING",  # keep test output quiet
     "BUBBLE_SUGGEST_EVERY": "3",
