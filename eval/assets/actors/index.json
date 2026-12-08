@@ -1,0 +1,339 @@
+{
+ "note": "Method Actor backstories (L6). typed = what the traveller typed (active interests); suggested = suggested interests on the trip. mock_taste and hidden_summary are for analysis and the offline mock ONLY: never sent to the actor prompt or to any learner.",
+ "actors": [
+  {
+   "id": "a01_architect",
+   "name": "Retired architect from Porto",
+   "file": "a01_architect.md",
+   "typed": [
+    "th_architecture",
+    "th_tea"
+   ],
+   "suggested": [
+    "th_views",
+    "th_museums",
+    "th_history",
+    "th_night_markets",
+    "th_live_music",
+    "th_hiking"
+   ],
+   "mock_taste": {
+    "th_architecture": 1.8,
+    "th_tea": 1.5,
+    "th_views": 0.6,
+    "th_museums": 0.5,
+    "th_history": 0.6,
+    "th_night_markets": -1.8,
+    "th_live_music": -1.5,
+    "th_hiking": -1.2
+   },
+   "hidden_summary": "Loves architecture and tea; mild on views/history/museums; dislikes crowds (night markets), loud music and hikes (knee)."
+  },
+  {
+   "id": "a02_student_foodie",
+   "name": "Exchange student who lives to eat",
+   "file": "a02_student_foodie.md",
+   "typed": [
+    "th_street_food",
+    "th_night_markets"
+   ],
+   "suggested": [
+    "th_live_music",
+    "th_street_art",
+    "th_museums",
+    "th_tea",
+    "th_views",
+    "th_design_markets"
+   ],
+   "mock_taste": {
+    "th_street_food": 1.9,
+    "th_night_markets": 1.8,
+    "th_live_music": 0.9,
+    "th_street_art": 0.7,
+    "th_museums": -0.8,
+    "th_tea": -0.6,
+    "th_views": 0.0,
+    "th_design_markets": 0.2
+   },
+   "hidden_summary": "Street food and night markets above all; likes gigs and street art; cheap only; bored by museums and quiet tea."
+  },
+  {
+   "id": "a03_birder",
+   "name": "Birdwatcher on a work trip",
+   "file": "a03_birder.md",
+   "typed": [
+    "th_nature"
+   ],
+   "suggested": [
+    "th_hiking",
+    "th_temples",
+    "th_tea",
+    "th_views",
+    "th_night_markets",
+    "th_design_markets",
+    "th_hot_springs"
+   ],
+   "mock_taste": {
+    "th_nature": 2.0,
+    "th_hiking": 0.4,
+    "th_temples": 0.5,
+    "th_tea": 0.8,
+    "th_views": 0.6,
+    "th_night_markets": -1.2,
+    "th_design_markets": -0.9,
+    "th_hot_springs": 0.9
+   },
+   "hidden_summary": "Nature/birds is the core; hot springs and tea are quiet secret likes; mild hiking; dislikes crowds and shopping."
+  },
+  {
+   "id": "a04_history_buff",
+   "name": "History teacher chasing stories",
+   "file": "a04_history_buff.md",
+   "typed": [
+    "th_history",
+    "th_museums"
+   ],
+   "suggested": [
+    "th_temples",
+    "th_street_food",
+    "th_architecture",
+    "th_views",
+    "th_live_music",
+    "th_design_markets"
+   ],
+   "mock_taste": {
+    "th_history": 2.0,
+    "th_museums": 1.6,
+    "th_temples": 0.7,
+    "th_street_food": 0.6,
+    "th_architecture": 0.8,
+    "th_views": -1.0,
+    "th_live_music": -0.8,
+    "th_design_markets": -0.7
+   },
+   "hidden_summary": "History and museums; temples and food only with a story (history+street food conjunctive); dislikes views, nightlife, shopping."
+  },
+  {
+   "id": "a05_music_head",
+   "name": "Indie musician on tour",
+   "file": "a05_music_head.md",
+   "typed": [
+    "th_live_music",
+    "th_street_art"
+   ],
+   "suggested": [
+    "th_night_markets",
+    "th_street_food",
+    "th_hot_springs",
+    "th_temples",
+    "th_museums",
+    "th_hiking"
+   ],
+   "mock_taste": {
+    "th_live_music": 2.0,
+    "th_street_art": 1.4,
+    "th_night_markets": 0.8,
+    "th_street_food": 0.7,
+    "th_hot_springs": 1.2,
+    "th_temples": -1.0,
+    "th_museums": -0.9,
+    "th_hiking": -1.3
+   },
+   "hidden_summary": "Live music and street art; secret like for hot springs; ok with night food; dislikes temples, museums, hiking."
+  },
+  {
+   "id": "a06_tea_pilgrim",
+   "name": "Tea collector from Kyoto",
+   "file": "a06_tea_pilgrim.md",
+   "typed": [
+    "th_tea",
+    "th_temples"
+   ],
+   "suggested": [
+    "th_hiking",
+    "th_cafes",
+    "th_nature",
+    "th_night_markets",
+    "th_folk_festivals",
+    "th_street_food"
+   ],
+   "mock_taste": {
+    "th_tea": 2.0,
+    "th_temples": 1.3,
+    "th_hiking": 0.8,
+    "th_cafes": 1.0,
+    "th_nature": 1.0,
+    "th_night_markets": -1.4,
+    "th_folk_festivals": -1.5,
+    "th_street_food": -0.3
+   },
+   "hidden_summary": "Tea above all; quiet temples, cafés, gentle hills; strongly dislikes loud festivals (the temple decoy) and crowds."
+  },
+  {
+   "id": "a07_family_dad",
+   "name": "Dad with two kids",
+   "file": "a07_family_dad.md",
+   "typed": [
+    "th_nature",
+    "th_views"
+   ],
+   "suggested": [
+    "th_street_food",
+    "th_night_markets",
+    "th_museums",
+    "th_tea",
+    "th_hot_springs",
+    "th_live_music"
+   ],
+   "mock_taste": {
+    "th_nature": 1.6,
+    "th_views": 1.7,
+    "th_street_food": 1.0,
+    "th_night_markets": 0.9,
+    "th_museums": 0.2,
+    "th_tea": -1.4,
+    "th_hot_springs": -0.8,
+    "th_live_music": -0.9
+   },
+   "hidden_summary": "Family: animals, gondolas, views, snacks; mild museums; dislikes quiet tea rooms, hot springs with kids, bars."
+  },
+  {
+   "id": "a08_design_lover",
+   "name": "Graphic designer hunting objects",
+   "file": "a08_design_lover.md",
+   "typed": [
+    "th_design_markets",
+    "th_cafes"
+   ],
+   "suggested": [
+    "th_street_art",
+    "th_architecture",
+    "th_museums",
+    "th_hiking",
+    "th_nature",
+    "th_temples"
+   ],
+   "mock_taste": {
+    "th_design_markets": 1.9,
+    "th_cafes": 1.6,
+    "th_street_art": 1.0,
+    "th_architecture": 1.2,
+    "th_museums": 0.6,
+    "th_hiking": -1.0,
+    "th_nature": -0.5,
+    "th_temples": -0.2
+   },
+   "hidden_summary": "Design markets and cafés; likes skilful street art and architecture; indifferent/negative on nature and hiking."
+  },
+  {
+   "id": "a09_hiker",
+   "name": "Trail runner with a free weekend",
+   "file": "a09_hiker.md",
+   "typed": [
+    "th_hiking"
+   ],
+   "suggested": [
+    "th_hot_springs",
+    "th_views",
+    "th_nature",
+    "th_museums",
+    "th_design_markets",
+    "th_street_food"
+   ],
+   "mock_taste": {
+    "th_hiking": 2.0,
+    "th_hot_springs": -0.4,
+    "th_views": 0.9,
+    "th_nature": 0.8,
+    "th_museums": -1.3,
+    "th_design_markets": -1.4,
+    "th_street_food": 0.5
+   },
+   "hidden_summary": "Hiking; hot springs ONLY after a hike (conjunctive with hiking); views and nature fine; dislikes museums and shopping."
+  },
+  {
+   "id": "a10_spiritual",
+   "name": "Pilgrim interested in folk religion",
+   "file": "a10_spiritual.md",
+   "typed": [
+    "th_folk_festivals",
+    "th_temples"
+   ],
+   "suggested": [
+    "th_street_food",
+    "th_history",
+    "th_museums",
+    "th_hiking",
+    "th_live_music",
+    "th_cafes"
+   ],
+   "mock_taste": {
+    "th_folk_festivals": 1.9,
+    "th_temples": 1.6,
+    "th_street_food": 1.0,
+    "th_history": 0.8,
+    "th_museums": -0.9,
+    "th_hiking": -1.2,
+    "th_live_music": 0.3,
+    "th_cafes": 0.0
+   },
+   "hidden_summary": "Folk rituals and temples (likes both: the opposite of a06); temple food and history ok; dislikes museums and hikes."
+  },
+  {
+   "id": "a11_wellness",
+   "name": "Burned-out manager on a wellness break",
+   "file": "a11_wellness.md",
+   "typed": [
+    "th_hot_springs",
+    "th_cafes"
+   ],
+   "suggested": [
+    "th_views",
+    "th_nature",
+    "th_night_markets",
+    "th_tea",
+    "th_museums",
+    "th_live_music"
+   ],
+   "mock_taste": {
+    "th_hot_springs": 2.0,
+    "th_cafes": 1.4,
+    "th_views": 1.2,
+    "th_nature": 1.0,
+    "th_night_markets": -1.0,
+    "th_tea": 0.8,
+    "th_museums": 0.1,
+    "th_live_music": -1.3
+   },
+   "hidden_summary": "Hot springs and cafés; views, nature, tea quietly liked; typed night markets would be a mistake (now dislikes); no noise."
+  },
+  {
+   "id": "a12_photographer",
+   "name": "Street photographer",
+   "file": "a12_photographer.md",
+   "typed": [
+    "th_street_art",
+    "th_views"
+   ],
+   "suggested": [
+    "th_night_markets",
+    "th_history",
+    "th_architecture",
+    "th_museums",
+    "th_tea",
+    "th_hot_springs"
+   ],
+   "mock_taste": {
+    "th_street_art": 1.7,
+    "th_views": 1.8,
+    "th_night_markets": 1.2,
+    "th_history": 0.8,
+    "th_architecture": 1.1,
+    "th_museums": -1.4,
+    "th_tea": -0.7,
+    "th_hot_springs": -1.1
+   },
+   "hidden_summary": "Street art and views; night markets and old streets as scenes; dislikes museums (no photos), tea houses, hot springs."
+  }
+ ]
+}

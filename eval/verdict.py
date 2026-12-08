@@ -1,0 +1,272 @@
+"""From episode records to trial scores (0-100) and the verdict (docs/LEARNER_TRIALS.md §4, DECISIONS #137).
+
+    score = clip(100 · (m(learner) − m(random)) / (m(oracle) − m(random)), 0, 100)
+on the travellers × seeds the learner actually played (the AI learners play a subset, so their anchors use the same
+subset). The formula works for lower-is-better metrics too, as long as the oracle beats random. L6 and Practicality have
+no oracle: min-max across the learners that played them (best = 100).
+Trials and primary metrics (deviations from the design are DECISIONS #137):
+    L1 exploit hit rate, rounds 6-25 (clean)          L2 rounds to discover a secret love (clean; rate by round 15 saturates)
+    L3 recovery time after the switch (drift)         L4 stress hit rate per condition, scaled, averaged (6 conditions)
+    L5 Kendall τ, learned vs true interest ranking    L6 actor exploit accept rate, boards 4-10
+    P  mean of: cost, latency p95, failure rate, L9 pass^3 (stability)
+"""
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+from eval import EVAL_DIR
+
+from . import metrics as M
+from . import stats as S
+from .runner import ORACLE
+from .trials import AI_LEARNERS, RANKED, STRESS
+
+DEFAULT_WEIGHTS = EVAL_DIR / "weights.json"
+WIN_P = 0.6
+CLOSE_P = 0.25
+
+
+def load_weights(path: str | Path | None = None) -> dict:
+    return json.loads(Path(path or DEFAULT_WEIGHTS).read_text(encoding="utf-8"))
+
+
+def by(recs: list[dict]) -> dict[str, dict[str, list[dict]]]:
+    """{condition: {learner: [records]}}"""
+    out: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    for r in recs:
+        out[r["condition"]][r["learner"]].append(r)
+    return out
+
+
+def index(recs: list[dict]) -> dict[tuple, dict]:
+    return {(r["traveller"], r["seed"]): r for r in recs}
+
+
+def scaled(vx: dict, vr: dict, vo: dict) -> tuple[float | None, int]:
+    """0-100 on the travellers the three share."""
+    common = [t for t in vx if t in vr and t in vo]
+    if not common:
+        return None, 0
+    mx, mr, mo = (float(np.mean([v[t] for t in common])) for v in (vx, vr, vo))
+    if abs(mo - mr) < 1e-9:
+        return None, len(common)
+    return float(np.clip(100.0 * (mx - mr) / (mo - mr), 0.0, 100.0)), len(common)
+
+
+def minmax(values: dict[str, float], higher_better: bool = True) -> dict[str, float]:
+    vals = {k: v for k, v in values.items() if v is not None}
+    if not vals:
+        return {}
+    lo, hi = min(vals.values()), max(vals.values())
+    if hi - lo < 1e-12:
+        return {k: 100.0 for k in vals}
+    return {k: 100.0 * ((v - lo) / (hi - lo) if higher_better else (hi - v) / (hi - lo)) for k, v in vals.items()}
+
+
+def _metric_block(cond_recs: dict[str, list[dict]], fn, lower_better: bool = False, regret_like=None) -> dict:
+    """Per learner: per-traveller values, mean + CI, n, and the 0-100 score against random/oracle."""
+    vals = {lr: M.per_traveller(rs, fn) for lr, rs in cond_recs.items()}
+    out = {}
+    for lr, v in vals.items():
+        m, lo, hi = S.mean_ci(list(v.values()))
+        score, n = scaled(v, vals.get("random", {}), vals.get(ORACLE, {}))
+        out[lr] = {"mean": m, "lo": lo, "hi": hi, "n": len(v), "score": score, "values": v}
+    return out
+
+
+def trial_tables(recs: list[dict], actor_recs: list[dict] | None = None, stab_recs: list[dict] | None = None) -> dict:
+    C = by(recs)
+    T: dict[str, dict] = {}
+    if "clean" in C:
+        clean = C["clean"]
+        T["L1"] = _metric_block(clean, M.hit_rate)
+        T["L2"] = _metric_block(clean, M.discovery_round)
+        T["L5"] = _metric_block(clean, M.mirror_tau)
+        oracle = index(clean.get(ORACLE, []))
+        T["_L1_secondary"] = {}
+        for lr, rs in clean.items():
+            reg = M.paired(rs, oracle, M.regret)
+            T["_L1_secondary"][lr] = {
+                "regret": S.mean_ci(reg)[0] if reg else None,
+                "cold_start": S.mean_ci(list(M.per_traveller(rs, M.cold_start).values()))[0],
+                "board_accept": S.mean_ci(list(M.per_traveller(rs, M.board_accept).values()))[0],
+                "brier": S.mean_ci(list(M.per_traveller(rs, M.brier).values()))[0],
+                "logloss": S.mean_ci(list(M.per_traveller(rs, M.logloss).values()))[0],
+                "ndcg3": S.mean_ci(list(M.per_traveller(rs, M.ndcg).values()))[0],
+                "coverage": S.mean_ci(list(M.per_traveller(rs, M.coverage).values()))[0],
+                "discovered_by_15": S.mean_ci(list(M.per_traveller(rs, M.discovered_by).values()))[0],
+                "promotion_round": S.mean_ci(list(M.per_traveller(rs, M.promotion_round).values()))[0],
+                "probe_waste": S.mean_ci(list(M.per_traveller(rs, M.probe_waste).values()))[0],
+            }
+    if "drift" in C:
+        T["L3"] = _metric_block(C["drift"], M.recovery_time)
+        oracle = index(C["drift"].get(ORACLE, []))
+        T["_L3_area"] = {lr: (S.mean_ci(M.paired(rs, oracle, M.area_after_switch))[0]) for lr, rs in C["drift"].items()}
+    stress = {c: _metric_block(C[c], M.hit_rate) for c in STRESS if c in C}
+    if stress:
+        L4: dict[str, dict] = {}
+        clean_hits = {lr: M.per_traveller(rs, M.hit_rate) for lr, rs in C.get("clean", {}).items()}
+        for lr in sorted({lr for blk in stress.values() for lr in blk}):
+            per = {c: blk[lr]["score"] for c, blk in stress.items() if lr in blk and blk[lr]["score"] is not None}
+            ratios = []
+            for c, blk in stress.items():
+                if lr in blk and lr in clean_hits:
+                    v, cl = blk[lr]["values"], clean_hits[lr]
+                    common = [t for t in v if t in cl and cl[t] > 0]
+                    if common:
+                        ratios.append(float(np.mean([v[t] / cl[t] for t in common])))
+            L4[lr] = {"score": float(np.mean(list(per.values()))) if per else None, "per_condition": per,
+                      "robustness_ratio": float(np.mean(ratios)) if ratios else None,
+                      "hit": {c: blk[lr]["mean"] for c, blk in stress.items() if lr in blk}}
+        T["L4"] = L4
+    if "storm" in C:
+        T["_invariance"] = {lr: S.mean_ci(list(M.per_traveller(rs, M.invariance).values()))[0] for lr, rs in C["storm"].items()}
+    adapt = {c: C[c] for c in C if c.startswith("adapt_")}
+    if adapt:
+        T["L8"] = {c: {lr: {"hit": S.mean_ci(list(M.per_traveller(rs, M.hit_rate).values())),
+                            "recovery": S.mean_ci(list(M.per_traveller(rs, M.recovery_time).values()))}
+                       for lr, rs in d.items()} for c, d in adapt.items()}
+    if actor_recs:
+        A = by(actor_recs).get("actor", {})
+        acc = {lr: S.mean_ci(list(M.per_traveller(rs, M.actor_accept).values())) for lr, rs in A.items()}
+        fit = {lr: S.mean_ci(list(M.per_traveller(rs, M.actor_fit).values()))[0] for lr, rs in A.items()}
+        sc = minmax({lr: a[0] for lr, a in acc.items()})
+        T["L6"] = {lr: {"mean": acc[lr][0], "lo": acc[lr][1], "hi": acc[lr][2], "fit": fit[lr], "score": sc.get(lr),
+                        "n": len(A[lr]), "mock": any(r.get("mock") for r in A[lr])} for lr in A}
+    T["P"] = practicality(C.get("clean", {}), stab_recs)
+    if stab_recs:
+        T["L9"] = stability_table(stab_recs)
+    return T
+
+
+def stability_table(stab_recs: list[dict]) -> dict:
+    out = {}
+    groups: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    for r in stab_recs:
+        groups[r["learner"]][r["traveller"]].append(r)
+    for lr, boards in groups.items():
+        taus, passes = [], []
+        for reps in boards.values():
+            if len(reps) < 2:
+                continue
+            qs = sorted(set.intersection(*[set(x["scores"]) for x in reps]))
+            for i in range(len(reps)):
+                for j in range(i + 1, len(reps)):
+                    if qs:
+                        taus.append(M.kendall_tau([reps[i]["scores"][q] for q in qs], [reps[j]["scores"][q] for q in qs]))
+            passes.append(float(all(sorted(x["exploit"]) == sorted(reps[0]["exploit"]) for x in reps)))
+        out[lr] = {"tau": float(np.mean(taus)) if taus else None, "pass_k": float(np.mean(passes)) if passes else None,
+                   "boards": len(boards), "cost_per_board": float(np.mean([x["cost"] for b in boards.values() for x in b])),
+                   "mock": any(x.get("mock") for b in boards.values() for x in b)}
+    return out
+
+
+def practicality(clean: dict[str, list[dict]], stab_recs: list[dict] | None) -> dict:
+    stab = stability_table(stab_recs) if stab_recs else {}
+    raw = {}
+    for lr, rs in clean.items():
+        if lr == ORACLE:
+            continue
+        lat = [x for r in rs for x in M.latencies(r)]
+        raw[lr] = {"cost": float(np.mean([M.cost_per_board(r) for r in rs])),
+                   "lat_p50": float(np.percentile(lat, 50)) if lat else 0.0,
+                   "lat_p95": float(np.percentile(lat, 95)) if lat else 0.0,
+                   "failure": float(np.mean([M.failure_rate(r) for r in rs])) if lr != "passthrough" else None,
+                   "explanation": "reasoned" if any(M.explained(r) for r in rs) else "template",
+                   "pass_k": (stab.get(lr, {}).get("pass_k") if lr in AI_LEARNERS else 1.0),
+                   "mock": any(r.get("mock") for r in rs)}
+    cost = minmax({k: v["cost"] for k, v in raw.items()}, higher_better=False)
+    lat = minmax({k: v["lat_p95"] for k, v in raw.items()}, higher_better=False)
+    out = {}
+    for lr, v in raw.items():
+        parts = [cost.get(lr), lat.get(lr)]
+        if v["failure"] is not None:
+            parts.append(100.0 * (1.0 - v["failure"]))
+        if v["pass_k"] is not None:
+            parts.append(100.0 * v["pass_k"])
+        parts = [p for p in parts if p is not None]
+        out[lr] = {**v, "score": float(np.mean(parts)) if parts else None}
+    return out
+
+
+FINALS_ONLY = ("L6",)  # trials only the finalists play (LEARNER_TRIALS §0)
+
+
+def _decide(ranking: list[str], totals: dict, pw: dict, P: dict) -> dict:
+    if not ranking:
+        return {"winner": None, "rule": "no learner has every weighted trial"}
+    top = ranking[0]
+    if pw.get(top, 0.0) >= WIN_P:
+        return {"winner": top, "rule": f"highest weighted score and P(win) = {pw[top]:.2f} ≥ {WIN_P}"}
+    close = [lr for lr in ranking if pw.get(lr, 0.0) >= CLOSE_P] or [top]
+    pick = sorted(close, key=lambda lr: (P.get(lr, {}).get("cost", 0.0),
+                                          0 if P.get(lr, {}).get("explanation") == "reasoned" else 1, -totals[lr]))[0]
+    among = (f"among {', '.join(close)} the cheaper and better-explained one" if len(close) > 1
+             else f"no other learner reaches P(win) ≥ {CLOSE_P}, so the leader stays")
+    return {"winner": pick, "rule": f"close call (top P(win) = {pw.get(top, 0.0):.2f} < {WIN_P}): {among}"}
+
+
+def verdict(T: dict, weights_doc: dict, include_mock: bool = False, n_finalists: int = 3) -> dict:
+    """Two stages (LEARNER_TRIALS §0): the Qualifiers rank every learner on the trials all of them play; the Finals add
+    the finals-only trials (L6) for the learners that played them. A mock trial result is dropped (the learner stays);
+    an AI learner whose main run was mock is a pipeline check and is not ranked at all."""
+    weights = {t: float(w) for t, w in weights_doc["weights"].items() if t in T and float(w) > 0}
+    scores: dict[str, dict[str, float]] = {}
+    dropped_mock: dict[str, list[str]] = {}
+    for t in weights:
+        for lr, row in T[t].items():
+            if row.get("score") is None:
+                continue
+            if row.get("mock") and not include_mock:
+                dropped_mock.setdefault(t, []).append(lr)
+                continue
+            scores.setdefault(lr, {})[t] = row["score"]
+    mock = sorted(lr for lr in AI_LEARNERS if T.get("P", {}).get(lr, {}).get("mock") and not include_mock)
+    eligible = [lr for lr in scores if lr in RANKED and lr not in mock]
+    P = T.get("P", {})
+
+    q_weights = {t: w for t, w in weights.items() if t not in FINALS_ONLY}
+    q_complete = [lr for lr in eligible if all(t in scores[lr] for t in q_weights)]
+    qsum = sum(q_weights.values()) or 1.0
+    q_totals = {lr: sum(q_weights[t] * scores[lr].get(t, 0.0) for t in q_weights) / qsum for lr in eligible}
+    q_ranking = sorted(q_complete, key=lambda lr: -q_totals[lr])
+
+    f_weights = {t: w for t, w in weights.items() if any(t in scores[lr] for lr in eligible)}
+    finals = [lr for lr in eligible if all(t in scores[lr] for t in f_weights)] if set(f_weights) - set(q_weights) else []
+    if finals:
+        fsum = sum(f_weights.values())
+        totals = {lr: sum(f_weights[t] * scores[lr].get(t, 0.0) for t in f_weights) / fsum for lr in finals}
+        ranking = sorted(finals, key=lambda lr: -totals[lr])
+        pw = S.p_win({lr: scores[lr] for lr in finals}, f_weights)
+        stage, used = "finals", f_weights
+    else:
+        totals, ranking, stage, used = q_totals, q_ranking, "qualifiers", q_weights
+        pw = S.p_win({lr: scores[lr] for lr in q_ranking}, q_weights) if q_ranking else {}
+    decision = _decide(ranking, totals, pw, P)
+    missing = [t for t in FINALS_ONLY if t in weights_doc["weights"] and t not in f_weights]
+    if stage == "qualifiers" and missing:
+        decision["rule"] += f" (qualifiers only: {', '.join(missing)} not run yet, or only on the mock)"
+    return {"stage": stage, "weights": used, "all_weights": weights, "scores": scores, "totals": totals,
+            "qualifier_totals": q_totals, "qualifier_ranking": q_ranking, "finalists_suggested": q_ranking[:n_finalists],
+            "complete": ranking, "ranking": ranking, "p_win": pw, "mock": mock, "dropped_mock": dropped_mock,
+            "incomplete": sorted(set(eligible) - set(q_complete)), **decision}
+
+
+def friedman_l1(recs: list[dict]) -> dict:
+    """Friedman + Nemenyi on the League's per-traveller hit rate, learners that played every traveller (not the AI
+    subset), ranked learners only."""
+    clean = by(recs).get("clean", {})
+    table = {lr: M.per_traveller(rs, M.hit_rate) for lr, rs in clean.items() if lr in RANKED and lr not in AI_LEARNERS}
+    return S.friedman_nemenyi(table) if table else {"ok": False, "reason": "no clean records"}
+
+
+def pairwise_l1(recs: list[dict], best: str) -> dict:
+    clean = by(recs).get("clean", {})
+    vals = {lr: M.per_traveller(rs, M.hit_rate) for lr, rs in clean.items() if lr in RANKED}
+    if best not in vals:
+        return {}
+    return S.wilcoxon_vs(vals[best], {k: v for k, v in vals.items() if k != best})

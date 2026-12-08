@@ -217,3 +217,21 @@ class CoTRank(BaseModel):
     scores: list[CandidateScore] = Field(description="one entry per candidate, each id exactly once, consistent with "
                                                      "the evidence")
     card_reasons: list[CardReason] = Field(description="one entry per candidate, each id exactly once")
+
+
+# ---- Method Actor (evaluation only, eval/trials/actor.py, Milestone 4 test L6; DECISIONS #137) ----------------------------
+# An LLM role-plays a written traveller and answers each card like the app's buttons. Never used by the app itself.
+class ActorCardAnswer(BaseModel):
+    id: Text = Field(description="the card's id exactly as given (c1, c2, ...)")
+    thought: Annotated[str, Field(min_length=1, max_length=240)] = Field(
+        description="one short first-person sentence: your honest reaction to this card, written BEFORE you decide")
+    decision: Literal["accept", "not_interested", "tired", "raining", "too_far", "too_expensive", "skip"] = Field(
+        description="accept = you would go; not_interested = not your taste; tired / raining / too_far / too_expensive = "
+                    "a reason about today, not your taste; skip = you would not react to this card at all")
+    fit: int = Field(ge=1, le=5, description="1-5: how well this card fits who you are, whatever you decided today")
+
+
+class ActorAnswers(BaseModel):
+    """One answer per card, each id exactly once."""
+
+    answers: list[ActorCardAnswer] = Field(description="one entry per card, each id exactly once")

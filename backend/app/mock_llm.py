@@ -300,6 +300,20 @@ class MockLLM:
         return {"evidence": evidence, "traveller_model": "Mock traveller: likes the trip's active interests.",
                 "scores": scores, "card_reasons": reasons}
 
+    # ---- method_actor (eval only, L6) ---------------------------------------------------------------------------
+    def _method_actor(self, ctx: dict) -> dict:
+        """Deterministic stand-in for the role-played traveller: accepts a card when the actor's hidden mock taste
+        (eval/assets/actors/index.json, never in the prompt) of its interests is positive on average."""
+        taste = ctx.get("mock_taste", {})
+        out = []
+        for c in ctx.get("cards", []):
+            ts = [float(taste.get(b, 0.0)) for b in c.get("bubble_ids", [])]
+            u = sum(ts) / len(ts) if ts else 0.0
+            decision = "accept" if u > 0.3 else ("not_interested" if u < -0.3 else "skip")
+            fit = max(1, min(5, round(3 + 1.5 * u)))
+            out.append({"id": c["id"], "thought": "Mock traveller reaction.", "decision": decision, "fit": fit})
+        return {"answers": out}
+
     # ---- decline_reason --------------------------------------------------------------------------------------
     def _decline_reason(self, ctx: dict) -> dict:
         text = ctx.get("text", "").strip()

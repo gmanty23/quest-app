@@ -155,7 +155,7 @@ class Learner(Protocol):
 | T5 | Few-shot ranker C (recent / similar examples, K values, optional calibration) | skeleton, key | M |   |
 | T6 | Chain-of-thought ranker D (+ self-consistency N = 3) | T5 | S–M |   |
 | T7 | Fusion E (rules 1–4, Hedge optional) | T1, T5 | M |   |
-| T8 | Evaluation harness: personas, saved candidate pool loader, `eval/run.py`, metrics, plots | skeleton | L (critical path) |   |
+| T8 | Evaluation harness: personas, saved candidate pool loader, `eval/run.py`, metrics, plots | skeleton | L (critical path) | Gonzalo: built 9 Dec 2026 (`eval/`, DECISIONS #137); real AI-learner runs pending |
 | T9 | Generate + freeze the saved candidate pool for the demo city (needs key) | skeleton, key | S |   |
 | T10 | Review and version all DRAFT prompt templates (`docs/PROMPTS.md`) | skeleton | S–M |   |
 | T11 | Review the Taipei data: verify landmark coordinates (`backend/scripts/check_landmarks.py taipei`, needs network), extend `data/cities/taipei.json` and the Taipei mock bank, check the prompts read well for Taipei (Taipei is already the initial city) | skeleton | S |   |
@@ -166,7 +166,7 @@ class Learner(Protocol):
 | T16 | Bubble similarity: embedding pre-filter for `bubble_relate` (nearest existing bubbles → LLM judge), compare with the lexical fallback and the LLM-only judge on `backend/tests/fixtures/bubble_pairs.json` (add Chinese pairs); a bubble-side twin of F2 | skeleton (done), key | S–M |   |
 
 Suggested grouping (the team decides): **bandit family** T1, T4, T15 · **LLM learners** T5, T6, T9, T10 · **comparison** T2, T3, T7, T8 · everyone at the end T11–T14. The bandit (T1) is first and is taken by the skeleton owner; the evaluation harness (T8) is the critical path.
-How each method is evaluated: [`docs/EVALUATION_PLAN.md`](docs/EVALUATION_PLAN.md) (five simulated personas, 25 rounds × 5 seeds, hit rate, regret, Brier, log loss, cost). The hooks already exist: every board's verified candidates are saved to `data/candidate_pool/<city>/<n>.json`, randomness is seeded, and every board logs learner, scores, cost and latency.
+How each method will be evaluated: [`docs/LEARNER_TRIALS.md`](docs/LEARNER_TRIALS.md), designed, not built yet: eight trials (League, Hidden Treasure Hunt, Plot Twist, Stress Lab, Mirror Test, Method Actor with an LLM role-playing travellers, a blind test with real people, Practicality), each scored 0 = random to 100 = oracle, then a weighted verdict checked for robustness (weight resampling, critical-difference diagram, cost Pareto front), with report figures and an interactive dashboard. The hooks already exist: every board's verified candidates are saved to `data/candidate_pool/<city>/<n>.json`, randomness is seeded, and every board logs learner, scores, cost and latency.
 
 **How to work.**
 1. Pick a task and write your name in the "Taken by" column of `docs/LEARNING_METHODS.md` (one small commit).
@@ -245,7 +245,7 @@ Status: **done** · **placeholder** · **mock-only** · **planned**.
 | "Why this quest?" + interest info | ⓘ on each card and pill explains in plain sentences where it came from, what the checks said and what the fit estimate means | done | `frontend/src/lib/explain.ts`, `components/quests/WhySheet.tsx`, `components/dna/BubbleInfoSheet.tsx` | ⓘ on a card or pill |
 | Voice input (Trip DNA) | a mic button in the Trip DNA box: speech appears live in the box (after anything already typed), the user checks it and presses **Update DNA** as usual. Uses the browser's own speech recognition (no backend call, no key; Chrome/Edge send audio to the browser vendor's service); hidden where unsupported (Firefox). English (`en-US`) (decision #88) | done (Chrome/Edge/Safari) | `frontend/src/lib/speech.ts`, `pages/TripDnaPage.tsx` | Trip DNA → mic button (allow the microphone) |
 | Voice elsewhere, a photo on the Passport stamp, opening-hours checks | not built (Field Notes mic and "Add Photo" in Complete are hidden; step photos are the BeReal proofs above) | planned | | |
-| Learning methods, evaluation harness | the next phase | planned | `backend/learners/`, `eval/` | the tasks above |
+| Learner trials (evaluation harness, T8 / Milestone 4 TE-L) | every learner plays the same **simulated** trips: L1 League (hit rate), L2 Hidden Treasure Hunt (secret interests), L3 Plot Twist (taste drift), L4 Stress Lab (noise, sparse, fussy, liked-only-together pairs + a check that tired / rain never move taste), L5 Mirror Test (Kendall τ), L6 Method Actor (an AI role-plays 12 written travellers from the card text), L8 adaptability sweep, L9 AI-learner stability, Practicality. A hand-written experimental catalogue (16 interests, 173 Taipei quests) and seeded travellers (5 archetypes + 350 Monte Carlo) so learners compare on the same quests; scores 0 = random … 100 = an oracle; weighted verdict (equal weights for now, `eval/weights.json`) with P(win), Friedman + Nemenyi, Pareto. **Stop with Ctrl-C and run the same command to resume**; real AI-learner calls are cached on disk and capped per run ($20 total for the trials). Outputs REPORT.md, figures F1–F16, summary.json and an interactive dashboard with weight sliders (decisions #135–#138) | done (free runs; the real AI-learner and L6 runs need the owner's OK; L6 `--writer real` not built) | `eval/` (`eval/README.md`), `backend/app/prompts/method_actor.v1.txt`; `pytest tests/test_eval_harness.py` | `python eval/run.py run --profile smoke` then `python eval/run.py report smoke` (1 min, free); full: `--profile full` |
 
 ## API (Swagger at `/docs`)
 `GET /state` · `POST /trips` · `POST /settings` (battery, adaptability, anchor, learner, city, display_name, add/remove constraint) · `POST /bubbles/{id}/{keep|restore|drop}` · `POST /dna/text` ·
@@ -271,7 +271,8 @@ eval/               stub: the hooks the evaluation harness will use
 | `docs/SKELETON_BRIEFING.md` | the current state on one page: architecture, schemas, features, **the algorithms to implement with worked examples and test vectors**, what is left. Also written to be pasted into a Claude session to build an interactive explainer |
 | `docs/HOW_TO_ADD_A_LEARNER.md` | the recipe and gotchas for a plug-in |
 | `docs/LEARNING_METHODS.md` | the methods, formulas, test vectors and the task list |
-| `docs/EVALUATION_PLAN.md` | personas, loop, metrics, budget, the small live test |
+| `docs/LEARNER_TRIALS.md` | the evaluation design: eight trials, scoring, weights, statistics, figures, budget |
+| `docs/EVALUATION_PLAN.md` | the first evaluation proposal (superseded by LEARNER_TRIALS.md) |
 | `docs/SKELETON_SPEC.md` | the original spec (with amendment notes at the top where decisions changed it) |
 | `docs/DECISIONS.md` | every design decision, numbered (append only) · `docs/OPEN_QUESTIONS.md` provisional choices and to-dos |
 | `docs/PROMPTS.md` | index and review status of the 7 LLM prompts |

@@ -12,7 +12,7 @@ English only (code, comments, UI, docs).
    The whole state on one page: `docs/SKELETON_BRIEFING.md`. Build history: `docs/SKELETON_PLAN.md`, `docs/BUBBLES_V2_PLAN.md`, `docs/NIGHT_REPORT.md` (historical).
 2. **Now: learning-method plug-ins** picked from the task list in `docs/LEARNING_METHODS.md` (done: the bandit, plug-in A / T1, `backend/learners/bandit_ucb.py`; the active-learning probe strategies, B / T4, `backend/learners/active_learning.py`).
    Recipe and gotchas: `docs/HOW_TO_ADD_A_LEARNER.md`.
-3. **Then: evaluation harness and comparison**: `docs/EVALUATION_PLAN.md` (task T8 is the critical path).
+3. **Then: Milestone 4 evaluation** (presentation 16 Dec, report 24 Dec 2026): every test, owner and priority in `docs/MILESTONE4_TESTS.md` (learner tournament TE-L, AI-harness tests TE-H, user study vs ChatGPT + a rival app, deliverables); the learner part is designed in `docs/LEARNER_TRIALS.md` and **built** in `eval/` (task T8, DECISIONS #137, #138; how to run: `eval/README.md`).
 
 ## Read before working (on demand, not all at once)
 - `docs/SKELETON_BRIEFING.md` — the current state of the app on one page: architecture, schemas, flows, algorithms, what is left. Start here.
@@ -22,7 +22,8 @@ English only (code, comments, UI, docs).
 - `docs/POC_NOTES.md` — text summary of the POC screenshots + comments. Read this instead of the PDF
   (`docs/screenshots/poc-screens.pdf`); open the PDF only for visual details.
 - `docs/LEARNING_METHODS.md` — read before touching `backend/learners/`.
-- `docs/EVALUATION_PLAN.md` — read before touching `eval/`.
+- `docs/MILESTONE4_TESTS.md` — the Milestone 4 test list (what to run, baselines, metrics, owners). Brief + lecture in `reference/milestone 4/`.
+- `docs/LEARNER_TRIALS.md` — read before touching `eval/` (the evaluation design; `docs/EVALUATION_PLAN.md` is the superseded first proposal).
 - `docs/PROMPTS.md` — index and review status of every LLM prompt template.
 - `docs/REFERENCES.md` — papers, class notes, verified citations, known corrections.
 - `docs/DECISIONS.md` — decisions already taken. Append new ones there; never silently change one.
@@ -52,9 +53,9 @@ backend/    Python 3.11, FastAPI, Pydantic v2, numpy, openai SDK (pointed at Ope
   app/trophies.py        tiered trophies derived from stamps and photos (#124)
   app/prompts/           DRAFT prompt templates (<call>.v1.txt)
   learners/              plug-in learners (base.py = Learner interface; passthrough.py = placeholder; __init__.py = registry)
-  tests/                 pytest (825) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
+  tests/                 pytest (853) + fixtures (mock quest banks, labelled bubble pairs, the test seed with 9 interests)
 data/       cities/, seed_state.json (committed, a blank trip); user_state.json, events.jsonl, geo_cache.json, llm_usage.jsonl, candidate_pool/ (runtime, gitignored)
-eval/       evaluation harness (stub: task T8)
+eval/       learner trials (T8): sim/ (catalogue, candidate generator, traveller), runner.py, trials/, metrics/stats/verdict, report/; assets/ (hand-written catalogue + actors, generated populations); results/ + cache/ gitignored
 docs/       context documents (start with SKELETON_BRIEFING.md)
 README.md   install, how it works, what the team does next, feature list with status (always up to date)
 ```
@@ -70,6 +71,7 @@ README.md   install, how it works, what the team does next, feature list with st
 - Live learner run (REAL calls, ~$0.06–0.10, every learner × 4 boards with a simulated traveller, writes `docs/LIVE_LEARNERS_REPORT.md`, harvests missions to `data/live_harvest/`): `cd backend && LLM_MOCK=0 GEO_MOCK=0 python scripts/live_learners.py` (`--learners ...`, `--boards N`, `--harvest N`, `--traveller generic|specific`, `--model <id>` / `--mission-model <id>` to A/B the card / full-mission writer, `--reasoning low|medium|high|none` the thinking effort, `--out <file>`, `--no-write`); add reviewed missions to the mock bank: `python scripts/live_learners.py --promote <harvest file> --pick 0 3 ...`
 - Blind mission-writer A/B (REAL calls, ~$1.5–2, cap `--cap 3`, DECISIONS #129): `cd backend && LLM_MOCK=0 python scripts/mission_ab.py build` (cards + frozen sources, free), `... run --dry-run` (estimate), `LLM_MOCK=0 GEO_MOCK=0 python scripts/mission_ab.py run`, then `python scripts/mission_ab.py page` (blind rating page `rate.html` + `data.json`, published as an Artifact; picks saved per rater) and `python scripts/mission_ab.py score docs/live_runs/mission_ab/ratings_*.csv` writes `docs/LIVE_MISSIONS_REPORT.md`
 - Blind idea-finder A/B (the card writer `quest_batch`; REAL calls, ~$2, cap `--cap 3`, DECISIONS #130): `cd backend && LLM_MOCK=0 python scripts/idea_ab.py build` (5 travellers, frozen prompts, ~$0.01 research), `... run --dry-run`, `LLM_MOCK=0 GEO_MOCK=0 python scripts/idea_ab.py run`, `python scripts/idea_ab.py page` (rating page; the model is revealed after each pick), `python scripts/idea_ab.py score <ratings.csv|db.json>` writes `docs/LIVE_IDEAS_REPORT.md`
+- Learner trials (Milestone 4 TE-L, `eval/README.md`; run from the repo root): `python eval/build_assets.py` (check + regenerate assets, free), `python eval/run.py plan|run|status|report` (`--profile smoke|full`, `--name`, `--workers N`); **Ctrl-C stops safely, the same command resumes**. Free without `--real` (the AI learners use the mock and are not ranked). REAL AI-learner calls: `run --profile full --real --cap 20` (≈ $6), `stability --real` (≈ $0.3), `actor --learners <top 3> --real` (≈ $2–3), `measure --real` (≈ $0.05); cached in `eval/cache/llm.sqlite`; cap $20 for all trials (DECISIONS #138); weights in `eval/weights.json` (equal for now), `report --weights <file>` re-weighs for free
 - Frontend: `cd frontend && npm install && npm run dev`
 - Frontend tests / build: `cd frontend && npm test && npm run build`
 - Regenerate the TypeScript API types after changing a backend route: `cd frontend && npm run gen:api` (needs the Python env active)

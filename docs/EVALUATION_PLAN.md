@@ -1,5 +1,9 @@
 # Evaluation plan (proposal — to be agreed by the team)
 
+> **Superseded (29 Nov 2026) by `docs/LEARNER_TRIALS.md`** (DECISIONS #135): the eight-trial tournament with weighted
+> scoring. Kept for history. Note: the loop below uses `History.new` and `learner.last_cost`, which do not exist; the
+> new design uses `History(..., sink=None)`, `make_learner(name)` and `data/llm_usage.jsonl`.
+
 Principle: every learner sees the **same simulated travellers, the same saved quests, the same seeds**.
 Only the learning method differs.
 

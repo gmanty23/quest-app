@@ -27,3 +27,4 @@ eval/results/
 CLAUDE.local.md
 .claude/
 /backend/.env
+eval/cache/

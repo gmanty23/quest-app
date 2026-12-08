@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learner Trials Dashboard</title>
+<meta name="claude:search" content="An evaluation dashboard comparing recommendation learning methods in a simulated travel companion. It shows a weighted scoreboard with weight sliders that recompute totals and win probabilities live, learning curves, and one table per trial (league, hidden-interest discovery, taste drift, stress, mirror, LLM role-play, stability, practicality). Like a benchmark leaderboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a benchmark desk report for a class team deciding which learner ships
+   IDEA an atlas plate of results: one shared scale (0 = random, 100 = oracle) every trial is drawn on
+   PICTURE the live scoreboard: rows of learners, cells as bars on the shared scale, sliders that re-rank it
+   COLOUR deep sea ground in both themes, sky and white ink, signal pink for the winner and warnings
+   TYPE Hanken Grotesk 300 very large for the finding, 400/600 for text and tables
+   LAYOUT first screen: finding + key figures over scoreboard (left) and learning curves (right); then trial sections in one column */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2f52;--line:#24496f;--ink:#ffffff;--mute:#9fc0dc;--sky:#8fd3ff;--pink:#ff5c8a}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:6px 0 10px;text-wrap:balance}
+h2{font-weight:600;font-size:24px;margin:0 0 6px}
+.kicker{color:var(--mute);font-size:14px}
+.lede{color:var(--mute);max-width:70ch;margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin:18px 0 0}
+.fig-n{font-size:30px;font-weight:300;line-height:1}.fig-l{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin-top:26px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin:0 0 12px}
+.sliders label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+.sliders input{width:100%;accent-color:var(--sky);height:28px}
+.sliders b{color:var(--ink);font-weight:600}
+button{font:inherit;font-size:14px;background:transparent;color:var(--sky);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--mute);font-weight:400;font-size:13px}
+.cell{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.bar{height:8px;border-radius:4px;background:var(--sky);opacity:.85}
+.win td{color:var(--pink);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.scroll{overflow-x:auto}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.nav a{flex:none;color:var(--sky);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:6px}
+.nav a:hover{background:var(--bg2)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:2}}
+section.band{border-top:1px solid var(--line)}
+.note{font-size:14px;color:var(--mute);max-width:75ch}
+.warn{color:var(--pink)}
+details{margin-top:14px}summary{cursor:pointer;color:var(--sky)}
+html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div class="kicker" id="kicker">Learner trials · simulation</div>
+  <h1 id="finding">Loading results…</h1>
+  <p class="lede">Every score sits on one scale: 0 is as good as random suggestions, 100 is as good as an oracle that knows the traveller's hidden taste. Move the weights to see how much the verdict depends on them. All numbers are from simulated travellers.</p>
+  <div class="figs" id="figs"></div>
+  <div class="grid">
+    <div class="panel">
+      <h2>Scoreboard</h2>
+      <div class="sliders" id="sliders"></div>
+      <button id="reset" type="button">Reset to the weights file</button>
+      <div class="scroll" style="margin-top:12px"><table class="stack" id="board"></table></div>
+      <p class="note" id="boardnote"></p>
+    </div>
+    <div class="panel">
+      <h2>Learning curves</h2>
+      <div class="kicker">Exploit hit rate per board, clean League. The grey band is the cold start.</div>
+      <div class="fig"><svg id="curve" role="img" aria-label="Learning curves"></svg></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</header>
+<nav class="nav scroll" id="nav"></nav>
+<main id="trials"></main>
+<section class="band">
+  <h2>How to read this</h2>
+  <p class="note">Scores are 0–100 between <b>random</b> (the floor) and the <b>oracle</b> (the ceiling), computed on the travellers each learner actually played. L6 (Method Actor) and Practicality have no oracle: there, the best learner scores 100 and the worst 0. The AI learners (few-shot, chain-of-thought) play only the 5 hand-written travellers × 3 seeds because each board costs money; when they ran on the offline mock they are pipeline checks and are not ranked. P(win) resamples the weights 2,000 times around the current sliders (Dirichlet, concentration 20) and counts how often each learner comes first. Win rule: highest total with P(win) ≥ 0.6, otherwise the cheaper and better-explained of the close learners.</p>
+  <details><summary>Run details</summary><pre class="scroll note" id="cfg"></pre></details>
+</section>
+<script>
+{
+const S = /*__DATA__*/null;
+const q = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const COL = {bandit:"#56B4E9",al_none:"#9fd8ff",al_random:"#2fd3a0",al_entropy:"#ffc04d",al_thompson:"#f29bd0",fewshot:"#ff8a4d",chain_of_thoughts:"#d36ba0",static:"#b8b8b8",random:"#7b8794",passthrough:"#cfcfcf",oracle:"#ffffff"};
+const nm = lr => (S.plain_names||{})[lr] || lr;
+const f = (x, d=3) => x == null || Number.isNaN(x) ? "–" : Number(x).toFixed(d);
+const V = S.verdict, T = S.trials, W0 = {...V.weights}, NAMES = (S.weights_doc||{}).names || {};
+let W = {...W0};
+const trials = Object.keys(W0);
+
+function gamma(a){ // Marsaglia-Tsang
+  if (a < 1) return gamma(a + 1) * Math.pow(Math.random(), 1 / a);
+  const d = a - 1/3, c = 1 / Math.sqrt(9 * d);
+  for(;;){ let x, v; do { const u1 = Math.random(), u2 = Math.random(); x = Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2); v = 1 + c*x; } while (v <= 0);
+    v = v*v*v; const u = Math.random(); if (u < 1 - 0.0331*x*x*x*x || Math.log(u) < 0.5*x*x + d*(1 - v + Math.log(v))) return d*v; }
+}
+function compute(){
+  const sum = trials.reduce((a,t)=>a+W[t],0) || 1;
+  const learners = Object.keys(V.totals);
+  const tot = {}; for (const lr of learners) tot[lr] = trials.reduce((a,t)=>a + W[t]*((V.scores[lr]||{})[t] ?? 0), 0) / sum;
+  const complete = V.complete.filter(lr => trials.every(t => W[t] === 0 || (V.scores[lr]||{})[t] != null));
+  const pw = {}; complete.forEach(lr => pw[lr] = 0);
+  const act = trials.filter(t => W[t] > 0), D = 2000;
+  if (complete.length && act.length){
+    const w0 = act.map(t => W[t] / act.reduce((a,u)=>a+W[u],0));
+    for (let i=0;i<D;i++){
+      const g = w0.map(w => gamma(20*w)); const gs = g.reduce((a,b)=>a+b,0);
+      let best = null, bv = -1;
+      for (const lr of complete){ let v = 0; act.forEach((t,j) => v += g[j]/gs * ((V.scores[lr]||{})[t] ?? 0)); if (v > bv){ bv = v; best = lr; } }
+      pw[best]++;
+    }
+    for (const lr in pw) pw[lr] /= D;
+  }
+  return {tot, pw, complete};
+}
+function render(){
+  const {tot, pw, complete} = compute();
+  const order = Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  const top = order.find(lr => complete.includes(lr));
+  q("finding").textContent = top ? `${nm(top)} leads with ${f(tot[top],0)} of 100` + (pw[top] != null ? `, winning ${Math.round(pw[top]*100)} % of weight draws` : "") : "No learner played every weighted trial";
+  q("board").innerHTML = `<thead><tr><th>Learner</th>${trials.map(t=>`<th title="${esc(NAMES[t]||t)}">${esc(t)}</th>`).join("")}<th>Total</th><th>P(win)</th></tr></thead><tbody>` +
+    order.map(lr => `<tr class="${lr===top?"win":""}"><td><span class="dot" style="background:${COL[lr]||"#fff"}"></span>${esc(nm(lr))}</td>` +
+      trials.map(t => { const v = (V.scores[lr]||{})[t]; return `<td>${v==null?"–":`<span class="cell"><span class="bar" style="width:${Math.max(2,v*0.5)}px"></span>${f(v,0)}</span>`}</td>`; }).join("") +
+      `<td>${f(tot[lr],1)}</td><td>${pw[lr]==null?"n/r":f(pw[lr],2)}</td></tr>`).join("") + "</tbody>";
+  const notes = [];
+  if (V.mock?.length) notes.push(`Not ranked (mock runs): ${V.mock.map(nm).join(", ")}.`);
+  if (V.incomplete?.length) notes.push(`Not ranked overall (missing a trial): ${V.incomplete.map(nm).join(", ")}.`);
+  notes.push(`Weights file: ${(S.weights_doc||{}).status || ""}`);
+  q("boardnote").textContent = notes.join(" ");
+}
+function sliders(){
+  q("sliders").innerHTML = trials.map(t => `<label for="w_${t}">${esc(t)} ${esc(NAMES[t]||"")} <b id="wv_${t}">${W[t]}</b><input type="range" id="w_${t}" min="0" max="5" step="0.5" value="${W[t]}"></label>`).join("");
+  trials.forEach(t => q("w_"+t).addEventListener("input", e => { W[t] = Number(e.target.value); q("wv_"+t).textContent = W[t]; render(); }));
+}
+q("reset").addEventListener("click", () => { W = {...W0}; sliders(); render(); });
+
+function drawCurves(svg, data, mark){
+  const draw = () => {
+    const Wd = svg.clientWidth, H = svg.clientHeight; if (!Wd || !H) return;
+    const L = 40, R = 10, Tp = 10, B = 28, lrs = Object.keys(data||{});
+    const n = Math.max(1, ...lrs.map(k => data[k].length));
+    const x = i => L + (Wd - L - R) * (i / Math.max(1, n - 1)), y = v => Tp + (H - Tp - B) * (1 - v);
+    let s = `<rect x="${x(0)}" y="${Tp}" width="${x(4)-x(0)}" height="${H-Tp-B}" fill="#ffffff" opacity=".06"/>`;
+    if (mark) s += `<line x1="${x(mark-1)}" x2="${x(mark-1)}" y1="${Tp}" y2="${H-B}" stroke="#ff5c8a" stroke-dasharray="3 3"/>`;
+    for (const v of [0,.25,.5,.75,1]) s += `<line x1="${L}" x2="${Wd-R}" y1="${y(v)}" y2="${y(v)}" stroke="#24496f"/><text x="${L-6}" y="${y(v)+4}" fill="#9fc0dc" font-size="12" text-anchor="end">${v}</text>`;
+    const step = Wd < 520 ? 10 : 5;
+    for (let i = 0; i < n; i += step) s += `<text x="${x(i)}" y="${H-8}" fill="#9fc0dc" font-size="12" text-anchor="middle">${i+1}</text>`;
+    for (const lr of lrs){
+      const pts = data[lr].map((v,i)=> v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" ");
+      s += `<polyline points="${pts}" fill="none" stroke="${COL[lr]||"#fff"}" stroke-width="${lr==="oracle"||lr==="random"?1.2:2}" ${lr==="oracle"||lr==="random"?'stroke-dasharray="4 3"':""}/>`;
+    }
+    svg.innerHTML = s;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(svg); draw();
+}
+function table(head, rows){ return `<div class="scroll"><table class="stack"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td>${i===0?`<span class="dot" style="background:${COL[c]||"#fff"}"></span>${esc(nm(c))}`:esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+const ci = r => `${f(r.mean)} [${f(r.lo)}, ${f(r.hi)}]`;
+const sortBy = (obj, key, asc) => Object.entries(obj||{}).sort((a,b)=> ((a[1][key]??(asc?1e9:-1e9)) - (b[1][key]??(asc?1e9:-1e9))) * (asc?1:-1));
+
+function sections(){
+  const out = [], nav = [];
+  const add = (id, title, guide, body) => { nav.push(`<a href="#${id}">${esc(title)}</a>`); out.push(`<section class="band" id="${id}"><h2>${esc(title)}</h2><p class="note">${guide}</p>${body}</section>`); };
+  const sec = T._L1_secondary || {};
+  if (T.L1) add("league","L1 League","Over 25 boards, how often the traveller accepts the learner's 3 best-guess cards (rounds 6–25; rounds 1–5 are the cold start). Regret counts expected accepts lost to the oracle.",
+    table(["Learner","Hit rate [95 % CI]","Score","Cold start","Board accept","Regret","Brier","NDCG@3","Coverage"], sortBy(T.L1,"mean").map(([lr,r])=>[lr,ci(r),f(r.score,0),f(sec[lr]?.cold_start),f(sec[lr]?.board_accept),f(sec[lr]?.regret,2),f(sec[lr]?.brier),f(sec[lr]?.ndcg3),f(sec[lr]?.coverage,1)])));
+  if (T.L2) add("treasure","L2 Hidden Treasure Hunt","Each traveller secretly loves 1–2 interests they never typed. Rounds until the first accepted card about one (lower is better); promotion = the interest becomes active (bandit family only).",
+    table(["Learner","Rounds to discover","Score","Found by round 15","Promoted (round)","Probes on dislikes"], sortBy(T.L2,"mean",true).map(([lr,r])=>[lr,ci(r),f(r.score,0),f(sec[lr]?.discovered_by_15,2),f(sec[lr]?.promotion_round,1),f(sec[lr]?.probe_waste,2)])));
+  if (T.L3) add("twist","L3 Plot Twist","At round 12 the traveller's top love becomes neutral and a mild taste becomes a love. Rounds until the hit rate is back to 80 % of its level before (19 = did not recover).",
+    `<div class="fig"><svg id="curve2" role="img" aria-label="Hit rate around the switch"></svg></div>` + table(["Learner","Recovery rounds","Score","Area to oracle after"], sortBy(T.L3,"mean",true).map(([lr,r])=>[lr,ci(r),f(r.score,0),f((T._L3_area||{})[lr])])));
+  if (T.L4){ const conds = [...new Set(Object.values(T.L4).flatMap(r=>Object.keys(r.hit||{})))].sort();
+    const inv = T._invariance || {}; const bad = Object.entries(inv).filter(([,x])=>x!=null && x>1e-9);
+    add("stress","L4 Stress Lab","The League under messy answers: flipped answers (noise), half unanswered (sparse), very picky (fussy), and pairs liked only together (conj). Score per condition on the 0–100 scale, averaged.",
+      table(["Learner","Score","Robustness ratio",...conds], sortBy(T.L4,"score").map(([lr,r])=>[lr,f(r.score,0),f(r.robustness_ratio),...conds.map(c=>f((r.hit||{})[c]))])) +
+      `<p class="note ${bad.length?"warn":""}">Situational invariance (taste must not move on tired / raining / too far): ${bad.length?"VIOLATED by "+bad.map(([k,x])=>esc(nm(k))+" ("+f(x,4)+")").join(", "):"every learner 0 ✔"}</p>`); }
+  if (T.L5) add("mirror","L5 Mirror Test","After the trip, does the learner's ranking of the interests match the true one? Kendall τ: 1 = same order, 0 = unrelated.",
+    table(["Learner","Kendall τ [95 % CI]","Score"], sortBy(T.L5,"mean").map(([lr,r])=>[lr,ci(r),f(r.score,0)])));
+  if (T.L6) add("actor","L6 Method Actor","An AI plays 12 written travellers and answers from the card text, not from interest ids. Exploit accept rate in boards 4–10.",
+    table(["Learner","Accept rate [95 % CI]","Actor fit 1–5","Score","Mock"], sortBy(T.L6,"mean").map(([lr,r])=>[lr,ci(r),f(r.fit,2),f(r.score,0),String(r.mock)])));
+  if (T.L8){ const rows = []; for (const [c,d] of Object.entries(T.L8)) for (const [lr,x] of Object.entries(d)) rows.push([lr,c,f(x.hit?.[0]),f(x.recovery?.[0],1)]);
+    add("adapt","L8 Adaptability sweep","The bandit family under each Trip DNA adaptability setting, on travellers held out from the verdict. Not scored: it picks the default.", table(["Learner","Condition","Hit rate","Recovery"], rows)); }
+  if (T.L9) add("stability","L9 Stability","The AI learners score the same 20 boards three times. τ between repeats, and pass^3 = the same 3 exploit cards every time.",
+    table(["Learner","τ between repeats","pass^3","Boards","Mock"], Object.entries(T.L9).map(([lr,x])=>[lr,f(x.tau),f(x.pass_k,2),x.boards,String(x.mock)])));
+  if (T.P) add("practical","Practicality","Cost and speed per board, failures (no estimates returned), explanation and stability. Score = mean of the parts, min–max across learners.",
+    table(["Learner","$ / board","Latency p50 / p95 s","Failure","Explanation","pass^k","Score"], sortBy(T.P,"score").map(([lr,x])=>[lr,f(x.cost,5),`${f(x.lat_p50)} / ${f(x.lat_p95)}`,f(x.failure,2),x.explanation,f(x.pass_k,2),f(x.score,0)])));
+  const fr = S.friedman_l1 || {};
+  if (fr.ok) add("stats","Statistics","League hit rate with travellers as blocks: Friedman test, then average ranks; learners closer than the critical difference (CD) are not significantly different.",
+    `<p class="note">Friedman χ² = ${f(fr.chi2,1)}, p = ${Number(fr.p).toPrecision(2)}, ${fr.n_blocks} travellers, CD = ${f(fr.cd,2)} ranks.</p>` + table(["Learner","Average rank"], Object.entries(fr.avg_rank).sort((a,b)=>a[1]-b[1]).map(([lr,r])=>[lr,f(r,2)])));
+  q("nav").innerHTML = nav.join("");
+  q("trials").innerHTML = out.join("");
+}
+{
+  const cfg = S.config || {};
+  q("kicker").textContent = `Learner trials · run ${S.run} · ${cfg.real ? "real AI-learner calls" : "mock AI learners (not ranked)"} · simulation`;
+  const fig = (n,l) => `<div><div class="fig-n">${esc(n)}</div><div class="fig-l">${esc(l)}</div></div>`;
+  q("figs").innerHTML = fig(S.n_episodes.toLocaleString(), "simulated trips") + fig(Object.keys(V.totals).length, "learners scored") +
+    fig(trials.length, "weighted trials") + fig(V.winner ? nm(V.winner) : "–", "winner by the rule, file weights");
+  q("cfg").textContent = JSON.stringify(cfg, null, 1);
+  const cl = (S.curves||{}).clean || {};
+  q("legend").innerHTML = Object.keys(cl).map(lr=>`<span><span class="dot" style="background:${COL[lr]||"#fff"}"></span>${esc(nm(lr))}</span>`).join("");
+  sliders(); render(); sections();
+  drawCurves(q("curve"), cl, null);
+  if (q("curve2")) drawCurves(q("curve2"), (S.curves||{}).drift || {}, 12);
+}
+}
+</script>
+</body>
+</html>

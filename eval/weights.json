@@ -1,0 +1,6 @@
+{
+  "status": "provisional: equal weights (owner, 9 Dec 2026); the team sets the real weights before the final verdict",
+  "weights": {"L1": 1, "L2": 1, "L3": 1, "L4": 1, "L5": 1, "L6": 1, "P": 1},
+  "names": {"L1": "League", "L2": "Hidden Treasure Hunt", "L3": "Plot Twist", "L4": "Stress Lab", "L5": "Mirror Test",
+            "L6": "Method Actor", "P": "Practicality (+ L9 stability)"}
+}

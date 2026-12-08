@@ -1,0 +1,204 @@
+"""`python eval/run.py report RUN`: summary.json + REPORT.md + figures/ + dashboard.html in the run directory.
+Re-weighing is free: pass another weights file; nothing is re-run."""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+from eval import RESULTS, store
+
+from .. import verdict as V
+from ..runner import ORACLE
+from ..trials import AI_LEARNERS
+
+PLAIN = {"bandit": "bandit (UCB)", "al_none": "bandit, no exploration", "al_random": "bandit, random probes",
+         "al_entropy": "bandit, entropy probes", "al_thompson": "bandit, Thompson probes", "fewshot": "few-shot AI",
+         "chain_of_thoughts": "chain-of-thought AI", "random": "random (floor)", "static": "static prior",
+         "passthrough": "passthrough", ORACLE: "oracle (ceiling)"}
+
+
+def _f(x, nd=3) -> str:
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "–"
+    if isinstance(x, float):
+        out = f"{x:.{nd}f}"
+        return out[1:] if out.startswith("-") and float(out) == 0 else out
+    return str(x)
+
+
+def _clean(o):
+    """JSON-safe (NaN → None, tuples → lists)."""
+    if isinstance(o, dict):
+        return {str(k): _clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_clean(v) for v in o]
+    if isinstance(o, float) and (math.isnan(o) or math.isinf(o)):
+        return None
+    return o
+
+
+def companion(run: store.Run, kind: str, name: str | None = None) -> list[dict]:
+    """Records of the actor / stability run: the one named, else the one matching this run's mode ('actor-real' for a
+    real run, else 'actor')."""
+    real = run.load_config().get("real")
+    for name in ([name] if name else ([f"{kind}-real"] if real else []) + [kind]):
+        r = store.Run(name, RESULTS)
+        if r.exists():
+            return r.records()
+    return []
+
+
+def build_report(run: store.Run, weights_path=None, figures: bool = True, actor: str | None = None,
+                 stability: str | None = None) -> str:
+    recs = run.records()
+    if not recs:
+        raise SystemExit("this run has no finished episodes yet")
+    actor_recs, stab_recs = companion(run, "actor", actor), companion(run, "stability", stability)
+    T = V.trial_tables(recs, actor_recs or None, stab_recs or None)
+    wdoc = V.load_weights(weights_path)
+    verdict = V.verdict(T, wdoc)
+    fried = V.friedman_l1(recs)
+    pair = V.pairwise_l1(recs, verdict["ranking"][0]) if verdict["ranking"] else {}
+    cfg = run.load_config()
+    strip = {t: ({lr: {k: v for k, v in row.items() if k != "values"} for lr, row in blk.items()}
+                 if isinstance(blk, dict) and all(isinstance(r, dict) for r in blk.values()) else blk)
+             for t, blk in T.items()}
+    summary = _clean({"run": run.name, "config": cfg, "n_episodes": len(recs), "trials": strip, "verdict": verdict,
+                      "friedman_l1": fried, "pairwise_l1": pair, "weights_doc": wdoc, "plain_names": PLAIN,
+                      "companions": {"actor": len(actor_recs), "stability": len(stab_recs)},
+                      "curves": curves(recs)})
+    (run.dir / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    md = markdown(summary)
+    (run.dir / "REPORT.md").write_text(md, encoding="utf-8")
+    out = [f"wrote {run.dir / 'summary.json'}", f"wrote {run.dir / 'REPORT.md'}"]
+    if figures:
+        from . import figures as F
+
+        out += [f"wrote {p}" for p in F.all_figures(summary, recs, run.dir / "figures")]
+    from . import dashboard as D
+
+    out.append(f"wrote {D.write(summary, run.dir / 'dashboard.html')}")
+    return "\n".join(out) + "\n\n" + md.split("## Scoreboard", 1)[-1][:3000]
+
+
+def curves(recs: list[dict]) -> dict:
+    """Mean per-round exploit hit rate per learner for clean and drift (dashboard + F1/F6)."""
+    import numpy as np
+
+    from .. import metrics as M
+
+    out: dict = {}
+    for cond in ("clean", "drift"):
+        by_lr: dict[str, list[list]] = {}
+        for r in recs:
+            if r["condition"] == cond and not r.get("mock"):
+                by_lr.setdefault(r["learner"], []).append(M.per_round_hits(r))
+        out[cond] = {}
+        for lr, rows in by_lr.items():
+            n = max(len(x) for x in rows)
+            mean = []
+            for i in range(n):
+                v = [x[i] for x in rows if i < len(x) and x[i] is not None]
+                mean.append(round(float(np.mean(v)), 4) if v else None)
+            out[cond][lr] = mean
+    return out
+
+
+def markdown(s: dict) -> str:
+    v, T, cfg = s["verdict"], s["trials"], s["config"]
+    names = s["weights_doc"].get("names", {})
+    lines = [f"# Learner trials: run `{s['run']}`", "",
+             f"**Simulation** ({'REAL AI-learner calls' if cfg.get('real') else 'mock: the AI learners are pipeline checks, not ranked'}). "
+             f"Profile `{cfg.get('profile')}`, {s['n_episodes']} episodes, commit `{cfg.get('commit')}`. "
+             f"Weights: {s['weights_doc'].get('status', '')}.", "",
+             "Scores run from 0 = `random` to 100 = an oracle that knows the hidden taste (L6 and Practicality: min-max across "
+             "the learners that played them).", ""]
+    lines += ["## Verdict", "", f"**Winner: {PLAIN.get(v.get('winner'), v.get('winner'))}** — {v.get('rule')}.", ""]
+    trials = list(v["weights"])
+    lines += ["## Scoreboard", "", "| Learner | " + " | ".join(f"{t} {names.get(t, '')}" for t in trials) + " | Total | P(win) |",
+              "|---|" + "---:|" * (len(trials) + 2)]
+    for lr in sorted(v["totals"], key=lambda x: -v["totals"][x]):
+        row = [_f(v["scores"].get(lr, {}).get(t), 0) for t in trials]
+        lines.append(f"| {PLAIN.get(lr, lr)} | " + " | ".join(row) + f" | {_f(v['totals'][lr], 1)} | "
+                     f"{_f(v['p_win'].get(lr), 2) if lr in v['p_win'] else 'n/r'} |")
+    if v.get("mock"):
+        lines.append(f"\nNot ranked (mock runs): {', '.join(v['mock'])}.")
+    if v.get("incomplete"):
+        lines.append(f"Not ranked overall (missing a weighted trial): {', '.join(v['incomplete'])}.")
+    if "L1" in T:
+        sec = T.get("_L1_secondary", {})
+        lines += ["", "## L1 League (clean, 25 rounds)", "",
+                  "| Learner | hit rate r6–25 [95 % CI] | n trav. | cold start | board accept | regret vs oracle | Brier | log loss | NDCG@3 | coverage |",
+                  "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for lr, row in sorted(T["L1"].items(), key=lambda kv: -(kv[1]["mean"] or 0)):
+            x = sec.get(lr, {})
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(row['mean'])} [{_f(row['lo'])}, {_f(row['hi'])}] | {row['n']} | "
+                         f"{_f(x.get('cold_start'))} | {_f(x.get('board_accept'))} | {_f(x.get('regret'), 2)} | {_f(x.get('brier'))} | "
+                         f"{_f(x.get('logloss'))} | {_f(x.get('ndcg3'))} | {_f(x.get('coverage'), 1)} |")
+    if "L2" in T:
+        sec = T.get("_L1_secondary", {})
+        lines += ["", "## L2 Hidden Treasure Hunt", "",
+                  "| Learner | rounds to discover [95 % CI] | discovered by r15 | promoted (round) | probes wasted on dislikes |",
+                  "|---|---|---:|---:|---:|"]
+        for lr, row in sorted(T["L2"].items(), key=lambda kv: kv[1]["mean"] or 99):
+            x = sec.get(lr, {})
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(row['mean'], 2)} [{_f(row['lo'], 2)}, {_f(row['hi'], 2)}] | "
+                         f"{_f(x.get('discovered_by_15'), 2)} | {_f(x.get('promotion_round'), 1)} | {_f(x.get('probe_waste'), 2)} |")
+    if "L3" in T:
+        lines += ["", "## L3 Plot Twist (drift at round 12)", "", "| Learner | recovery rounds [95 % CI] | area to oracle after switch |",
+                  "|---|---|---:|"]
+        for lr, row in sorted(T["L3"].items(), key=lambda kv: kv[1]["mean"] or 99):
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(row['mean'], 1)} [{_f(row['lo'], 1)}, {_f(row['hi'], 1)}] | "
+                         f"{_f(T.get('_L3_area', {}).get(lr), 3)} |")
+    if "L4" in T:
+        conds = sorted({c for row in T["L4"].values() for c in row["hit"]})
+        lines += ["", "## L4 Stress Lab", "", "| Learner | score | robustness ratio | " + " | ".join(conds) + " |",
+                  "|---|---:|---:|" + "---:|" * len(conds)]
+        for lr, row in sorted(T["L4"].items(), key=lambda kv: -(kv[1]["score"] or 0)):
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(row['score'], 0)} | {_f(row['robustness_ratio'])} | "
+                         + " | ".join(_f(row["hit"].get(c)) for c in conds) + " |")
+        inv = T.get("_invariance", {})
+        if inv:
+            bad = {lr: x for lr, x in inv.items() if x not in (None, 0.0) and x > 1e-9}
+            lines += ["", "**Situational invariance** (mean |Δθ| per tired / raining / too-far decline, must be 0): "
+                      + ("all learners 0 ✔" if not bad else "VIOLATED by " + ", ".join(f"{k} ({_f(x, 4)})" for k, x in bad.items()))]
+    if "L5" in T:
+        lines += ["", "## L5 Mirror Test", "", "| Learner | Kendall τ [95 % CI] |", "|---|---|"]
+        for lr, row in sorted(T["L5"].items(), key=lambda kv: -(kv[1]["mean"] or -9)):
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(row['mean'])} [{_f(row['lo'])}, {_f(row['hi'])}] |")
+    if "L6" in T:
+        lines += ["", "## L6 Method Actor", "", "| Learner | exploit accept r4–10 [95 % CI] | actor fit 1–5 | episodes | mock |",
+                  "|---|---|---:|---:|---|"]
+        for lr, row in T["L6"].items():
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(row['mean'])} [{_f(row['lo'])}, {_f(row['hi'])}] | {_f(row['fit'], 2)} | {row['n']} | {row['mock']} |")
+    if "L8" in T:
+        lines += ["", "## L8 Adaptability sweep (TUNE population, not scored)", "", "| Condition | Learner | hit rate | recovery |", "|---|---|---:|---:|"]
+        for c, d in sorted(T["L8"].items()):
+            for lr, x in d.items():
+                lines.append(f"| {c} | {PLAIN.get(lr, lr)} | {_f(x['hit'][0])} | {_f(x['recovery'][0], 1)} |")
+    if "L9" in T:
+        lines += ["", "## L9 LLM-learner stability", "", "| Learner | mean Kendall τ between repeats | pass^3 (same top-3) | boards | mock |", "|---|---:|---:|---:|---|"]
+        for lr, x in T["L9"].items():
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(x['tau'])} | {_f(x['pass_k'], 2)} | {x['boards']} | {x['mock']} |")
+    if "P" in T:
+        lines += ["", "## Practicality", "", "| Learner | $ / board | latency p50 / p95 (s) | failure | explanation | pass^k | score |",
+                  "|---|---:|---|---:|---|---:|---:|"]
+        for lr, x in sorted(T["P"].items(), key=lambda kv: -(kv[1]["score"] or 0)):
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(x['cost'], 5)} | {_f(x['lat_p50'], 3)} / {_f(x['lat_p95'], 3)} | "
+                         f"{_f(x['failure'], 2)} | {x['explanation']} | {_f(x['pass_k'], 2)} | {_f(x['score'], 0)} |")
+    f = s.get("friedman_l1", {})
+    if f.get("ok"):
+        lines += ["", "## Statistics (L1, travellers as blocks)", "",
+                  f"Friedman χ² = {f['chi2']:.1f}, p = {f['p']:.2g}, {f['n_blocks']} travellers; Nemenyi CD = {f['cd']:.2f} ranks.", "",
+                  "| Learner | average rank |", "|---|---:|"]
+        for lr, rk in sorted(f["avg_rank"].items(), key=lambda kv: kv[1]):
+            lines.append(f"| {PLAIN.get(lr, lr)} | {rk:.2f} |")
+    if s.get("pairwise_l1"):
+        lines += ["", f"Wilcoxon signed-rank vs the leader ({PLAIN.get(v['ranking'][0], v['ranking'][0])}), Holm-corrected:", "",
+                  "| Learner | n | p (Holm) | rank-biserial r |", "|---|---:|---:|---:|"]
+        for lr, x in sorted(s["pairwise_l1"].items(), key=lambda kv: kv[1]["p_holm"]):
+            lines.append(f"| {PLAIN.get(lr, lr)} | {x['n']} | {x['p_holm']:.2g} | {x['r_rb']:.2f} |")
+    lines += ["", "AI learners (few-shot, chain-of-thought) play the 5 archetypes × 3 seeds only (cost); their 0–100 "
+              "anchors use the same subset. Every number here is a **simulation** (DECISIONS #135–#137)."]
+    return "\n".join(lines) + "\n"
