@@ -35,7 +35,8 @@ def _registry_extras() -> list[str]:
 
 EXTRAS = _registry_extras()
 ALL_LEARNERS = BANDIT_FAMILY + EXTRAS + AI_LEARNERS + CONTROLS + [ORACLE]
-RANKED = BANDIT_FAMILY + EXTRAS + AI_LEARNERS + ["random", "static"]  # passthrough is reported, not ranked; oracle = ceiling
+AI_BASELINES = ["llm_direct", "llm_direct_flash"]  # the direct-prompting baseline (#143): reported, never ranked
+RANKED = BANDIT_FAMILY + EXTRAS + AI_CORE + ["random", "static"]  # passthrough is reported, not ranked; oracle = ceiling
 
 STRESS = ["noise_0.1", "noise_0.2", "noise_0.4", "sparse", "fussy", "conj"]
 CONDITIONS: dict[str, Condition] = {

@@ -82,6 +82,7 @@ def build_report(run: store.Run, weights_path=None, figures: bool = True, actor:
     focus = "fusion" if any(r["learner"] == "fusion" and not r.get("mock") for r in recs) else verdict.get("winner")
     power = V.power_check(recs, focus) if focus else {}
     power_drift = V.power_check(recs, focus, cond="drift") if focus else {}
+    direct = V.power_check(recs, "llm_direct") if any(r["learner"] == "llm_direct" and not r.get("mock") for r in recs) else {}
     ablation = V.split_ablation(recs)
     calib = V.calibration(recs)
     sens = V.weight_sensitivity(T, wdoc)
@@ -93,7 +94,7 @@ def build_report(run: store.Run, weights_path=None, figures: bool = True, actor:
              for t, blk in T.items()}
     summary = _clean({"run": run.name, "config": cfg, "n_episodes": len(recs), "trials": strip, "verdict": verdict,
                       "friedman_l1": fried, "pairwise_l1": pair, "subset_check": subset, "power_check": power,
-                      "power_check_drift": power_drift, "split_ablation": ablation, "calibration": calib,
+                      "power_check_drift": power_drift, "direct_check": direct, "split_ablation": ablation, "calibration": calib,
                       "weight_sensitivity": sens, "failure_cases": fails, "weights_doc": wdoc, "plain_names": PLAIN,
                       "companions": {"actor": len(actor_recs), "stability": len(stab_recs)},
                       "curves": curves(recs)})
@@ -225,6 +226,19 @@ def markdown(s: dict) -> str:
                 pr, ci = pc["paired"].get(lr), pc["diff_ci"].get(lr) or (None, None)
                 lines.append(f"| {PLAIN.get(lr, lr)} | {_f(pc['means'][lr])} | {_f(pc['diff'][lr])} [{_f(ci[0])}, {_f(ci[1])}] | "
                              f"{_f(pr['p_holm']) if pr else '–'} | {_f(pr['r_rb'], 2) if pr else '–'} |")
+    dc = s.get("direct_check") or {}
+    if dc:
+        lines += ["", f"## The direct-prompting (\"ChatGPT-style\") baseline on its {dc['n']} trips", "",
+                  "GPT-5.6 Terra reads the typed interests and the WHOLE answer history and scores the cards; no learning "
+                  "method (DECISIONS #143). Each learner on the same trips; difference = learner − baseline (hit rate, "
+                  "rounds 6+, 95 % bootstrap CI); paired Wilcoxon, Holm-corrected.", "",
+                  f"Direct prompting (GPT-5.6 Terra): {_f(dc['mean'])}", "",
+                  "| Learner | hit rate | learner − baseline [95 % CI] | p (Holm) |", "|---|---:|---|---:|"]
+        for lr in sorted(dc["means"], key=lambda x: -dc["means"][x]):
+            pr, ci = dc["paired"].get(lr), dc["diff_ci"].get(lr) or (None, None)
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(dc['means'][lr])} | {_f(-dc['diff'][lr])} "
+                         f"[{_f(-ci[1] if ci[1] is not None else None)}, {_f(-ci[0] if ci[0] is not None else None)}] | "
+                         f"{_f(pr['p_holm']) if pr else '–'} |")
     ab = s.get("split_ablation") or {}
     if ab:
         lines += ["", "## Ablation: the situational / taste split", "",

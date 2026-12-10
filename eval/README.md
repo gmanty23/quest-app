@@ -19,6 +19,12 @@ python eval/run.py run --profile full --real --cap 20                # the 3 AI 
 python eval/run.py stability --real --cap 20                         # L9: 20 boards × 3 repeats × 3 AI learners (≈ $0.45)
 python eval/run.py actor --learners <top 3> --real --cap 20          # L6 Method Actor (≈ $2–3)
 python eval/run.py report full-real                                  # picks up actor-real / stability-real
+
+# additions of 10 Dec (DECISIONS #143)
+python eval/run.py run --profile full --name ablation --conditions storm_nosplit --learners bandit al_none al_random al_entropy al_thompson bandit_pairs random static passthrough oracle   # free
+python eval/run.py run --profile full --real --cap 25 --name power-real --learners fusion --conditions clean drift --ai-seeds 0 --ai-mc 25   # ≈ $2.9
+python eval/run.py run --profile full --real --cap 25 --name direct-real --learners llm_direct_flash llm_direct --conditions clean          # ≈ $7.7
+python eval/run.py report full-real --actor actor-real --stability stability-real --merge ablation power-real direct-real            # all together
 ```
 
 **Money safety (real runs, DECISIONS #141).** `--cap` (default $20) is for ALL real trial runs together: every real run
@@ -48,6 +54,9 @@ for the same run name unless `--force`. Real calls are cached in `eval/cache/llm
 | L8 Adaptability | which Steady / Balanced / Quick default? | bandit family on the held-out TUNE population | hit rate and recovery (not scored) |
 | L9 Stability | do the AI learners choose the same twice? | 20 frozen boards × 3 | τ between repeats, pass^3 (into Practicality) |
 | P Practicality | can we ship it? | from every run | cost, latency p95, failures, pass^3 |
+| Ablation | does the situational / taste split matter? | `storm_nosplit` vs `storm` (not scored) | hit rate, |Δθ|, Mirror τ, true loves avoided |
+| Baseline | does a strong LLM with the whole history do as well? | `llm_direct` / `llm_direct_flash`, clean (reported, never ranked) | hit rate on the same trips |
+| Extras in the report | — | power check (fusion on all its trips), ECE, weight sensitivity, failure cases | — |
 
 Scores run from 0 = `random` to 100 = an oracle that knows the hidden taste. The AI learners play the 5 archetypes ×
 3 seeds only (cost), and their anchors use the same subset. Verdict: qualifiers (L1–L5 + P) rank everyone; finals add

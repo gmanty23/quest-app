@@ -23,7 +23,7 @@ from eval import EVAL_DIR
 from . import metrics as M
 from . import stats as S
 from .runner import ORACLE
-from .trials import AI_CORE, AI_LEARNERS, BANDIT_FAMILY, RANKED, STRESS
+from .trials import AI_BASELINES, AI_CORE, AI_LEARNERS, RANKED, STRESS
 
 DEFAULT_WEIGHTS = EVAL_DIR / "weights.json"
 WIN_P = 0.6
@@ -199,10 +199,16 @@ def practicality(clean: dict[str, list[dict]], stab_recs: list[dict] | None) -> 
                    "explanation": "reasoned" if any(M.explained(r) for r in rs) else "template",
                    "pass_k": (stab.get(lr, {}).get("pass_k") if lr in AI_LEARNERS else 1.0),
                    "mock": any(r.get("mock") for r in rs)}
-    cost = minmax({k: v["cost"] for k, v in raw.items()}, higher_better=False)
-    lat = minmax({k: v["lat_p95"] for k, v in raw.items()}, higher_better=False)
+    # min-max over the contestants only: a baseline that is not ranked (passthrough, llm_direct*) must not move the
+    # contestants' scores (DECISIONS #143); the others get no Practicality score
+    ranked = {k: v for k, v in raw.items() if k in RANKED}
+    cost = minmax({k: v["cost"] for k, v in ranked.items()}, higher_better=False)
+    lat = minmax({k: v["lat_p95"] for k, v in ranked.items()}, higher_better=False)
     out = {}
     for lr, v in raw.items():
+        if lr not in RANKED:
+            out[lr] = {**v, "score": None}
+            continue
         parts = [cost.get(lr), lat.get(lr)]
         if v["failure"] is not None:
             parts.append(100.0 * (1.0 - v["failure"]))
@@ -331,14 +337,14 @@ def power_check(recs: list[dict], learner: str = "fusion", cond: str = "clean") 
         return {}
     means, others = {}, {}
     for lr, rs in C.items():
-        if lr == learner or (lr not in RANKED and lr != ORACLE):
+        if lr == learner or (lr not in RANKED and lr not in AI_BASELINES and lr != ORACLE):
             continue
         v = {f"{r['traveller']}|{r['seed']}": M.hit_rate(r) for r in rs if f"{r['traveller']}|{r['seed']}" in mine}
         v = {k: x for k, x in v.items() if x is not None}
         if len(v) >= 0.9 * len(mine):
             others[lr] = v
             means[lr] = float(np.mean(list(v.values())))
-    paired = S.wilcoxon_vs(mine, {k: v for k, v in others.items() if k != ORACLE})
+    paired = S.wilcoxon_vs(mine, {k: v for k, v in others.items() if k != ORACLE})  # Holm over every comparison shown
     diffs = {lr: float(np.mean([mine[k] - v[k] for k in v])) for lr, v in others.items()}
     cis = {lr: S.mean_ci([mine[k] - v[k] for k in v])[1:] for lr, v in others.items()}
     return {"learner": learner, "n": len(mine), "mean": float(np.mean(list(mine.values()))), "means": means,
