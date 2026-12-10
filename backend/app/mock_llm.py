@@ -319,6 +319,31 @@ class MockLLM:
             out.append({"id": c["id"], "thought": "Mock traveller reaction.", "decision": decision, "fit": fit})
         return {"answers": out}
 
+    # ---- eval only: M4 harness tests (DECISIONS #144) ------------------------------------------------------------
+    def _direct_quests(self, ctx: dict) -> dict:
+        """The plain-prompt baseline: bank places for the interests, no tags (a real model may break today's rules)."""
+        bank = _bank(ctx.get("city") or self.s.city)
+        names = [*ctx.get("favourites", []), *ctx.get("probes", [])] or ["the city"]
+        out = []
+        for i, t in enumerate(bank.get("templates", [])[:10]):
+            out.append({"title": t.get("title", f"Quest {i + 1}"), "place": t.get("place_query", "Taipei 101"),
+                        "neighborhood": t.get("neighborhood", ""),
+                        "description": f"An idea for someone into {names[i % len(names)]}."})
+        return {"quests": out}
+
+    def _harness_judge(self, ctx: dict) -> dict:
+        """Deterministic labels from the card's own words: rain-proof if it says museum/temple/café/market…, social 1."""
+        indoor_words = ("museum", "temple", "café", "cafe", "gallery", "shop", "hall", "library", "theatre", "theater",
+                        "bookstore", "market", "station", "tea")
+        interests = ctx.get("interests", [])
+        cards = []
+        for c in ctx.get("cards", []):
+            text = f"{c.get('title', '')} {c.get('place', '')} {c.get('description', '')}".lower()
+            hit = next((n for n in interests if n.lower().split()[0] in text), "none")
+            cards.append({"id": c["id"], "indoor": any(w in text for w in indoor_words), "social": 1, "cost": "budget",
+                          "interest": hit})
+        return {"cards": cards}
+
     # ---- decline_reason --------------------------------------------------------------------------------------
     def _decline_reason(self, ctx: dict) -> dict:
         text = ctx.get("text", "").strip()

@@ -235,3 +235,34 @@ class ActorAnswers(BaseModel):
     """One answer per card, each id exactly once."""
 
     answers: list[ActorCardAnswer] = Field(description="one entry per card, each id exactly once")
+
+
+# ---- Milestone 4 harness tests (eval only, DECISIONS #144) ---------------------------------------------------------
+class DirectQuest(BaseModel):
+    """One activity from the direct-prompting baseline: what a plain chat prompt gives, no app tags."""
+
+    title: Text
+    place: Text  # the real place's name
+    neighborhood: str
+    description: Text
+
+
+class DirectQuests(BaseModel):
+    quests: Annotated[list[DirectQuest], Field(max_length=12)]
+
+
+class JudgedCard(BaseModel):
+    """An independent judge's reading of one card (eval only): labels the app's code rules depend on."""
+
+    id: Text = Field(description="the card id exactly as given (c1, c2, ...)")
+    indoor: bool = Field(description="true if the activity is mostly indoors or under a roof, so it works in rain")
+    social: Literal[1, 2, 3] = Field(description="1 = can be done alone and quietly; 2 = light contact (ordering, "
+                                                 "a guided visit); 3 = needs talking to strangers or joining a group")
+    cost: Literal["free", "budget", "mid", "high"] = Field(description="free; budget = under about 10 USD; mid = 10-40 "
+                                                                       "USD; high = over 40 USD")
+    interest: str = Field(description="the ONE listed interest this card really serves, spelled exactly as listed, "
+                                      "or 'none' if the link is missing or only nominal")
+
+
+class HarnessJudge(BaseModel):
+    cards: list[JudgedCard] = Field(description="one entry per card, each id exactly once")

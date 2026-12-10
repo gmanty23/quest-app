@@ -20,7 +20,8 @@ from pydantic import BaseModel, ValidationError
 from . import config
 from .llm_schemas import (
     ArchetypeOut, BubbleExtract, BubbleRelate, BubbleSuggest, DeclinePart, DeclineReason, FieldNoteAnswer, QuestBatch,
-    ActorAnswers, CoTRank, EventsToday, QuestDetails, RankerScores, ResearchQueries, WebFacts,
+    ActorAnswers, CoTRank, DirectQuests, EventsToday, HarnessJudge, QuestDetails, RankerScores, ResearchQueries,
+    WebFacts,
 )
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
@@ -78,6 +79,10 @@ CALLS: dict[str, CallSpec] = {
     # in the prompt (#143); 4000: room for a reasoning model's thinking, only the tokens used are billed
     "direct_rank": CallSpec(RankerScores, temperature=0.0, max_tokens=4000, model_setting="llm_direct_model"),
     "method_actor": CallSpec(ActorAnswers, temperature=0.7, max_tokens=1200),  # eval only: L6 LLM traveller (#137)
+    # eval only, M4 harness tests (#144): the plain direct-prompting baseline of the card writer (same model as
+    # quest_batch) and an independent judge (LLM_MODEL, another model family) that labels every card the same way
+    "direct_quests": CallSpec(DirectQuests, temperature=0.7, long=True, max_tokens=8000, model_setting="llm_card_model"),
+    "harness_judge": CallSpec(HarnessJudge, temperature=0.0, max_tokens=3000),
 }
 
 
@@ -245,6 +250,10 @@ def fallback_output(call_type: str, context: dict | None) -> BaseModel:
         return CoTRank(evidence=[], traveller_model="", scores=[], card_reasons=[])
     if call_type == "method_actor":  # eval only: no answers = the cards count as unanswered
         return ActorAnswers(answers=[])
+    if call_type == "direct_quests":  # eval only: a failed baseline board has no cards (counted as failed)
+        return DirectQuests(quests=[])
+    if call_type == "harness_judge":  # eval only: unlabelled cards are reported as unjudged, never as passing
+        return HarnessJudge(cards=[])
     if call_type == "bubble_relate":  # deterministic lexical judgement (the same one mock mode uses)
         from .similarity import relate
 
