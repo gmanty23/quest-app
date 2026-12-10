@@ -1,0 +1,93 @@
+# Milestone 4 report, §2 Technical evaluation: outline for the learner part (draft, 11 Dec 2026)
+
+Owner: Gonzalo. Sources: `docs/LIVE_TRIALS_REPORT.md` (all numbers), `docs/M4_FAILURE_CASES.md`, design
+`docs/LEARNER_TRIALS.md`. Results page (charts to copy into slides):
+https://claude.ai/artifact/KWsUfKfvmhyoPvRWNXDb5i. Figures: `docs/live_runs/trials_figures/`.
+Everything here is a **simulation**: say so in the first sentence of §2 and in every figure caption.
+
+Budget: §2 has 3–4 pages, and it also has to hold the harness tests (H1/H2, see open items). So the learner part gets **~2 pages**:
+three claims, one figure each. Everything else goes to the appendix.
+
+## 2.1 Task and test cases (~0.5 page)
+- **Task:** from 12 candidate quests per round, the learner picks 3 exploit + 2 probe cards. Over 25 rounds it
+  must learn which interests the traveller really likes.
+- **Input:** the traveller's typed interests (Trip DNA), and after each board their answers: accept, "not
+  interested", a situational decline (tired / raining / too far), or no answer.
+- **Expected output:** more accepted exploit cards (hit rate) as the trip goes on; discovery of interests the traveller never typed;
+  recovery when the taste changes; a learned ranking close to the true one.
+- **Test cases (list each one in the appendix):** the 5 hand-written archetypes (A niche, B quiet foodie, C noisy,
+  D shifter, E likes pairs only together) × the conditions clean, drift, noise 0.1/0.2/0.4, sparse,
+  fussy, conjunctive, storm. On top of that, 200 Monte Carlo travellers for statistical power. Typical = clean; challenging =
+  the rest.
+- **Why a simulation:** the ground truth (the hidden taste θ*) is known, which makes an oracle ceiling and regret
+  possible. The same trips and random draws for every learner make it a paired design.
+
+## 2.2 Baselines (~0.5 page)
+| Baseline | Why |
+|---|---|
+| Random board (floor = 0) | any learner must beat chance |
+| Static prior (typed interests, never updates) | "no learning": what the app does without a learner |
+| **Direct prompting, GPT-5.6 Terra with the whole answer history** | the strongest realistic alternative: what ChatGPT would do. The brief's suggested baseline |
+| Direct prompting, Gemini Flash | does a different model change it? |
+| Ablation: no situational/taste split | the same learners with our key design decision switched off |
+| Oracle (ceiling = 100) | knows θ*; puts each score on a 0–100 scale |
+
+## 2.3 Metrics (~0.5 page)
+Primary: **hit rate** (accepted / shown exploit cards, rounds 6–25). Also: rounds to discover a secret love
+(L2), recovery rounds after a taste switch (L3), stress hit rate (L4), Kendall τ between learned and true
+ranking (L5), calibration (ECE), $ / board and latency, pass^3 stability. All were defined before the runs
+(`docs/LEARNER_TRIALS.md`, 29 Nov–9 Dec). The aggregation weights were **not** fixed in advance (see open items).
+
+## 2.4 Results: three claims
+**Claim 1. Explicit learning beats a strong LLM reading the raw history.**
+On the same 15 trips the ChatGPT-style baseline reaches a hit rate of 0.702. That is not distinguishable from the static
+prior (0.678). Fusion reaches 0.828 (Holm p = 0.002) and the bandits 0.771–0.798 (4 of 6 significant). Gemini Flash: 0.708.
+The model is not the limit; the missing memory of what the traveller answered is.
+Figure: results page, "Our learners vs the ChatGPT-style baseline".
+Limitation: 15 trips, wide intervals. Report it as strong indicative evidence.
+
+**Claim 2. The situational/taste split is necessary.**
+On 1,025 storm trips, teaching "tired / raining / too far" as dislikes costs every bandit 0.04 hit rate
+(p < 0.001). The learned ranking collapses (τ 0.62 → 0.33), and **97 % of true loves end up "avoided"** (1 % with the
+split). This is the AI-harness decision we can defend best with data.
+Figure: `F17_split_ablation.png`, or the results page's before/after bars.
+Limitation: in the app an LLM classifies free-text reasons, and its error rate is not measured here (test H5).
+
+**Claim 3. No single winner: fusion for accuracy, bandits for cost and robustness.**
+Fusion recommends best on 40 clean trips (0.865 vs 0.820–0.841 for every bandit, all Holm p ≤ 0.013). It costs $0.002
+and ~3 s per board, and it is level with the bandits under taste drift (28 trips, ±0.01). Under equal weights the
+scoreboard is a close call (71.5 / 71.5 / 68.7, P(win) 0.40 / 0.35 / 0.25), and the winner flips with the weights.
+Figures: `F18_power.png` and the weight-sensitivity chart. Optional: `F13_pareto.png`.
+Limitation: see below.
+
+**Failure cases (½ column):** a pointer to the table (F1–F10), with 3 named in the text. F2 (a strong LLM alone does not
+learn), F4 (LLM-simulated travellers accept ~85 % of anything, so L6 is invalid), F8 (a metric bug we caught:
+regret "better than the oracle").
+
+**Limitations (must be in the text):**
+- Simulated travellers answer with the same logistic model the bandit assumes, so the setup favours the bandit
+  family. L6 was meant to check this with LLM travellers reading card text, but it came out invalid (F4).
+- The AI learners ran on fewer trips (15; fusion 40/28) because of cost.
+- The catalogue and actor backstories were not reviewed by the team.
+- The weights were set after the runs. We report the sensitivity table instead of one winner.
+
+## Appendix (not counted)
+- Test-case table: archetype × condition → input, expected behaviour, hit rate per learner (to build; free,
+  from `eval/results/full-real/units/`).
+- The full generated report (`eval/results/full-real/REPORT.md`), the failure table, and the prompts of the AI learners.
+
+## Open items for the team (decide before 16 Dec)
+1. **AI-harness tests (H1/H2): owner unknown, nothing run yet.** The brief's first question is how well our
+   harnessing methods work compared with direct prompting. Our harness is the card writer with code-enforced constraints (rain →
+   indoor, budget, distance, social battery), place verification and interest matching. Today only the split
+   (Claim 2) has evidence. H2 (constraints in code vs in the prompt only, constraint-violation rate, ≥ 6
+   situations) costs < $1 and matches the brief's own example metrics. **This is the biggest gap.**
+2. **Weights:** vote now and say that they were fixed after the runs, or keep "no single winner" (Claim 3).
+3. **Default learner of the app:** fusion (accuracy) or a bandit (free, as robust).
+4. **User study (§3) risks, from the 11 Dec notes:**
+   - 5 minutes per condition is too short for learning to show (the bandit needs ~5 boards).
+   - "Accepted / completed quests" has no direct counterpart in ChatGPT, so define what counts as one.
+   - The objective metrics are copied from the brief and need definitions.
+   - Write the hypotheses before the sessions.
+   - "Motivates exploring" needs a measurable dependent variable, for example the number of quests a participant would actually do,
+     or a 1–7 intention item.
