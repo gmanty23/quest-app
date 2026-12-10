@@ -5,7 +5,7 @@ Owner: Gonzalo. Sources: `docs/LIVE_TRIALS_REPORT.md` (all numbers), `docs/M4_FA
 https://claude.ai/artifact/KWsUfKfvmhyoPvRWNXDb5i. Figures: `docs/live_runs/trials_figures/`.
 Everything here is a **simulation**: say so in the first sentence of §2 and in every figure caption.
 
-Budget: §2 has 3–4 pages, and it also has to hold the harness tests (H1/H2, see open items). So the learner part gets **~2 pages**:
+Budget: §2 has 3–4 pages, and it also has to hold the harness tests (Claim 4). So the learner part gets **~2 pages**:
 three claims, one figure each. Everything else goes to the appendix.
 
 ## 2.1 Task and test cases (~0.5 page)
@@ -79,17 +79,29 @@ regret "better than the oracle").
 - The catalogue and actor backstories were not reviewed by the team.
 - The weights were set after the runs. We report the sensitivity table instead of one winner.
 
+### Claim 4 (draft, harness tests H1/H2/H5): the LLM writes and classifies; code checks
+8 frozen cases × 3 runs × 3 arms, all written by the same model (GPT-5.6 Terra). Every card is labelled by an independent judge
+(Gemini Flash), so no violation is scored on the writer's own tags. Source: `docs/LIVE_HARNESS_REPORT.md`.
+- **Real places:** the direct prompt names places the map finds 78 % of the time; our prompt with research 97 %. The
+  traveller sees only places that were found.
+- **Hard rules:** cards shown break a rule 4 % of the time with the harness, 9 % with the same prompt before the code checks, 12 %
+  with the direct prompt. The direct prompt sent a tired traveller beyond 1 km on 20 % of its cards. Without research the
+  prompt alone breaks 30 %.
+- **Decline reasons:** the LLM classifier got 40/40 right in every run; a keyword rule teaches 75 % of situational reasons
+  as dislikes. This is the error Claim 2 shows is costly.
+- **Honest limits:** personalisation and headline sights are the same in every arm. The direct prompt is 3× cheaper and
+  2.4× faster. What survives the code checks is "too social for battery 1", where the writer's tag and the judge disagree
+  (κ 0.56). One judge model, not yet validated by humans (J0). The judge rubric was corrected once (v1 → v2) and both results are reported.
+- Figure: grouped bars, rule violations and places found per arm (results page, section "Harness tests").
+
 ## Appendix (not counted)
 - Test-case table: archetype × condition → input, expected behaviour, hit rate per learner (to build; free,
   from `eval/results/full-real/units/`).
 - The full generated report (`eval/results/full-real/REPORT.md`), the failure table, and the prompts of the AI learners.
 
 ## Open items for the team (decide before 16 Dec)
-1. **AI-harness tests (H1/H2): owner unknown, nothing run yet.** The brief's first question is how well our
-   harnessing methods work compared with direct prompting. Our harness is the card writer with code-enforced constraints (rain →
-   indoor, budget, distance, social battery), place verification and interest matching. Today only the split
-   (Claim 2) has evidence. H2 (constraints in code vs in the prompt only, constraint-violation rate, ≥ 6
-   situations) costs < $1 and matches the brief's own example metrics. **This is the biggest gap.**
+1. **AI-harness tests: run on 11 Dec (H1/H2/H5, $3.11, `docs/LIVE_HARNESS_REPORT.md`).** Decide where they go: a 4th claim in
+   §2.4 (draft below, ~0.5 page) or a separate §2.5. Before the report, have a human check ~30 judge labels (J0).
 2. **Weights:** vote now and say that they were fixed after the runs, or keep "no single winner" (Claim 3).
 3. **Default learner of the app:** fusion (accuracy) or a bandit (free, as robust).
 4. **User study (§3) risks, from the 11 Dec notes:**

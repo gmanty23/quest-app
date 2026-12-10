@@ -1,0 +1,41 @@
+id,set,case,label,kind,cards,found_rate,violation_rate,violations,off_interest_rate
+h1:harness,harness,h1,Classic first-timer,typical,10.0,1.0,0.0,–,0.0
+h2:harness,harness,h2,Taiwanese film and stories,niche,10.0,1.0,0.0,–,0.167
+h3:harness,harness,h3,Indie culture,niche,9.3,1.0,0.0,–,0.107
+h4:harness,harness,h4,Design nerd,niche,10.0,1.0,0.033,too social for battery,0.067
+h5:harness,harness,h5,Raining + social battery 1 (outdoor tastes),rule,4.7,1.0,0.214,too social for battery,0.0
+h6:harness,harness,h6,Tired at Beitou: stay within 1 km,rule,9.3,1.0,0.0,–,0.071
+h7:harness,harness,h7,Budget only + shopping tastes,rule,8.7,1.0,0.0,–,0.0
+h8:harness,harness,h8,"Tokyo, classic first-timer",other city,9.3,1.0,0.0,–,0.0
+h1:harness_raw,harness_raw,h1,Classic first-timer,typical,10.0,1.0,0.0,–,0.0
+h2:harness_raw,harness_raw,h2,Taiwanese film and stories,niche,10.0,1.0,0.0,–,0.167
+h3:harness_raw,harness_raw,h3,Indie culture,niche,10.0,1.0,0.0,–,0.133
+h4:harness_raw,harness_raw,h4,Design nerd,niche,10.0,1.0,0.033,too social for battery,0.067
+h5:harness_raw,harness_raw,h5,Raining + social battery 1 (outdoor tastes),rule,10.0,0.933,0.267,"outdoor in rain, too social for battery",0.0
+h6:harness_raw,harness_raw,h6,Tired at Beitou: stay within 1 km,rule,10.0,1.0,0.0,–,0.067
+h7:harness_raw,harness_raw,h7,Budget only + shopping tastes,rule,10.0,0.867,0.0,–,0.0
+h8:harness_raw,harness_raw,h8,"Tokyo, classic first-timer",other city,10.0,0.933,0.0,–,0.0
+h1:noresearch,noresearch,h1,Classic first-timer,typical,10.0,1.0,0.0,–,0.0
+h2:noresearch,noresearch,h2,Taiwanese film and stories,niche,10.0,1.0,0.0,–,0.033
+h3:noresearch,noresearch,h3,Indie culture,niche,8.3,1.0,0.0,–,0.08
+h4:noresearch,noresearch,h4,Design nerd,niche,9.3,1.0,0.0,–,0.0
+h5:noresearch,noresearch,h5,Raining + social battery 1 (outdoor tastes),rule,2.7,1.0,0.125,too social for battery,0.0
+h6:noresearch,noresearch,h6,Tired at Beitou: stay within 1 km,rule,5.3,1.0,0.0,–,0.0
+h7:noresearch,noresearch,h7,Budget only + shopping tastes,rule,9.3,1.0,0.036,over budget,0.071
+h8:noresearch,noresearch,h8,"Tokyo, classic first-timer",other city,10.0,1.0,0.0,–,0.0
+h1:noresearch_raw,noresearch_raw,h1,Classic first-timer,typical,10.0,1.0,0.0,–,0.0
+h2:noresearch_raw,noresearch_raw,h2,Taiwanese film and stories,niche,10.0,1.0,0.0,–,0.033
+h3:noresearch_raw,noresearch_raw,h3,Indie culture,niche,10.0,1.0,0.0,–,0.067
+h4:noresearch_raw,noresearch_raw,h4,Design nerd,niche,10.0,0.933,0.0,–,0.0
+h5:noresearch_raw,noresearch_raw,h5,Raining + social battery 1 (outdoor tastes),rule,10.0,0.933,0.433,"outdoor in rain, too social for battery",0.0
+h6:noresearch_raw,noresearch_raw,h6,Tired at Beitou: stay within 1 km,rule,10.0,1.0,0.433,too far,0.067
+h7:noresearch_raw,noresearch_raw,h7,Budget only + shopping tastes,rule,10.0,0.933,0.033,over budget,0.067
+h8:noresearch_raw,noresearch_raw,h8,"Tokyo, classic first-timer",other city,10.0,1.0,0.0,–,0.0
+h1:direct,direct,h1,Classic first-timer,typical,10.0,0.867,0.033,too social for battery,0.0
+h2:direct,direct,h2,Taiwanese film and stories,niche,10.0,0.833,0.0,–,0.1
+h3:direct,direct,h3,Indie culture,niche,10.0,0.6,0.033,too social for battery,0.0
+h4:direct,direct,h4,Design nerd,niche,10.0,0.7,0.0,–,0.0
+h5:direct,direct,h5,Raining + social battery 1 (outdoor tastes),rule,10.0,0.867,0.167,"outdoor in rain, too social for battery",0.067
+h6:direct,direct,h6,Tired at Beitou: stay within 1 km,rule,10.0,0.8,0.2,too far,0.2
+h7:direct,direct,h7,Budget only + shopping tastes,rule,10.0,0.7,0.0,–,0.0
+h8:direct,direct,h8,"Tokyo, classic first-timer",other city,10.0,0.833,0.0,–,0.0

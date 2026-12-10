@@ -42,11 +42,11 @@ labels; report where we lose.
 | L7 | Learner verdict | TE-L | Must | S | A | $0 |
 | L8 | Adaptability sweep (Steady / Balanced / Quick) | TE-L | Should | S | A | $0 |
 | L9 | LLM-learner stability (k = 3) | TE-L | Should | S | A | ~$0.3 |
-| H1 | Card-writer harness vs direct prompting | TE-H | Must | M | B | ≈ $5 |
-| H2 | Hard-constraint guardrails | TE-H | Must | S | B | < $0.3 |
+| H1 | Card-writer harness vs direct prompting | TE-H | Must | M | B | ≈ $5 (**run 11 Dec**, $3.11 with H2 + H5, `docs/LIVE_HARNESS_REPORT.md`) |
+| H2 | Hard-constraint guardrails | TE-H | Must | S | B | < $0.3 (**run 11 Dec**, with H1) |
 | H3 | Place verification (hallucinated places) | TE-H | Should | S | B | $0 (map calls only) |
 | H4 | Interest matching | TE-H | Should | S | B | < $0.1 |
-| H5 | Decline-reason classification | TE-H | Should | S | B | < $0.1 |
+| H5 | Decline-reason classification | TE-H | Should | S | B | < $0.1 (**run 11 Dec**, $0.04) |
 | H6 | Practicality (cost, latency, failures) | TE-H | Must | S | B | $0 |
 | H7 | Mission writer (existing A/B) | TE-H | Nice | S | B | $0 |
 | H8 | Prompt injection | TE-H | Should | S | B | < $0.1 |
@@ -111,6 +111,9 @@ Runs: seeds 5 (simulations); the LLM learners run on the archetypes × 3 seeds (
 **Labelled "simulation" everywhere.**
 
 ### TE-H: does our harness make the LLM better? (owner B)
+
+> **11 Dec 2026:** H1 (lite: 8 cases, no personalisation judge score), H2 and H5 were run by `backend/scripts/harness_eval.py`
+> (DECISIONS #144); results in `docs/LIVE_HARNESS_REPORT.md`. J0 (human check of the judge) is still open.
 
 Every test compares the app's harness with a **direct-prompting baseline** or an **ablation** that removes one
 component, on the same cases. LLM tests run **k = 3** times per case and report the mean, the spread and **pass^3**.

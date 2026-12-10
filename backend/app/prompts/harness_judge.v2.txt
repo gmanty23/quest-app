@@ -1,0 +1,37 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: harness_judge | version: v2 | owner: eval (Milestone 4, harness tests H1/H2) | last reviewed: never
+# v2 (DECISIONS #144): the social scale now matches the app's Social Battery (1 = Observer, alone and quiet; 3 = Connector).
+# v1 put "ordering food, a ticket desk" at level 2, so any museum visit failed battery 1: a rubric mismatch, not a writer error.
+<task>
+You are a careful, neutral judge. Below are short activity cards for a traveller in {city}. For each card, label the
+facts below from the card's text and your knowledge of the place. Judge the activity as described, not as it could be
+done. Do not judge whether the card is good.
+</task>
+
+<traveller_interests>
+{interests}
+</traveller_interests>
+
+<cards note="id | title | place | description">
+{cards}
+</cards>
+
+<labels>
+- indoor: true if the activity happens mostly indoors or under a roof, so it still works in heavy rain.
+- social: the app's Social Battery scale. 1 = Observer: can be done alone and quietly, by watching, walking, reading
+  or looking; buying a ticket, paying or ordering by pointing is still 1. 2 = Explorer: some interaction is part of
+  the activity (asking a vendor about what they sell, a short guided visit, a tasting at a counter, a busy crowd you
+  move through). 3 = Connector: the activity is talking to strangers, performing, or joining a group or class.
+- cost: free; budget = under about 10 USD per person; mid = 10-40 USD; high = over 40 USD.
+- interest: the ONE interest from traveller_interests this card really serves, spelled exactly as listed; "none" when
+  the link is missing or only nominal (a famous sight with the interest name pasted on).
+</labels>
+
+<rules>
+- Answer every card id exactly once. The order of the cards means nothing.
+- Reply with JSON only, following output_schema exactly.
+</rules>
+
+<output_schema>
+{output_schema}
+</output_schema>

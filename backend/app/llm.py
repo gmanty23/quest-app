@@ -82,7 +82,7 @@ CALLS: dict[str, CallSpec] = {
     # eval only, M4 harness tests (#144): the plain direct-prompting baseline of the card writer (same model as
     # quest_batch) and an independent judge (LLM_MODEL, another model family) that labels every card the same way
     "direct_quests": CallSpec(DirectQuests, temperature=0.7, long=True, max_tokens=8000, model_setting="llm_card_model"),
-    "harness_judge": CallSpec(HarnessJudge, temperature=0.0, max_tokens=3000),
+    "harness_judge": CallSpec(HarnessJudge, version="v2", temperature=0.0, max_tokens=3000),  # v2: app's battery scale
 }
 
 

@@ -256,8 +256,8 @@ class JudgedCard(BaseModel):
 
     id: Text = Field(description="the card id exactly as given (c1, c2, ...)")
     indoor: bool = Field(description="true if the activity is mostly indoors or under a roof, so it works in rain")
-    social: Literal[1, 2, 3] = Field(description="1 = can be done alone and quietly; 2 = light contact (ordering, "
-                                                 "a guided visit); 3 = needs talking to strangers or joining a group")
+    social: Literal[1, 2, 3] = Field(description="the Social Battery level the activity needs, on the scale given in "
+                                                 "the labels (1 = alone and quiet ... 3 = talking to strangers / a group)")
     cost: Literal["free", "budget", "mid", "high"] = Field(description="free; budget = under about 10 USD; mid = 10-40 "
                                                                        "USD; high = over 40 USD")
     interest: str = Field(description="the ONE listed interest this card really serves, spelled exactly as listed, "
