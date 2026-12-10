@@ -23,14 +23,22 @@ three claims, one figure each. Everything else goes to the appendix.
   possible. The same trips and random draws for every learner make it a paired design.
 
 ## 2.2 Baselines (~0.5 page)
-| Baseline | Why |
-|---|---|
-| Random board (floor = 0) | any learner must beat chance |
-| Static prior (typed interests, never updates) | "no learning": what the app does without a learner |
-| **Direct prompting, GPT-5.6 Terra with the whole answer history** | the strongest realistic alternative: what ChatGPT would do. The brief's suggested baseline |
-| Direct prompting, Gemini Flash | does a different model change it? |
-| Ablation: no situational/taste split | the same learners with our key design decision switched off |
-| Oracle (ceiling = 100) | knows θ*; puts each score on a 0–100 scale |
+Four families of comparison, each answering one question. Every baseline plays **the same trips, seeds and answers**
+as the learner it is compared with (paired design); the AI ones on the 15 archetype trips (5 archetypes × 3 seeds).
+
+| Family | Baseline | What we expect to learn |
+|---|---|---|
+| Anchors | Random board (floor = 0) | any learner must beat chance |
+| | Oracle (ceiling = 100), knows θ* | how much is left to learn; puts every score on a 0–100 scale |
+| No learning | Static prior (typed interests, never updates) | what the app does without a learner |
+| **Direct prompting** (the brief's baseline) | **GPT-5.6 Terra with the whole answer history** | the strongest realistic alternative, what ChatGPT would do: the same model that writes our cards, the strongest we have, reading everything a chat would see |
+| | Gemini 3.8 Flash, same prompt (alternative model) | does a cheaper model from another family change the picture? Played clean **and storm** (the 6th test case: half the answers are situational declines) |
+| Prompting strategies | few-shot, chain of thought (our own AI learners) | does a better prompt fix direct prompting without explicit learning? |
+| Components | fusion vs its halves (bandit, few-shot); the no-split ablation (`storm_nosplit`) | which part of the method carries the gain; our key design decision switched off |
+
+Result in one line: direct prompting is level with "no learning" on every case it played
+(clean: Terra 0.702, Flash 0.708 vs static 0.678; storm: Flash 0.691 vs static 0.681, bandits 0.737–0.778, fusion 0.798).
+Caveat to state: the AI baselines rest on 15 trips; the free learners on 1,025.
 
 ## 2.3 Metrics (~0.5 page)
 Primary: **hit rate** (accepted / shown exploit cards, rounds 6–25). Also: rounds to discover a secret love

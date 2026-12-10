@@ -4,9 +4,9 @@
 #135–#143). The bandit family and the controls played all 205 test travellers × 5 seeds (free). The AI learners made
 **real calls**: few-shot and chain of thought on the 5 hand-written archetypes × 3 seeds; **fusion** on the archetypes × 3
 seeds plus 25 Monte Carlo travellers (clean) and 25 drift travellers (drift), seed 0 (10 Dec, for statistical power);
-the **direct-prompting baseline** on the archetypes × 3 seeds, clean only. Weights: **equal, provisional**
+the **direct-prompting baseline** on the archetypes × 3 seeds, clean (both models) and storm (Gemini Flash, 11 Dec). Weights: **equal, provisional**
 (`eval/weights.json`); the team has not voted. A sensitivity table below shows how the verdict moves with them.
-Rebuild everything (free): `python eval/run.py report full-real --actor actor-real --stability stability-real --merge ablation power-real direct-real`.
+Rebuild everything (free): `python eval/run.py report full-real --actor actor-real --stability stability-real --merge ablation power-real direct-real direct-storm`.
 Figures: `docs/live_runs/trials_figures/` · all numbers: `docs/live_runs/2026-12-10-learner-trials-summary.json`
 (9 Dec: `…-12-09-…`) · logs: `docs/live_runs/2026-12-09-learner-trials-log.md`, `docs/live_runs/2026-12-10-trials-additions-log.md`.
 
@@ -33,7 +33,9 @@ as dislikes, every bandit loses 0.04 hit rate (p < 0.001), its learned ranking c
   its P(win) from 0.85 to 0.25. The 9 Dec lead rested on 15 trips (L3 on one traveller). Its Practicality also fell
   (66 → 57), because the p95 latency rose from 4.1 to 6.2 s: the new episodes ran 8 at a time, so this measures
   latency under parallel load, not a change in the learner.
-- **New baseline** `llm_direct` / `llm_direct_flash` (`direct-real`, $7.67): reported, never ranked.
+- **New baseline** `llm_direct` / `llm_direct_flash` (`direct-real`, $7.67): reported, never ranked. On 11 Dec
+  Flash also played the storm trips (`direct-storm`, $1.80), a 6th test case: hit rate 0.691, level with static
+  (0.681) and below every bandit (0.737–0.778) and fusion (0.798) on the same trips.
 - **New ablation** `storm_nosplit` (`ablation`, free), **calibration (ECE)**, **weight sensitivity**,
   **script-detected failure cases** and a **power check** were added to the generated report.
 - Practicality is min-max normalised over the ranked learners only, so adding a baseline does not move them.
@@ -64,7 +66,8 @@ as dislikes, every bandit loses 0.04 hit rate (p < 0.001), its learned ranking c
 | 10 Dec: measure of the direct learners | 0.13 |
 | 10 Dec: `power-real` (fusion, 50 Monte Carlo trips) | 2.90 |
 | 10 Dec: `direct-real` (both direct baselines, 30 episodes) | 7.67 |
-| **Total (eval/results/llm_usage_trials.jsonl)** | **22.02 of the $25 cap** (raised from $20 by the owner, 10 Dec) |
+| 11 Dec: `direct-storm` (Flash direct baseline, storm, 15 episodes) | 1.80 |
+| **Total (eval/results/llm_usage_trials.jsonl)** | **23.82 of the $25 cap** (raised from $20 by the owner, 10 Dec) |
 
 ## Left for the team
 1. **Vote the weights** (`eval/weights.json`), or report the sensitivity table and say that the weights were not fixed
@@ -78,8 +81,7 @@ as dislikes, every bandit loses 0.04 hit rate (p < 0.001), its learned ranking c
 
 # Generated report (`eval/results/full-real/REPORT.md`)
 
-
-**Simulation** (REAL AI-learner calls). Profile `full`, 103324 episodes, commit `4bdf0cd`. Weights: provisional: equal weights (owner, 9 Dec 2026); the team sets the real weights before the final verdict.
+**Simulation** (REAL AI-learner calls). Profile `full`, 103339 episodes, commit `4bdf0cd`. Weights: provisional: equal weights (owner, 9 Dec 2026); the team sets the real weights before the final verdict.
 
 Scores run from 0 = `random` to 100 = an oracle that knows the hidden taste (L6 too when its anchors were run; Practicality: min-max across the learners).
 
@@ -217,7 +219,7 @@ The AI learners are scored on this subset (cost); the free learners on the whole
 | bandit, entropy probes | 0.771 | 0.671 | 0.767 | 15 | – | – |
 | chain-of-thought AI | 0.728 | 0.666 | 0.683 | 15 | 0.043 | 0.863 |
 | few-shot AI | 0.717 | 0.690 | 0.696 | 15 | 0.054 | 0.382 |
-| direct prompting, Gemini 3.8 Flash | 0.708 | – | – | 15 | – | – |
+| direct prompting, Gemini 3.8 Flash | 0.708 | – | 0.691 | 15 | – | – |
 | direct prompting, GPT-5.6 Terra (ChatGPT-style) | 0.702 | – | – | 15 | – | – |
 | static prior | 0.678 | 0.649 | 0.681 | 15 | 0.093 | 0.060 |
 | passthrough | 0.678 | 0.649 | 0.681 | 15 | – | – |
@@ -461,4 +463,4 @@ Wilcoxon signed-rank vs the leader (bandit, entropy probes), Holm-corrected:
 | few-shot AI | 5 | 0.38 | 0.73 |
 | chain-of-thought AI | 5 | 0.38 | 0.87 |
 
-AI learners play the 5 archetypes × 3 seeds (cost; + the Monte Carlo travellers of `--ai-mc` where run); their 0–100 anchors use the same trips. Regret is per board of 3 exploit cards (DECISIONS #143). Every number here is a **simulation** (DECISIONS #135–#137, #143). Merged runs: ablation, power-real, direct-real.
+AI learners play the 5 archetypes × 3 seeds (cost; + the Monte Carlo travellers of `--ai-mc` where run); their 0–100 anchors use the same trips. Regret is per board of 3 exploit cards (DECISIONS #143). Every number here is a **simulation** (DECISIONS #135–#137, #143). Merged runs: ablation, power-real, direct-real, direct-storm.
