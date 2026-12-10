@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 # per board, measured on Gemini 3.8 Flash (LEARNER_TRIALS §7); `measure` refreshes them
 COST_PER_BOARD = {"fewshot": 0.00207, "chain_of_thoughts": 0.00398, "fusion": 0.00185,  # measured 9 Dec 2026
-                  "llm_direct": 0.02, "llm_direct_flash": 0.004}  # first guesses (DECISIONS #143); `measure` refreshes them
+                  "llm_direct": 0.016, "llm_direct_flash": 0.005}  # 10 Dec: measured over 10 rounds × 1.6 (the history grows)
 SAFETY = 1.25  # estimate margin for the cap check
 SECONDS_PER_ROUND = {"fewshot": 3.0, "chain_of_thoughts": 6.3, "fusion": 2.6, "llm_direct": 8.0,
                      "llm_direct_flash": 3.5}  # real-call latency, for the ETA
