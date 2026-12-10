@@ -74,6 +74,9 @@ CALLS: dict[str, CallSpec] = {
     "bubble_relate": CallSpec(BubbleRelate),  # classification: temperature 0
     "fewshot_rank": CallSpec(RankerScores, version="v2", temperature=0.0, max_tokens=400),  # learner `fewshot` (#90, #91)
     "cot_rank": CallSpec(CoTRank, temperature=0.0, max_tokens=1200),  # learner `chain_of_thoughts` (#92-#94)
+    # learners `llm_direct` / `llm_direct_flash`: the direct-prompting ("ChatGPT-style") baseline, the whole answer history
+    # in the prompt (#143); 4000: room for a reasoning model's thinking, only the tokens used are billed
+    "direct_rank": CallSpec(RankerScores, temperature=0.0, max_tokens=4000, model_setting="llm_direct_model"),
     "method_actor": CallSpec(ActorAnswers, temperature=0.7, max_tokens=1200),  # eval only: L6 LLM traveller (#137)
 }
 
@@ -236,7 +239,7 @@ def fallback_output(call_type: str, context: dict | None) -> BaseModel:
         return ArchetypeOut(title="Curious Traveller", bio="You are still exploring. Keep going and your archetype will take shape.")
     if call_type == "bubble_suggest":
         return BubbleSuggest(bubbles=[])
-    if call_type == "fewshot_rank":  # no scores: the learner returns {} and the board keeps the LLM's order
+    if call_type in ("fewshot_rank", "direct_rank"):  # no scores: the learner returns {}, the board keeps the LLM's order
         return RankerScores(scores=[])
     if call_type == "cot_rank":
         return CoTRank(evidence=[], traveller_model="", scores=[], card_reasons=[])

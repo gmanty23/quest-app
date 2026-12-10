@@ -286,6 +286,11 @@ class MockLLM:
             out.append({"id": c["id"], "score": int(max(0.0, min(100.0, s)) + 0.5)})
         return {"scores": out}
 
+    # ---- direct_rank (learners `llm_direct`, `llm_direct_flash`) -------------------------------------------------------
+    def _direct_rank(self, ctx: dict) -> dict:
+        """The fewshot rule over the WHOLE history (every past quest with a taste signal). Deterministic."""
+        return self._fewshot_rank(ctx)
+
     # ---- cot_rank (learner `chain_of_thoughts`) -------------------------------------------------------------------------------
     def _cot_rank(self, ctx: dict) -> dict:
         """The fewshot rule for the scores, plus template reasoning. Deterministic."""

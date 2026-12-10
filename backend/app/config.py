@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     # (quest_details). Empty = LLM_MODEL. Every other call (rankers, classification, answers) stays on LLM_MODEL
     llm_card_model: str = "openai/gpt-5.6-terra"
     llm_mission_model: str = "openai/gpt-5.6-terra"  # writes the full mission (quest_details) (DECISIONS #86, #131)
+    # learner `llm_direct` only (the "ChatGPT-style" direct-prompting baseline of the learner trials, DECISIONS #143)
+    llm_direct_model: str = "openai/gpt-5.6-terra"
     # trip stamps (DECISIONS #126, #131): the whole stamp drawn by the image model on Complete (full) or nothing (off)
     stamp_art: Literal["full", "off"] = "full"
     stamp_image_model: str = "google/gemini-3.1-flash-lite-image"  # ~$0.04 per 1024 px image (checked 23 Nov 2026)

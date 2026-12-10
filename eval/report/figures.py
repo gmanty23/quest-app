@@ -8,12 +8,13 @@ import numpy as np
 
 from .. import metrics as M
 from ..runner import ORACLE
-from ..trials import AI_LEARNERS
+from ..trials import AI_CORE, AI_LEARNERS
 
 # Okabe-Ito + greys: the same learner keeps its colour in every figure
 COLOURS = {"bandit": "#0072B2", "al_none": "#56B4E9", "al_random": "#009E73", "al_entropy": "#E69F00",
            "al_thompson": "#CC79A7", "fewshot": "#D55E00", "chain_of_thoughts": "#882255", "static": "#999999",
-           "random": "#444444", "passthrough": "#BBBBBB", ORACLE: "#000000", "bandit_pairs": "#117733", "fusion": "#AA4499"}
+           "random": "#444444", "passthrough": "#BBBBBB", ORACLE: "#000000", "bandit_pairs": "#117733", "fusion": "#AA4499",
+           "llm_direct": "#661100", "llm_direct_flash": "#DDCC77"}
 W = 6.8  # inches: report column width
 
 
@@ -71,13 +72,15 @@ def all_figures(s: dict, recs: list[dict], out: Path) -> list[Path]:
     T, v = s["trials"], s["verdict"]
 
     if clean:  # F1 learning curves: F1 on the full population (free learners), F1b on the AI learners' subset (everyone)
-        ai_played = {(r["traveller"], r["seed"]) for lr in AI_LEARNERS for r in clean.get(lr, [])}
+        core = [{(r["traveller"], r["seed"]) for r in clean.get(lr, [])} for lr in AI_CORE if clean.get(lr)]
+        ai_played = set.intersection(*core) if core else set()  # the archetype trips every main-run AI learner played
         views = [("F1_learning_curves", "F1 Learning curves, clean League, all travellers (simulation)",
                   {lr: rs for lr, rs in clean.items() if lr not in AI_LEARNERS})]
         if ai_played:
             views.append(("F1b_learning_curves_ai_subset",
                           f"F1b Same {len(ai_played)} trips for every learner (the AI learners' subset)",
-                          {lr: [r for r in rs if (r["traveller"], r["seed"]) in ai_played] for lr, rs in clean.items()}))
+                          {lr: [r for r in rs if (r["traveller"], r["seed"]) in ai_played] for lr, rs in clean.items()
+                           if len([r for r in rs if (r["traveller"], r["seed"]) in ai_played]) >= 0.5 * len(ai_played)}))
         for fname, title, data in views:
             fig, ax = plt.subplots(figsize=(W, 3))
             for lr, rs in data.items():
@@ -250,6 +253,34 @@ def all_figures(s: dict, recs: list[dict], out: Path) -> list[Path]:
                             color="white" if mat[i, j] > 60 else "black")
         ax.set_title("F16 Scoreboard (weights: " + ", ".join(f"{t} {v['weights'][t]:g}" for t in trials) + ")")
         paths += _save(fig, out, "F16_scoreboard")
+
+    ab = s.get("split_ablation") or {}
+    if ab:  # F17 ablation of the situational / taste split
+        order = sorted(ab, key=lambda lr: -(ab[lr]["hit_split"] or 0))
+        fig, ax = plt.subplots(figsize=(W, 2.6))
+        x = np.arange(len(order))
+        ax.bar(x - 0.2, [ab[lr]["hit_split"] or 0 for lr in order], 0.4, color="#4477AA", label="split (the app)")
+        ax.bar(x + 0.2, [ab[lr]["hit_nosplit"] or 0 for lr in order], 0.4, color="#CC6677", label="no split (ablation)")
+        ax.set_xticks(x, [_name(s, lr) for lr in order], rotation=25, ha="right", fontsize=6)
+        lo = min(min(ab[lr]["hit_split"] or 1, ab[lr]["hit_nosplit"] or 1) for lr in order)
+        ax.set(ylabel="exploit hit rate, rounds 6+", ylim=(max(0, lo - 0.1), 1.0),
+               title="F17 Ablation: situational declines taught as dislikes (storm, simulation)")
+        ax.legend(fontsize=6, frameon=False)
+        paths += _save(fig, out, "F17_split_ablation")
+
+    pc = s.get("power_check") or {}
+    if pc.get("diff"):  # F18 power check: winner − learner with 95 % CI
+        order = sorted((lr for lr in pc["diff"] if lr != ORACLE), key=lambda lr: pc["diff"][lr])
+        fig, ax = plt.subplots(figsize=(3.8, 0.28 * len(order) + 0.9))
+        for i, lr in enumerate(order):
+            lo, hi = pc["diff_ci"][lr]
+            ax.errorbar(pc["diff"][lr], i, xerr=[[pc["diff"][lr] - lo], [hi - pc["diff"][lr]]], fmt="o", ms=3,
+                        color=COLOURS.get(lr))
+        ax.axvline(0, color="#888888", lw=0.8, ls=":")
+        ax.set_yticks(range(len(order)), [_name(s, lr) for lr in order], fontsize=6)
+        ax.set(xlabel=f"{_name(s, pc['learner'])} − learner, hit rate (95 % CI)",
+               title=f"F18 Power check: {pc['n']} trips (simulation)")
+        paths += _save(fig, out, "F18_power")
 
     f = s.get("friedman_l1", {})
     if f.get("ok"):  # F15 critical-difference diagram

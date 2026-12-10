@@ -16,6 +16,8 @@ const LEARNER_LABELS: Record<string, string> = {
   static: "static prior (control)",
   bandit_pairs: "bandit with pair likings",
   fusion: "fusion (bandit + AI)",
+  llm_direct: "direct prompting (ChatGPT-style)",
+  llm_direct_flash: "direct prompting, flash model",
 };
 
 /** A learner's id as people read it: "chain_of_thoughts" -> "chain of thoughts" (ids stay as they are in technical views). */

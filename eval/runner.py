@@ -39,6 +39,7 @@ class Condition:
     s: float | None = None
     b: float | None = None
     adaptability: str = "balanced"
+    split: bool = True  # False (ablation, DECISIONS #143): situational declines reach the learner as "not interested"
 
     def apply(self, t: Traveller) -> Traveller:
         kw = {k: getattr(self, k) for k in ("eps", "m", "s", "b") if getattr(self, k) is not None}
@@ -128,7 +129,7 @@ def run_episode(cat: Catalogue, learner_name: str, traveller: Traveller, seed: i
     last_answered: dict[str, int] = {}
     shown_last: set[str] = set()
     rounds: list[dict] = []
-    bins_n, bins_y = [0] * N_BINS, [0] * N_BINS
+    bins_n, bins_y, bins_p = [0] * N_BINS, [0] * N_BINS, [0.0] * N_BINS
     situational_dtheta, situational_n = 0.0, 0
     first_secret_accept: dict[str, int] = {}
     first_secret_active: dict[str, int] = {}
@@ -190,7 +191,8 @@ def run_episode(cat: Catalogue, learner_name: str, traveller: Traveller, seed: i
             if ans is None:
                 continue
             kind, reason = ans
-            y = signal_y(kind, reason)
+            y = signal_y(kind, reason)  # the true signal: every metric uses it
+            situational = kind == "decline" and y is None
             if y is not None:
                 row[f"{role[:2]}_ans"] += 1
                 if kind == "accept":
@@ -203,19 +205,21 @@ def run_episode(cat: Catalogue, learner_name: str, traveller: Traveller, seed: i
                     k = min(N_BINS - 1, int(p * N_BINS))
                     bins_n[k] += 1
                     bins_y[k] += int(y)
+                    bins_p[k] += p
             if kind == "accept":
                 for b in c.bubble_ids:
                     if b in t.secret and b not in first_secret_accept:
                         first_secret_accept[b] = rnd
-            answers.append((card, kind, reason, y))
+            answers.append((card, kind, reason, y, situational))
             last_answered[poolmod.base_id(c.quest_id)] = rnd
-        for card, kind, reason, y in answers:
+        for card, kind, reason, y, situational in answers:
             c = card.candidate
-            fb = Feedback(c.quest_id, list(c.bubble_ids), kind, y, [x.candidate.quest_id for x in cards])
+            seen = 0.0 if situational and not cond.split else y  # what the learner is told (ablation: a taste decline)
+            fb = Feedback(c.quest_id, list(c.bubble_ids), kind, seen, [x.candidate.quest_id for x in cards])
             if learner_name != ORACLE:
                 before = {b: trip.bubbles[b].theta for b in c.bubble_ids if b in trip.bubbles}
                 make_learner(learner_name).update(fb, hist)
-                if y is None:
+                if situational:
                     situational_n += 1
                     situational_dtheta += sum(abs(trip.bubbles[b].theta - th) for b, th in before.items())
             past.append((c, fb))
@@ -244,7 +248,7 @@ def run_episode(cat: Catalogue, learner_name: str, traveller: Traveller, seed: i
         "true_end": {b: round(t.taste(end).get(b, 0.0), 4) for b in trip.bubbles},
         "secret": list(t.secret), "secret_accept": first_secret_accept, "secret_active": first_secret_active,
         "situational_n": situational_n, "situational_dtheta": round(situational_dtheta, 6),
-        "cal_bins_n": bins_n, "cal_bins_y": bins_y, "drift_round": t.drift_round,
+        "cal_bins_n": bins_n, "cal_bins_y": bins_y, "cal_bins_p": [round(x, 4) for x in bins_p], "drift_round": t.drift_round,
     }
     if trace:
         rec["trace"] = traces

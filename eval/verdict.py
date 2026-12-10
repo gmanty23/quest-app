@@ -23,7 +23,7 @@ from eval import EVAL_DIR
 from . import metrics as M
 from . import stats as S
 from .runner import ORACLE
-from .trials import AI_LEARNERS, RANKED, STRESS
+from .trials import AI_CORE, AI_LEARNERS, BANDIT_FAMILY, RANKED, STRESS
 
 DEFAULT_WEIGHTS = EVAL_DIR / "weights.json"
 WIN_P = 0.6
@@ -298,11 +298,13 @@ def subset_check(recs: list[dict], winner: str | None) -> dict:
     subset) and free learners (scored on the whole population) can be compared directly; paired Wilcoxon (Holm) of the
     winner against each learner on clean, per (traveller, seed)."""
     C = by(recs)
-    keys = {(r["traveller"], r["seed"]) for lr, rs in C.get("clean", {}).items() if lr in AI_LEARNERS
-            for r in rs if not r.get("mock")}
+    trips = [{(r["traveller"], r["seed"]) for r in rs if not r.get("mock")}
+             for lr, rs in C.get("clean", {}).items() if lr in AI_CORE]
+    trips = [t for t in trips if t]
+    keys = set.intersection(*trips) if trips else set()  # the archetype trips every main-run AI learner played
     if not keys:
         return {}
-    out: dict = {"n": len(keys), "conditions": {}, "paired": {}}
+    out: dict = {"n": len(keys), "conditions": {}, "paired": {}, "n_by": {}}
     per: dict[str, dict[str, float]] = {}
     for cond in ("clean", "noise_0.2", "storm"):
         for lr, rs in C.get(cond, {}).items():
@@ -312,6 +314,131 @@ def subset_check(recs: list[dict], winner: str | None) -> dict:
                 out["conditions"].setdefault(cond, {})[lr] = float(np.mean(list(v.values())))
                 if cond == "clean":
                     per[lr] = v
+                    out["n_by"][lr] = len(v)
     if winner in per:
         out["paired"] = S.wilcoxon_vs(per[winner], {lr: v for lr, v in per.items() if lr != winner and lr in RANKED})
+    return out
+
+
+def power_check(recs: list[dict], learner: str = "fusion", cond: str = "clean") -> dict:
+    """`learner` against every ranked learner on ALL the trips it played in `cond` (archetypes × seeds + the Monte Carlo
+    travellers of `--ai-mc`), paired per (traveller, seed), Holm-corrected: the same-trips check with more trips
+    (DECISIONS #143)."""
+    C = by(recs).get(cond, {})
+    mine = {f"{r['traveller']}|{r['seed']}": M.hit_rate(r) for r in C.get(learner, []) if not r.get("mock")}
+    mine = {k: v for k, v in mine.items() if v is not None}
+    if not mine:
+        return {}
+    means, others = {}, {}
+    for lr, rs in C.items():
+        if lr == learner or (lr not in RANKED and lr != ORACLE):
+            continue
+        v = {f"{r['traveller']}|{r['seed']}": M.hit_rate(r) for r in rs if f"{r['traveller']}|{r['seed']}" in mine}
+        v = {k: x for k, x in v.items() if x is not None}
+        if len(v) >= 0.9 * len(mine):
+            others[lr] = v
+            means[lr] = float(np.mean(list(v.values())))
+    paired = S.wilcoxon_vs(mine, {k: v for k, v in others.items() if k != ORACLE})
+    diffs = {lr: float(np.mean([mine[k] - v[k] for k in v])) for lr, v in others.items()}
+    cis = {lr: S.mean_ci([mine[k] - v[k] for k in v])[1:] for lr, v in others.items()}
+    return {"learner": learner, "n": len(mine), "mean": float(np.mean(list(mine.values()))), "means": means,
+            "diff": diffs, "diff_ci": cis, "paired": paired}
+
+
+def split_ablation(recs: list[dict]) -> dict:
+    """Ablation of the situational / taste split (DECISIONS #143): `storm` (situational declines teach nothing, the app)
+    vs `storm_nosplit` (they reach the learner as "not interested"), paired per (traveller, seed): exploit hit rate,
+    mean |Δθ| per situational decline, Mirror τ and how many TRUE loves end up avoided."""
+    C = by(recs)
+    if "storm_nosplit" not in C or "storm" not in C:
+        return {}
+    out = {}
+    for lr, rs in C["storm_nosplit"].items():
+        base = index(C["storm"].get(lr, []))
+        pairs = [(base[(r["traveller"], r["seed"])], r) for r in rs if (r["traveller"], r["seed"]) in base]
+        if not pairs:
+            continue
+
+        def m(fn, side):
+            vals = [fn(p[side]) for p in pairs]
+            vals = [v for v in vals if v is not None]
+            return float(np.mean(vals)) if vals else None
+
+        def lost_loves(rec):
+            loves = [b for b, th in (rec.get("true_end") or {}).items() if th >= 1.0]
+            return sum(rec["status_end"].get(b) == "avoided" for b in loves) / len(loves) if loves else None
+
+        d = [M.hit_rate(b) - M.hit_rate(a) for b, a in pairs if M.hit_rate(a) is not None and M.hit_rate(b) is not None]
+        out[lr] = {"n": len(pairs), "hit_split": m(M.hit_rate, 0), "hit_nosplit": m(M.hit_rate, 1),
+                   "diff": float(np.mean(d)) if d else None, "diff_ci": S.mean_ci(d)[1:] if d else None,
+                   "p": (float(__import__("scipy.stats", fromlist=["wilcoxon"]).wilcoxon(d).pvalue)
+                         if len([x for x in d if x != 0]) >= 5 else None),
+                   "dtheta_split": m(M.invariance, 0), "dtheta_nosplit": m(M.invariance, 1),
+                   "tau_split": m(M.mirror_tau, 0), "tau_nosplit": m(M.mirror_tau, 1),
+                   "loves_avoided_split": m(lost_loves, 0), "loves_avoided_nosplit": m(lost_loves, 1)}
+    return out
+
+
+def calibration(recs: list[dict], cond: str = "clean") -> dict:
+    """ECE (10 bins) + Brier of the shown fit estimates per learner (the UI shows them as "fit estimates")."""
+    out = {}
+    for lr, rs in by(recs).get(cond, {}).items():
+        rs = [r for r in rs if not r.get("mock")]
+        e, n = M.ece(rs)
+        if e is None:
+            continue
+        bn, by_ = M.calibration_bins(rs)
+        out[lr] = {"ece": e, "n": n, "brier": S.mean_ci(list(M.per_traveller(rs, M.brier).values()))[0],
+                   "bins_n": bn, "bins_rate": [y / k if k else None for y, k in zip(by_, bn)],
+                   "exact": all("cal_bins_p" in r for r in rs)}
+    return out
+
+
+WEIGHT_PRESETS = {  # sensitivity of the verdict to the weights (the team had not voted them before the run)
+    "equal": {}, "accuracy first (L1 ×3)": {"L1": 3}, "discovery first (L2 ×3)": {"L2": 3},
+    "robustness first (L3, L4 ×3)": {"L3": 3, "L4": 3}, "understanding first (L5 ×3)": {"L5": 3},
+    "cost first (P ×3)": {"P": 3}, "no practicality (P = 0)": {"P": 0}, "no plot twist (L3 = 0)": {"L3": 0},
+}
+
+
+def weight_sensitivity(T: dict, weights_doc: dict) -> dict:
+    out = {}
+    for name, over in WEIGHT_PRESETS.items():
+        doc = {**weights_doc, "weights": {t: over.get(t, 1) for t in weights_doc["weights"]}}
+        v = verdict(T, doc)
+        top = v["ranking"][:3]
+        out[name] = {"winner": v.get("winner"), "p_win": v["p_win"].get(v.get("winner")), "top3": top,
+                     "totals": {lr: v["totals"][lr] for lr in top}}
+    return out
+
+
+def failure_cases(recs: list[dict], T: dict) -> dict:
+    """Script-detected failures for the failure table (Lecture 10 §2 / §4.7): trips where a learner does worse than the
+    random board on the same trip, boards without estimates, situational-invariance violations, and a reward-hacking
+    check (does a learner earn its hit rate by showing few themes?)."""
+    C = by(recs)
+    clean = C.get("clean", {})
+    rnd = index(clean.get("random", []))
+    out: dict = {"worse_than_random": {}, "no_estimates": {}, "invariance": {}, "narrowing": {}}
+    for lr, rs in clean.items():
+        if lr in ("random", ORACLE, "passthrough"):
+            continue
+        rs = [r for r in rs if not r.get("mock")]
+        pairs = [(r, rnd[(r["traveller"], r["seed"])]) for r in rs if (r["traveller"], r["seed"]) in rnd]
+        worse = [(r["traveller"], r["seed"], M.hit_rate(r), M.hit_rate(o)) for r, o in pairs
+                 if M.hit_rate(r) is not None and M.hit_rate(o) is not None and M.hit_rate(r) < M.hit_rate(o) - 1e-9]
+        by_stratum: dict[str, int] = defaultdict(int)
+        for r, o in pairs:
+            if M.hit_rate(r) is not None and M.hit_rate(o) is not None and M.hit_rate(r) < M.hit_rate(o) - 1e-9:
+                by_stratum[r["stratum"]] += 1
+        out["worse_than_random"][lr] = {"n": len(worse), "of": len(pairs), "by_stratum": dict(by_stratum),
+                                        "worst": sorted(worse, key=lambda x: x[2] - x[3])[:3]}
+        if lr in AI_LEARNERS:
+            boards = sum(len(r["rounds"]) for r in rs)
+            out["no_estimates"][lr] = {"boards": boards, "failed": sum(not x["scored"] for r in rs for x in r["rounds"])}
+        cov = [M.coverage(r) for r, _ in pairs]
+        cov_r = [M.coverage(o) for _, o in pairs]
+        out["narrowing"][lr] = {"coverage": float(np.mean(cov)) if cov else None,
+                                "coverage_random_same_trips": float(np.mean(cov_r)) if cov_r else None}
+    out["invariance"] = {k: v for k, v in (T.get("_invariance") or {}).items() if v is not None and v > 1e-9}
     return out

@@ -6,9 +6,12 @@
     L4      noise_0.1 / 0.2 / 0.4, sparse (m .5), fussy (b -2)  archetypes + mc_typical
             conj                                                E + mc_conj
             storm (s .5, invariance check, not scored)          archetypes + mc_typical
+    ablation storm_nosplit (as storm, but situational declines reach the learner as "not interested": the
+            situational/taste split switched off; DECISIONS #143, not scored)  archetypes + mc_typical
     L8      adapt_<rigid|balanced|flexible>_<clean|drift>       the TUNE population (held out from the verdict)
 The AI learners (fewshot, chain_of_thoughts, fusion) cost money per board, so they play a subset (LEARNER_TRIALS §7): the
-archetypes × seeds 0-2 in clean, drift, noise_0.2 and storm. Their mock runs are pipeline checks, never ranked.
+archetypes × seeds 0-2 in clean, drift, noise_0.2 and storm (`--ai-mc N` adds the first N Monte Carlo travellers of
+the condition's strata, for statistical power, DECISIONS #143). Their mock runs are pipeline checks, never ranked.
 L6 (Method Actor) and L9 (stability) have their own units (eval/trials/actor.py, eval/trials/stability.py).
 """
 from __future__ import annotations
@@ -19,7 +22,8 @@ from eval.runner import ORACLE, Condition
 
 BANDIT_FAMILY = ["bandit", "al_none", "al_random", "al_entropy", "al_thompson", "bandit_pairs"]
 CONTROLS = ["random", "static", "passthrough"]
-AI_LEARNERS = ["fewshot", "chain_of_thoughts", "fusion"]
+AI_LEARNERS = ["fewshot", "chain_of_thoughts", "fusion", "llm_direct", "llm_direct_flash"]
+AI_CORE = ["fewshot", "chain_of_thoughts", "fusion"]  # the AI learners of the main run: their shared trips = the AI subset
 
 def _registry_extras() -> list[str]:
     """Learners added to the registry later (e.g. fusion, T7) take part automatically, played like the free learners.
@@ -44,6 +48,7 @@ CONDITIONS: dict[str, Condition] = {
     "fussy": Condition("fussy", b=-2.0),
     "conj": Condition("conj"),
     "storm": Condition("storm", s=0.5),
+    "storm_nosplit": Condition("storm_nosplit", s=0.5, split=False),  # ablation (DECISIONS #143)
 }
 for _a in ("rigid", "balanced", "flexible"):
     CONDITIONS[f"adapt_{_a}_clean"] = Condition(f"adapt_{_a}_clean", rounds=25, adaptability=_a)
@@ -67,6 +72,14 @@ def travellers_for(cond: str, strata: dict[str, list[str]]) -> list[str]:
     return arch + strata.get("mc_typical", [])
 
 
+def ai_extra(ids: list[str], strata: dict[str, list[str]], n: int) -> list[str]:
+    """The first n Monte Carlo travellers of each stratum that are in `ids` (stable order), for the AI learners."""
+    if n <= 0:
+        return []
+    keep = set(ids)
+    return [i for st, v in strata.items() if st.startswith("mc_") for i in [x for x in v if x in keep][:n]]
+
+
 @dataclass
 class Profile:
     name: str
@@ -74,6 +87,7 @@ class Profile:
     ai_seeds: list[int]
     mc_limit: int | None  # Monte Carlo travellers per stratum (None = all)
     conditions: list[str]
+    ai_mc: int = 0  # Monte Carlo travellers per stratum the AI learners also play (0 = archetypes only)
 
 
 PROFILES = {
@@ -103,7 +117,7 @@ def units(profile: Profile, strata_test: dict[str, list[str]], strata_tune: dict
             ids = travellers_for(cond, tune if adapt else test)
             seeds = profile.ai_seeds if ai else profile.seeds
             if ai:
-                ids = [i for i in ids if i.split("_")[0] in ARCHETYPES]
+                ids = [i for i in ids if i.split("_")[0] in ARCHETYPES] + ai_extra(ids, tune if adapt else test, profile.ai_mc)
             for tid in ids:
                 for seed in seeds:
                     out.append((cond, learner, tid, seed))

@@ -148,6 +148,8 @@ def test_every_call_validates_and_logs_usage(call, mock_env):
            "bubble_relate": {"tags": ["Hot Springs"], "existing": []},
            "fewshot_rank": {"candidates": [{"id": "q1", "bubble_ids": ["b_x"]}], "examples": [], "liked_ids": ["b_x"],
                             "avoided_ids": []},
+           "direct_rank": {"candidates": [{"id": "q1", "bubble_ids": ["b_x"]}], "examples": [], "liked_ids": ["b_x"],
+                           "avoided_ids": []},
            "cot_rank": {"candidates": [{"id": "q1", "bubble_ids": ["b_x"]}], "examples": [], "liked_ids": ["b_x"],
                         "avoided_ids": []},
            "method_actor": {"cards": [{"id": "c1", "bubble_ids": ["th_x"]}], "mock_taste": {"th_x": 1.0}}}[call]

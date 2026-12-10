@@ -5,6 +5,7 @@ from .bandit_ucb import BanditUCB
 from .baselines import RandomBoard, StaticPrior
 from .base import Feedback, History, Learner
 from .cot import CoT
+from .direct import DirectLLM, DirectLLMFlash
 from .fewshot import FewShot
 from .fusion import Fusion
 from .passthrough import Passthrough
@@ -17,7 +18,9 @@ LEARNERS: dict[str, type] = {"passthrough": Passthrough, "bandit": BanditUCB, "f
                              # F1 pair features: the bandit + a liking per pair of interests (DECISIONS #139)
                              "bandit_pairs": BanditPairs,
                              # T7 fusion: the bandit's fit blended with the few-shot AI ranker (DECISIONS #140)
-                             "fusion": Fusion}
+                             "fusion": Fusion,
+                             # M4 trials: the direct-prompting ("ChatGPT-style") baseline, whole history (DECISIONS #143)
+                             "llm_direct": DirectLLM, "llm_direct_flash": DirectLLMFlash}
 
 
 def make_learner(name: str) -> Learner:
@@ -28,4 +31,5 @@ def make_learner(name: str) -> Learner:
 
 
 __all__ = ["LEARNERS", "make_learner", "Feedback", "History", "Learner", "Passthrough", "BanditUCB", "FewShot", "CoT",
-           "ALNone", "ALRandom", "ALEntropy", "ALThompson", "RandomBoard", "StaticPrior", "BanditPairs", "Fusion"]
+           "ALNone", "ALRandom", "ALEntropy", "ALThompson", "RandomBoard", "StaticPrior", "BanditPairs", "Fusion",
+           "DirectLLM", "DirectLLMFlash"]

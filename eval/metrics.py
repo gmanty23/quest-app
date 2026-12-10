@@ -37,15 +37,26 @@ def board_accept(rec: dict, start: int = COLD + 1) -> float | None:
     return a / n if n else None
 
 
+EXPLOIT_CARDS = 3  # config.BOARD_EXPLOIT: regret is per board of 3 exploit cards
+
+
+def exploit_quality(row: dict) -> float:
+    """Expected accepts of a board's exploit cards, normalised to 3 cards: 3 × mean p* per exploit card. A board can
+    carry more than 3 exploit-labelled cards (fillers when the probe pool is short, `select_exploit_probe`), so the raw
+    sum `ex_pstar` is not comparable between learners (the 9 Dec report summed it: fusion's regret looked negative,
+    DECISIONS #143)."""
+    return EXPLOIT_CARDS * row["ex_pstar"] / row["ex_n"] if row.get("ex_n") else 0.0
+
+
 def regret(rec: dict, oracle: dict) -> float:
-    """Σ over rounds of (oracle's exploit p* − this learner's exploit p*): expected accepts lost to the oracle."""
-    o = {r["r"]: r["ex_pstar"] for r in oracle["rounds"]}
-    return float(sum(o.get(r["r"], 0.0) - r["ex_pstar"] for r in rec["rounds"]))
+    """Σ over rounds of (oracle's − this learner's exploit quality): expected accepts lost to the oracle, per 3 cards."""
+    o = {r["r"]: exploit_quality(r) for r in oracle["rounds"]}
+    return float(sum(o.get(r["r"], 0.0) - exploit_quality(r) for r in rec["rounds"]))
 
 
 def regret_curve(rec: dict, oracle: dict) -> list[float]:
-    o = {r["r"]: r["ex_pstar"] for r in oracle["rounds"]}
-    return list(np.cumsum([o.get(r["r"], 0.0) - r["ex_pstar"] for r in rec["rounds"]]))
+    o = {r["r"]: exploit_quality(r) for r in oracle["rounds"]}
+    return list(np.cumsum([o.get(r["r"], 0.0) - exploit_quality(r) for r in rec["rounds"]]))
 
 
 def brier(rec: dict) -> float | None:
@@ -120,9 +131,9 @@ def area_after_switch(rec: dict, oracle: dict) -> float | None:
     sw = rec.get("drift_round")
     if not sw:
         return None
-    o = {r["r"]: r["ex_pstar"] for r in oracle["rounds"]}
+    o = {r["r"]: exploit_quality(r) for r in oracle["rounds"]}
     rows = [r for r in rec["rounds"] if r["r"] >= sw]
-    return float(np.mean([o.get(r["r"], 0.0) - r["ex_pstar"] for r in rows])) if rows else None
+    return float(np.mean([o.get(r["r"], 0.0) - exploit_quality(r) for r in rows])) if rows else None
 
 
 def invariance(rec: dict) -> float | None:
@@ -182,6 +193,26 @@ def calibration_bins(recs: list[dict]) -> tuple[list[int], list[int]]:
             n[i] += r["cal_bins_n"][i]
             y[i] += r["cal_bins_y"][i]
     return n, y
+
+
+def ece(recs: list[dict]) -> tuple[float | None, int]:
+    """Expected calibration error of the shown fit estimates (10 bins): Σ_k n_k/N · |mean p_k − accept rate_k|.
+    Uses each bin's mean p when logged (`cal_bins_p`), else the bin centre. Returns (ECE, N answered cards)."""
+    n, y = calibration_bins(recs)
+    p = [0.0] * 10
+    exact = all("cal_bins_p" in r for r in recs)
+    for r in recs:
+        for i in range(10):
+            p[i] += r.get("cal_bins_p", [0.0] * 10)[i]
+    total = sum(n)
+    if not total:
+        return None, 0
+    err = 0.0
+    for i in range(10):
+        if n[i]:
+            mp = p[i] / n[i] if exact else (i + 0.5) / 10
+            err += n[i] / total * abs(mp - y[i] / n[i])
+    return float(err), total
 
 
 # ---- aggregation ----------------------------------------------------------------------------------------------------

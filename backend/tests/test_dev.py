@@ -24,11 +24,11 @@ def tele(client, **p):
 
 def test_telemetry_shape_on_a_fresh_state(client):
     j = tele(client)
-    assert j["learner"] == "passthrough" and j["learners"] == ["al_entropy", "al_none", "al_random", "al_thompson", "bandit", "bandit_pairs", "chain_of_thoughts", "fewshot", "fusion", "passthrough", "random", "static"] and j["adaptability"] == "balanced"
+    assert j["learner"] == "passthrough" and j["learners"] == ["al_entropy", "al_none", "al_random", "al_thompson", "bandit", "bandit_pairs", "chain_of_thoughts", "fewshot", "fusion", "llm_direct", "llm_direct_flash", "passthrough", "random", "static"] and j["adaptability"] == "balanced"
     assert j["llm_mock"] and j["geo_mock"] and j["model"] == "mock"
     assert j["last_board"] == {} and j["audit"] == [] and j["events"] == [] and j["n_events"] == 0
     assert j["llm_spend"]["n_calls"] == 0 and j["llm_spend"]["total_cost_usd"] == 0
-    assert {p["call"] for p in j["prompts"]} == {"quest_batch", "bubble_extract", "decline_reason", "field_note_answer", "archetype", "bubble_suggest", "bubble_relate", "quest_retry", "quest_details", "research_queries", "web_research", "events_today", "fewshot_rank", "cot_rank", "method_actor"}
+    assert {p["call"] for p in j["prompts"]} == {"quest_batch", "bubble_extract", "decline_reason", "field_note_answer", "archetype", "bubble_suggest", "bubble_relate", "quest_retry", "quest_details", "research_queries", "web_research", "events_today", "fewshot_rank", "cot_rank", "direct_rank", "method_actor"}
     assert all(p["status"] == "draft" and p["version"] == CALLS[p["call"]].version for p in j["prompts"])
 
 

@@ -26,9 +26,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 # per board, measured on Gemini 3.8 Flash (LEARNER_TRIALS §7); `measure` refreshes them
-COST_PER_BOARD = {"fewshot": 0.00207, "chain_of_thoughts": 0.00398, "fusion": 0.00185}  # measured 9 Dec 2026
+COST_PER_BOARD = {"fewshot": 0.00207, "chain_of_thoughts": 0.00398, "fusion": 0.00185,  # measured 9 Dec 2026
+                  "llm_direct": 0.02, "llm_direct_flash": 0.004}  # first guesses (DECISIONS #143); `measure` refreshes them
 SAFETY = 1.25  # estimate margin for the cap check
-SECONDS_PER_ROUND = {"fewshot": 3.0, "chain_of_thoughts": 6.3, "fusion": 2.6}  # real-call latency, for the ETA
+SECONDS_PER_ROUND = {"fewshot": 3.0, "chain_of_thoughts": 6.3, "fusion": 2.6, "llm_direct": 8.0,
+                     "llm_direct_flash": 3.5}  # real-call latency, for the ETA
 FREE_SECONDS_PER_ROUND = 0.0007
 
 
@@ -100,10 +102,12 @@ def all_units(args):
     from eval.trials import ALL_LEARNERS, PROFILES, units
 
     prof = PROFILES[args.profile]
-    if getattr(args, "ai_seeds", None):
-        from dataclasses import replace
+    from dataclasses import replace
 
+    if getattr(args, "ai_seeds", None):
         prof = replace(prof, ai_seeds=list(args.ai_seeds))
+    if getattr(args, "ai_mc", None):
+        prof = replace(prof, ai_mc=int(args.ai_mc))
     learners = args.learners or ALL_LEARNERS
     test, tune = population.load("test", args.city), population.load("tune", args.city)
     return prof, units(prof, strata(test), strata(tune), learners, args.conditions)
@@ -150,7 +154,7 @@ def run_config(args, prof) -> dict:
     from eval import store
 
     return {"profile": prof.name, "conditions": args.conditions or prof.conditions, "seeds": prof.seeds,
-            "ai_seeds": prof.ai_seeds, "real": bool(args.real), "city": args.city, "commit": store.git_commit(),
+            "ai_seeds": prof.ai_seeds, "ai_mc": prof.ai_mc, "real": bool(args.real), "city": args.city, "commit": store.git_commit(),
             "catalogue_hash": store.asset_hash(f"catalogue_{args.city}.json"),
             "population_hash": store.asset_hash(f"population_test_{args.city}.json") + "/" +
             store.asset_hash(f"population_tune_{args.city}.json"),
@@ -324,6 +328,7 @@ def cmd_status(args) -> None:
     cfg = run.load_config()
     args.profile, args.city, args.real = cfg["profile"], cfg["city"], cfg["real"]
     args.conditions, args.learners = cfg["conditions"], None
+    args.ai_seeds, args.ai_mc = cfg.get("ai_seeds"), cfg.get("ai_mc")
     setup_env(args.real, None)
     prof, us = all_units(args)
     done = run.done_keys()
@@ -362,7 +367,7 @@ def cmd_report(args) -> None:
     from eval.report import build
 
     out = build.build_report(run, weights_path=args.weights, figures=not args.no_figures, actor=args.actor,
-                             stability=args.stability)
+                             stability=args.stability, merge=args.merge or [])
     print(out)
 
 
@@ -401,7 +406,7 @@ def cmd_measure(args) -> None:
     t = next(x for x in population.load("test", args.city) if x.stratum == "A")
     cond = CONDITIONS["clean"]
     cond = type(cond)("measure", rounds=10)
-    for learner in AI_LEARNERS:
+    for learner in (args.learners or AI_LEARNERS):
         before, t0 = llm_cache.meter.usd, time.monotonic()
         run_episode(cat, learner, t, 777, cond, cost_meter=llm_cache.meter)
         boards = 11
@@ -426,6 +431,7 @@ def main(argv=None) -> None:
             p.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
             p.add_argument("--ai-workers", type=int, default=6, help="parallel AI-learner episodes (threads)")
             p.add_argument("--ai-seeds", type=int, nargs="+", help="override the profile's seeds for the AI learners")
+            p.add_argument("--ai-mc", type=int, help="the AI learners also play the first N Monte Carlo travellers per stratum")
 
     p = sub.add_parser("plan"); common(p); p.set_defaults(fn=cmd_plan)  # noqa: E702
     p = sub.add_parser("run"); common(p)  # noqa: E702
@@ -438,6 +444,7 @@ def main(argv=None) -> None:
     p.add_argument("--no-figures", action="store_true")
     p.add_argument("--actor", help="the L6 run to include (default: actor / actor-real)")
     p.add_argument("--stability", help="the L9 run to include (default: stability / stability-real)")
+    p.add_argument("--merge", nargs="+", help="other runs whose episodes join this one (same key: this run's wins)")
     p.set_defaults(fn=cmd_report)
     p = sub.add_parser("stability"); common(p, run_args=False); p.add_argument("--name"); p.set_defaults(fn=cmd_stability)  # noqa: E702
     p = sub.add_parser("actor"); common(p, run_args=False)  # noqa: E702
@@ -447,7 +454,8 @@ def main(argv=None) -> None:
     p.add_argument("--seeds", type=int, default=2)
     p.add_argument("--ai-workers", type=int, default=6)
     p.set_defaults(fn=cmd_actor)
-    p = sub.add_parser("measure"); common(p, run_args=False); p.set_defaults(fn=cmd_measure)  # noqa: E702
+    p = sub.add_parser("measure"); common(p, run_args=False); p.add_argument("--learners", nargs="+")  # noqa: E702
+    p.set_defaults(fn=cmd_measure)
     args = ap.parse_args(argv)
     args.fn(args)
 

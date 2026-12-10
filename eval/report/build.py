@@ -16,7 +16,8 @@ PLAIN = {"bandit": "bandit (UCB)", "al_none": "bandit, no exploration", "al_rand
          "al_entropy": "bandit, entropy probes", "al_thompson": "bandit, Thompson probes", "fewshot": "few-shot AI",
          "chain_of_thoughts": "chain-of-thought AI", "random": "random (floor)", "static": "static prior",
          "passthrough": "passthrough", ORACLE: "oracle (ceiling)", "bandit_pairs": "bandit + pair likings",
-         "fusion": "fusion (bandit + AI)"}
+         "fusion": "fusion (bandit + AI)", "llm_direct": "direct prompting, GPT-5.6 Terra (ChatGPT-style)",
+         "llm_direct_flash": "direct prompting, Gemini 3.8 Flash"}
 
 
 def _f(x, nd=3) -> str:
@@ -50,9 +51,25 @@ def companion(run: store.Run, kind: str, name: str | None = None) -> list[dict]:
     return []
 
 
-def build_report(run: store.Run, weights_path=None, figures: bool = True, actor: str | None = None,
-                 stability: str | None = None) -> str:
+def merged_records(run: store.Run, merge: list[str]) -> list[dict]:
+    """This run's episodes + those of the `merge` runs; on the same (condition, learner, traveller, seed) the first wins."""
     recs = run.records()
+    seen = {store.unit_key(r["condition"], r["learner"], r["traveller"], r["seed"]) for r in recs}
+    for name in merge:
+        other = store.Run(name, RESULTS)
+        if not other.exists():
+            raise SystemExit(f"--merge: no run named '{name}'")
+        for r in other.records():
+            k = store.unit_key(r["condition"], r["learner"], r["traveller"], r["seed"])
+            if k not in seen:
+                seen.add(k)
+                recs.append(r)
+    return recs
+
+
+def build_report(run: store.Run, weights_path=None, figures: bool = True, actor: str | None = None,
+                 stability: str | None = None, merge: list[str] | None = None) -> str:
+    recs = merged_records(run, merge or [])
     if not recs:
         raise SystemExit("this run has no finished episodes yet")
     actor_recs, stab_recs = companion(run, "actor", actor), companion(run, "stability", stability)
@@ -62,12 +79,22 @@ def build_report(run: store.Run, weights_path=None, figures: bool = True, actor:
     fried = V.friedman_l1(recs)
     pair = V.pairwise_l1(recs, verdict["ranking"][0]) if verdict["ranking"] else {}
     subset = V.subset_check(recs, verdict.get("winner"))
+    focus = "fusion" if any(r["learner"] == "fusion" and not r.get("mock") for r in recs) else verdict.get("winner")
+    power = V.power_check(recs, focus) if focus else {}
+    power_drift = V.power_check(recs, focus, cond="drift") if focus else {}
+    ablation = V.split_ablation(recs)
+    calib = V.calibration(recs)
+    sens = V.weight_sensitivity(T, wdoc)
+    fails = V.failure_cases(recs, T)
     cfg = run.load_config()
+    cfg = {**cfg, "merged": list(merge or [])}
     strip = {t: ({lr: {k: v for k, v in row.items() if k != "values"} for lr, row in blk.items()}
                  if isinstance(blk, dict) and all(isinstance(r, dict) for r in blk.values()) else blk)
              for t, blk in T.items()}
     summary = _clean({"run": run.name, "config": cfg, "n_episodes": len(recs), "trials": strip, "verdict": verdict,
-                      "friedman_l1": fried, "pairwise_l1": pair, "subset_check": subset, "weights_doc": wdoc, "plain_names": PLAIN,
+                      "friedman_l1": fried, "pairwise_l1": pair, "subset_check": subset, "power_check": power,
+                      "power_check_drift": power_drift, "split_ablation": ablation, "calibration": calib,
+                      "weight_sensitivity": sens, "failure_cases": fails, "weights_doc": wdoc, "plain_names": PLAIN,
                       "companions": {"actor": len(actor_recs), "stability": len(stab_recs)},
                       "curves": curves(recs)})
     (run.dir / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
@@ -176,14 +203,75 @@ def markdown(s: dict) -> str:
                   "The AI learners are scored on this subset (cost); the free learners on the whole population. Here every "
                   "learner is on the same trips (hit rate, rounds 6+). Paired Wilcoxon of the winner against each learner "
                   "on clean (Holm-corrected).", "",
-                  "| Learner | " + " | ".join(conds) + " | winner − learner (clean) | p (Holm) |",
-                  "|---|" + "---:|" * len(conds) + "---:|---:|"]
+                  "| Learner | " + " | ".join(conds) + " | trips | winner − learner (clean) | p (Holm) |",
+                  "|---|" + "---:|" * len(conds) + "---:|---:|---:|"]
         order = sorted(sc["conditions"]["clean"], key=lambda lr: -sc["conditions"]["clean"][lr]) if "clean" in sc["conditions"] else []
         for lr in order:
             pr = sc.get("paired", {}).get(lr)
             diff = sc["conditions"]["clean"].get(v.get("winner"), float("nan")) - sc["conditions"]["clean"][lr]
             lines.append(f"| {PLAIN.get(lr, lr)} | " + " | ".join(_f(sc["conditions"][c].get(lr)) for c in conds)
-                         + f" | {_f(diff) if pr else '–'} | {_f(pr['p_holm']) if pr else '–'} |")
+                         + f" | {sc.get('n_by', {}).get(lr, '–')} | {_f(diff) if pr else '–'} | {_f(pr['p_holm']) if pr else '–'} |")
+    for key, label in (("power_check", "clean"), ("power_check_drift", "drift")):
+        pc = s.get(key) or {}
+        if pc.get("n", 0) > (sc.get("n") or 0):
+            w = pc["learner"]
+            lines += ["", f"## Power check, {label}: {PLAIN.get(w, w)} on all {pc['n']} trips it played", "",
+                      f"Every trip {PLAIN.get(w, w)} played in `{label}` (archetypes × seeds + Monte Carlo travellers), "
+                      "each learner on the same trips; paired Wilcoxon, Holm-corrected; difference = "
+                      f"{PLAIN.get(w, w)} − learner, mean hit rate rounds 6+ with a 95 % bootstrap CI.", "",
+                      f"{PLAIN.get(w, w)}: {_f(pc['mean'])}", "",
+                      "| Learner | hit rate | difference [95 % CI] | p (Holm) | r (rank-biserial) |", "|---|---:|---|---:|---:|"]
+            for lr in sorted(pc["means"], key=lambda x: -pc["means"][x]):
+                pr, ci = pc["paired"].get(lr), pc["diff_ci"].get(lr) or (None, None)
+                lines.append(f"| {PLAIN.get(lr, lr)} | {_f(pc['means'][lr])} | {_f(pc['diff'][lr])} [{_f(ci[0])}, {_f(ci[1])}] | "
+                             f"{_f(pr['p_holm']) if pr else '–'} | {_f(pr['r_rb'], 2) if pr else '–'} |")
+    ab = s.get("split_ablation") or {}
+    if ab:
+        lines += ["", "## Ablation: the situational / taste split", "",
+                  "`storm` (half the answers are situational declines: tired, raining, too far) as the app runs it "
+                  "(they teach nothing) vs `storm_nosplit` (the same answers reach the learner as \"not interested\"). "
+                  "Same travellers, seeds and answers; the hit rate counts taste answers only in both.", "",
+                  "| Learner | trips | hit rate, split | hit rate, no split | Δ [95 % CI] | p | |Δθ| per situational decline (split / no split) | Mirror τ (split / no split) | true loves ended avoided (split / no split) |",
+                  "|---|---:|---:|---:|---|---:|---|---|---|"]
+        for lr in sorted(ab, key=lambda x: -(ab[x]["hit_split"] or 0)):
+            x = ab[lr]
+            ci = x["diff_ci"] or (None, None)
+            lines.append(f"| {PLAIN.get(lr, lr)} | {x['n']} | {_f(x['hit_split'])} | {_f(x['hit_nosplit'])} | "
+                         f"{_f(x['diff'])} [{_f(ci[0])}, {_f(ci[1])}] | {_f(x['p'], 3) if x['p'] is not None else '–'} | "
+                         f"{_f(x['dtheta_split'], 3)} / {_f(x['dtheta_nosplit'], 3)} | {_f(x['tau_split'])} / {_f(x['tau_nosplit'])} | "
+                         f"{_f(x['loves_avoided_split'], 3)} / {_f(x['loves_avoided_nosplit'], 3)} |")
+    cal = s.get("calibration") or {}
+    if cal:
+        lines += ["", "## Calibration of the fit estimates (clean)", "",
+                  "The app shows each card's fit estimate. ECE = Σ_k (n_k / N) · |mean estimate in bin k − accept rate in "
+                  "bin k| over 10 bins (0 = perfectly calibrated); Brier = mean (p − y)². Answered cards with an estimate.", "",
+                  "| Learner | ECE | Brier | answered cards |", "|---|---:|---:|---:|"]
+        for lr in sorted(cal, key=lambda x: cal[x]["ece"]):
+            x = cal[lr]
+            lines.append(f"| {PLAIN.get(lr, lr)} | {_f(x['ece'])}{'' if x['exact'] else ' ≈'} | {_f(x['brier'])} | {x['n']} |")
+        if not all(x["exact"] for x in cal.values()):
+            lines.append("\n≈: episodes run before the bin means were logged; their bins use the bin centre.")
+    ws = s.get("weight_sensitivity") or {}
+    if ws:
+        lines += ["", "## Weight sensitivity (is the winner an artefact of the weights?)", "",
+                  "| Weights | winner | P(win) | top 3 (total) |", "|---|---|---:|---|"]
+        for name, x in ws.items():
+            lines.append(f"| {name} | {PLAIN.get(x['winner'], x['winner'])} | {_f(x['p_win'], 2)} | "
+                         + ", ".join(f"{PLAIN.get(lr, lr)} ({_f(x['totals'][lr], 1)})" for lr in x["top3"]) + " |")
+    fc = s.get("failure_cases") or {}
+    if fc:
+        lines += ["", "## Script-detected failure cases (clean)", "",
+                  "| Learner | trips worse than the random board on the same trip | by stratum | themes shown (learner / random, same trips) | boards without estimates |",
+                  "|---|---:|---|---|---:|"]
+        wr = fc.get("worse_than_random", {})
+        for lr in sorted(wr, key=lambda x: wr[x]["n"] / max(1, wr[x]["of"])):
+            x, nar, ne = wr[lr], fc["narrowing"].get(lr, {}), fc["no_estimates"].get(lr)
+            lines.append(f"| {PLAIN.get(lr, lr)} | {x['n']} / {x['of']} ({100 * x['n'] / max(1, x['of']):.0f} %) | "
+                         + ", ".join(f"{k} {v}" for k, v in sorted(x["by_stratum"].items())) + " | "
+                         f"{_f(nar.get('coverage'), 1)} / {_f(nar.get('coverage_random_same_trips'), 1)} | "
+                         f"{(str(ne['failed']) + ' / ' + str(ne['boards'])) if ne else '–'} |")
+        if fc.get("invariance"):
+            lines.append("\nSituational invariance VIOLATED: " + ", ".join(f"{k} ({_f(v, 4)})" for k, v in fc["invariance"].items()))
     if "L6" in T:
         scale = next(iter(T["L6"].values())).get("scale", "min-max over finalists")
         lines += ["", "## L6 Method Actor", "", f"Scale: {scale}.", "",
@@ -220,6 +308,8 @@ def markdown(s: dict) -> str:
                   "| Learner | n | p (Holm) | rank-biserial r |", "|---|---:|---:|---:|"]
         for lr, x in sorted(s["pairwise_l1"].items(), key=lambda kv: kv[1]["p_holm"]):
             lines.append(f"| {PLAIN.get(lr, lr)} | {x['n']} | {x['p_holm']:.2g} | {x['r_rb']:.2f} |")
-    lines += ["", "AI learners (few-shot, chain-of-thought) play the 5 archetypes × 3 seeds only (cost); their 0–100 "
-              "anchors use the same subset. Every number here is a **simulation** (DECISIONS #135–#137)."]
+    lines += ["", "AI learners play the 5 archetypes × 3 seeds (cost; + the Monte Carlo travellers of `--ai-mc` where run); "
+              "their 0–100 anchors use the same trips. Regret is per board of 3 exploit cards (DECISIONS #143). "
+              "Every number here is a **simulation** (DECISIONS #135–#137, #143)."
+              + (f" Merged runs: {', '.join(cfg['merged'])}." if cfg.get("merged") else "")]
     return "\n".join(lines) + "\n"

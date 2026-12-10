@@ -401,3 +401,78 @@ def test_same_trips_check_compares_on_the_ai_subset():
     assert out["n"] == 6 and out["conditions"]["clean"]["bandit"] == pytest.approx(2 / 3)
     assert "bandit" in out["paired"]
     assert V.subset_check([ep("fusion", "A0", 0, 3, mock=True)], "fusion") == {}
+
+
+# ---- additions of DECISIONS #143 ------------------------------------------------------------------------------------
+def test_regret_is_per_three_exploit_cards():
+    """A board with a 4th (filler) exploit card must not look better than the oracle's 3 (the 9 Dec negative regret)."""
+    rec = {"rounds": [_row(r, 3, 4, ex_pstar=4 * 0.8, ex_n=4) for r in range(1, 6)]}
+    oracle = {"rounds": [_row(r, 3, 3, ex_pstar=3 * 0.9) for r in range(1, 6)]}
+    assert M.exploit_quality(rec["rounds"][0]) == pytest.approx(2.4)
+    assert M.regret(rec, oracle) == pytest.approx(5 * (2.7 - 2.4))  # the old raw sum gave 5 × (2.7 − 3.2) < 0
+
+
+def test_ece_by_hand():
+    rec = {"cal_bins_n": [0] * 8 + [10, 0], "cal_bins_y": [0] * 8 + [5, 0], "cal_bins_p": [0.0] * 8 + [8.5, 0.0]}
+    e, n = M.ece([rec])
+    assert n == 10 and e == pytest.approx(abs(0.85 - 0.5))
+    old = {k: v for k, v in rec.items() if k != "cal_bins_p"}  # earlier runs: bin centre
+    assert M.ece([old])[0] == pytest.approx(abs(0.85 - 0.5))
+
+
+def test_split_ablation_lets_situational_declines_move_taste(cat, pop):
+    t = one(pop, "A")
+    on = run_episode(cat, "bandit", t, 0, CONDITIONS["storm"])
+    off = run_episode(cat, "bandit", t, 0, CONDITIONS["storm_nosplit"])
+    assert on["situational_n"] > 10 and on["situational_dtheta"] == 0.0
+    assert off["situational_n"] > 10 and off["situational_dtheta"] > 0.0
+    # the metrics still use the true signal: situational declines are not counted as answered taste declines
+    first_on, first_off = on["rounds"][0], off["rounds"][0]
+    assert (first_on["ex_ans"], first_on["ex_acc"]) == (first_off["ex_ans"], first_off["ex_acc"])
+    out = V.split_ablation([{**on, "condition": "storm"}, {**off, "condition": "storm_nosplit"}])
+    assert out["bandit"]["dtheta_split"] == 0.0 and out["bandit"]["dtheta_nosplit"] > 0.0
+
+
+def test_ai_learners_can_add_monte_carlo_travellers():
+    from dataclasses import replace
+
+    from eval.trials import ai_extra
+
+    strata = {"A": ["A_niche"], "mc_typical": ["mc000", "mc001", "mc002"], "mc_drift": ["dr000", "dr001"]}
+    assert ai_extra(["A_niche", "mc000", "mc001", "mc002"], strata, 2) == ["mc000", "mc001"]
+    assert ai_extra(["A_niche", "mc000"], strata, 0) == []
+    prof = replace(PROFILES["smoke"], ai_mc=2, conditions=["clean"])
+    us = units(prof, strata, {}, ["fusion", "bandit"])
+    fusion = {u[2] for u in us if u[1] == "fusion"}
+    assert fusion == {"A_niche", "mc000", "mc001"}
+
+
+def test_power_check_pairs_every_trip_of_the_learner():
+    def ep(lr, tid, seed, acc):
+        rows = [{"r": r, "ex_n": 3, "ex_ans": 3, "ex_acc": acc} for r in range(1, 26)]
+        return {"condition": "clean", "learner": lr, "traveller": tid, "seed": seed, "rounds": rows, "stratum": "x"}
+
+    recs = [ep("fusion", f"mc{i}", 0, 3) for i in range(8)] + [ep("bandit", f"mc{i}", 0, 2) for i in range(8)]
+    recs += [ep("bandit", f"mc{i}", 1, 0) for i in range(8)]  # a seed fusion did not play: ignored
+    out = V.power_check(recs, "fusion")
+    assert out["n"] == 8 and out["means"]["bandit"] == pytest.approx(2 / 3)
+    assert out["diff"]["bandit"] == pytest.approx(1 / 3) and out["paired"]["bandit"]["n"] == 8
+
+
+def test_direct_prompt_shows_the_whole_history_and_situational_declines():
+    from app.models import Bubble, Trip
+    from learners.base import Feedback, History
+    from learners.direct import SITUATIONAL_LABEL, build_prompt
+
+    cands = [pool.to_candidate(q, 1, "exploit", list(q.themes)) for q in catalogue.load("taipei").quests[:8]]
+    bubbles = {"th_tea": Bubble(id="th_tea", name="Tea", theta=0.8, status="active", origin="user_explicit")}
+    trip = Trip(trip_id="t", city="taipei", bubbles=bubbles, learner="llm_direct")
+    past = [(cands[i], Feedback(cands[i].quest_id, list(cands[i].bubble_ids), "accept" if i % 2 else "decline",
+                                (1.0 if i % 2 else 0.0) if i != 4 else None)) for i in range(7)]
+    hist = History(bubbles=bubbles, trip=trip, past=past, rng=np.random.default_rng(0), favourite_ids={"th_tea"},
+                   probe_ids=set(), sink=None)
+    variables, context, alias = build_prompt(cands, hist)
+    lines = variables["history"].splitlines()
+    assert len(lines) == 7 and SITUATIONAL_LABEL in lines[4]  # every answer, no retrieval cap; situational labelled
+    assert variables["interests"] == "Tea | likes" and "strength" not in variables["interests"]
+    assert len(context["examples"]) == 6 and sorted(alias.values()) == sorted(c.quest_id for c in cands)
