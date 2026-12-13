@@ -126,7 +126,7 @@ regret "better than the oracle").
 
 ## Open items for the team (decide before 16 Dec)
 1. **AI-harness tests: run on 11 Dec (H1/H2/H5, $3.11, `docs/LIVE_HARNESS_REPORT.md`).** Decide where they go: a 4th claim in
-   §2.4 (draft below, ~0.5 page) or a separate §2.5. Before the report, have a human check ~30 judge labels (J0).
+   §2.4 (draft below, ~0.5 page) or a separate §2.5. J0 (human check of the judge) was prepared but not run (#148): keep "judge not validated by humans" in the limitations.
 2. **Weights: decided 13 Dec (#146):** keep "no single winner": fusion is the best recommender, the bandits the best for the lowest price.
 3. **Default learner: decided 13 Dec (#146):** `al_entropy`, the best bandit.
 4. **User study (§3) risks, from the 11 Dec notes:**
