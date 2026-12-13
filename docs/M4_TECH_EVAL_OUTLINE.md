@@ -127,8 +127,8 @@ regret "better than the oracle").
 ## Open items for the team (decide before 16 Dec)
 1. **AI-harness tests: run on 11 Dec (H1/H2/H5, $3.11, `docs/LIVE_HARNESS_REPORT.md`).** Decide where they go: a 4th claim in
    §2.4 (draft below, ~0.5 page) or a separate §2.5. Before the report, have a human check ~30 judge labels (J0).
-2. **Weights:** vote now and say that they were fixed after the runs, or keep "no single winner" (Claim 3).
-3. **Default learner of the app:** fusion (accuracy) or a bandit (free, as robust).
+2. **Weights: decided 13 Dec (#146):** keep "no single winner": fusion is the best recommender, the bandits the best for the lowest price.
+3. **Default learner: decided 13 Dec (#146):** `al_entropy`, the best bandit.
 4. **User study (§3) risks, from the 11 Dec notes:**
    - 5 minutes per condition is too short for learning to show (the bandit needs ~5 boards).
    - "Accepted / completed quests" has no direct counterpart in ChatGPT, so define what counts as one.

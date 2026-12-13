@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     geo_parallel: int = Field(default=1, ge=1, le=8)  # Photon requests at once; bursts of 4 got our IP refused (#116)
     geo_fallback_budget_s: float = 15.0  # max seconds of (sequential) Nominatim fallback per batch: ~12 names at 1/s (#115)
     city: str = "taipei"
-    default_learner: str = "bandit"  # learner of new trips (DECISIONS #134); tests pin passthrough in conftest
+    default_learner: str = "al_entropy"  # learner of new trips (DECISIONS #134, #146: the best bandit of the trials); tests pin passthrough in conftest
     fewshot_k: int = Field(default=5, ge=0, le=16)  # learner `fewshot`: up to K past missions as examples (0 = zero-shot)
     fewshot_examples: Literal["relevant", "recent"] = "relevant"  # relevant: shared interests first, recency second (#91)
     fusion_rule: Literal["gated", "linear", "logit"] = "gated"  # learner `fusion` (T7, #140): how bandit and AI fits combine
