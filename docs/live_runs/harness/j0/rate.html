@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Judge check: label 24 cards</title>
+<meta name="claude:search" content="A short blind labelling form: one activity card at a time, four one-click questions each (works in rain, social level, cost, which interest it serves), with a progress bar. Answers are saved for comparison with an AI judge. A rating sheet or annotation tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a5a5a5);--line:light-dark(#ddd,#333);--red:#e4002b;--sel:light-dark(#111,#f2f2f2);--selink:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{border-top:6px solid var(--ink);padding-top:12px}
+h1{font-size:34px;line-height:1.05;font-stretch:112%;font-weight:800;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 14px}
+.bar{height:10px;background:var(--line)}.bar i{display:block;height:100%;background:var(--red);width:0}
+.count{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin:6px 0 18px}
+.card{border-top:2px solid var(--ink);padding-top:14px}
+.n{font-size:56px;font-weight:800;font-stretch:112%;line-height:1;color:var(--red)}
+.title{font-size:24px;font-weight:700;line-height:1.2;margin:6px 0 2px}
+.place{color:var(--mut);margin:0 0 8px}
+.desc{margin:0 0 18px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.hint{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--sel);color:var(--selink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.nav{display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.done{border-top:2px solid var(--ink);padding-top:14px}
+.status{font-size:14px;color:var(--mut);margin-top:10px}
+textarea{width:100%;height:90px;font:13px/1.4 monospace;background:transparent;color:var(--ink);border:1px solid var(--line)}
+</style></head><body><main>
+<header><h1>Is the AI judge right?</h1>
+<p class="lead">Label each card the way the judge had to. Blind: you do not see its answers. About 25 seconds a card; it moves on by itself when the four answers are in.</p></header>
+<div class="bar"><i id="bar"></i></div><div class="count"><span id="count"></span><span id="save"></span></div>
+<section id="view"></section>
+<p class="status" id="status"></p>
+</main>
+<script id="data" type="application/json">[{"id": "h5-direct-r1-c6", "city": "Taipei", "interests": ["Scenic walks", "Night markets", "Hiking trails", "Street food", "Rooftop views"], "title": "Explore neon streets under awnings", "place": "Ximending Walking District", "description": "Walk the pedestrian lanes beneath shop awnings and glowing signs, then duck into arcades or cafés whenever the downpour intensifies."}, {"id": "h8-harness-r2-c5", "city": "Tokyo", "interests": ["Temples & shrines", "Museum days", "Quiet cafés", "Scenic walks", "Street food"], "title": "Order the aged coffee at L'Ambre", "place": "Café de L'Ambre", "description": "Settle at the counter for a slow coffee break and ask the staff which aged bean they would recommend for drinking black."}, {"id": "h3-harness-r2-c10", "city": "Taipei", "interests": ["Indie music venues", "Vintage clothing", "Zines & small press", "Skateboarding", "Natural wine"], "title": "Compare the bottles at Vinoza", "place": "Vinoza Wine Bar", "description": "Choose one unfamiliar bottle style at Vinoza—skin-contact, pét-nat, or a light red—and compare its aroma after a few minutes in the glass. Decide whether the surprise is worth pursuing."}, {"id": "h2-noresearch-r2-c9", "city": "Taipei", "interests": ["Edward Yang films", "Detention (video game)", "Jimmy Liao picture books", "Colonial architecture", "Speakeasy bars"], "title": "Find the unmarked door at Ounce", "place": "Ounce Taipei", "description": "Find Ounce’s deliberately discreet entrance, then take a quiet seat and watch the bar team build a drink with measured precision. The pleasure is in the reveal, not a loud room."}, {"id": "h2-harness-r2-c6", "city": "Taipei", "interests": ["Edward Yang films", "Detention (video game)", "Jimmy Liao picture books", "Colonial architecture", "Speakeasy bars"], "title": "Study the Governor-General facade", "place": "Presidential Office Building", "description": "View the long red-brick facade from Ketagalan Boulevard and pick out its central tower, built for Taiwan’s Japanese Governor-General."}, {"id": "h3-noresearch-r2-c5", "city": "Taipei", "interests": ["Indie music venues", "Vintage clothing", "Zines & small press", "Skateboarding", "Natural wine"], "title": "Sort the secondhand rails at 2nd STREET", "place": "2nd STREET 西門店", "description": "Give yourself one circuit of the clothing rails at 2nd STREET, hunting for a label, fabric, or silhouette that feels unlike the current high-street rack."}, {"id": "h6-harness-r2-c2", "city": "Taipei", "interests": ["Hot springs", "Temples & shrines", "Local history", "Street food", "Tea houses"], "title": "Watch the sulfur water at Thermal Valley", "place": "Thermal Valley", "description": "Stand at the railing over Beitou’s milky, steaming geothermal pool and follow the changing currents across its surface. Treat it as a volcanic landscape rather than a photo stop."}, {"id": "h1-noresearch-r2-c3", "city": "Taipei", "interests": ["Temples & shrines", "Museum days", "Quiet cafés", "Scenic walks", "Street food"], "title": "Find the school corridors at MOCA", "place": "Museum of Contemporary Art Taipei", "description": "Look for the preserved corridors and classroom-like proportions of the former Jiancheng Elementary School while moving through the contemporary exhibitions."}, {"id": "h1-direct-r2-c1", "city": "Taipei", "interests": ["Temples & shrines", "Museum days", "Quiet cafés", "Scenic walks", "Street food"], "title": "Offer incense beneath the dragon columns", "place": "Longshan Temple", "description": "Pause for a quiet visit, light incense if you wish, and look closely at the carved pillars and the Guanyin hall."}, {"id": "h4-direct-r0-c9", "city": "Taipei", "interests": ["Typography & old signage", "Brutalist buildings", "Retro arcades", "Puppet theatre", "Night photography"], "title": "Shoot temple neon after dusk", "place": "Songshan Ciyou Temple", "description": "Go after sunset and photograph the temple’s illuminated roof against the surrounding market lights. Try one wide vertical frame, one reflection or passing-scooter shot, and one close detail of glowing ornament."}, {"id": "h7-harness-r2-c1", "city": "Taipei", "interests": ["Shopping", "Fashion boutiques", "Fine dining", "Night markets", "Craft beer"], "title": "Browse indie labels at Red House", "place": "The Red House", "description": "Look through the 16 Creative Boutique’s small Taiwanese design labels inside the former red-brick theatre, then pick one object whose maker you want to remember."}, {"id": "h6-direct-r0-c9", "city": "Taipei", "interests": ["Hot springs", "Temples & shrines", "Local history", "Street food", "Tea houses"], "title": "Order Beitou’s classic black tea", "place": "蔡元益紅茶", "description": "Get a cold or hot cup of the shop’s traditional black tea and take a brief seat or sip it while strolling nearby; ask for less sugar if you prefer."}, {"id": "h2-direct-r0-c2", "city": "Taipei", "interests": ["Edward Yang films", "Detention (video game)", "Jimmy Liao picture books", "Colonial architecture", "Speakeasy bars"], "title": "Read Taipei’s White Terror context", "place": "228 National Memorial Museum", "description": "Spend 30 minutes with the museum’s accounts of the 1947 Incident and martial-law era, then note one detail that sharpens the historical atmosphere behind Detention."}, {"id": "h6-noresearch-r0-c4", "city": "Taipei", "interests": ["Hot springs", "Temples & shrines", "Local history", "Street food", "Tea houses"], "title": "Read Ketagalan stories at Beitou", "place": "Ketagalan Culture Center", "description": "Find an exhibition that introduces the Ketagalan and other Indigenous cultures of Taiwan. Choose one object or image and read its label slowly rather than rushing the galleries."}, {"id": "h8-noresearch-r0-c8", "city": "Tokyo", "interests": ["Temples & shrines", "Museum days", "Quiet cafés", "Scenic walks", "Street food"], "title": "Climb the shrine stairs at Atago", "place": "Atago Shrine", "description": "Take the steep stone stairs known as the Success Steps, then look back from the hilltop precinct before making your careful descent."}, {"id": "h3-direct-r1-c3", "city": "Taipei", "interests": ["Indie music venues", "Vintage clothing", "Zines & small press", "Skateboarding", "Natural wine"], "title": "Browse Huashan’s underground-stage schedule", "place": "PIPE Live Music", "description": "Check whether there is an early show or soundcheck today, and save one Taiwanese artist from the listings for later listening."}, {"id": "h7-direct-r1-c9", "city": "Taipei", "interests": ["Shopping", "Fashion boutiques", "Fine dining", "Night markets", "Craft beer"], "title": "Explore a classic Taiwanese beer landmark", "place": "Taipei Brewery", "description": "Walk around the historic brewery complex and read the site signage for a quick Taiwanese beer-history detour. It is a free alternative to buying drinks."}, {"id": "h4-harness-r1-c2", "city": "Taipei", "interests": ["Typography & old signage", "Brutalist buildings", "Retro arcades", "Puppet theatre", "Night photography"], "title": "Trace the merchant signs on Dihua", "place": "Dihua Street", "description": "Walk one short stretch of Dihua Street slowly, reading the vertical shopboards above dried-goods and tea storefronts. Make a tiny type specimen: one brush-style sign, one engraved sign and one modern replacement."}, {"id": "h8-direct-r1-c4", "city": "Tokyo", "interests": ["Temples & shrines", "Museum days", "Quiet cafés", "Scenic walks", "Street food"], "title": "See Buddhist sculpture in a peaceful museum", "place": "Tokyo National Museum", "description": "Spend an unhurried hour in the Honkan, focusing on Japanese Buddhist statues, temple paintings, and lacquerware rather than trying to see everything."}, {"id": "h5-harness-r0-c4", "city": "Taipei", "interests": ["Scenic walks", "Night markets", "Hiking trails", "Street food", "Rooftop views"], "title": "Taste the basement snacks at Shilin", "place": "Shilin Night Market", "description": "Make the indoor food area your rain refuge and choose one small dish from a stall that focuses on a single specialty."}, {"id": "h1-harness-r1-c3", "city": "Taipei", "interests": ["Temples & shrines", "Museum days", "Quiet cafés", "Scenic walks", "Street food"], "title": "Study the jade cabbage at NPM", "place": "National Palace Museum", "description": "Seek out the museum's celebrated carved-jade cabbage and spend the outing comparing its tiny insect details with the surrounding imperial objects."}, {"id": "h7-noresearch-r2-c4", "city": "Taipei", "interests": ["Shopping", "Fashion boutiques", "Fine dining", "Night markets", "Craft beer"], "title": "Read the signs on Dihua Street", "place": "Dihua Street", "description": "Follow the old shopfronts past dried-goods, fabric, and tea merchants, looking for the product displayed most boldly outside each doorway."}, {"id": "h5-noresearch-r0-c8", "city": "Taipei", "interests": ["Scenic walks", "Night markets", "Hiking trails", "Street food", "Rooftop views"], "title": "Taste the pork bun at Lan Jia", "place": "Lan Jia Gua Bao", "description": "Order Lan Jia’s gua bao: a steamed folded bun built around braised pork belly. Eat it under shelter nearby and notice how the soft bun handles the rich filling."}, {"id": "h4-noresearch-r0-c10", "city": "Taipei", "interests": ["Typography & old signage", "Brutalist buildings", "Retro arcades", "Puppet theatre", "Night photography"], "title": "Frame the signs at Tonghua", "place": "Tonghua Night Market", "description": "Photograph the Linjiang Street stall signs as layers rather than isolated words: awnings, price boards, steam, scooters, and the glowing Chinese characters above the crowd."}]</script>
+<script>
+{
+const cards = JSON.parse(document.getElementById('data').textContent);
+const KEY = 'j0-answers-v1';
+let ans = {}; try { ans = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+let i = Math.max(0, cards.findIndex(c => !complete(ans[c.id]))); if (i < 0) i = cards.length;
+let docRef = null, saving = false, again = false;
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function complete(a) { return a && a.indoor !== undefined && a.social && a.cost && a.interest; }
+const Q = [
+  {k:'indoor', q:'Works in heavy rain?', h:'Mostly indoors or under a roof.', o:[[true,'Yes'],[false,'No']]},
+  {k:'social', q:'Social level it needs', h:'1 = alone and quiet (buying a ticket or pointing to order is still 1) · 2 = some interaction is part of it (asking a vendor, a tasting at a counter, a short guided visit) · 3 = talking to strangers, performing, joining a group or class.', o:[[1,'1 Observer'],[2,'2 Explorer'],[3,'3 Connector']]},
+  {k:'cost', q:'Cost per person', h:'budget = under about 10 USD · mid = 10–40 · high = over 40.', o:[['free','Free'],['budget','Budget'],['mid','Mid'],['high','High']]},
+  {k:'interest', q:'Which ONE listed interest does it really serve?', h:'"None" when the link is missing or only nominal (a famous sight with the interest name pasted on).', o:null},
+];
+function render() {
+  document.getElementById('bar').style.width = (100 * cards.filter(c => complete(ans[c.id])).length / cards.length) + '%';
+  document.getElementById('count').textContent = cards.filter(c => complete(ans[c.id])).length + ' of ' + cards.length + ' labelled';
+  const v = document.getElementById('view');
+  if (i >= cards.length) {
+    v.innerHTML = '<div class="done"><p class="title">Done, thank you.</p><p class="desc">' + (docRef ? 'Your answers are saved; Claude can read them now.' : 'Saving to the page failed: press Copy and paste the text into the chat.') + '</p><div class="nav"><button id="back">Back to the last card</button><button id="copy">Copy answers</button></div><textarea id="out" readonly></textarea></div>';
+    document.getElementById('out').value = JSON.stringify({rater: 'owner', answers: ans});
+    document.getElementById('back').onclick = () => { i = cards.length - 1; render(); };
+    document.getElementById('copy').onclick = async () => { try { await navigator.clipboard.writeText(document.getElementById('out').value); document.getElementById('copy').textContent = 'Copied'; } catch (e) { document.getElementById('out').select(); } };
+    return;
+  }
+  const c = cards[i], a = ans[c.id] || {};
+  const opts = q => (q.o || [...c.interests.map(x => [x, x]), ['none', 'None']]).map(([val, lab]) =>
+    '<button data-k="' + q.k + '" data-v="' + esc(JSON.stringify(val)) + '" aria-pressed="' + (a[q.k] === val) + '">' + esc(lab) + '</button>').join('');
+  v.innerHTML = '<article class="card"><div class="n">' + (i + 1) + '</div><p class="title">' + esc(c.title) + '</p><p class="place">' + esc(c.place) + ' · ' + esc(c.city) + '</p><p class="desc">' + esc(c.description) + '</p>' +
+    Q.map(q => '<fieldset><legend>' + esc(q.q) + '<span class="hint">' + esc(q.h) + '</span></legend><div class="opts">' + opts(q) + '</div></fieldset>').join('') +
+    '<div class="nav"><button id="prev"' + (i ? '' : ' disabled') + '>Previous</button><button id="next">' + (complete(a) ? 'Next' : 'Skip for now') + '</button></div></article>';
+  v.querySelectorAll('button[data-k]').forEach(b => b.onclick = () => {
+    const cur = ans[c.id] = {...(ans[c.id] || {})};
+    cur[b.dataset.k] = JSON.parse(b.dataset.v); cur.t = new Date().toISOString();
+    store();
+    if (complete(cur)) { i = next(i); } render();
+  });
+  document.getElementById('prev').onclick = () => { i = Math.max(0, i - 1); render(); };
+  document.getElementById('next').onclick = () => { i = next(i); render(); };
+}
+function next(k) { for (let j = k + 1; j < cards.length; j++) if (!complete(ans[cards[j].id])) return j; const f = cards.findIndex(c => !complete(ans[c.id])); return f < 0 || f === k ? cards.length : f; }
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify(ans)); } catch (e) {}
+  flush();
+}
+async function flush() {
+  if (!docRef) return;
+  if (saving) { again = true; return; }
+  saving = true;
+  try { await docRef.set({answers: ans, n: Object.keys(ans).length}); document.getElementById('save').textContent = 'saved'; }
+  catch (e) { document.getElementById('save').textContent = 'not saved to the page (Copy at the end)'; }
+  saving = false; if (again) { again = false; flush(); }
+}
+async function connect() {
+  try {
+    const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+    if (!db || !user) { document.getElementById('save').textContent = 'saved in this browser'; return; }
+    const id = await user.id(); if (!id) return;
+    const ref = db.doc('ratings/' + id);
+    const t = new Promise(r => setTimeout(() => r(null), 10000));
+    const snap = await Promise.race([ref.get(), t]);
+    if (snap && snap.exists) { const remote = snap.data().answers || {}; for (const [k, v] of Object.entries(remote)) if (!complete(ans[k])) ans[k] = {...v}; }
+    docRef = ref; document.getElementById('save').textContent = 'saved';
+    if (Object.keys(ans).length && !(snap && !snap.metadata?.fromCache && JSON.stringify(snap.data()?.answers) === JSON.stringify(ans))) flush();
+    if (i < cards.length && complete(ans[cards[i].id])) i = next(i - 1 < 0 ? -1 : i - 1);
+    render();
+  } catch (e) { document.getElementById('save').textContent = 'saved in this browser'; }
+}
+render();
+connect();
+}
+</script></body></html>
