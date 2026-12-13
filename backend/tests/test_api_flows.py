@@ -315,3 +315,31 @@ def test_state_carries_bubble_styles(client):
     assert set(st["bubble_styles"]) == set(st["trip"]["bubbles"])
     assert st["bubble_styles"]["b_night_markets"]["icon"] == "moon"
     assert all(v["icon"] in badges.ICONS for v in st["bubble_styles"].values())
+
+
+def test_typed_dislike_of_an_existing_interest_avoids_it_and_undo_restores_it(client):
+    """DECISIONS #147 (scenario test S1, F15): the AI answers merge_id + avoid; the interest becomes avoided."""
+    assert client.get("/state").json()["trip"]["bubbles"]["b_street_food"]["status"] == "active"
+    j = client.post("/dna/text", json={"text": "I don't like street food"}).json()
+    b = j["state"]["trip"]["bubbles"]["b_street_food"]
+    assert j["avoided"] == ["Street Food"] and j["added"] == [] and (b["status"], b["theta"]) == ("avoided", -1.0)
+    assert not any(k.startswith("b_avoid_street") or "like" in k for k in j["state"]["trip"]["bubbles"])
+    assert [e.action for e in events("BUBBLE_STATUS_CHANGE")] == ["avoid"]
+    assert client.get("/dev/telemetry").status_code == 200  # Developer Mode labels the new action
+    assert client.post("/undo").json()["trip"]["bubbles"]["b_street_food"]["status"] == "active"
+
+
+def test_avoid_prefix_for_an_active_interest_avoids_that_interest(client):
+    j = client.post("/dna/text", json={"text": "avoid night markets"}).json()
+    assert j["avoided"] == ["Night Markets"] and j["state"]["trip"]["bubbles"]["b_night_markets"]["status"] == "avoided"
+    st = client.post("/bubbles/b_night_markets/restore").json()
+    assert st["trip"]["bubbles"]["b_night_markets"]["status"] == "active"
+
+
+def test_register_bubbles_avoids_an_existing_interest(client):
+    from app.bubbles import Proposal, register_bubbles
+    from app.state import get_store
+
+    r = register_bubbles(get_store(), [Proposal("Avoid Museum Days", typed=True, avoid=True)], "trip_dna")
+    assert r.avoided == ["Museum Days"] and r.created == []
+    assert get_store().state.trip.bubbles["b_museum_days"].status == "avoided"

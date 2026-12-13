@@ -141,6 +141,7 @@ AL_THOMPSON_S = 1.0  # Thompson probe strategy (T4): theta sample = theta + s*z/
 THETA_CLIP = 2.0
 PROMOTE_AT = 0.15
 AVOID_THETA = -0.5
+USER_AVOID_THETA = -1.0  # theta of an interest the user said to avoid (typed, #42 / #147)
 AVOID_D = 2
 
 # ---- LLM price table (USD per 1M tokens: prompt, completion). Checked 18 Nov 2026 on OpenRouter's model list ---

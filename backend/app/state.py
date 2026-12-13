@@ -200,6 +200,8 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
                 trip.bubbles[bid].probe_hold = False
             elif ev.action == "drop":
                 controls.drop(trip, bid)  # this trip only; never a learning signal
+            elif ev.action == "avoid":
+                controls.avoid(trip, bid)  # a typed dislike of an existing interest (#147); not a learning signal
     elif t == "SETTING_CHANGE":
         v = ev.value
         if ev.setting == "battery":
@@ -416,7 +418,7 @@ class Store:
         for e in reversed(self.events):
             if e.id in skipped:
                 continue
-            if e.type == "FEEDBACK" or (e.type == "BUBBLE_STATUS_CHANGE" and e.action == "drop"):
+            if e.type == "FEEDBACK" or (e.type == "BUBBLE_STATUS_CHANGE" and e.action in ("drop", "avoid")):
                 return e.id
         return None
 

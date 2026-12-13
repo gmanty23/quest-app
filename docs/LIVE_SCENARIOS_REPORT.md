@@ -14,7 +14,7 @@ Each profile is the teammate's 3 interests at θ 0.8 plus 2 neutral interests at
 - **Failure 1: a typed dislike of an existing interest is lost (code bug).** "I don't like hiking in Taipei": the AI answers
   correctly (`merge_id` hiking, `avoid` true), but `POST /dna/text` only handles a merge without `avoid` and a new tag, so nothing
   happens; hiking stays active and on every board (0/3). The direct prompt drops hiking at once (3/3). The decline button
-  ("not interested") does teach it; Trip DNA text does not.
+  ("not interested") does teach it; Trip DNA text did not. **Fixed 13 Dec (DECISIONS #147)**: the interest becomes avoided.
 - **Failure 2: a free-text time limit does not shape the board.** After "dinner in an hour", the direct prompt moves to short indoor ideas
   (0.7 outdoor); the app's board is unchanged (3.7 outdoor). No card fits an hour anyway: the code estimate is ≥ 63 min for any
   mission (15 min at the place + 4 steps × 12 min, #119). The app has no time-window constraint (the brief's case assumed one).

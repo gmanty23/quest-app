@@ -310,7 +310,8 @@ class BubbleStatusChangeEvent(_Ev):
     type: Literal["BUBBLE_STATUS_CHANGE"] = "BUBBLE_STATUS_CHANGE"
     bubble_id: str
     # mute / unmute are legacy (pre-v2 logs): ignored on replay. drop = remove from this trip, no learning signal.
-    action: Literal["keep", "restore", "drop", "mute", "unmute"]
+    # avoid = the user typed a dislike of this existing interest (DECISIONS #147): avoided, undoable
+    action: Literal["keep", "restore", "drop", "avoid", "mute", "unmute"]
     snapshot: Bubble | None = None  # the dropped bubble, so the UI/log can show what was dropped
 
 

@@ -23,7 +23,7 @@ from .util import normalise_place, slugify
 from .photo_prompts import fallback_prompt
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
-NEGATIVE_PREFIXES = ("avoid ", "no ", "not into ", "don't like ", "do not like ", "hate ", "skip ", "stay away from ")
+NEGATIVE_PREFIXES = ("i don't like ", "i dont like ", "i do not like ", "i'm not into ", "avoid ", "no ", "not into ", "don't like ", "do not like ", "hate ", "skip ", "stay away from ")
 FILLER_PREFIXES = (
     "i really like ", "i like ", "i love ", "i want ", "i'm into ", "i am into ", "into ", "interested in ",
     "focus on ", "more ", "some ", "show me ", "looking for ",
@@ -254,15 +254,15 @@ class MockLLM:
                 continue
             seen.add(slug)
             merge = by_slug.get(slug)
-            if merge is None and not neg:
+            if merge is None:  # a dislike of an existing interest matches it too (as the real model does, #147)
                 toks = set(slug.split("_"))
                 for b in existing:
                     bt = set(slugify(b["name"]).split("_"))
                     if toks and bt and len(toks & bt) / len(toks | bt) >= 0.5:
                         merge = b["id"]
                         break
-            if merge and not neg:
-                out.append({"merge_id": merge, "new_tag": None, "avoid": False})
+            if merge:
+                out.append({"merge_id": merge, "new_tag": None, "avoid": neg})
             else:
                 tag = _title_case(name)
                 if neg and not tag.lower().startswith("avoid"):

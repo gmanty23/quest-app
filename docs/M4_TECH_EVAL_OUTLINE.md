@@ -18,7 +18,7 @@ an example, not a guaranteed output.
 | # | Case (kind) | Input | Expected output | How measured | Result (source) |
 |---|---|---|---|---|---|
 | 1 | Typical board (typical) | traveller's interests, place, situation, Wikipedia research | 12 → 6 cards (3 + 2 + 1), real places, cited facts, nothing generic | places found on the map, generic titles, slot split, facts vs sources (judge) | places found 100 % shown (direct prompt 78 %); generic titles 0 % (7 %); 3 + 2 + 1 on every scenario board (27/27); claims backed by a source 27 % (direct 13 %), false 0 (direct 3) (H1, grounding, S1–S3) |
-| 2 | Context shift (challenging) | Da'an Forest Park; rain on/off; an outdoor mission abandoned for a dinner in 1 h; "I don't like hiking" typed | 0 outdoor in rain, outdoor back after; hiking θ unchanged by the abandon; hiking down only on the dislike | judge labels per board, θ deltas from the state, vs the direct prompt told the same story | rain 0 outdoor 3/3, back 3/3; abandon Δθ = 0 3/3. **Fails:** the typed dislike is lost (code bug, F15: hiking stays, 0/3; direct 3/3); the time limit does not shape the board (F16) (S1) |
+| 2 | Context shift (challenging) | Da'an Forest Park; rain on/off; an outdoor mission abandoned for a dinner in 1 h; "I don't like hiking" typed | 0 outdoor in rain, outdoor back after; hiking θ unchanged by the abandon; hiking down only on the dislike | judge labels per board, θ deltas from the state, vs the direct prompt told the same story | rain 0 outdoor 3/3, back 3/3; abandon Δθ = 0 3/3. **Fails:** the typed dislike was lost (code bug, F15: hiking stays, 0/3; direct 3/3; fixed, #147); the time limit does not shape the board (F16) (S1) |
 | 3 | Learning loop (typical) | Ximending; 5★ + "want more hidden food stalls" | gradual rise, a food suggestion, next board not all food | θ, suggested interests, cards per interest on the next board | θ 0.80 → 0.98 (two steps of ≈ +0.09); "Hidden Food Stalls" suggested 3/3 and already probed; next board 4/6 non-food (S2) |
 | 4 | Method comparison (typical) | same trips, same answers for every learner | ranked learners on hit rate, discovery, recovery, cost | L1–L7 (simulation) | fusion 0.828, bandits 0.771–0.798, direct prompting 0.702, static 0.678 (15 trips); no single winner under equal weights (LIVE_TRIALS_REPORT) |
 | 5 | Stress (challenging) | Taipei Main Station; 5 boards declined in full, "too touristy", then restore + "board game cafés" | no repeated places, fresh themes, usable boards, recovery | repeats, themes, board size, cards on restored/new interests | 0 repeats 3/3; 6 cards every board; ≥ 1 new theme per round; "Avoid touristy spots" hint, headline sights 9/18 → 2–5/12. **Partial:** recovery 2–4/6 (F17) (S3) |
@@ -136,6 +136,6 @@ regret "better than the oracle").
    - Write the hypotheses before the sessions.
    - "Motivates exploring" needs a measurable dependent variable, for example the number of quests a participant would actually do,
      or a 1–7 intention item.
-5. **Scenario-test findings (13 Dec, #145):** decide whether to fix F15 (a typed "I don't like X" for an existing interest
-   is lost: mark it avoided, or drop it) before the demo, and whether to report F16 (no time-window constraint) as future work.
+5. **Scenario-test findings (13 Dec, #145):** F15 is fixed (#147: a typed dislike makes the interest avoided). Still to
+   decide: report F16 (no time-window constraint) as future work.
 6. **Flori's §1** stays as written, with the three fixes listed above §2.1; ask her to check the merged table.

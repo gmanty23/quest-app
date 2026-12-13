@@ -11,7 +11,7 @@ from .details import DetailsUnavailable, ensure_details
 from .flows import UNSET, pre_classify, record_feedback, resolve_wildcard
 from .llm import LLMConfigError, LLMService
 from .models import (
-    ArchetypeUpdatedEvent, Archetype, BubbleExtractedEvent, FieldNote, FieldNoteAnsweredEvent, HelpfulClickEvent,
+    ArchetypeUpdatedEvent, Archetype, BubbleExtractedEvent, BubbleStatusChangeEvent, FieldNote, FieldNoteAnsweredEvent, HelpfulClickEvent,
     MissionAbandonedEvent, MissionCompletedEvent, NoteType, Stamp, StampPinChangeEvent, SubquestProof,
     SubquestProofEvent, SubquestProofRemovedEvent,
 )
@@ -67,6 +67,10 @@ def post_dna_text(req: DnaTextRequest) -> DnaTextResult:
             if it.merge_id and it.merge_id in trip.bubbles and not it.avoid:  # the LLM already matched an existing bubble
                 store.emit(BubbleExtractedEvent(source="trip_dna", merge_id=it.merge_id))
                 merged.append(trip.bubbles[it.merge_id].name)
+            elif it.merge_id and it.merge_id in trip.bubbles and it.avoid:  # "I don't like hiking": that interest (#147)
+                if trip.bubbles[it.merge_id].status != "avoided":
+                    store.emit(BubbleStatusChangeEvent(bubble_id=it.merge_id, action="avoid"))
+                    avoided.append(trip.bubbles[it.merge_id].name)
             elif it.new_tag:
                 proposals.append(Proposal(it.new_tag, typed=True, avoid=it.avoid))
     # new tags: synonyms of existing bubbles merge into them (the original name stays), the rest become typed bubbles
@@ -74,6 +78,7 @@ def post_dna_text(req: DnaTextRequest) -> DnaTextResult:
     r = _llm_guard(lambda: register_bubbles(store, proposals, "trip_dna"))
     for b in r.created:
         (avoided if b.status == "avoided" else added).append(b.name)
+    avoided += r.avoided
     merged += [original for _, original in r.merged]
     return DnaTextResult(state=build_state_view(), added=added, merged=merged, avoided=avoided)
 

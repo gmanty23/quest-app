@@ -24,6 +24,15 @@ def restore(trip: Trip, bid: str) -> None:
     b.d = 0
 
 
+def avoid(trip: Trip, bid: str) -> None:
+    """The user typed a dislike of an existing bubble ("I don't like hiking", #147): avoided, theta at most that of a
+    typed avoided interest. Explicit user control, not a learning signal; Restore brings it back."""
+    b = trip.bubbles[bid]
+    b.status = "avoided"
+    b.theta = min(b.theta, config.USER_AVOID_THETA)
+    b.probe_hold = False
+
+
 def retype(trip: Trip, bid: str) -> None:
     """The user typed an existing bubble again: theta = max(theta, 0.80); avoided -> active, d = 0."""
     b = trip.bubbles[bid]
@@ -68,7 +77,7 @@ def new_typed(name: str, now: str = "") -> Bubble:
 
 def new_user_avoided(name: str, now: str = "") -> Bubble:
     """A negative interest typed by the user ('Avoid Tourist Traps'): avoided, user_explicit (#42)."""
-    return Bubble(id=bubble_id(name), name=name.strip(), theta=-1.0, status="avoided",
+    return Bubble(id=bubble_id(name), name=name.strip(), theta=config.USER_AVOID_THETA, status="avoided",
                   origin="user_explicit", created_at=now)
 
 

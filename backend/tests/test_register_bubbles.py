@@ -86,11 +86,12 @@ def test_typed_related_bubble_stays_a_typed_active_bubble(tmp_path):
     assert (b.status, b.theta, b.theme) == ("active", 0.8, "nightlife") and b.related_to == []  # you chose it: no "because"
 
 
-def test_an_avoid_is_only_compared_with_avoided_bubbles(tmp_path):
+def test_a_typed_avoid_of_an_active_interest_avoids_that_interest(tmp_path):
+    """DECISIONS #147 (amends the old rule "an avoid is only compared with avoided bubbles"): no second bubble."""
     s = make(tmp_path)
     r = register_bubbles(s, [Proposal("Avoid Night Markets", typed=True, avoid=True)], "trip_dna")
-    assert r.merged == [] and r.created[0].status == "avoided"  # NOT merged into the active "Night Markets"
-    assert s.state.trip.bubbles["b_night_markets"].status == "active"
+    assert r.merged == [] and r.created == [] and r.avoided == ["Night Markets"]
+    assert s.state.trip.bubbles["b_night_markets"].status == "avoided"
 
 
 def test_exact_matches_and_dropped_bubbles(tmp_path):

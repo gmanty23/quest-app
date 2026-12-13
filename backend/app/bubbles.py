@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from . import badges
 from .controls import new_suggested, new_typed, new_user_avoided
 from .llm import LLMConfigError, LLMService
-from .models import Bubble, BubbleExtractedEvent, Trip
+from .models import Bubble, BubbleExtractedEvent, BubbleStatusChangeEvent, Trip
 from .similarity import Verdict, relate
 from .state import Store
 from .util import bubble_id
@@ -32,6 +32,7 @@ class RegisterResult:
     created: list[Bubble] = field(default_factory=list)
     merged: list[tuple[str, str]] = field(default_factory=list)  # (proposed name, original bubble name)
     skipped: list[str] = field(default_factory=list)  # already there, dropped from this trip, or an AI synonym
+    avoided: list[str] = field(default_factory=list)  # existing interests the user now said to avoid (#147)
 
 
 AVOID_PREFIXES = ("avoid ", "avoiding ", "no more ", "no ", "not ", "skip ", "without ")
@@ -116,10 +117,12 @@ def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: 
         seen: set[str] = set()
         for p in proposals:
             name = clean_name(p.name, p.avoid)
-            if p.avoid and name != clean_name(p.name):
-                hit = trip.bubbles.get(bubble_id(name))
-                if hit is not None and hit.status != "avoided":  # "Avoid Night Markets" while Night Markets is active:
-                    name = clean_name(p.name)  # keep the full name (an avoid is only compared with avoided bubbles, #42)
+            if p.avoid:  # "Avoid Night Markets" while Night Markets is active: that interest becomes avoided (#147)
+                hit = trip.bubbles.get(bubble_id(name)) or trip.bubbles.get(alias_to_id.get(bubble_id(name), ""))
+                if hit is not None and hit.status != "avoided" and p.typed:
+                    store.emit(BubbleStatusChangeEvent(bubble_id=hit.id, action="avoid"), caused_by=caused_by)
+                    out.avoided.append(hit.name)
+                    continue
             slug = bubble_id(name)
             if len(name) < 2 or (len(name) < 3 and name.isascii()) or slug in seen:  # "夜市" is a fine 2-character tag
                 continue

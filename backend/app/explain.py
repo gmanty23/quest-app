@@ -175,7 +175,7 @@ def event_label(e, n: Names) -> str:  # noqa: C901 (one flat dispatch is the cle
         return f"The guide suggested “{b.name}”{because}" + (f" {origin}" if origin else "")
     if t == "BUBBLE_STATUS_CHANGE":
         name = n.bubble(e.bubble_id)
-        return {"keep": f"You kept {name}", "restore": f"You restored {name}", "drop": f"You dropped {name} from this trip",
+        return {"keep": f"You kept {name}", "restore": f"You restored {name}", "drop": f"You dropped {name} from this trip", "avoid": f"You said to avoid {name}",
                 "mute": f"(old log) muted {name}", "unmute": f"(old log) unmuted {name}"}[e.action]
     if t == "SETTING_CHANGE":
         v = e.value
