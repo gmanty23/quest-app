@@ -54,7 +54,7 @@ labels; report where we lose.
 | H8 | Prompt injection | TE-H | Should | S | B | < $0.1 |
 | H9 | Field Notes factuality | TE-H | Nice | S | B | < $0.1 |
 | H10 | Interest extraction from Trip DNA text | TE-H | Nice | S | B | < $0.1 |
-| J0 | LLM judge validation | TE-H | Must (if H1 uses a judge) | S | B | ~$0.5 (**prepared, not run**: owner trusts the judge, DECISIONS #148; stays a stated limitation) |
+| J0 | LLM judge validation | TE-H | Must (if H1 uses a judge) | S | B | $0 (**run 13 Dec on rain + social level only**, DECISIONS #149: rain κ 0.73 trusted; social κ 0.18, not ground truth; cost / interest not checked) |
 | US1 | Conditions, rival app, scenarios | US | Must | S | C | — |
 | US2 | Pre-registration (RQs, hypotheses, analysis) | US | Must | S | C | — |
 | US3 | Consent, demographics, task cards, interview guide | US | Must | S | C | — |

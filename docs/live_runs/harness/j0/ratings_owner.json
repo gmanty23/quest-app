@@ -1,0 +1,125 @@
+{
+ "rater": "owner",
+ "answers": {
+  "h2-noresearch-r2-c9": {
+   "indoor": true,
+   "social": 2,
+   "t": "2026-12-13T09:34:51.720Z"
+  },
+  "h3-harness-r2-c10": {
+   "indoor": true,
+   "social": 2,
+   "t": "2026-12-13T09:34:31.187Z"
+  },
+  "h5-direct-r1-c6": {
+   "indoor": true,
+   "social": 1,
+   "t": "2026-12-13T09:33:45.588Z"
+  },
+  "h8-harness-r2-c5": {
+   "indoor": true,
+   "social": 2,
+   "t": "2026-12-13T09:34:09.147Z"
+  },
+  "h2-harness-r2-c6": {
+   "indoor": false,
+   "t": "2026-12-13T09:43:23.297Z",
+   "social": 1
+  },
+  "h3-noresearch-r2-c5": {
+   "indoor": true,
+   "t": "2026-12-13T09:43:32.354Z",
+   "social": 1
+  },
+  "h6-harness-r2-c2": {
+   "indoor": false,
+   "t": "2026-12-13T09:43:40.628Z",
+   "social": 1
+  },
+  "h1-noresearch-r2-c3": {
+   "indoor": true,
+   "t": "2026-12-13T09:43:49.688Z",
+   "social": 1
+  },
+  "h1-direct-r2-c1": {
+   "indoor": true,
+   "t": "2026-12-13T09:43:58.213Z",
+   "social": 2
+  },
+  "h4-direct-r0-c9": {
+   "indoor": false,
+   "t": "2026-12-13T09:44:07.554Z",
+   "social": 1
+  },
+  "h7-harness-r2-c1": {
+   "indoor": true,
+   "t": "2026-12-13T09:44:13.207Z",
+   "social": 2
+  },
+  "h6-direct-r0-c9": {
+   "indoor": true,
+   "t": "2026-12-13T09:44:20.748Z",
+   "social": 2
+  },
+  "h2-direct-r0-c2": {
+   "indoor": true,
+   "t": "2026-12-13T09:44:27.456Z",
+   "social": 1
+  },
+  "h6-noresearch-r0-c4": {
+   "indoor": true,
+   "t": "2026-12-13T09:44:35.446Z",
+   "social": 1
+  },
+  "h8-noresearch-r0-c8": {
+   "indoor": false,
+   "t": "2026-12-13T09:44:44.161Z",
+   "social": 1
+  },
+  "h3-direct-r1-c3": {
+   "indoor": true,
+   "t": "2026-12-13T09:44:55.802Z",
+   "social": 3
+  },
+  "h7-direct-r1-c9": {
+   "indoor": true,
+   "t": "2026-12-13T09:45:03.850Z",
+   "social": 2
+  },
+  "h4-harness-r1-c2": {
+   "indoor": false,
+   "t": "2026-12-13T09:45:30.549Z",
+   "social": 1
+  },
+  "h8-direct-r1-c4": {
+   "indoor": true,
+   "t": "2026-12-13T09:45:36.018Z",
+   "social": 1
+  },
+  "h5-harness-r0-c4": {
+   "indoor": true,
+   "t": "2026-12-13T09:45:42.825Z",
+   "social": 2
+  },
+  "h1-harness-r1-c3": {
+   "indoor": true,
+   "t": "2026-12-13T09:45:48.184Z",
+   "social": 1
+  },
+  "h7-noresearch-r2-c4": {
+   "indoor": false,
+   "t": "2026-12-13T09:45:52.581Z",
+   "social": 2
+  },
+  "h5-noresearch-r0-c8": {
+   "indoor": true,
+   "t": "2026-12-13T09:45:58.581Z",
+   "social": 2
+  },
+  "h4-noresearch-r0-c10": {
+   "indoor": false,
+   "t": "2026-12-13T09:46:05.163Z",
+   "social": 2
+  }
+ }
+}

@@ -116,7 +116,7 @@ regret "better than the oracle").
   as dislikes. This is the error Claim 2 shows is costly.
 - **Honest limits:** personalisation and headline sights are the same in every arm. The direct prompt is 3× cheaper and
   2.4× faster. What survives the code checks is "too social for battery 1", where the writer's tag and the judge disagree
-  (κ 0.56). One judge model, not yet validated by humans (J0). The judge rubric was corrected once (v1 → v2) and both results are reported.
+  (κ 0.56). One judge model; a human check (J0, 24 cards) agrees on rain (κ 0.73) but not on social level (κ 0.18): the social numbers are the judge reading, possibly under-counting "too social"; cost and interest unchecked. The judge rubric was corrected once (v1 → v2) and both results are reported.
 - Figure: grouped bars, rule violations and places found per arm (results page, section "Harness tests").
 
 ## Appendix (not counted)
@@ -126,7 +126,7 @@ regret "better than the oracle").
 
 ## Open items for the team (decide before 16 Dec)
 1. **AI-harness tests: run on 11 Dec (H1/H2/H5, $3.11, `docs/LIVE_HARNESS_REPORT.md`).** Decide where they go: a 4th claim in
-   §2.4 (draft below, ~0.5 page) or a separate §2.5. J0 (human check of the judge) was prepared but not run (#148): keep "judge not validated by humans" in the limitations.
+   §2.4 (draft below, ~0.5 page) or a separate §2.5. J0 run on rain + social level (#149): rain agrees (κ 0.73, the judge is the stricter one); social level does not (κ 0.18) and is not ground truth; cost and interest unchecked.
 2. **Weights: decided 13 Dec (#146):** keep "no single winner": fusion is the best recommender, the bandits the best for the lowest price.
 3. **Default learner: decided 13 Dec (#146):** `al_entropy`, the best bandit.
 4. **User study (§3) risks, from the 11 Dec notes:**

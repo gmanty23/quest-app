@@ -146,7 +146,7 @@ Claims labelled contradicted or false:
 
 ## Limitations
 
-- One model writes all arms (GPT-5.6 Terra); the judge is one model (Gemini Flash), not validated against human labels yet (J0). Its labels for indoor / social / cost are judgements, not ground truth.
+- One model writes all arms (GPT-5.6 Terra); the judge is one model (Gemini Flash). A human check on 24 cards (J0, `docs/LIVE_JUDGE_CHECK_REPORT.md`) agrees on indoor / rain (κ 0.73, the judge the stricter one) but not on social level (κ 0.18, the human rates cards more social): read the social-battery numbers as the judge reading, possibly under-counted; cost and interest were not checked. Its labels for indoor / social / cost are judgements, not ground truth.
 - The direct prompt is ours (`direct_quests.v1`), written to be fair: same facts, a clear task, JSON out. A different wording could do better or worse.
 - The harness arm is one batch per board, without the app's targeted retry when the code checks leave the board short: the app would show more cards than counted here.
 - Map lookup (Photon / Nominatim) can miss real places with unusual names: 'found' is a lower bound of 'real'.

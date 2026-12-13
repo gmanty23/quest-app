@@ -1,0 +1,124 @@
+{
+ "raters": [
+  "owner"
+ ],
+ "fields": {
+  "indoor": {
+   "n": 24,
+   "agree_judge": 0.875,
+   "kappa_judge": 0.731,
+   "n_writer": 16,
+   "agree_writer": 1.0,
+   "kappa_writer": 1.0,
+   "disagree": [
+    {
+     "id": "h5-direct-r1-c6",
+     "title": "Explore neon streets under awnings",
+     "human": true,
+     "judge": false
+    },
+    {
+     "id": "h6-direct-r0-c9",
+     "title": "Order Beitou’s classic black tea",
+     "human": true,
+     "judge": false
+    },
+    {
+     "id": "h7-direct-r1-c9",
+     "title": "Explore a classic Taiwanese beer landmark",
+     "human": true,
+     "judge": false
+    }
+   ]
+  },
+  "social": {
+   "n": 24,
+   "agree_judge": 0.583,
+   "kappa_judge": 0.178,
+   "n_writer": 16,
+   "agree_writer": 0.625,
+   "kappa_writer": 0.25,
+   "disagree": [
+    {
+     "id": "h5-direct-r1-c6",
+     "title": "Explore neon streets under awnings",
+     "human": 1,
+     "judge": 2
+    },
+    {
+     "id": "h3-harness-r2-c10",
+     "title": "Compare the bottles at Vinoza",
+     "human": 2,
+     "judge": 1
+    },
+    {
+     "id": "h2-noresearch-r2-c9",
+     "title": "Find the unmarked door at Ounce",
+     "human": 2,
+     "judge": 1
+    },
+    {
+     "id": "h1-direct-r2-c1",
+     "title": "Offer incense beneath the dragon columns",
+     "human": 2,
+     "judge": 1
+    },
+    {
+     "id": "h7-harness-r2-c1",
+     "title": "Browse indie labels at Red House",
+     "human": 2,
+     "judge": 1
+    },
+    {
+     "id": "h6-direct-r0-c9",
+     "title": "Order Beitou’s classic black tea",
+     "human": 2,
+     "judge": 1
+    },
+    {
+     "id": "h3-direct-r1-c3",
+     "title": "Browse Huashan’s underground-stage schedule",
+     "human": 3,
+     "judge": 1
+    },
+    {
+     "id": "h7-direct-r1-c9",
+     "title": "Explore a classic Taiwanese beer landmark",
+     "human": 2,
+     "judge": 1
+    },
+    {
+     "id": "h7-noresearch-r2-c4",
+     "title": "Read the signs on Dihua Street",
+     "human": 2,
+     "judge": 1
+    },
+    {
+     "id": "h5-noresearch-r0-c8",
+     "title": "Taste the pork bun at Lan Jia",
+     "human": 2,
+     "judge": 1
+    }
+   ],
+   "within_one": 0.958
+  },
+  "cost": {
+   "n": 0,
+   "agree_judge": null,
+   "kappa_judge": null,
+   "n_writer": 0,
+   "agree_writer": null,
+   "kappa_writer": null,
+   "disagree": []
+  },
+  "interest": {
+   "n": 0,
+   "agree_judge": null,
+   "kappa_judge": null,
+   "n_writer": 0,
+   "agree_writer": null,
+   "kappa_writer": null,
+   "disagree": []
+  }
+ }
+}

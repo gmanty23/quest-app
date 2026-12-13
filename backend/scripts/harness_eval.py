@@ -722,7 +722,8 @@ def render_report(cases: list[dict], s: dict, boards: list[dict]) -> str:
         ex = [f"- {arm}: \"{c}\"" for arm in ARMS for c in g.get(arm, {}).get("examples_false", [])]
         lines += ["", "Claims labelled contradicted or false:", "", *(ex or ["- none"])]
     lines += ["", "## Limitations", "",
-              "- One model writes all arms (GPT-5.6 Terra); the judge is one model (Gemini Flash), not validated against "
+              "- One model writes all arms (GPT-5.6 Terra); the judge is one model (Gemini Flash), checked by a human only on "
+              "rain (J0, κ 0.73) and not reliable on social level (κ 0.18, #149); its other labels are not validated against "
               "human labels yet (J0). Its labels for indoor / social / cost are judgements, not ground truth.",
               "- The direct prompt is ours (`direct_quests.v1`), written to be fair: same facts, a clear task, JSON out. "
               "A different wording could do better or worse.",
