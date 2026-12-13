@@ -119,7 +119,8 @@ def check_one(query: str, hood: str, geocoder, trip) -> dict:
     return {"strict": strict, "app": app}
 
 
-def run(out: Path = OUT, log=print) -> list[dict]:
+def run(out: Path | None = None, log=print) -> list[dict]:
+    out = OUT if out is None else out  # read at call time (tests patch OUT)
     from app import config
     from app.models import Bubble, Trip
     from app.verifier import Geocoder

@@ -312,7 +312,8 @@ def estimate(scenarios: list[str], k: int, direct: bool = True) -> float:
     return round(k * (boards * EST_BOARD_USD + d + judged * EST_JUDGE_USD + 0.01), 2)
 
 
-def run(scenarios: list[str], k: int, cap: float, workers: int = 3, direct: bool = True, out: Path = OUT, log=print) -> float:
+def run(scenarios: list[str], k: int, cap: float, workers: int = 3, direct: bool = True, out: Path | None = None, log=print) -> float:
+    out = OUT if out is None else out  # read at call time (tests patch OUT)
     from app import config
     from app.llm import LLMService, budget_status, read_usage
 

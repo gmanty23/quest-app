@@ -313,7 +313,8 @@ def done_keys(path: Path) -> set[tuple]:
     return out
 
 
-def run(cases: list[dict], k: int, cap: float, arms=ARMS, workers: int = 6, log=print, out: Path = OUT) -> float:
+def run(cases: list[dict], k: int, cap: float, arms=ARMS, workers: int = 6, log=print, out: Path | None = None) -> float:
+    out = OUT if out is None else out  # read at call time (tests patch OUT)
     from app import config
     from app.board import make_geocoder
     from app.llm import LLMService
@@ -416,7 +417,8 @@ def shown_cards(b: dict) -> list[dict]:
     return [c for c in b.get("raw", []) if c["id"] in set(b.get("final_ids", []))]
 
 
-def grounding(cases: list[dict], workers: int = 6, log=print, out: Path = OUT) -> float:
+def grounding(cases: list[dict], workers: int = 6, log=print, out: Path | None = None) -> float:
+    out = OUT if out is None else out  # read at call time (tests patch OUT)
     """Every shown card of every stored board, checked against its case's research sources (the same sources for every
     arm: what the harness writer saw). Resumable: one line per board in grounding.jsonl."""
     from learners.llm_ranking import output_schema_text
@@ -734,7 +736,8 @@ def render_report(cases: list[dict], s: dict, boards: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_csvs(s: dict, out: Path = OUT) -> None:
+def write_csvs(s: dict, out: Path | None = None) -> None:
+    out = OUT if out is None else out  # read at call time (tests patch OUT)
     with (out / "harness_summary.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["arm", "label", "cards_per_board", "found_rate", "violation_rate_rules", "rule_cases_pass3",
