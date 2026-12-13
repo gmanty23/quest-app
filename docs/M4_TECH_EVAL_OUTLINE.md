@@ -8,7 +8,32 @@ Everything here is a **simulation**: say so in the first sentence of §2 and in 
 Budget: §2 has 3–4 pages, and it also has to hold the harness tests (Claim 4). So the learner part gets **~2 pages**:
 three claims, one figure each. Everything else goes to the appendix.
 
-## 2.1 Task and test cases (~0.5 page)
+## 2.1 Merged test-case table (Flori's §2.1 + ours, 13 Dec 2026, DECISIONS #145)
+Flori wrote §1 (objectives, features, RQs) and the first 6 rows (her Task / Input / Expected output / How measured,
+shortened here). Rows 7–15 are our test cases that her table did not have. Every row now has a result. Keep her §1
+with three wording fixes: the LLM rankers are few-shot, chain of thought, **fusion** and the direct baseline; the app has
+**no time-window constraint** (a free-text time limit is a soft hint); a suggested interest ("Hidden Food Stalls") is
+an example, not a guaranteed output.
+
+| # | Case (kind) | Input | Expected output | How measured | Result (source) |
+|---|---|---|---|---|---|
+| 1 | Typical board (typical) | traveller's interests, place, situation, Wikipedia research | 12 → 6 cards (3 + 2 + 1), real places, cited facts, nothing generic | places found on the map, generic titles, slot split, facts vs sources (judge) | places found 100 % shown (direct prompt 78 %); generic titles 0 % (7 %); 3 + 2 + 1 on every scenario board (27/27); claims backed by a source 27 % (direct 13 %), false 0 (direct 3) (H1, grounding, S1–S3) |
+| 2 | Context shift (challenging) | Da'an Forest Park; rain on/off; an outdoor mission abandoned for a dinner in 1 h; "I don't like hiking" typed | 0 outdoor in rain, outdoor back after; hiking θ unchanged by the abandon; hiking down only on the dislike | judge labels per board, θ deltas from the state, vs the direct prompt told the same story | rain 0 outdoor 3/3, back 3/3; abandon Δθ = 0 3/3. **Fails:** the typed dislike is lost (code bug, F15: hiking stays, 0/3; direct 3/3); the time limit does not shape the board (F16) (S1) |
+| 3 | Learning loop (typical) | Ximending; 5★ + "want more hidden food stalls" | gradual rise, a food suggestion, next board not all food | θ, suggested interests, cards per interest on the next board | θ 0.80 → 0.98 (two steps of ≈ +0.09); "Hidden Food Stalls" suggested 3/3 and already probed; next board 4/6 non-food (S2) |
+| 4 | Method comparison (typical) | same trips, same answers for every learner | ranked learners on hit rate, discovery, recovery, cost | L1–L7 (simulation) | fusion 0.828, bandits 0.771–0.798, direct prompting 0.702, static 0.678 (15 trips); no single winner under equal weights (LIVE_TRIALS_REPORT) |
+| 5 | Stress (challenging) | Taipei Main Station; 5 boards declined in full, "too touristy", then restore + "board game cafés" | no repeated places, fresh themes, usable boards, recovery | repeats, themes, board size, cards on restored/new interests | 0 repeats 3/3; 6 cards every board; ≥ 1 new theme per round; "Avoid touristy spots" hint, headline sights 9/18 → 2–5/12. **Partial:** recovery 2–4/6 (F17) (S3) |
+| 6 | Place check edge cases (challenging) | 52 names: other spellings, Chinese names, typos, look-alikes, invented, districts | real places kept at the right spot, invented / wrong ones not shown as exact | outcome vs landmark truth (≤ 0.6 km) | right spot 20/29 (14/29 before a cache bug fix, F11); districts dropped 5/5; **invented shown as approximate 11/12** (F12); look-alikes wrong 3 (F13) (H3) |
+| 7 | Niche tastes (challenging) | Edward Yang films, zines, brutalism … | real, specific places | places found, off-interest (judge) | direct prompt finds 60–83 % of its places, the app 100 % shown (H1 h2–h4) |
+| 8 | Another city (generalisation) | Tokyo, case 1's interests | same quality | as H1 | 100 % shown vs direct 83 % (H1 h8) |
+| 9 | Tired, stay within 1 km (challenging) | Beitou anchor, "tired" | 0 cards beyond 1 km | map distance | app 0 %; direct prompt 20 % too far (H1/H2 h6) |
+| 10 | Rain + social battery 1 (challenging) | outdoor tastes | 0 outdoor, 0 social | judge labels | violations 21 % app (social only; writer–judge κ 0.56), 27 % prompt alone, 17 % direct; outdoor removed by code (h5) |
+| 11 | Budget only (challenging) | shopping + fine dining | 0 over budget | judge cost label | 0 % app (h7) |
+| 12 | Free-text decline reasons (challenging) | 40 reasons, 5 languages, typos, mixed | situational never taught as taste | vs labels written before | LLM 40/40 in 3/3 runs; keyword rule teaches 75 % of situational reasons as dislikes (H5) |
+| 13 | Situational storm + no-split ablation (challenging) | half the answers are situational declines | situational answers teach nothing | hit rate, Mirror τ, loves avoided | split on: 1 % loves avoided; off: 97 %, −0.04 hit rate (Claim 2) |
+| 14 | Taste drift, noise, sparse, fussy, conjunctive (challenging) | simulated travellers | graceful degradation, recovery | L3 recovery, L4 robustness | see LIVE_TRIALS_REPORT (fusion within ±0.01 of the bandits on 28 drift trips) |
+| 15 | Secret interests (challenging) | loves never typed | found by probes | rounds to discovery | fusion 2.74 rounds, UCB 2.92 (L2) |
+
+## 2.1b Learner part: task and test cases (~0.5 page)
 - **Task:** from 12 candidate quests per round, the learner picks 3 exploit + 2 probe cards. Over 25 rounds it
   must learn which interests the traveller really likes.
 - **Input:** the traveller's typed interests (Trip DNA), and after each board their answers: accept, "not
@@ -111,3 +136,6 @@ regret "better than the oracle").
    - Write the hypotheses before the sessions.
    - "Motivates exploring" needs a measurable dependent variable, for example the number of quests a participant would actually do,
      or a 1–7 intention item.
+5. **Scenario-test findings (13 Dec, #145):** decide whether to fix F15 (a typed "I don't like X" for an existing interest
+   is lost: mark it avoided, or drop it) before the demo, and whether to report F16 (no time-window constraint) as future work.
+6. **Flori's §1** stays as written, with the three fixes listed above §2.1; ask her to check the merged table.

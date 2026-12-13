@@ -44,7 +44,9 @@ labels; report where we lose.
 | L9 | LLM-learner stability (k = 3) | TE-L | Should | S | A | ~$0.3 |
 | H1 | Card-writer harness vs direct prompting | TE-H | Must | M | B | ≈ $5 (**run 11 Dec**, $3.11 with H2 + H5, `docs/LIVE_HARNESS_REPORT.md`) |
 | H2 | Hard-constraint guardrails | TE-H | Must | S | B | < $0.3 (**run 11 Dec**, with H1) |
-| H3 | Place verification (hallucinated places) | TE-H | Should | S | B | $0 (map calls only) |
+| H3 | Place verification (hallucinated places) | TE-H | Should | S | B | $0 (map calls only; **run 13 Dec**, 52 labelled names, `docs/LIVE_PLACE_CHECK_REPORT.md`) |
+| H1g | Grounding: card facts vs the research sources | TE-H | Should | S | B | **run 13 Dec**, $0.37 (`harness_eval.py grounding`) |
+| S1–S3 | Scenario tests (the teammate's §2.1 cases through the real app) | TE-S | Should | M | A | ≈ $2.7 (**run 13 Dec**, `docs/LIVE_SCENARIOS_REPORT.md`) |
 | H4 | Interest matching | TE-H | Should | S | B | < $0.1 |
 | H5 | Decline-reason classification | TE-H | Should | S | B | < $0.1 (**run 11 Dec**, $0.04) |
 | H6 | Practicality (cost, latency, failures) | TE-H | Must | S | B | $0 |
@@ -160,6 +162,10 @@ Failures are tagged with a Lecture 10 failure mode (hallucination, wrong action,
   cards; k = 3.
 
 #### H3. Place verification: hallucinated places (Should, S, map calls only)
+> **13 Dec 2026 (DECISIONS #145):** run as `backend/scripts/place_check_eval.py` with 52 names labelled before the run (29 real
+> under other spellings / Chinese names / typos, 4 look-alike traps, 2 in other cities, 12 invented, 5 districts; truth = the
+> city file's landmarks), not the 200 idea-A/B ideas: no second human labeller was available. Arms none / strict / app.
+> It found a bug (CJK names shared one map-cache key), fixed the same day; both results are in the report.
 - **Claim:** "The soft check (#132) keeps real places the strict check lost, and still catches invented ones."
 - **Data:** the 200 real ideas of the idea A/B (#130) + a **hand-labelled ground truth** of 50 (two of us label "real place
   at this name: yes / no", agreement reported as Cohen's κ).
