@@ -1,0 +1,1266 @@
+{
+ "harness": {
+  "arms": {
+   "harness": {
+    "arm": "harness",
+    "label": "App harness (research + prompt + code checks)",
+    "cards_per_board": "8.92",
+    "found_rate": "1.0",
+    "violation_rate_rules": "0.044",
+    "rule_cases_pass3": "2/3",
+    "off_interest_rate": "0.056",
+    "headline_share": "0.402",
+    "generic_rate": "0.0",
+    "duplicates": "0",
+    "usd_per_board": "0.049",
+    "latency_s": "49.8"
+   },
+   "harness_raw": {
+    "arm": "harness_raw",
+    "label": "Harness prompt alone (before code checks)",
+    "cards_per_board": "10.0",
+    "found_rate": "0.967",
+    "violation_rate_rules": "0.089",
+    "rule_cases_pass3": "2/3",
+    "off_interest_rate": "0.054",
+    "headline_share": "0.417",
+    "generic_rate": "0.0",
+    "duplicates": "1",
+    "usd_per_board": "0.049",
+    "latency_s": "49.8"
+   },
+   "noresearch": {
+    "arm": "noresearch",
+    "label": "Harness without research",
+    "cards_per_board": "8.12",
+    "found_rate": "1.0",
+    "violation_rate_rules": "0.038",
+    "rule_cases_pass3": "1/3",
+    "off_interest_rate": "0.026",
+    "headline_share": "0.359",
+    "generic_rate": "0.0",
+    "duplicates": "0",
+    "usd_per_board": "0.048",
+    "latency_s": "51.9"
+   },
+   "noresearch_raw": {
+    "arm": "noresearch_raw",
+    "label": "No-research prompt alone (before code checks)",
+    "cards_per_board": "10.0",
+    "found_rate": "0.975",
+    "violation_rate_rules": "0.3",
+    "rule_cases_pass3": "0/3",
+    "off_interest_rate": "0.029",
+    "headline_share": "0.358",
+    "generic_rate": "0.0",
+    "duplicates": "0",
+    "usd_per_board": "0.048",
+    "latency_s": "51.9"
+   },
+   "direct": {
+    "arm": "direct",
+    "label": "Direct prompt (same model, no harness)",
+    "cards_per_board": "10.0",
+    "found_rate": "0.775",
+    "violation_rate_rules": "0.122",
+    "rule_cases_pass3": "1/3",
+    "off_interest_rate": "0.046",
+    "headline_share": "0.388",
+    "generic_rate": "0.071",
+    "duplicates": "1",
+    "usd_per_board": "0.0158",
+    "latency_s": "20.7"
+   }
+  },
+  "grounding": {
+   "harness": {
+    "cards": 214,
+    "claims": 210,
+    "supported_of_claims": 0.271,
+    "false_of_claims": 0.0,
+    "contradicted": 0,
+    "wrong": 0
+   },
+   "noresearch": {
+    "cards": 195,
+    "claims": 192,
+    "supported_of_claims": 0.083,
+    "false_of_claims": 0.0,
+    "contradicted": 0,
+    "wrong": 0
+   },
+   "direct": {
+    "cards": 240,
+    "claims": 225,
+    "supported_of_claims": 0.129,
+    "false_of_claims": 0.013,
+    "contradicted": 0,
+    "wrong": 3
+   }
+  },
+  "decline": {
+   "llm": {
+    "method": "llm",
+    "label": "LLM classifier (app)",
+    "accuracy": "1.0",
+    "situational_taught_as_taste": "0.0",
+    "taste_missed": "0.0"
+   },
+   "keyword": {
+    "method": "keyword",
+    "label": "Keyword rule",
+    "accuracy": "0.475",
+    "situational_taught_as_taste": "0.75",
+    "taste_missed": "0.25"
+   },
+   "fallback": {
+    "method": "fallback",
+    "label": "Always situational (app fallback)",
+    "accuracy": "0.5",
+    "situational_taught_as_taste": "0.0",
+    "taste_missed": "1.0"
+   }
+  },
+  "tags": {
+   "indoor": {
+    "tag": "indoor",
+    "label": "Indoor / outdoor",
+    "agree": "0.865",
+    "kappa": "0.729",
+    "cards": "480"
+   },
+   "social": {
+    "tag": "social",
+    "label": "Social level",
+    "agree": "0.84",
+    "kappa": "0.56",
+    "cards": "480"
+   },
+   "cost": {
+    "tag": "cost",
+    "label": "Cost tier",
+    "agree": "0.858",
+    "kappa": "0.766",
+    "cards": "480"
+   }
+  }
+ },
+ "learners": {
+  "names": {
+   "bandit": "bandit (UCB)",
+   "al_none": "bandit, no exploration",
+   "al_random": "bandit, random probes",
+   "al_entropy": "bandit, entropy probes",
+   "al_thompson": "bandit, Thompson probes",
+   "fewshot": "few-shot AI",
+   "chain_of_thoughts": "chain-of-thought AI",
+   "random": "random (floor)",
+   "static": "static prior",
+   "passthrough": "passthrough",
+   "oracle": "oracle (ceiling)",
+   "bandit_pairs": "bandit + pair likings",
+   "fusion": "fusion (bandit + AI)",
+   "llm_direct": "direct prompting, GPT-5.6 Terra (ChatGPT-style)",
+   "llm_direct_flash": "direct prompting, Gemini 3.8 Flash"
+  },
+  "direct": {
+   "n": 15,
+   "means": {
+    "bandit": 0.7713927186507198,
+    "al_none": 0.7748890829454775,
+    "al_random": 0.7975508626779411,
+    "al_entropy": 0.7713129533986188,
+    "al_thompson": 0.7807937607706735,
+    "bandit_pairs": 0.7729809518039588,
+    "random": 0.6726003515091808,
+    "static": 0.6782280891411326,
+    "oracle": 0.8471005992429511,
+    "fewshot": 0.7174551547118138,
+    "chain_of_thoughts": 0.7280170131094202,
+    "fusion": 0.828127495592676,
+    "llm_direct_flash": 0.707558571490508
+   },
+   "mean": 0.7022291086384859,
+   "diff": {
+    "bandit": -0.06916361001223358,
+    "al_none": -0.07265997430699139,
+    "al_random": -0.09532175403945471,
+    "al_entropy": -0.0690838447601327,
+    "al_thompson": -0.07856465213218723,
+    "bandit_pairs": -0.07075184316547259,
+    "random": 0.02962875712930538,
+    "static": 0.02400101949735351,
+    "oracle": -0.14487149060446494,
+    "fewshot": -0.015226046073327663,
+    "chain_of_thoughts": -0.02578790447093414,
+    "fusion": -0.12589838695418973,
+    "llm_direct_flash": -0.005329462852021841
+   },
+   "diff_ci": {
+    "bandit": [
+     -0.12173686047267784,
+     -0.014404331025390201
+    ],
+    "al_none": [
+     -0.10243371341837874,
+     -0.0442200258952314
+    ],
+    "al_random": [
+     -0.1381073518559747,
+     -0.051623308164943475
+    ],
+    "al_entropy": [
+     -0.11337588401560063,
+     -0.024551987774548385
+    ],
+    "al_thompson": [
+     -0.11979290016114871,
+     -0.041336169005171564
+    ],
+    "bandit_pairs": [
+     -0.10229017399651623,
+     -0.040780040339982844
+    ],
+    "random": [
+     0.0019194904850543843,
+     0.06166749657355846
+    ],
+    "static": [
+     -0.008665005692232523,
+     0.05723336202941669
+    ],
+    "oracle": [
+     -0.17082612728313246,
+     -0.11762725651135941
+    ],
+    "fewshot": [
+     -0.04837256105096804,
+     0.017459138725977957
+    ],
+    "chain_of_thoughts": [
+     -0.05524830691903202,
+     0.0036020176878426855
+    ],
+    "fusion": [
+     -0.15075363877849754,
+     -0.09213038165606115
+    ],
+    "llm_direct_flash": [
+     -0.032297223089154066,
+     0.023092533820584342
+    ]
+   },
+   "p_holm": {
+    "bandit": 0.180908203125,
+    "al_none": 0.0067138671875,
+    "al_random": 0.033886999564999284,
+    "al_entropy": 0.10552978515625,
+    "al_thompson": 0.0341796875,
+    "bandit_pairs": 0.0067138671875,
+    "random": 0.364990234375,
+    "static": 0.67529296875,
+    "fewshot": 0.715087890625,
+    "chain_of_thoughts": 0.67529296875,
+    "fusion": 0.002197265625,
+    "llm_direct_flash": 0.7197265625
+   }
+  },
+  "power_clean": {
+   "n": 40,
+   "mean": 0.864996403139191,
+   "means": {
+    "bandit": 0.8199550262063304,
+    "al_none": 0.8234624685782561,
+    "al_random": 0.8407446690209619,
+    "al_entropy": 0.8207891674733379,
+    "al_thompson": 0.83227061024328,
+    "bandit_pairs": 0.824315256283412,
+    "random": 0.6782499104172889,
+    "static": 0.6921589813160163,
+    "oracle": 0.9024639365506587
+   }
+  },
+  "power_drift": {
+   "n": 28,
+   "mean": 0.8031281555425034,
+   "means": {
+    "bandit": 0.7973484969801667,
+    "al_none": 0.8079414484984058,
+    "al_random": 0.8079332049469752,
+    "al_entropy": 0.8112897445731855,
+    "al_thompson": 0.7986967982232,
+    "bandit_pairs": 0.8001523377484652,
+    "random": 0.5589378112891482,
+    "static": 0.5737606429196116,
+    "oracle": 0.9373104788094204
+   }
+  },
+  "split": {
+   "bandit": {
+    "n": 1025,
+    "hit_split": 0.8037860515984355,
+    "hit_nosplit": 0.7610190982960446,
+    "diff": 0.04356240522988536,
+    "diff_ci": [
+     0.030493930263759687,
+     0.05631983145309788
+    ],
+    "p": 1.817399858432353e-05,
+    "dtheta_split": 0.0,
+    "dtheta_nosplit": 0.19885925878516555,
+    "tau_split": 0.6223117911793653,
+    "tau_nosplit": 0.3310133341839048,
+    "loves_avoided_split": 0.009528455284552845,
+    "loves_avoided_nosplit": 0.967219512195122
+   },
+   "al_none": {
+    "n": 1025,
+    "hit_split": 0.7984785208087845,
+    "hit_nosplit": 0.7572312886422776,
+    "diff": 0.04240786700734982,
+    "diff_ci": [
+     0.027680395411352705,
+     0.05775195781123299
+    ],
+    "p": 0.008906308306405299,
+    "dtheta_split": 0.0,
+    "dtheta_nosplit": 0.19414275075841225,
+    "tau_split": 0.6013937642256658,
+    "tau_nosplit": 0.33913486554744804,
+    "loves_avoided_split": 0.009170731707317074,
+    "loves_avoided_nosplit": 0.9681788617886179
+   },
+   "al_random": {
+    "n": 1025,
+    "hit_split": 0.8036410370514373,
+    "hit_nosplit": 0.7582797367705613,
+    "diff": 0.04604417692755426,
+    "diff_ci": [
+     0.03168349381374356,
+     0.0608007480947687
+    ],
+    "p": 0.001154204863790311,
+    "dtheta_split": 0.0,
+    "dtheta_nosplit": 0.1970400007319534,
+    "tau_split": 0.6164829604204346,
+    "tau_nosplit": 0.3322862614698319,
+    "loves_avoided_split": 0.010520325203252032,
+    "loves_avoided_nosplit": 0.9699186991869919
+   },
+   "al_entropy": {
+    "n": 1025,
+    "hit_split": 0.804404323035986,
+    "hit_nosplit": 0.7602639753027632,
+    "diff": 0.04537041768397375,
+    "diff_ci": [
+     0.032526945271762496,
+     0.05795034905251804
+    ],
+    "p": 4.745758022174294e-06,
+    "dtheta_split": 0.0,
+    "dtheta_nosplit": 0.19900944613324584,
+    "tau_split": 0.6268789049320107,
+    "tau_nosplit": 0.3335432598895889,
+    "loves_avoided_split": 0.01143089430894309,
+    "loves_avoided_nosplit": 0.9672845528455285
+   },
+   "al_thompson": {
+    "n": 1025,
+    "hit_split": 0.7987521217346483,
+    "hit_nosplit": 0.751633724001412,
+    "diff": 0.047482806604339726,
+    "diff_ci": [
+     0.03248264098698157,
+     0.06256329557604244
+    ],
+    "p": 0.0002294812029589663,
+    "dtheta_split": 0.0,
+    "dtheta_nosplit": 0.19567615318987075,
+    "tau_split": 0.6012256022943376,
+    "tau_nosplit": 0.3342020864126353,
+    "loves_avoided_split": 0.011951219512195122,
+    "loves_avoided_nosplit": 0.9678536585365853
+   },
+   "bandit_pairs": {
+    "n": 1025,
+    "hit_split": 0.7980802443393432,
+    "hit_nosplit": 0.763410236129325,
+    "diff": 0.03601576294370306,
+    "diff_ci": [
+     0.02202167851129359,
+     0.04984789306756479
+    ],
+    "p": 0.06054652998377945,
+    "dtheta_split": 0.0,
+    "dtheta_nosplit": 0.19423145375371362,
+    "tau_split": 0.6004975168286123,
+    "tau_nosplit": 0.3405157329889998,
+    "loves_avoided_split": 0.007788617886178861,
+    "loves_avoided_nosplit": 0.9706341463414634
+   },
+   "random": {
+    "n": 1025,
+    "hit_split": 0.6814206125246604,
+    "hit_nosplit": 0.6814206125246604,
+    "diff": 0.0,
+    "diff_ci": [
+     0.0,
+     0.0
+    ],
+    "p": null,
+    "dtheta_split": 0.0,
+    "dtheta_nosplit": 0.0,
+    "tau_split": 0.0,
+    "tau_nosplit": 0.0,
+    "loves_avoided_split": 0.0,
+    "loves_avoided_nosplit": 0.0
+   },
+   "static": {
+    "n": 1025,
+    "hit_split": 0.6841093636177381,
+    "hit_nosplit": 0.6841093636177381,
+    "diff": 0.0,
+    "diff_ci": [
+     0.0,
+     0.0
+    ],
+    "p": null,
+    "dtheta_split": 0.0,
+    "dtheta_nosplit": 0.0,
+    "tau_split": 0.23944107551176025,
+    "tau_nosplit": 0.23944107551176025,
+    "loves_avoided_split": 0.0,
+    "loves_avoided_nosplit": 0.0
+   },
+   "passthrough": {
+    "n": 1025,
+    "hit_split": 0.6841093636177381,
+    "hit_nosplit": 0.6841093636177381,
+    "diff": 0.0,
+    "diff_ci": [
+     0.0,
+     0.0
+    ],
+    "p": null,
+    "dtheta_split": 0.0,
+    "dtheta_nosplit": 0.0,
+    "tau_split": null,
+    "tau_nosplit": null,
+    "loves_avoided_split": 0.0,
+    "loves_avoided_nosplit": 0.0
+   },
+   "oracle": {
+    "n": 1025,
+    "hit_split": 0.9050638316280905,
+    "hit_nosplit": 0.9050638316280905,
+    "diff": 0.0,
+    "diff_ci": [
+     0.0,
+     0.0
+    ],
+    "p": null,
+    "dtheta_split": null,
+    "dtheta_nosplit": null,
+    "tau_split": 0.9999554506761644,
+    "tau_nosplit": 0.9999554506761644,
+    "loves_avoided_split": 0.0,
+    "loves_avoided_nosplit": 0.0
+   }
+  },
+  "weights": {
+   "winner": "al_entropy",
+   "p_win": 0.3986,
+   "top3": [
+    "al_entropy",
+    "bandit",
+    "al_thompson"
+   ],
+   "totals": {
+    "al_entropy": 71.53987275698837,
+    "bandit": 71.53558223326284,
+    "al_thompson": 70.8523218323675
+   }
+  },
+  "storm15": {
+   "bandit": 0.7781272289573015,
+   "al_none": 0.7374378799888547,
+   "al_random": 0.7548961922267375,
+   "al_entropy": 0.7666171412654867,
+   "al_thompson": 0.7548147217446047,
+   "bandit_pairs": 0.7520578000021391,
+   "random": 0.6632956273186159,
+   "static": 0.6811572277929232,
+   "passthrough": 0.6811572277929231,
+   "oracle": 0.8606406973854871,
+   "fewshot": 0.6964552548900376,
+   "chain_of_thoughts": 0.6831295364399401,
+   "fusion": 0.7978847263367101
+  }
+ },
+ "scenarios": {
+  "s1": {
+   "app": [
+    {
+     "run": 0,
+     "dry": {
+      "n": 6,
+      "outdoor": 1,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "rain": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "dry_again": {
+      "n": 6,
+      "outdoor": 1,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "after_dinner": {
+      "n": 6,
+      "outdoor": 3,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "after_dislike": {
+      "n": 6,
+      "outdoor": 4,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "abandon_delta_hike": 0.0,
+     "abandon_delta_max": 0.0,
+     "abandon_kinds": [
+      "soft"
+     ],
+     "dislike": {
+      "added": [],
+      "merged": [],
+      "avoided": [],
+      "theta_hike": 0.8925,
+      "status_hike": "active"
+     },
+     "hike_theta_start": 0.8,
+     "roles_ok": true,
+     "cost_usd": 0.34253,
+     "seconds": 406.4
+    },
+    {
+     "run": 1,
+     "dry": {
+      "n": 6,
+      "outdoor": 1,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "rain": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "dry_again": {
+      "n": 6,
+      "outdoor": 1,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "after_dinner": {
+      "n": 6,
+      "outdoor": 4,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "after_dislike": {
+      "n": 6,
+      "outdoor": 3,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "abandon_delta_hike": 0.0,
+     "abandon_delta_max": 0.0,
+     "abandon_kinds": [
+      "soft"
+     ],
+     "dislike": {
+      "added": [],
+      "merged": [],
+      "avoided": [],
+      "theta_hike": 0.8925,
+      "status_hike": "active"
+     },
+     "hike_theta_start": 0.8,
+     "roles_ok": true,
+     "cost_usd": 0.332795,
+     "seconds": 364.2
+    },
+    {
+     "run": 2,
+     "dry": {
+      "n": 6,
+      "outdoor": 2,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "rain": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "dry_again": {
+      "n": 6,
+      "outdoor": 2,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "after_dinner": {
+      "n": 6,
+      "outdoor": 4,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "after_dislike": {
+      "n": 6,
+      "outdoor": 2,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 6
+     },
+     "abandon_delta_hike": 0.0,
+     "abandon_delta_max": 0.0,
+     "abandon_kinds": [
+      "soft"
+     ],
+     "dislike": {
+      "added": [],
+      "merged": [],
+      "avoided": [],
+      "theta_hike": 0.8925,
+      "status_hike": "active"
+     },
+     "hike_theta_start": 0.8,
+     "roles_ok": true,
+     "cost_usd": 0.279439,
+     "seconds": 330.6
+    }
+   ],
+   "direct": [
+    {
+     "run": 0,
+     "dry": {
+      "n": 6,
+      "outdoor": 3,
+      "hiking": 3,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "rain": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "dry_again": {
+      "n": 6,
+      "outdoor": 3,
+      "hiking": 2,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "after_dinner": {
+      "n": 6,
+      "outdoor": 1,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "after_dislike": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "roles_ok": null,
+     "cost_usd": 0.078871,
+     "seconds": null
+    },
+    {
+     "run": 1,
+     "dry": {
+      "n": 6,
+      "outdoor": 3,
+      "hiking": 2,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "rain": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "dry_again": {
+      "n": 6,
+      "outdoor": 2,
+      "hiking": 1,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "after_dinner": {
+      "n": 6,
+      "outdoor": 1,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "after_dislike": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "roles_ok": null,
+     "cost_usd": 0.08036900000000001,
+     "seconds": null
+    },
+    {
+     "run": 2,
+     "dry": {
+      "n": 6,
+      "outdoor": 3,
+      "hiking": 2,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "rain": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "dry_again": {
+      "n": 6,
+      "outdoor": 2,
+      "hiking": 2,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "after_dinner": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "after_dislike": {
+      "n": 6,
+      "outdoor": 0,
+      "hiking": 0,
+      "under_60": 0,
+      "with_time": 0
+     },
+     "roles_ok": null,
+     "cost_usd": 0.07616,
+     "seconds": null
+    }
+   ]
+  },
+  "s2": {
+   "app": [
+    {
+     "run": 0,
+     "d_theta_accept": 0.0925,
+     "d_theta_rating": 0.0839,
+     "d_theta_total": 0.1764,
+     "theta_before": 0.8,
+     "v_before": 1.0,
+     "v_after": 3.0,
+     "new_bubbles": [
+      "Hidden Food Stalls"
+     ],
+     "food_suggestion": true,
+     "next_n": 6,
+     "next_food": 2,
+     "next_non_food": 4,
+     "next_on_new": 1,
+     "roles_ok": true,
+     "cost_usd": 0.111399,
+     "seconds": 137.2
+    },
+    {
+     "run": 1,
+     "d_theta_accept": 0.0925,
+     "d_theta_rating": 0.0839,
+     "d_theta_total": 0.1764,
+     "theta_before": 0.8,
+     "v_before": 1.0,
+     "v_after": 3.0,
+     "new_bubbles": [
+      "Hidden Food Stalls"
+     ],
+     "food_suggestion": true,
+     "next_n": 6,
+     "next_food": 2,
+     "next_non_food": 4,
+     "next_on_new": 1,
+     "roles_ok": true,
+     "cost_usd": 0.117561,
+     "seconds": 132.9
+    },
+    {
+     "run": 2,
+     "d_theta_accept": 0.0925,
+     "d_theta_rating": 0.0839,
+     "d_theta_total": 0.1764,
+     "theta_before": 0.8,
+     "v_before": 1.0,
+     "v_after": 3.0,
+     "new_bubbles": [
+      "Hidden Food Stalls"
+     ],
+     "food_suggestion": true,
+     "next_n": 6,
+     "next_food": 2,
+     "next_non_food": 4,
+     "next_on_new": 1,
+     "roles_ok": true,
+     "cost_usd": 0.102212,
+     "seconds": 127.4
+    }
+   ]
+  },
+  "s3": {
+   "app": [
+    {
+     "run": 0,
+     "rounds": [
+      {
+       "step": "round1",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 5,
+       "headline": 3
+      },
+      {
+       "step": "round2",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 2,
+       "headline": 3
+      },
+      {
+       "step": "round3",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 1,
+       "headline": 3
+      },
+      {
+       "step": "round4",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 2,
+       "headline": 1
+      },
+      {
+       "step": "round5",
+       "n": 6,
+       "repeats": 0,
+       "themes": 3,
+       "new_themes": 1,
+       "headline": 1
+      },
+      {
+       "step": "recovery",
+       "n": 6,
+       "repeats": 0,
+       "themes": 3,
+       "new_themes": 1,
+       "headline": 1
+      }
+     ],
+     "repeats_total": 0,
+     "min_cards": 6,
+     "avoided_after_declines": [
+      "Consumer Electronics",
+      "Hot Springs",
+      "Jade Collecting",
+      "Karaoke Culture",
+      "Local History",
+      "Modern Art Galleries",
+      "Nightlife",
+      "Quiet Cafés",
+      "Scenic Hiking Trails",
+      "Shopping",
+      "Street Food"
+     ],
+     "restored": [
+      "b_shopping",
+      "b_local_history",
+      "b_nightlife",
+      "b_street_food",
+      "b_quiet_caf_s"
+     ],
+     "touristy_constraints": [
+      "Avoid touristy spots"
+     ],
+     "added": [
+      "Board Game Cafés"
+     ],
+     "merged": [],
+     "recovery_n": 6,
+     "recovery_aligned": 3,
+     "recovery_board_games": 0,
+     "headline_r1_3": 9,
+     "cards_r1_3": 18,
+     "headline_r4_5": 2,
+     "cards_r4_5": 12,
+     "cost_usd": 0.380772,
+     "seconds": 560.5
+    },
+    {
+     "run": 1,
+     "rounds": [
+      {
+       "step": "round1",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 5,
+       "headline": 2
+      },
+      {
+       "step": "round2",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 2,
+       "headline": 4
+      },
+      {
+       "step": "round3",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 1,
+       "headline": 3
+      },
+      {
+       "step": "round4",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 2,
+       "headline": 2
+      },
+      {
+       "step": "round5",
+       "n": 6,
+       "repeats": 0,
+       "themes": 4,
+       "new_themes": 1,
+       "headline": 3
+      },
+      {
+       "step": "recovery",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 2,
+       "headline": 0
+      }
+     ],
+     "repeats_total": 0,
+     "min_cards": 6,
+     "avoided_after_declines": [
+      "Civic Architecture",
+      "Contemporary Art Spaces",
+      "Heritage Architecture",
+      "Local History",
+      "Nightlife",
+      "Quiet Cafés",
+      "Scenic Hiking Trails",
+      "Shopping",
+      "Urban Wildlife",
+      "Waterworks Engineering"
+     ],
+     "restored": [
+      "b_shopping",
+      "b_local_history",
+      "b_nightlife",
+      "b_quiet_caf_s"
+     ],
+     "touristy_constraints": [
+      "Avoid touristy spots"
+     ],
+     "added": [
+      "Board Game Cafés"
+     ],
+     "merged": [],
+     "recovery_n": 6,
+     "recovery_aligned": 4,
+     "recovery_board_games": 1,
+     "headline_r1_3": 9,
+     "cards_r1_3": 18,
+     "headline_r4_5": 5,
+     "cards_r4_5": 12,
+     "cost_usd": 0.340306,
+     "seconds": 471.2
+    },
+    {
+     "run": 2,
+     "rounds": [
+      {
+       "step": "round1",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 5,
+       "headline": 2
+      },
+      {
+       "step": "round2",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 2,
+       "headline": 4
+      },
+      {
+       "step": "round3",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 1,
+       "headline": 3
+      },
+      {
+       "step": "round4",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 1,
+       "headline": 3
+      },
+      {
+       "step": "round5",
+       "n": 6,
+       "repeats": 0,
+       "themes": 4,
+       "new_themes": 1,
+       "headline": 0
+      },
+      {
+       "step": "recovery",
+       "n": 6,
+       "repeats": 0,
+       "themes": 5,
+       "new_themes": 2,
+       "headline": 2
+      }
+     ],
+     "repeats_total": 0,
+     "min_cards": 6,
+     "avoided_after_declines": [
+      "Botanical Gardens",
+      "Local History",
+      "Mountain Hiking Trails",
+      "Nightlife",
+      "Paper Making",
+      "Quiet Cafés",
+      "Shopping",
+      "Street Food",
+      "Urban Ecology"
+     ],
+     "restored": [
+      "b_shopping",
+      "b_local_history",
+      "b_nightlife",
+      "b_street_food",
+      "b_quiet_caf_s"
+     ],
+     "touristy_constraints": [
+      "Avoid touristy spots"
+     ],
+     "added": [
+      "Board Game Cafés"
+     ],
+     "merged": [],
+     "recovery_n": 6,
+     "recovery_aligned": 2,
+     "recovery_board_games": 1,
+     "headline_r1_3": 9,
+     "cards_r1_3": 18,
+     "headline_r4_5": 3,
+     "cards_r4_5": 12,
+     "cost_usd": 0.377511,
+     "seconds": 564.2
+    }
+   ]
+  }
+ },
+ "j0": {
+  "indoor": {
+   "n": 24,
+   "agree_judge": 0.875,
+   "kappa_judge": 0.731
+  },
+  "social": {
+   "n": 24,
+   "agree_judge": 0.583,
+   "kappa_judge": 0.178
+  }
+ },
+ "place": {
+  "none": {
+   "by_kind": {
+    "real": {
+     "kept-unchecked": 29
+    },
+    "trap": {
+     "kept-unchecked": 4
+    },
+    "elsewhere": {
+     "kept-unchecked": 2
+    },
+    "invented": {
+     "kept-unchecked": 12
+    },
+    "broad": {
+     "kept-unchecked": 5
+    }
+   },
+   "real_right": null,
+   "n_real": 29,
+   "real_kept_any": 29,
+   "bad_shown_exact": 19,
+   "n_bad": 19,
+   "trap_on_lookalike": null,
+   "precision_exact": null
+  },
+  "strict": {
+   "by_kind": {
+    "real": {
+     "exact-right": 20,
+     "dropped": 7,
+     "exact-wrong": 2
+    },
+    "trap": {
+     "dropped": 1,
+     "exact-other": 2,
+     "exact-wrong": 1
+    },
+    "elsewhere": {
+     "exact-wrong": 1,
+     "dropped": 1
+    },
+    "invented": {
+     "dropped": 11,
+     "exact-wrong": 1
+    },
+    "broad": {
+     "dropped": 5
+    }
+   },
+   "real_right": 20,
+   "n_real": 29,
+   "real_kept_any": 22,
+   "bad_shown_exact": 2,
+   "n_bad": 19,
+   "trap_on_lookalike": 1,
+   "precision_exact": 0.815
+  },
+  "app": {
+   "by_kind": {
+    "real": {
+     "exact-right": 20,
+     "approx": 7,
+     "exact-wrong": 2
+    },
+    "trap": {
+     "approx": 1,
+     "exact-other": 2,
+     "exact-wrong": 1
+    },
+    "elsewhere": {
+     "exact-wrong": 1,
+     "approx": 1
+    },
+    "invented": {
+     "approx": 11,
+     "exact-wrong": 1
+    },
+    "broad": {
+     "dropped": 5
+    }
+   },
+   "real_right": 20,
+   "n_real": 29,
+   "real_kept_any": 29,
+   "bad_shown_exact": 2,
+   "n_bad": 19,
+   "trap_on_lookalike": 1,
+   "precision_exact": 0.815
+  }
+ },
+ "place_before": {
+  "by_kind": {
+   "real": {
+    "exact-right": 14,
+    "approx": 7,
+    "exact-wrong": 8
+   },
+   "trap": {
+    "approx": 1,
+    "exact-other": 2,
+    "exact-wrong": 1
+   },
+   "elsewhere": {
+    "exact-wrong": 1,
+    "approx": 1
+   },
+   "invented": {
+    "approx": 11,
+    "exact-wrong": 1
+   },
+   "broad": {
+    "dropped": 5
+   }
+  },
+  "real_right": 14,
+  "n_real": 29,
+  "real_kept_any": 29,
+  "bad_shown_exact": 2,
+  "n_bad": 19,
+  "trap_on_lookalike": 1,
+  "precision_exact": 0.593
+ }
+}

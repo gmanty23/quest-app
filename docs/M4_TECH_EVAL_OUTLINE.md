@@ -1,5 +1,7 @@
 # Milestone 4 report, §2 Technical evaluation: outline for the learner part (draft, 11 Dec 2026)
 
+> **13 Dec 2026: the written §1 + §2 is `docs/report/M4_REPORT_S1_S2.docx`** (text copy `docs/report/s1_s2.md`, DECISIONS #150). This outline is the background.
+
 Owner: Gonzalo. Sources: `docs/LIVE_TRIALS_REPORT.md` (all numbers), `docs/M4_FAILURE_CASES.md`, design
 `docs/LEARNER_TRIALS.md`. Results page (charts to copy into slides):
 https://claude.ai/artifact/KWsUfKfvmhyoPvRWNXDb5i. Figures: `docs/live_runs/trials_figures/`.
