@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Judge check: label 24 cards</title>
-<meta name="claude:search" content="A short blind labelling form: one activity card at a time, four one-click questions each (works in rain, social level, cost, which interest it serves), with a progress bar. Answers are saved for comparison with an AI judge. A rating sheet or annotation tool.">
+<meta name="claude:search" content="A short blind labelling form: one activity card at a time, two one-click questions each (works in rain, social level), with a progress bar. Answers are saved for comparison with an AI judge. A rating sheet or annotation tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a5a5a5);--line:light-dark(#ddd,#333);--red:#e4002b;--sel:light-dark(#111,#f2f2f2);--selink:light-dark(#fff,#111)}
@@ -32,7 +32,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 textarea{width:100%;height:90px;font:13px/1.4 monospace;background:transparent;color:var(--ink);border:1px solid var(--line)}
 </style></head><body><main>
 <header><h1>Is the AI judge right?</h1>
-<p class="lead">Label each card the way the judge had to. Blind: you do not see its answers. About 25 seconds a card; it moves on by itself when the four answers are in.</p></header>
+<p class="lead">Label each card the way the judge had to. Blind: you do not see its answers. Two questions, about 15 seconds a card; it moves on by itself when the four answers are in.</p></header>
 <div class="bar"><i id="bar"></i></div><div class="count"><span id="count"></span><span id="save"></span></div>
 <section id="view"></section>
 <p class="status" id="status"></p>
@@ -41,18 +41,16 @@ textarea{width:100%;height:90px;font:13px/1.4 monospace;background:transparent;c
 <script>
 {
 const cards = JSON.parse(document.getElementById('data').textContent);
-const KEY = 'j0-answers-v1';
+const KEY = 'j0-answers-v2';
 let ans = {}; try { ans = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
 let i = Math.max(0, cards.findIndex(c => !complete(ans[c.id]))); if (i < 0) i = cards.length;
 let docRef = null, saving = false, again = false;
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-function complete(a) { return a && a.indoor !== undefined && a.social && a.cost && a.interest; }
+function complete(a) { return a && a.indoor !== undefined && a.social; }
 const Q = [
   {k:'indoor', q:'Works in heavy rain?', h:'Mostly indoors or under a roof.', o:[[true,'Yes'],[false,'No']]},
   {k:'social', q:'Social level it needs', h:'1 = alone and quiet (buying a ticket or pointing to order is still 1) · 2 = some interaction is part of it (asking a vendor, a tasting at a counter, a short guided visit) · 3 = talking to strangers, performing, joining a group or class.', o:[[1,'1 Observer'],[2,'2 Explorer'],[3,'3 Connector']]},
-  {k:'cost', q:'Cost per person', h:'budget = under about 10 USD · mid = 10–40 · high = over 40.', o:[['free','Free'],['budget','Budget'],['mid','Mid'],['high','High']]},
-  {k:'interest', q:'Which ONE listed interest does it really serve?', h:'"None" when the link is missing or only nominal (a famous sight with the interest name pasted on).', o:null},
-];
+];  // v2 (owner, 13 Dec): only the two labels a human can judge from the card; cost and interest need knowledge
 function render() {
   document.getElementById('bar').style.width = (100 * cards.filter(c => complete(ans[c.id])).length / cards.length) + '%';
   document.getElementById('count').textContent = cards.filter(c => complete(ans[c.id])).length + ' of ' + cards.length + ' labelled';
@@ -88,7 +86,7 @@ async function flush() {
   if (!docRef) return;
   if (saving) { again = true; return; }
   saving = true;
-  try { await docRef.set({answers: ans, n: Object.keys(ans).length}); document.getElementById('save').textContent = 'saved'; }
+  try { await docRef.set({answers: ans, n: Object.keys(ans).length, v: 2}); document.getElementById('save').textContent = 'saved'; }
   catch (e) { document.getElementById('save').textContent = 'not saved to the page (Copy at the end)'; }
   saving = false; if (again) { again = false; flush(); }
 }
