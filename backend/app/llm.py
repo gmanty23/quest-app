@@ -20,7 +20,7 @@ from pydantic import BaseModel, ValidationError
 from . import config
 from .llm_schemas import (
     ArchetypeOut, BubbleExtract, BubbleRelate, BubbleSuggest, DeclinePart, DeclineReason, FieldNoteAnswer, QuestBatch,
-    ActorAnswers, CoTRank, DirectQuests, EventsToday, HarnessJudge, QuestDetails, RankerScores, ResearchQueries,
+    ActorAnswers, CoTRank, DirectQuests, EventsToday, GroundingJudge, HarnessJudge, QuestDetails, RankerScores, ResearchQueries,
     WebFacts,
 )
 
@@ -83,6 +83,7 @@ CALLS: dict[str, CallSpec] = {
     # quest_batch) and an independent judge (LLM_MODEL, another model family) that labels every card the same way
     "direct_quests": CallSpec(DirectQuests, temperature=0.7, long=True, max_tokens=8000, model_setting="llm_card_model"),
     "harness_judge": CallSpec(HarnessJudge, version="v2", temperature=0.0, max_tokens=3000),  # v2: app's battery scale
+    "harness_grounding": CallSpec(GroundingJudge, temperature=0.0, max_tokens=4000),  # eval only (M4, #145)
 }
 
 
@@ -254,6 +255,8 @@ def fallback_output(call_type: str, context: dict | None) -> BaseModel:
         return DirectQuests(quests=[])
     if call_type == "harness_judge":  # eval only: unlabelled cards are reported as unjudged, never as passing
         return HarnessJudge(cards=[])
+    if call_type == "harness_grounding":  # eval only: unlabelled cards are reported as unjudged
+        return GroundingJudge(cards=[])
     if call_type == "bubble_relate":  # deterministic lexical judgement (the same one mock mode uses)
         from .similarity import relate
 

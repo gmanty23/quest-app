@@ -76,3 +76,17 @@ def test_build_run_report_end_to_end(mod):
     assert "too far" not in h6["violations"]
     for f in ("harness_summary.csv", "harness_cases.csv", "decline_summary.csv"):
         assert (mod.OUT / f).exists()
+
+
+def test_grounding_checks_every_shown_card(mod):
+    assert mod.main(["build"]) == 0
+    assert mod.main(["run", "--k", "1", "--mock-ok"]) == 0
+    assert mod.main(["grounding"]) == 2  # mock mode needs --mock-ok
+    assert mod.main(["grounding", "--mock-ok"]) == 0
+    assert mod.main(["grounding", "--mock-ok"]) == 0  # resumes: nothing left to do
+    rows = [json.loads(line) for line in (mod.OUT / "grounding.jsonl").read_text().splitlines()]
+    assert len(rows) == 24
+    g = mod.score_grounding(mod.OUT / "grounding.jsonl")
+    assert g["harness"]["judged"] == g["harness"]["cards"] > 0
+    assert mod.main(["report"]) == 0
+    assert "## Grounding" in mod.REPORT.read_text()

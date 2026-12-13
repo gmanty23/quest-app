@@ -128,6 +128,22 @@ LLM mistakes:
 
 - none
 
+## Grounding: are the cards' facts in the research? (DECISIONS #145)
+
+Every shown card checked by `harness_grounding` (Gemini Flash) against its case's Wikipedia research block (the sources the harness writer saw; the other arms never saw them). The judge names the card's most specific factual claim and says whether a source states it.
+
+| Arm | cards | no factual claim | claims backed by a source | unsupported | contradicted or known false |
+|---|---:|---:|---:|---:|---:|
+| App harness (research + prompt + code checks) | 214 | 4 | 27% | 153 | 0 (0%) |
+| Harness without research | 195 | 3 | 8% | 176 | 0 (0%) |
+| Direct prompt (same model, no harness) | 240 | 15 | 13% | 193 | 3 (1%) |
+
+Claims labelled contradicted or false:
+
+- direct: "PIPE Live Music is Huashan's underground stage"
+- direct: "Sasaya Iori Higashiyama is in Tokyo serving grilled dango or wagashi"
+- direct: "Yushima Tenmangu is a hilltop shrine with plum-tree grounds and carvings."
+
 ## Limitations
 
 - One model writes all arms (GPT-5.6 Terra); the judge is one model (Gemini Flash), not validated against human labels yet (J0). Its labels for indoor / social / cost are judgements, not ground truth.

@@ -266,3 +266,18 @@ class JudgedCard(BaseModel):
 
 class HarnessJudge(BaseModel):
     cards: list[JudgedCard] = Field(description="one entry per card, each id exactly once")
+
+
+class GroundedCard(BaseModel):
+    """Eval only (M4, DECISIONS #145): is the card's factual claim backed by the research sources the writer was given?"""
+
+    id: Text = Field(description="the card id exactly as given (c1, c2, ...)")
+    claim: Text = Field(description="the card's most specific factual claim about the place, in at most 15 words; "
+                                    "empty if the card states no fact (only an invitation or a feeling)")
+    fact: Literal["none", "supported", "unsupported", "contradicted", "wrong"] = Field(
+        description="none = no factual claim; supported = a source states it; unsupported = no source states it and you "
+                    "cannot tell; contradicted = a source says otherwise; wrong = no source covers it but you know it is false")
+
+
+class GroundingJudge(BaseModel):
+    cards: list[GroundedCard] = Field(description="one entry per card, each id exactly once")

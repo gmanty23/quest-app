@@ -408,6 +408,68 @@ def rejudge(cases: list[dict], workers: int = 6, log=print) -> float:
     return spent
 
 
+# ---- grounding (DECISIONS #145): are the cards' facts backed by the research? --------------------------------------
+FACTS = ("none", "supported", "unsupported", "contradicted", "wrong")
+
+
+def shown_cards(b: dict) -> list[dict]:
+    return [c for c in b.get("raw", []) if c["id"] in set(b.get("final_ids", []))]
+
+
+def grounding(cases: list[dict], workers: int = 6, log=print, out: Path = OUT) -> float:
+    """Every shown card of every stored board, checked against its case's research sources (the same sources for every
+    arm: what the harness writer saw). Resumable: one line per board in grounding.jsonl."""
+    from learners.llm_ranking import output_schema_text
+    from app.llm import LLMService
+    from app.llm_schemas import GroundingJudge
+
+    llm = LLMService()
+    by_id = {c["id"]: c for c in cases}
+    path = out / "grounding.jsonl"
+    done = done_keys(path)
+    todo = [b for b in load_boards(out / "boards.jsonl") if b["ok"] and (b["case"], b["arm"], b["run"]) not in done]
+
+    def one(b):
+        case = by_id[b["case"]]
+        cards = shown_cards(b)
+        if not cards:
+            return {"case": b["case"], "arm": b["arm"], "run": b["run"], "labels": {}, "cost_usd": 0.0}
+        lines = "\n".join(f"{c['id']} | {c['title']} | {c['place']} | {c['description']}" for c in cards)
+        research = case["vars_harness"]["research"]
+        res = llm.call("harness_grounding", {"city": case["city"].title(), "research": research, "cards": lines,
+                                             "output_schema": output_schema_text(GroundingJudge)},
+                       {"research": research, "cards": cards})
+        labels = {g.id: g.model_dump() for g in res.output.cards} if res.ok else {}  # type: ignore[attr-defined]
+        return {"case": b["case"], "arm": b["arm"], "run": b["run"], "n": len(cards), "labels": labels,
+                "cost_usd": round(res.cost_usd, 6)}
+
+    with ThreadPoolExecutor(workers) as ex:
+        rows = list(ex.map(one, todo))
+    spent = sum(r["cost_usd"] for r in rows)
+    with path.open("a") as f:
+        f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+    log(f"grounding: {len(rows)} boards checked, ${spent:.4f}")
+    return spent
+
+
+def score_grounding(path: Path) -> dict:
+    rows = {}
+    for line in path.read_text().splitlines():
+        d = json.loads(line)
+        rows[(d["case"], d["arm"], d["run"])] = d
+    out = {}
+    for arm in ARMS:
+        labs = [l for (c, a, r), d in rows.items() if a == arm for l in d["labels"].values()]
+        n = sum(d.get("n", 0) for (c, a, r), d in rows.items() if a == arm)
+        cnt = {f: sum(1 for l in labs if l["fact"] == f) for f in FACTS}
+        claims = len(labs) - cnt["none"]
+        out[arm] = {"cards": n, "judged": len(labs), **cnt, "claims": claims,
+                    "supported_of_claims": round(cnt["supported"] / claims, 3) if claims else None,
+                    "false_of_claims": round((cnt["contradicted"] + cnt["wrong"]) / claims, 3) if claims else None,
+                    "examples_false": [l["claim"] for l in labs if l["fact"] in ("contradicted", "wrong")][:6]}
+    return out
+
+
 # ---- score ----------------------------------------------------------------------------------------------------
 def load_boards(path: Path) -> list[dict]:
     rows = {}
@@ -642,6 +704,23 @@ def render_report(cases: list[dict], s: dict, boards: list[dict]) -> str:
                   f"| App fallback (always situational, teaches nothing) | {d['fallback']['accuracy']:.0%} | {d['fallback']['situational_taught_as_taste']:.0%} | {d['fallback']['taste_missed']:.0%} |",
                   "", f"Same label in all 3 runs: {d['llm']['consistent_over_runs']}. Failed calls: {d['llm']['failed_calls']}.", "",
                   "LLM mistakes:", "", *([f"- \"{w['text']}\": gold {w['gold']}, LLM {w['llm']}" for w in d["llm_mistakes"]] or ["- none"])]
+    if s.get("grounding"):
+        g = s["grounding"]
+        lines += ["", "## Grounding: are the cards' facts in the research? (DECISIONS #145)", "",
+                  "Every shown card checked by `harness_grounding` (Gemini Flash) against its case's Wikipedia research block "
+                  "(the sources the harness writer saw; the other arms never saw them). The judge names the card's most specific "
+                  "factual claim and says whether a source states it.", "",
+                  "| Arm | cards | no factual claim | claims backed by a source | unsupported | contradicted or known false |",
+                  "|---|---:|---:|---:|---:|---:|"]
+        for arm in ARMS:
+            x = g.get(arm)
+            if not x or not x["judged"]:
+                continue
+            pct = lambda v: "–" if v is None else f"{v:.0%}"
+            lines.append(f"| {ARM_LABEL[arm]} | {x['cards']} | {x['none']} | {pct(x['supported_of_claims'])} | "
+                         f"{x['unsupported']} | {x['contradicted'] + x['wrong']} ({pct(x['false_of_claims'])}) |")
+        ex = [f"- {arm}: \"{c}\"" for arm in ARMS for c in g.get(arm, {}).get("examples_false", [])]
+        lines += ["", "Claims labelled contradicted or false:", "", *(ex or ["- none"])]
     lines += ["", "## Limitations", "",
               "- One model writes all arms (GPT-5.6 Terra); the judge is one model (Gemini Flash), not validated against "
               "human labels yet (J0). Its labels for indoor / social / cost are judgements, not ground truth.",
@@ -705,6 +784,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--mock-ok", action="store_true", help="allow a run in mock mode (tests)")
     sub.add_parser("report")
     sub.add_parser("rejudge", help="label every stored card again with the current judge prompt (keeps the old labels)")
+    g = sub.add_parser("grounding", help="check the shown cards' facts against the research sources (~ $0.2, #145)")
+    g.add_argument("--dry-run", action="store_true")
+    g.add_argument("--mock-ok", action="store_true", help="allow a run in mock mode (tests)")
     a = p.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     cases_path = OUT / "cases.json"
@@ -733,9 +815,23 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "rejudge":
         rejudge(cases)
         return 0
+    if a.cmd == "grounding":
+        n = len([b for b in load_boards(OUT / "boards.jsonl") if b["ok"]])
+        print(f"estimate: ~${n * 0.003:.2f} for {n} boards (one judge call each)")
+        from app import config
+
+        if a.dry_run:
+            return 0
+        if config.get_settings().llm_mock and not a.mock_ok:
+            print("LLM_MOCK=1: this would score the offline fixtures. Run with LLM_MOCK=0 (or --mock-ok).")
+            return 2
+        grounding(cases, out=OUT)
+        return 0
     boards = load_boards(OUT / "boards.jsonl")
     s = score(cases, boards)
     s["declines"] = score_declines(OUT / "decline.jsonl")
+    if (OUT / "grounding.jsonl").exists():
+        s["grounding"] = score_grounding(OUT / "grounding.jsonl")
     if any("labels_v1" in b for b in boards):  # the same cards scored with the first judge rubric (kept for honesty)
         old = score(cases, [{**b, "labels": b["labels_v1"]} for b in boards])
         s["judge_v1"] = {k: {"violation_rate_rules": v["violation_rate_rules"], "rule_cases_pass3": v["rule_cases_pass3"]}

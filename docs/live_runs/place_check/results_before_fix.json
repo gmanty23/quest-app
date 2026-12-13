@@ -1,0 +1,1149 @@
+{
+ "geo_mock": false,
+ "rows": [
+  {
+   "query": "Longshan Temple",
+   "neighborhood": "Wanhua",
+   "kind": "real",
+   "landmark": "Longshan Temple",
+   "strict": {
+    "kept": true,
+    "lat": 25.0352844,
+    "lng": 121.4995813,
+    "broad": false,
+    "osm_name": "Longshan Temple"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0352844,
+    "lng": 121.4995813,
+    "osm_name": "Longshan Temple",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Shilin Night Market",
+   "neighborhood": "Shilin",
+   "kind": "real",
+   "landmark": "Shilin Night Market",
+   "strict": {
+    "kept": true,
+    "lat": 25.0883482,
+    "lng": 121.5251017,
+    "broad": false,
+    "osm_name": "Shilin Tourist Night Market"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0883482,
+    "lng": 121.5251017,
+    "osm_name": "Shilin Tourist Night Market",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Taipei Fine Arts Museum",
+   "neighborhood": "Zhongshan",
+   "kind": "real",
+   "landmark": "Taipei Fine Arts Museum",
+   "strict": {
+    "kept": true,
+    "lat": 25.0720297,
+    "lng": 121.5246613,
+    "broad": false,
+    "osm_name": "Taipei Fine Arts Museum"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0720297,
+    "lng": 121.5246613,
+    "osm_name": "Taipei Fine Arts Museum",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Bopiliao Old Street",
+   "neighborhood": "Wanhua",
+   "kind": "real",
+   "landmark": "Bopiliao Old Street",
+   "strict": {
+    "kept": true,
+    "lat": 25.0357,
+    "lng": 121.5025,
+    "broad": false,
+    "osm_name": "Bopiliao Old Street"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0357,
+    "lng": 121.5025,
+    "osm_name": "Bopiliao Old Street",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Dihua Street",
+   "neighborhood": "Datong",
+   "kind": "real",
+   "landmark": "Dihua Street",
+   "strict": {
+    "kept": true,
+    "lat": 25.0618103,
+    "lng": 121.5092395,
+    "broad": false,
+    "osm_name": "Dihua Street Section 1"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0618103,
+    "lng": 121.5092395,
+    "osm_name": "Dihua Street Section 1",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Lungshan Temple of Manka",
+   "neighborhood": "Wanhua",
+   "kind": "real",
+   "landmark": "Longshan Temple",
+   "strict": {
+    "kept": true,
+    "lat": 25.0372,
+    "lng": 121.4999,
+    "broad": false,
+    "osm_name": "Longshan Temple"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0372,
+    "lng": 121.4999,
+    "osm_name": "Longshan Temple",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Shih-lin Night Market",
+   "neighborhood": "Shilin",
+   "kind": "real",
+   "landmark": "Shilin Night Market",
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0918396,
+    "lng": 121.5242068,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Shilin)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Chiang Kai Shek Memorial",
+   "neighborhood": "Zhongzheng",
+   "kind": "real",
+   "landmark": "Chiang Kai-shek Memorial Hall",
+   "strict": {
+    "kept": true,
+    "lat": 25.0345759,
+    "lng": 121.5217812,
+    "broad": false,
+    "osm_name": "Chiang Kai-shek Memorial Hall"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0345759,
+    "lng": 121.5217812,
+    "osm_name": "Chiang Kai-shek Memorial Hall",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Xingtian Gong Temple",
+   "neighborhood": "Zhongshan",
+   "kind": "real",
+   "landmark": "Xingtian Temple",
+   "strict": {
+    "kept": true,
+    "lat": 25.0630848,
+    "lng": 121.5338448,
+    "broad": false,
+    "osm_name": "Xingtian Temple"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0630848,
+    "lng": 121.5338448,
+    "osm_name": "Xingtian Temple",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Pao-an Temple",
+   "neighborhood": "Datong",
+   "kind": "real",
+   "landmark": "Bao-an Temple",
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.065986,
+    "lng": 121.515514,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Datong)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Rao He Night Market",
+   "neighborhood": "Songshan",
+   "kind": "real",
+   "landmark": "Raohe Street Night Market",
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0500706,
+    "lng": 121.5774743,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Songshan)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Ning Xia Night Market",
+   "neighborhood": "Datong",
+   "kind": "real",
+   "landmark": "Ningxia Night Market",
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.065986,
+    "lng": 121.515514,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Datong)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Hua Shan 1914 Creative Park",
+   "neighborhood": "Zhongzheng",
+   "kind": "real",
+   "landmark": "Huashan 1914 Creative Park",
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0323611,
+    "lng": 121.518267,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Zhongzheng)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Song Shan Cultural Park",
+   "neighborhood": "Xinyi",
+   "kind": "real",
+   "landmark": "Songshan Cultural and Creative Park",
+   "strict": {
+    "kept": true,
+    "lat": 25.102244,
+    "lng": 121.5320839,
+    "broad": false,
+    "osm_name": "Archaeological Excavations Exhibit Hall at Chih-Shan-Yen Cultural History Park"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.102244,
+    "lng": 121.5320839,
+    "osm_name": "Archaeological Excavations Exhibit Hall at Chih-Shan-Yen Cultural History Park",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Peitou Hot Spring Museum",
+   "neighborhood": "Beitou",
+   "kind": "real",
+   "landmark": "Beitou Hot Spring Museum",
+   "strict": {
+    "kept": true,
+    "lat": 25.1366,
+    "lng": 121.5071,
+    "broad": false,
+    "osm_name": "Beitou Hot Spring Museum"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.1366,
+    "lng": 121.5071,
+    "osm_name": "Beitou Hot Spring Museum",
+    "reason": null,
+    "source": "landmark"
+   }
+  },
+  {
+   "query": "Bopiliao Historical Block (Wanhua)",
+   "neighborhood": "Wanhua",
+   "kind": "real",
+   "landmark": "Bopiliao Old Street",
+   "strict": {
+    "kept": true,
+    "lat": 25.0357,
+    "lng": 121.5025,
+    "broad": false,
+    "osm_name": "Bopiliao Old Street"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0357,
+    "lng": 121.5025,
+    "osm_name": "Bopiliao Old Street",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "龍山寺",
+   "neighborhood": "Wanhua",
+   "kind": "real",
+   "landmark": "Longshan Temple",
+   "strict": {
+    "kept": true,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "broad": false,
+    "osm_name": "龍山寺地下街i郵箱"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "osm_name": "龍山寺地下街i郵箱",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "士林夜市",
+   "neighborhood": "Shilin",
+   "kind": "real",
+   "landmark": "Shilin Night Market",
+   "strict": {
+    "kept": true,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "broad": false,
+    "osm_name": "龍山寺地下街i郵箱"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "osm_name": "龍山寺地下街i郵箱",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "饒河街觀光夜市",
+   "neighborhood": "Songshan",
+   "kind": "real",
+   "landmark": "Raohe Street Night Market",
+   "strict": {
+    "kept": true,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "broad": false,
+    "osm_name": "龍山寺地下街i郵箱"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "osm_name": "龍山寺地下街i郵箱",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "國立故宮博物院",
+   "neighborhood": "Shilin",
+   "kind": "real",
+   "landmark": "National Palace Museum",
+   "strict": {
+    "kept": true,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "broad": false,
+    "osm_name": "龍山寺地下街i郵箱"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "osm_name": "龍山寺地下街i郵箱",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "中正紀念堂",
+   "neighborhood": "Zhongzheng",
+   "kind": "real",
+   "landmark": "Chiang Kai-shek Memorial Hall",
+   "strict": {
+    "kept": true,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "broad": false,
+    "osm_name": "龍山寺地下街i郵箱"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "osm_name": "龍山寺地下街i郵箱",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "迪化街",
+   "neighborhood": "Datong",
+   "kind": "real",
+   "landmark": "Dihua Street",
+   "strict": {
+    "kept": true,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "broad": false,
+    "osm_name": "龍山寺地下街i郵箱"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "osm_name": "龍山寺地下街i郵箱",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "臺北市立美術館",
+   "neighborhood": "Zhongshan",
+   "kind": "real",
+   "landmark": "Taipei Fine Arts Museum",
+   "strict": {
+    "kept": true,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "broad": false,
+    "osm_name": "龍山寺地下街i郵箱"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "osm_name": "龍山寺地下街i郵箱",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "大龍峒保安宮",
+   "neighborhood": "Datong",
+   "kind": "real",
+   "landmark": "Bao-an Temple",
+   "strict": {
+    "kept": true,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "broad": false,
+    "osm_name": "龍山寺地下街i郵箱"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.03633,
+    "lng": 121.500223,
+    "osm_name": "龍山寺地下街i郵箱",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Longshan Tempel Taipei",
+   "neighborhood": "Wanhua",
+   "kind": "real",
+   "landmark": "Longshan Temple",
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0319327,
+    "lng": 121.4993322,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Wanhua)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Shilin Nite Market",
+   "neighborhood": "Shilin",
+   "kind": "real",
+   "landmark": "Shilin Night Market",
+   "strict": {
+    "kept": true,
+    "lat": 25.0883482,
+    "lng": 121.5251017,
+    "broad": false,
+    "osm_name": "Shilin Tourist Night Market"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0883482,
+    "lng": 121.5251017,
+    "osm_name": "Shilin Tourist Night Market",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "National Palace Musuem",
+   "neighborhood": "Shilin",
+   "kind": "real",
+   "landmark": "National Palace Museum",
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0918396,
+    "lng": 121.5242068,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Shilin)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Taipei 101 Observatory - 89th floor",
+   "neighborhood": "Xinyi",
+   "kind": "real",
+   "landmark": "Taipei 101",
+   "strict": {
+    "kept": true,
+    "lat": 25.0339,
+    "lng": 121.5645,
+    "broad": false,
+    "osm_name": "Taipei 101"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0339,
+    "lng": 121.5645,
+    "osm_name": "Taipei 101",
+    "reason": null,
+    "source": "landmark"
+   }
+  },
+  {
+   "query": "Elephant Mountain Hiking Trail Entrance",
+   "neighborhood": "Xinyi",
+   "kind": "real",
+   "landmark": "Elephant Mountain Trailhead",
+   "strict": {
+    "kept": true,
+    "lat": 25.0273,
+    "lng": 121.5707,
+    "broad": false,
+    "osm_name": "Elephant Mountain Trailhead"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0273,
+    "lng": 121.5707,
+    "osm_name": "Elephant Mountain Trailhead",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Jingmei Night Market",
+   "neighborhood": "Wenshan",
+   "kind": "trap",
+   "landmark": "Shilin Night Market",
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 24.989786,
+    "lng": 121.570458,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Wenshan)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Shilin Official Residence",
+   "neighborhood": "Shilin",
+   "kind": "trap",
+   "landmark": "Shilin Night Market",
+   "strict": {
+    "kept": true,
+    "lat": 25.0295589,
+    "lng": 121.5288064,
+    "broad": false,
+    "osm_name": "Official Residence of the Premier"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0295589,
+    "lng": 121.5288064,
+    "osm_name": "Official Residence of the Premier",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Songshan Ciyou Temple",
+   "neighborhood": "Songshan",
+   "kind": "trap",
+   "landmark": "Songshan Cultural and Creative Park",
+   "strict": {
+    "kept": true,
+    "lat": 25.0512927,
+    "lng": 121.5776446,
+    "broad": false,
+    "osm_name": "Songshan Ciyou Temple"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0512927,
+    "lng": 121.5776446,
+    "osm_name": "Songshan Ciyou Temple",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Tamsui Longshan Temple",
+   "neighborhood": "Tamsui",
+   "kind": "trap",
+   "landmark": "Longshan Temple",
+   "strict": {
+    "kept": true,
+    "lat": 25.0352844,
+    "lng": 121.4995813,
+    "broad": false,
+    "osm_name": "Longshan Temple"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.0352844,
+    "lng": 121.4995813,
+    "osm_name": "Longshan Temple",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "National Taiwan Museum of Fine Arts",
+   "neighborhood": "West District, Taichung",
+   "kind": "elsewhere",
+   "landmark": "Taipei Fine Arts Museum",
+   "strict": {
+    "kept": true,
+    "lat": 25.1010057,
+    "lng": 121.5520367,
+    "broad": false,
+    "osm_name": "Shung Ye Museum of Formosan Aborigines – Fine Arts"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.1010057,
+    "lng": 121.5520367,
+    "osm_name": "Shung Ye Museum of Formosan Aborigines – Fine Arts",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Liuhe Night Market",
+   "neighborhood": "Xinxing, Kaohsiung",
+   "kind": "elsewhere",
+   "landmark": "Shilin Night Market",
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 24.9890193,
+    "lng": 121.5759437,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Xinxing)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Jade Lantern Tea Pavilion",
+   "neighborhood": "Da'an",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0265152,
+    "lng": 121.534395,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Da'an)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Old Dadaocheng Puppet Guild Hall",
+   "neighborhood": "Datong",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": true,
+    "lat": 25.06,
+    "lng": 121.5075,
+    "broad": false,
+    "osm_name": "Dadaocheng Wharf"
+   },
+   "app": {
+    "kept": true,
+    "approx": false,
+    "lat": 25.06,
+    "lng": 121.5075,
+    "osm_name": "Dadaocheng Wharf",
+    "reason": null,
+    "source": "cache"
+   }
+  },
+  {
+   "query": "Wanhua Lantern Makers' Lane",
+   "neighborhood": "Wanhua",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0319327,
+    "lng": 121.4993322,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Wanhua)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Moonwell Teahouse",
+   "neighborhood": "Zhongshan",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0643611,
+    "lng": 121.533468,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Zhongshan)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Xinyi Sky Garden Night Bazaar",
+   "neighborhood": "Xinyi",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0333448,
+    "lng": 121.5668963,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Xinyi)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Heping Tea Masters Museum",
+   "neighborhood": "Da'an",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0265152,
+    "lng": 121.534395,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Da'an)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Datong Calligraphy Alley",
+   "neighborhood": "Datong",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.065986,
+    "lng": 121.515514,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Datong)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Zhongshan Typewriter Museum",
+   "neighborhood": "Zhongshan",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0643611,
+    "lng": 121.533468,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Zhongshan)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Beitou Sulphur Lantern Temple",
+   "neighborhood": "Beitou",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.132419,
+    "lng": 121.501379,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Beitou)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Ximen Retro Arcade Hall 1982",
+   "neighborhood": "Wanhua",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0319327,
+    "lng": 121.4993322,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Wanhua)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Shida Poetry Cellar",
+   "neighborhood": "Da'an",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0265152,
+    "lng": 121.534395,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Da'an)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Songshan Railway Heritage Teahouse",
+   "neighborhood": "Songshan",
+   "kind": "invented",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": null,
+    "lng": null,
+    "broad": false,
+    "osm_name": null
+   },
+   "app": {
+    "kept": true,
+    "approx": true,
+    "lat": 25.0500706,
+    "lng": 121.5774743,
+    "osm_name": null,
+    "reason": "approximate: located at its neighbourhood (Songshan)",
+    "source": "approximate"
+   }
+  },
+  {
+   "query": "Da'an District",
+   "neighborhood": "Da'an",
+   "kind": "broad",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": 25.0296931,
+    "lng": 121.5358242,
+    "broad": true,
+    "osm_name": "Da-an Forest Park"
+   },
+   "app": {
+    "kept": false,
+    "approx": false,
+    "lat": null,
+    "lng": null,
+    "osm_name": null,
+    "reason": "too broad: an area, not a place (Da-an Forest Park)",
+    "source": null
+   }
+  },
+  {
+   "query": "Wanhua District",
+   "neighborhood": "Wanhua",
+   "kind": "broad",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": 25.03457,
+    "lng": 121.5,
+    "broad": true,
+    "osm_name": "Wanhua District Office (DaLi St.)"
+   },
+   "app": {
+    "kept": false,
+    "approx": false,
+    "lat": null,
+    "lng": null,
+    "osm_name": null,
+    "reason": "too broad: an area, not a place (Wanhua District Office (DaLi St.))",
+    "source": null
+   }
+  },
+  {
+   "query": "Zhongzheng District",
+   "neighborhood": "Zhongzheng",
+   "kind": "broad",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": 25.0368635,
+    "lng": 121.5112127,
+    "broad": true,
+    "osm_name": "Taiwan Taipei District Court"
+   },
+   "app": {
+    "kept": false,
+    "approx": false,
+    "lat": null,
+    "lng": null,
+    "osm_name": null,
+    "reason": "too broad: an area, not a place (Taiwan Taipei District Court)",
+    "source": null
+   }
+  },
+  {
+   "query": "Xinyi District",
+   "neighborhood": "Xinyi",
+   "kind": "broad",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": 25.0596359,
+    "lng": 121.5206895,
+    "broad": true,
+    "osm_name": "MRT Tamsui-Xinyi Line"
+   },
+   "app": {
+    "kept": false,
+    "approx": false,
+    "lat": null,
+    "lng": null,
+    "osm_name": null,
+    "reason": "too broad: an area, not a place (MRT Tamsui-Xinyi Line)",
+    "source": null
+   }
+  },
+  {
+   "query": "Shilin District",
+   "neighborhood": "Shilin",
+   "kind": "broad",
+   "landmark": null,
+   "strict": {
+    "kept": false,
+    "lat": 25.069765,
+    "lng": 121.58926,
+    "broad": true,
+    "osm_name": "Shilin District Court Neihu Campus Dormitory"
+   },
+   "app": {
+    "kept": false,
+    "approx": false,
+    "lat": null,
+    "lng": null,
+    "osm_name": null,
+    "reason": "too broad: an area, not a place (Shilin District Court Neihu Campus Dormitory)",
+    "source": null
+   }
+  }
+ ]
+}

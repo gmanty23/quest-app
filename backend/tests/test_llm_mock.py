@@ -155,7 +155,9 @@ def test_every_call_validates_and_logs_usage(call, mock_env):
            "method_actor": {"cards": [{"id": "c1", "bubble_ids": ["th_x"]}], "mock_taste": {"th_x": 1.0}},
            "direct_quests": {"city": "taipei", "favourites": ["Temples & Shrines"], "probes": []},
            "harness_judge": {"interests": ["Temples & Shrines"],
-                             "cards": [{"id": "c1", "title": "Old temple", "place": "Longshan Temple", "description": "d"}]}}[call]
+                             "cards": [{"id": "c1", "title": "Old temple", "place": "Longshan Temple", "description": "d"}]},
+           "harness_grounding": {"research": "Longshan Temple was built in 1738.",
+                                 "cards": [{"id": "c1", "title": "Old temple", "place": "Longshan Temple", "description": "d"}]}}[call]
     from app.llm import load_template, placeholders
     variables = {p: "x" for p in placeholders(load_template(call))}
     res = svc().call(call, variables, ctx)

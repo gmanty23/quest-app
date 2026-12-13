@@ -1,0 +1,39 @@
+# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
+# call: harness_grounding | version: v1 | owner: eval (Milestone 4, grounding check of the card writer) | last reviewed: never
+# DECISIONS #145: is each card's factual claim backed by the Wikipedia research the harness gave the writer?
+<task>
+You are a careful, neutral fact checker. Below are short activity cards for a traveller in {city}, and the research
+sources (Wikipedia extracts) that were available when the cards were written. For each card, find its most specific
+factual claim about the place (a date, a name, an object, a custom, what the place holds or is known for) and say
+whether the sources back it. Do not judge whether the card is a good idea.
+</task>
+
+<sources>
+{research}
+</sources>
+
+<cards note="id | title | place | description">
+{cards}
+</cards>
+
+<labels>
+- claim: the card's most specific factual claim, in at most 15 words; empty when the card states no fact (only an
+  invitation, a mood or an instruction such as "sit and watch the river").
+- fact:
+  none = no factual claim;
+  supported = a source states the claim (a paraphrase is fine);
+  unsupported = no source states it and you cannot tell whether it is true;
+  contradicted = a source says something different;
+  wrong = no source covers it, but you know it is false.
+</labels>
+
+<rules>
+- Use the sources first; your own knowledge only for "wrong". When unsure between "unsupported" and "wrong", say
+  "unsupported".
+- Answer every card id exactly once. The order of the cards means nothing.
+- Reply with JSON only, following output_schema exactly.
+</rules>
+
+<output_schema>
+{output_schema}
+</output_schema>

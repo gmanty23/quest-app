@@ -28,3 +28,6 @@ CLAUDE.local.md
 .claude/
 /backend/.env
 eval/cache/
+
+# scenario tests (DECISIONS #145): one data folder per run, not committed
+docs/live_runs/scenarios/work/

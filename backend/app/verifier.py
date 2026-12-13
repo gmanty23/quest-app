@@ -363,7 +363,9 @@ class Geocoder:
         os.replace(tmp, self.cache_path)
 
     def _key(self, query: str, box: tuple[str, dict] | None = None) -> str:
-        base = f"{self.city.get('label', self.city.get('city', ''))}|{normalise_place(query)}".lower()
+        # a name in Han / kana normalises to "": key it by its own text, or every such name shares one entry (#145)
+        name = normalise_place(query) or re.sub(r"\s+", " ", query.strip().lower())
+        base = f"{self.city.get('label', self.city.get('city', ''))}|{name}".lower()
         return base + (f"|{box[0]}" if box and box[0] != "city" else "")
 
     def _remember(self, key: str, value: dict | None) -> None:

@@ -344,6 +344,13 @@ class MockLLM:
                           "interest": hit})
         return {"cards": cards}
 
+    def _harness_grounding(self, ctx: dict) -> dict:
+        """Supported when the card's place is named in the sources, else unsupported (deterministic)."""
+        src = (ctx.get("research") or "").lower()
+        return {"cards": [{"id": c["id"], "claim": c.get("description", "")[:60],
+                           "fact": "supported" if c.get("place", "").lower() and c.get("place", "").lower() in src
+                           else "unsupported"} for c in ctx.get("cards", [])]}
+
     # ---- decline_reason --------------------------------------------------------------------------------------
     def _decline_reason(self, ctx: dict) -> dict:
         text = ctx.get("text", "").strip()

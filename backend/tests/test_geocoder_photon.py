@@ -286,3 +286,12 @@ def test_a_wrong_chinese_only_result_falls_back_to_the_landmark_or_nothing(city,
     r = g.geocode("Longshan Temple")  # a curated landmark: placed at its own coordinates, not at the wrong museum
     assert r.source == "landmark" and r.osm_name == "Longshan Temple"
     assert g.geocode("Chen San Ding") is None
+
+
+def test_names_in_han_characters_get_their_own_cache_entry(city, tmp_path):
+    """DECISIONS #145 (found by the H3 place check): CJK names normalise to "", so they all shared one cache key and the
+    first one looked up answered for every other ('士林夜市' came back as a mailbox at Longshan Temple)."""
+    g = geo(city, tmp_path, photon_handler([]))
+    assert g._key("龍山寺") != g._key("士林夜市")
+    assert g._key("龍山寺") == g._key(" 龍山寺 ")
+    assert g._key("Longshan Temple") == "taipei|longshan temple"  # Latin names: the key is unchanged
