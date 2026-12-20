@@ -1,4 +1,4 @@
-"""Feedback -> signal y / session constraints / battery change. NO learning here (SKELETON_SPEC §5)."""
+"""Feedback -> signal y / session constraints / battery change. NO learning here."""
 from __future__ import annotations
 
 import re
@@ -14,7 +14,7 @@ CHIP_CONSTRAINTS: dict[str, tuple[str, str]] = {
     "tired": ("Tired", "tired"),
 }
 
-# PROVISIONAL (DECISIONS #48): keyword table for free text -> known constraint kind.
+# PROVISIONAL: keyword table for free text -> known constraint kind.
 KEYWORDS: dict[str, list[str]] = {
     "raining": ["rain", "raining", "wet", "storm", "drizzle", "umbrella", "typhoon"],
     "tired": ["tired", "exhausted", "sleepy", "low energy", "need a rest", "worn out"],
@@ -24,7 +24,7 @@ KEYWORDS: dict[str, list[str]] = {
 
 
 def constraint_from_text(text: str) -> Constraint:
-    """Free text -> Constraint. Known kind if a keyword matches, else a 'soft' hint (#32)."""
+    """Free text -> Constraint. Known kind if a keyword matches, else a 'soft' hint."""
     t = text.strip()
     low = t.lower()
     for kind, words in KEYWORDS.items():

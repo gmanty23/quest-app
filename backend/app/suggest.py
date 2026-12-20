@@ -1,7 +1,6 @@
-"""Background bubble suggester (DECISIONS #44): every Nth feedback, at most once per `bubble_suggest_min_minutes`,
+"""Background bubble suggester: every Nth feedback, at most once per `bubble_suggest_min_minutes`,
 the `bubble_suggest` LLM call adds up to 2 `suggested` bubbles. The Trip DNA tab shows them on return.
 
-# TODO(prompt-review): DRAFT template prompts/bubble_suggest.v1.txt
 """
 from __future__ import annotations
 
@@ -54,7 +53,7 @@ _RUNNING = threading.Lock()  # one suggester at a time (it runs as a background 
 
 def maybe_suggest(store: Store, llm: LLMService | None = None, now: datetime | None = None) -> list[str]:
     """Run the suggester if due. Never raises (it is a background task). Returns the ids of the new bubbles.
-    The LLM call runs without the store lock (Phase 2 P2)."""
+    The LLM call runs without the store lock."""
     if not _RUNNING.acquire(blocking=False):
         return []
     try:

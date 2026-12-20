@@ -1,8 +1,8 @@
-"""Plug-in A (task T1): logistic bandit over interest bubbles with a UCB probe rule (SKELETON_SPEC §6).
+"""Plug-in A: logistic bandit over interest bubbles with a UCB probe rule.
 
 Per interest i: θ_i (liking) and v_i (evidence) live on the bubble; this file only reads them and writes changes as
 `BubbleDelta`s through `hist.apply_bubble_deltas` (a LEARNER_UPDATE event, so Undo and replay work).
-A quest m about k known interests S_m (k = 1..3, DECISIONS #81 / #104):
+A quest m about k known interests S_m (k = 1..3):
     fit          p(m) = σ((1/k) Σ θ_i)
     uncertainty  u(m) = sqrt(Σ (1/k)² / v_i)
     probe score  p(m) + ν·u(m)                                   (ν from the trip's adaptability)
@@ -24,7 +24,7 @@ from app.selection import select_exploit_probe
 from .base import Feedback, History
 
 
-# ---- pure maths (unit-tested against the SKELETON_SPEC §6 vectors) ----------------------------------------------------
+# ---- pure maths (unit-tested against the vectors) ----------------------------------------------------
 def sigmoid(x: float) -> float:
     return 1.0 / (1.0 + math.exp(-x))
 
@@ -140,7 +140,7 @@ class BanditUCB:
             "eta": config.ETA[hist.trip.adaptability], "nu": self._nu,
             "strategy": self.strategy, "strategy_text": self.strategy_text,
             "cards": [self._row(c.candidate, c.role) for c in cards],
-            # every probe candidate the strategy chose from (DECISIONS #105: up to 5), so Developer Mode shows the choice
+            # every probe candidate the strategy chose from (up to 5), so Developer Mode shows the choice
             "probe_pool": [{**self._row(c), "chosen": c.quest_id in shown} for c in self._probe_pool],
         }
         return cards

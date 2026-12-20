@@ -1,4 +1,4 @@
-"""Static figures for the report (LEARNER_TRIALS §6): matplotlib, PNG (300 dpi) + SVG, one colour per learner everywhere,
+"""Static figures for the report: matplotlib, PNG (300 dpi) + SVG, one colour per learner everywhere,
 colour-blind-safe palette, plain learner names, every figure titled "simulation"."""
 from __future__ import annotations
 

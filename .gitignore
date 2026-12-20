@@ -19,7 +19,7 @@ data/research_cache.json
 data/llm_cache/
 data/photos/
 data/archive/
-# generated evaluation candidate pools (the frozen pool for the demo city is added with `git add -f`, task T9)
+# every verified set of candidate quests, saved for the evaluation
 data/candidate_pool/
 data/live_harvest/
 eval/results/
@@ -29,5 +29,12 @@ CLAUDE.local.md
 /backend/.env
 eval/cache/
 
-# scenario tests (DECISIONS #145): one data folder per run, not committed
-docs/live_runs/scenarios/work/
+# internal working documents and evaluation outputs: kept on the team's computers, not in this version
+/docs/*
+!/docs/ARCHITECTURE.md
+!/docs/LEARNING_METHODS.md
+!/docs/PROMPTS.md
+!/docs/images/
+/reference/
+/CLAUDE.md
+/scripts/

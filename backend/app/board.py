@@ -1,7 +1,6 @@
 """Board generation: bubble selection -> quest_batch -> raw->Candidate -> verify -> (1 targeted retry with feedback)
 -> learner -> BOARD_SHOWN.
 
-# TODO(prompt-review): the variables below fill DRAFT templates (prompts/quest_batch.v9.txt, prompts/quest_retry.v9.txt)
 """
 from __future__ import annotations
 
@@ -51,13 +50,13 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
         "social_battery": str(trip.social_battery),
         "constraints": ", ".join(c.text for c in trip.session_constraints) or "none",
         "do_not_reuse": ", ".join(exclude) or "none",
-        "mobility": mobility.sentence(trip, city.title()),  # "How far will you go?" (DECISIONS #82)
-        "research": research_text or research.render([]),  # live sources for the interests (DECISIONS #85)
-        "events_today": events_text or research.render_events([]),  # today's events, dates checked in code (#87)
+        "mobility": mobility.sentence(trip, city.title()),  # "How far will you go?"
+        "research": research_text or research.render([]),  # live sources for the interests
+        "events_today": events_text or research.render_events([]),  # today's events, dates checked in code
         "known_interests": "\n".join(f"    {n}" for n in known) or "    (none)",
         "wildcard_themes": wc.theme_labels(themes or []) or "any",
         "wildcard_ideas": "; ".join(ideas or []) or "none",
-        "city_guide": city_guide or "(no local notes for this city)",  # stable local knowledge (DECISIONS #100)
+        "city_guide": city_guide or "(no local notes for this city)",  # stable local knowledge
     }
 
 
@@ -124,8 +123,8 @@ def clean_title(title: str) -> str:
 def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | None = None,
                   sources: list | None = None) -> list[Candidate]:
     """RawQuest (a short card) -> Candidate. Wildcards keep no bubble ids and carry their new_tag; nothing is created here (a bubble
-    is created only when the traveller answers the wildcard card, Phase 2 P3). With `pool`, every exploit / probe quest gets
-    the interests its own text matches, up to 3 (`tagging.fill_bubbles`, DECISIONS #81)."""
+    is created only when the traveller answers the wildcard card). With `pool`, every exploit / probe quest gets
+    the interests its own text matches, up to 3 (`tagging.fill_bubbles`)."""
     out: list[Candidate] = []
     for q in raw.quests:
         wild = q.role == "wildcard"
@@ -133,10 +132,10 @@ def to_candidates(raw: QuestBatch, pool: Pool | None = None, bubbles: dict | Non
             quest_id=make_quest_id(q.title, q.place_query), title=clean_title(q.title), place_query=q.place_query,
             neighborhood=q.neighborhood, bubble_ids=list(q.used_bubble_ids), llm_role=q.role,
             new_tag=(q.new_tag or "").strip() or None if wild else None, hook=q.hook, indoor=q.indoor,
-            social_level=max(q.social_level, 2) if q.talk else q.social_level,  # talking is never level 1 (#123)
+            social_level=max(q.social_level, 2) if q.talk else q.social_level,  # talking is never level 1
             talk=bool(q.talk), cost_tier=q.cost_tier, badge_motto=q.badge_motto, angle=q.angle.strip(),
             sources=cited(q.source_ids, sources or []),
-        )  # the mission, sub-quests and field notes are written later by quest_details (Phase 2 P4)
+        )  # the mission, sub-quests and field notes are written later by quest_details
         if pool is not None and bubbles is not None:
             ids, added = fill_bubbles(c, pool.favourite_ids, pool.probe_ids, bubbles)
             c = c.model_copy(update={"bubble_ids": ids, "inferred_bubble_ids": added})
@@ -211,7 +210,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         helpful = dict(st.profile.helpful_counts)
         counter, seed = st.board_counter, int(st.seed)
         fingerprint = state_fingerprint(st, learner.name)
-        replaced = [k for c in st.visible_board()  # one-round exclusion (#39), every name of the venue (#109)
+        replaced = [k for c in st.visible_board()  # one-round exclusion, every name of the venue
                     for k in (c.candidate.venue_keys or [normalise_place(c.candidate.place_query)])]
         rng = np.random.default_rng([seed, counter])
         hist = build_history(store, rng)
@@ -267,7 +266,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
         cost += res.cost_usd
         cands = [c for c in to_candidates(res.output, pool, trip.bubbles, sources + events) if c.place_query]  # type: ignore[arg-type]
         have = {normalise_place(c.place_query) for c in survivors}
-        used = {k for c in survivors for k in c.venue_keys}  # a retry must not bring back a venue of the first pass (#109)
+        used = {k for c in survivors for k in c.venue_keys}  # a retry must not bring back a venue of the first pass
         vr = verify([c for c in cands if normalise_place(c.place_query) not in have], pool, trip, geocoder, set(exclude) | used,
                     prior=survivors)  # also < 20 m from a first-pass survivor = the same venue
         survivors += vr.survivors
@@ -278,13 +277,13 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
             break
         retry_info = {"missing": missing, "dropped": sum(1 for a in audit if a["status"] == "dropped")}
 
-    cap_talk(survivors, trip.social_battery)  # at most 0 / 1 / 2 "Speak local" quests by battery (#125)
+    cap_talk(survivors, trip.social_battery)  # at most 0 / 1 / 2 "Speak local" quests by battery
     _landmark_photos(survivors, geocoder.city)
     hist.favourite_ids, hist.probe_ids = set(pool.favourite_ids), set(pool.probe_ids)
     learner_cands = [c for c in survivors if c.llm_role != "wildcard"]  # learners never see wildcards (contract unchanged)
     scores = learner.score(learner_cands, hist)
     cards = learner.select(learner_cands, scores, hist)
-    wild = wc.pick(survivors, wild_rng)  # the skeleton adds the wildcard AFTER select, the same for every learner
+    wild = wc.pick(survivors, wild_rng)  # the app adds the wildcard AFTER select, the same for every learner
     wildcard_note = "" if wild else "No wildcard passed the checks, so this board has no 'something new' card."
     if wild:
         cards = list(cards) + [wc.card(wild)]
@@ -311,7 +310,7 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
 
 def _landmark_photos(cands: list[Candidate], city_cfg: dict) -> None:
     """A card whose place IS a city landmark shows that landmark's photo right away (offline, chosen by code,
-    DECISIONS #101/#121); other places get theirs when the full mission is written."""
+   ); other places get theirs when the full mission is written."""
     from .details import landmark_photo  # local: details imports the store
 
     for c in cands:
@@ -334,7 +333,7 @@ def _log_board(learner: str, n_cands: int, scores: dict, cards) -> None:
 
 
 def save_candidate_pool(data_dir: Path, record: dict) -> Path:
-    """Evaluation hook (SKELETON_SPEC §11): every validated candidate set is saved to
+    """Evaluation hook: every validated candidate set is saved to
     data/candidate_pool/<city>/<n>.json so a harness can replay the same candidates to every learner."""
     d = data_dir / "candidate_pool" / record["city"]
     d.mkdir(parents=True, exist_ok=True)

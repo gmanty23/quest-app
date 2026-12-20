@@ -1,4 +1,4 @@
-"""Pydantic v2 data model (SKELETON_SPEC §3 + DECISIONS #28-#45 amendments)."""
+"""Pydantic v2 data model."""
 from __future__ import annotations
 
 from typing import Annotated, Any, Literal, Union
@@ -26,7 +26,7 @@ class Bubble(BaseModel):
     related_to: list[str] = []  # "because you like ...": ids of the bubbles this suggestion is related to
     because: str = ""  # human-readable reason for related_to
     # a wildcard the traveller declined as "not interested": kept as a suggestion (evidence for learners) but NOT used as
-    # a probe until a learner update, Keep, Restore or re-typing touches it (Phase 2 P3, DECISIONS #76)
+    # a probe until a learner update, Keep, Restore or re-typing touches it
     probe_hold: bool = False
 
 
@@ -37,7 +37,7 @@ class Anchor(BaseModel):
 
 
 class Constraint(BaseModel):
-    """A session constraint. Known kinds are hard filters in code; 'soft' is a prompt hint only (#32)."""
+    """A session constraint. Known kinds are hard filters in code; 'soft' is a prompt hint only."""
 
     text: str
     kind: ConstraintKind = "soft"
@@ -56,7 +56,7 @@ class FieldNote(BaseModel):
     type: NoteType
     title: str
     text: str
-    # SURVIVAL language help (Phase 2 P4, DECISIONS #100): a short phrase in the city's language, its romanisation and its
+    # SURVIVAL language help: a short phrase in the city's language, its romanisation and its
     # English meaning. The field names are historical (old events replay): phrase_zh = the phrase in the local script,
     # phrase_pinyin = its romanisation (pinyin, romaji...), phrase_lang = its BCP 47 tag; None = zh-Hant (older notes).
     phrase_zh: str | None = None
@@ -67,17 +67,17 @@ class FieldNote(BaseModel):
 
 
 class SourceRef(BaseModel):
-    """A live source a quest or mission cites (Wikipedia / web), shown to the traveller (DECISIONS #85)."""
+    """A live source a quest or mission cites (Wikipedia / web), shown to the traveller."""
 
     id: str
     title: str
     url: str
-    kind: str = "wikipedia"  # wikipedia | web | event (an event happening today, DECISIONS #87)
+    kind: str = "wikipedia"  # wikipedia | web | event (an event happening today)
     text: str = ""  # web / event only: what the source said (event dates and times exactly as its page states them)
 
 
 class PlacePhoto(BaseModel):
-    """A free photo of the quest's place from Wikimedia Commons, shown with its credit (DECISIONS #101). Chosen by code
+    """A free photo of the quest's place from Wikimedia Commons, shown with its credit. Chosen by code
     (the city's landmark photo, or the lead image of the place's Wikipedia article), never by the AI."""
 
     url: str  # a ~640 px thumbnail on upload.wikimedia.org
@@ -89,7 +89,7 @@ class PlacePhoto(BaseModel):
 
 
 class StepPhrase(BaseModel):
-    """A phrase card for a step where the traveller speaks (DECISIONS #123): what to say in the city's language, its
+    """A phrase card for a step where the traveller speaks: what to say in the city's language, its
     romanisation and meaning, and a typical reply to listen for. Checked in code (details.clean_step_phrases)."""
 
     step: int  # index in the mission's subquests
@@ -103,16 +103,16 @@ class StepPhrase(BaseModel):
 
 
 class MissionDetails(BaseModel):
-    """The full mission written by quest_details (Phase 2 P4). Stored in a QUEST_DETAILS_WRITTEN event."""
+    """The full mission written by quest_details. Stored in a QUEST_DETAILS_WRITTEN event."""
 
     lore: str
     main_mission: str
     subquests: list[str] = []
     field_notes: list[FieldNote] = []
     sources: list[SourceRef] = []  # what the mission was written from (cited [S#] in the text)
-    photo: PlacePhoto | None = None  # a photo of the place, chosen by code (DECISIONS #101); None in older events
-    photo_prompts: list[str] = []  # one BeReal photo idea per subquest (quest_details v5; [] in older events, #120)
-    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks (v6, DECISIONS #123)
+    photo: PlacePhoto | None = None  # a photo of the place, chosen by code; None in older events
+    photo_prompts: list[str] = []  # one BeReal photo idea per subquest (quest_details v5; [] in older events)
+    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks (v6)
 
 
 class SubquestProof(BaseModel):
@@ -125,7 +125,7 @@ class SubquestProof(BaseModel):
     step_text: str  # the step's wording when the photo was taken
     quest_title: str = ""
     place: str = ""  # osm_name or place_query, for the gallery caption
-    prompt: str = ""  # the BeReal photo prompt shown for this step (DECISIONS #120)
+    prompt: str = ""  # the BeReal photo prompt shown for this step
     back: str  # file name of the main (back-camera) photo
     front: str | None = None  # file name of the selfie; None when only one camera was available
     taken_at: str = ""
@@ -136,7 +136,7 @@ class Archetype(BaseModel):
     bio: str
 
 
-class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each trip OWNS its bubble set (DECISIONS #56)
+class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each trip OWNS its bubble set
     trip_id: str
     name: str = ""
     city: str
@@ -149,18 +149,18 @@ class Trip(BaseModel):  # a "loadout"; Past Trip Loadouts = other Trips. Each tr
     anchor: Anchor | None = None
     session_constraints: list[Constraint] = []
     social_battery: Literal[1, 2, 3] = 2
-    mobility: Literal["neighbourhood", "nearby", "city", "region"] = "city"  # "How far will you go?" (DECISIONS #82, #103)
+    mobility: Literal["neighbourhood", "nearby", "city", "region"] = "city"  # "How far will you go?"
     adaptability: Literal["rigid", "balanced", "flexible"] = "balanced"  # used by learners later
     learner: str = "passthrough"
     seen_places: list[str] = []  # normalised place_query strings
-    seen_points: list[list[float]] = []  # [lat, lng] of answered venues: a name in Han characters gives no key (#115)
+    seen_points: list[list[float]] = []  # [lat, lng] of answered venues: a name in Han characters gives no key
     active_missions: list[str] = []  # quest_ids
-    mission_started: dict[str, str] = {}  # quest_id -> when it was accepted (the active-mission timer, DECISIONS #119)
+    mission_started: dict[str, str] = {}  # quest_id -> when it was accepted (the active-mission timer)
     proofs: list[SubquestProof] = []  # BeReal photos of this trip's mission steps, oldest first (the trip gallery)
 
     @field_validator("mobility", mode="before")
     @classmethod
-    def _legacy_mobility(cls, v):  # an old state cache or seed with "street" (removed, DECISIONS #103); = mobility.LEGACY
+    def _legacy_mobility(cls, v):  # an old state cache or seed with "street" (removed); = mobility.LEGACY
         return "neighbourhood" if v == "street" else v
 
 
@@ -169,20 +169,20 @@ class Candidate(BaseModel):  # validated LLM quest
     title: str
     place_query: str
     neighborhood: str = ""
-    bubble_ids: list[str]  # 1-3 (exploit / probe, DECISIONS #81); [] for a wildcard
+    bubble_ids: list[str]  # 1-3 (exploit / probe); [] for a wildcard
     inferred_bubble_ids: list[str] = []  # the ones code matched from the quest's text (the model left them out)
     llm_role: Literal["exploit", "probe", "wildcard"]
-    talk: bool = False  # a "Speak local" conversation quest (DECISIONS #123); never shown at social battery 1
+    talk: bool = False  # a "Speak local" conversation quest; never shown at social battery 1
     new_tag: str | None = None  # wildcard only: the brand-new interest this quest tests
     summary: str = ""
-    hook: str = ""  # stage 1: the short card text (Phase 2 P4)
-    angle: str = ""  # the specific link between the place and the interest (DECISIONS #85)
+    hook: str = ""  # stage 1: the short card text
+    angle: str = ""  # the specific link between the place and the interest
     sources: list[SourceRef] = []  # the research sources the card's angle cites
     lore: str = ""  # stage 2: the story paragraph, filled when the details are written
-    photo: PlacePhoto | None = None  # a photo of the place with its credit (DECISIONS #101); landmarks get it on the board
-    photo_prompts: list[str] = []  # one BeReal photo idea per subquest, same order (AI or code fallback, DECISIONS #120)
-    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks (DECISIONS #123)
-    est_min: int | None = None  # time estimate in minutes, computed in code (app/timing.py, DECISIONS #119)
+    photo: PlacePhoto | None = None  # a photo of the place with its credit; landmarks get it on the board
+    photo_prompts: list[str] = []  # one BeReal photo idea per subquest, same order (AI or code fallback)
+    step_phrases: list[StepPhrase] = []  # phrase cards for the steps where the traveller speaks
+    est_min: int | None = None  # time estimate in minutes, computed in code (app/timing.py)
     est_max: int | None = None
     has_details: bool = False  # True once QUEST_DETAILS_WRITTEN filled lore / main_mission / subquests / field_notes
     main_mission: str = ""  # stage 2 (old boards: written by quest_batch v1/v2)
@@ -196,15 +196,15 @@ class Candidate(BaseModel):  # validated LLM quest
     lng: float | None = None
     distance_km: float | None = None
     osm_name: str | None = None
-    place_approx: bool = False  # the map did not find the place: lat/lng are its neighbourhood's centre (DECISIONS #132)
+    place_approx: bool = False  # the map did not find the place: lat/lng are its neighbourhood's centre
     # every name this venue goes by (normalised place_query, the map's name, the city landmark it is), set by the verifier;
-    # all of them become "seen" when the quest is answered, so the same venue under another name is not offered again (#109)
+    # all of them become "seen" when the quest is answered, so the same venue under another name is not offered again
     venue_keys: list[str] = []
 
 
 class Card(BaseModel):
     candidate: Candidate
-    role: Literal["exploit", "probe", "wildcard"]  # wildcard: added by the skeleton after learner.select (Phase 2 P3)
+    role: Literal["exploit", "probe", "wildcard"]  # wildcard: added by the app after learner.select
     p: float | None = None  # fit estimate 0..1; None when the learner has none (passthrough)
     u: float | None = None  # uncertainty, if the learner has one
     why: str  # "Because: A + B" / "Testing: C"; built in code
@@ -221,24 +221,24 @@ class Stamp(BaseModel):
     primary_bubble_id: str | None = None
     neighborhood: str = ""
     osm_name: str | None = None
-    talk: bool = False  # a "Speak local" mission (the Local Tongue trophy, DECISIONS #124)
+    talk: bool = False  # a "Speak local" mission (the Local Tongue trophy)
     started_at: str = ""  # when the mission was accepted: time taken = completed_at - started_at
     completed_at: str = ""
-    trip_id: str = ""  # the trip it was earned in: its stamp style (DECISIONS #126); "" for stamps before #126
-    art: dict[str, str] = {}  # stamp art variant (hybrid | full) -> image file in data/photos/<trip_id>/ (#126)
+    trip_id: str = ""  # the trip it was earned in: its stamp style; "" for stamps in earlier versions
+    art: dict[str, str] = {}  # stamp art variant (hybrid | full) -> image file in data/photos/<trip_id>/
 
 
-class Profile(BaseModel):  # about the PERSON (the interest set is per person too, carried by the current trip: #95)
+class Profile(BaseModel):  # about the PERSON (the interest set is per person too, carried by the current trip)
     display_name: str = "Alice M."
     helpful_counts: dict[str, int] = {"LORE": 0, "HINT": 0, "SURVIVAL": 0}
     stamps: list[Stamp] = []
     constraint_library: list[ConstraintEntry] = []
-    # first-run flow (DECISIONS #97): set by the reducer, so replay rebuilds them
+    # first-run flow: set by the reducer, so replay rebuilds them
     destination_chosen: bool = False  # a city was picked (first-run screen or a trip created)
     interests_asked: bool = False  # the traveller has given interests once (typed in Trip DNA, or the seed had some)
-    # Developer Mode switch (DECISIONS #128, #131): draw the AI stamp picture on Complete (~$0.034 each in real mode).
+    # Developer Mode switch: draw the AI stamp picture on Complete (~$0.034 each in real mode).
     # STAMP_ART=off turns the drawing off for the whole install.
-    ai_stamps: bool = True  # on by default since #131
+    ai_stamps: bool = True  # on by default
 
 
 class ReasonPart(BaseModel):
@@ -310,7 +310,7 @@ class BubbleStatusChangeEvent(_Ev):
     type: Literal["BUBBLE_STATUS_CHANGE"] = "BUBBLE_STATUS_CHANGE"
     bubble_id: str
     # mute / unmute are legacy (pre-v2 logs): ignored on replay. drop = remove from this trip, no learning signal.
-    # avoid = the user typed a dislike of this existing interest (DECISIONS #147): avoided, undoable
+    # avoid = the user typed a dislike of this existing interest: avoided, undoable
     action: Literal["keep", "restore", "drop", "avoid", "mute", "unmute"]
     snapshot: Bubble | None = None  # the dropped bubble, so the UI/log can show what was dropped
 
@@ -352,13 +352,13 @@ class SubquestProofEvent(_Ev):
 
 
 class StampArtAddedEvent(_Ev):
-    """An image model drew one variant of a stamp (DECISIONS #126). Only the file name is kept; a redraw replaces it.
+    """An image model drew one variant of a stamp. Only the file name is kept; a redraw replaces it.
     Not a learning signal."""
 
     type: Literal["STAMP_ART_ADDED"] = "STAMP_ART_ADDED"
     trip_id: str
     quest_id: str
-    mode: Literal["hybrid", "full"]  # "hybrid" only in logs written before #131 (replayed, ignored by the UI)
+    mode: Literal["hybrid", "full"]  # "hybrid" only in logs written in earlier versions (replayed, ignored by the UI)
     file: str
     model: str = ""
     prompt_version: str = ""
@@ -395,7 +395,7 @@ class BoardShownEvent(_Ev):
     wildcard_note: str = ""  # why the board has no wildcard card ("" when it has one)
     research: list[dict] = []  # the sources sent to quest_batch: {id, title, url, kind, about} (Developer Mode)
     retry: dict | None = None  # the targeted retry, if one ran: {missing: {role: n}, dropped, ok, returned}
-    learner_notes: dict = {}  # optional `learner.notes` after score (e.g. the CoT reasoning; DECISIONS #92)
+    learner_notes: dict = {}  # optional `learner.notes` after score (e.g. the CoT reasoning)
 
 
 class QuestDetailsWrittenEvent(_Ev):

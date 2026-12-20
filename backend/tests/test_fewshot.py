@@ -1,4 +1,4 @@
-"""Learner `fewshot` (T5): few-shot AI ranker. Settings reviewed by the owner (DECISIONS #90, #91). Mock mode."""
+"""Learner `fewshot`: few-shot AI ranker. Settings reviewed by the owner. Mock mode."""
 from types import SimpleNamespace
 
 import numpy as np
@@ -162,7 +162,7 @@ def test_prompt_file_renders_with_these_variables():
     t = load_template("fewshot_rank")
     v, _, _ = build_prompt([cand("a")], hist(), 5, "relevant")
     assert placeholders(t) == set(v) == {"city", "interests", "examples", "candidates", "output_schema"}
-    assert (PROMPTS_DIR / "fewshot_rank.v2.txt").read_text().startswith("# STATUS: DRAFT")
+    assert (PROMPTS_DIR / "fewshot_rank.v2.txt").read_text().startswith("# PROMPT TEMPLATE")
     text = render(t, v)
     assert "Tea Houses | likes | strength +1.30" in text and v["output_schema"] in text
 
@@ -209,7 +209,7 @@ def test_recent_mode_balances_liked_and_disliked():
     assert sum("-> ACCEPTED" in r for r in rows) == 3 and sum("-> DECLINED" in r for r in rows) == 2
 
 
-# ---- the shared output schema (DECISIONS #91) --------------------------------------------------------------
+# ---- the shared output schema --------------------------------------------------------------
 def test_schema_in_prompt_is_exactly_what_the_api_enforces():
     import json
     from app.llm import CALLS, strict_schema

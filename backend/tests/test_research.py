@@ -1,4 +1,4 @@
-"""Phase 2, DECISIONS #85-#86: grounded missions (live Wikipedia sources, a stronger mission writer). No network."""
+"""grounded missions (live Wikipedia sources, a stronger mission writer). No network."""
 from __future__ import annotations
 
 import json

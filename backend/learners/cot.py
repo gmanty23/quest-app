@@ -1,10 +1,9 @@
-"""Chain-of-thought ranker (`chain_of_thoughts`, shown as "chain of thoughts"): task T6, LEARNING_METHODS §D,
-DECISIONS #92-#94.
+"""Chain-of-thought ranker (`chain_of_thoughts`, shown as "chain of thoughts").
 
 Same inputs as the few-shot ranker (`fewshot.build_prompt`: interests with status/strength/confidence, up to 5
 relevance-first past missions, shuffled candidates), but the reply (`CoTRank`) makes the model reason before it scores:
 evidence -> a short model of the traveller -> scores -> one reason per card. One call per board, temperature 0
-(the self-consistency variant was dropped by the owner, #93). p = score / 100; probes = closest to 0.5.
+(no self-consistency variant). p = score / 100; probes = closest to 0.5.
 Nothing is stored between boards (`update` is inherited: a no-op). The reasoning of the last board is exposed as the
 optional `notes` attribute, which the board shows in Developer Mode.
 """
@@ -62,7 +61,7 @@ class CoT(FewShot):
 
     def __init__(self, k: int | None = None, mode: str | None = None):
         super().__init__(k, mode)
-        self.notes: dict = {}  # read by the board after `score` (optional learner attribute, DECISIONS #92)
+        self.notes: dict = {}  # read by the board after `score` (optional learner attribute)
         self.reasons: dict[str, str] = {}
 
     def score(self, cands: list[Candidate], hist: History) -> dict[str, float]:
@@ -70,7 +69,7 @@ class CoT(FewShot):
         if not cands:
             return {}
         log = get_logger()
-        # TODO(prompt-review): DRAFT template prompts/cot_rank.v1.txt
+      
         variables, context, alias = build_prompt(cands, hist, self.k, self.mode)
         variables["output_schema"] = output_schema_text(CoTRank)
         ex = context["examples"]

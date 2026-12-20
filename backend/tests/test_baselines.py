@@ -1,4 +1,4 @@
-"""T2 / T3 control baselines (learners/baselines.py; LEARNING_METHODS §0a / §0b, DECISIONS #114)."""
+"""T2 / T3 control baselines (learners/baselines.py; docs/LEARNING_METHODS.md)."""
 import numpy as np
 import pytest
 

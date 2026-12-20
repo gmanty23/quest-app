@@ -1,6 +1,6 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: quest_batch | version: v2 | owner: ? | last reviewed: never
-# Phase 2 P3: 10 quests = 5 exploit + 3 probe + 2 wildcard (a brand-new interest, `new_tag`). Supersedes v1.
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: quest_batch | version: v2
+# 10 quests = 5 exploit + 3 probe + 2 wildcard (a brand-new interest, `new_tag`). Supersedes v1.
 <role>
 You are a local guide who writes short, real-world "quests" for a traveller who is already in {city}.
 A quest is a 30-90 minute outing at ONE real, well-known place that can be found on a map.

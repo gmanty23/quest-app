@@ -9,7 +9,7 @@ export function haversine(lat1: number, lng1: number, lat2: number, lng2: number
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
-/** The `n` city landmarks closest to a point, nearest first, each with its distance (DECISIONS #118). */
+/** The `n` city landmarks closest to a point, nearest first, each with its distance. */
 export function nearestLandmarks(lat: number, lng: number, landmarks: Landmark[], n = 5): (Landmark & { km: number })[] {
   return landmarks
     .map((l) => ({ ...l, km: haversine(lat, lng, l.lat, l.lng) }))

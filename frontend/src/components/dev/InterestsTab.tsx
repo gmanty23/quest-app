@@ -47,7 +47,7 @@ export function InterestsTab({ t, state, technical }: { t: Telemetry; state: Sta
       </ul>
       {nothingLearns && (
         <p className="mt-3 rounded-xl bg-muted/60 px-3 py-2 text-xs" data-testid="nothing-learns">
-          The confidence meters are empty because nothing is learning yet: the placeholder learner never updates an interest.
+          The confidence meters are empty because learning is switched off: the “no learning” control never updates an interest.
         </p>
       )}
     </div>

@@ -101,7 +101,7 @@ describe("whyThisQuest", () => {
 
   it("fit estimate: honest about the placeholder, labels a real value as an estimate", () => {
     expect(whyThisQuest(makeCard(1, { p: null }), makeTrip(), NAMES, undefined, "passthrough").estimate)
-      .toBe("No fit estimate yet: the “passthrough” learner is a placeholder that does not predict anything. A learning method will fill this in.");
+      .toBe("No fit estimate yet: the “no learning (control)” learner is a control that does not predict anything.");
     expect(whyThisQuest(makeCard(1, { p: null }), makeTrip(), NAMES, undefined, "bandit").estimate).toBe("No fit estimate yet: the “bandit” learner gave no estimate for this quest.");
     expect(whyThisQuest(makeCard(1, { p: 0.734 }), makeTrip(), NAMES, undefined, "bandit").estimate)
       .toBe("The “bandit” learner estimates a 73% fit. It is an estimate, not a calibrated probability.");

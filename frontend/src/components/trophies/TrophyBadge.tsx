@@ -11,7 +11,7 @@ interface Props {
   className?: string;
 }
 
-/** A medal drawn in code (DECISIONS #124): tier ring, icon, and a progress ring toward the next tier. Locked = grey. */
+/** A medal drawn in code: tier ring, icon, and a progress ring toward the next tier. Locked = grey. */
 export function TrophyBadge({ trophy: t, show = "next", size = "md", className }: Props) {
   const tier = show === "earned" ? t.level - 1 : Math.min(t.level, 2); // 0..2
   const lit = show === "earned" || t.level > tier;

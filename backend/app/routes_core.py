@@ -57,7 +57,7 @@ class Landmark(BaseModel):
 
 
 class Destination(BaseModel):
-    """A curated destination for the city picker (DECISIONS #96, #97)."""
+    """A curated destination for the city picker."""
 
     key: str
     label: str
@@ -69,7 +69,7 @@ class StateView(BaseModel):
     profile: Profile
     trip: Trip
     trips: list[TripSummary]
-    board: list[Card]  # the unanswered cards plus the ones accepted from this board, in place (DECISIONS #98)
+    board: list[Card]  # the unanswered cards plus the ones accepted from this board, in place
     board_accepted: list[str] = []  # ids of the board's accepted cards: the card shows "Accepted"
     board_meta: dict
     active_missions: list[Candidate]
@@ -88,9 +88,9 @@ class StateView(BaseModel):
     board_hint: str | None = None  # set when the trip has no interests yet (no board can be written)
     destinations: list[Destination] = []  # the curated cities, for the "Where are you travelling?" picker
     needs_destination: bool = False  # first run: show the destination picker before anything else
-    needs_interests: bool = False  # interests were never given: ask "What are you into?" (once, DECISIONS #97)
-    trophies: list[Trophy] = []  # YouVersion-style badges, derived from stamps and photos (DECISIONS #124)
-    stamp_styles: dict[str, TripStampStyle] = {}  # quest_id -> its trip's stamp style, picked in code (DECISIONS #126)
+    needs_interests: bool = False  # interests were never given: ask "What are you into?" (once)
+    trophies: list[Trophy] = []  # YouVersion-style badges, derived from stamps and photos
+    stamp_styles: dict[str, TripStampStyle] = {}  # quest_id -> its trip's stamp style, picked in code
     stamp_art_modes: list[str] = []  # the AI stamp pictures drawn on Complete: STAMP_ART's, [] while the switch is off
 
 
@@ -143,7 +143,7 @@ def build_state_view() -> StateView:
             board_hint=None if any(b.status == "active" for b in trip.bubbles.values()) else NO_INTERESTS_HINT,
             destinations=destinations(),
             # never send an existing traveller back to the first screen: only a fresh install with nothing done yet,
-            # or a trip whose city is no longer curated (a removed city file, an old CITY in .env; DECISIONS #99)
+            # or a trip whose city is no longer curated (a removed city file, an old CITY in .env)
             needs_destination=((not st.profile.destination_chosen and len(st.trips) == 1 and st.board_counter == 0
                                 and not st.profile.interests_asked) or trip.city not in config.list_cities()),
             trophies=trophies_for_state(st),
@@ -193,7 +193,7 @@ def post_trips(req: TripRequest) -> StateView:
                 raise HTTPException(422, f"unknown city '{city}'")
             n = len(store.state.trips) + 1
             cur = store.state.trip
-            trip = Trip(  # the reducer hands it the traveller's interest set (one per person, DECISIONS #95)
+            trip = Trip(  # the reducer hands it the traveller's interest set (one per person)
                 trip_id=f"trip_{n}", name=(req.name or city.title()).strip(), city=city, created_at=now_iso(),
                 learner=cur.learner, adaptability=cur.adaptability,
             )
@@ -209,7 +209,7 @@ class SettingsRequest(BaseModel):
     learner: str | None = None
     city: str | None = None
     display_name: str | None = None
-    ai_stamps: bool | None = None  # Developer Mode: draw the AI stamp pictures on Complete (#128)
+    ai_stamps: bool | None = None  # Developer Mode: draw the AI stamp pictures on Complete
     add_constraint: str | None = None
     remove_constraint: str | None = None
 
@@ -264,7 +264,7 @@ def post_bubble_action(bubble_id: str, action: Literal["keep", "restore", "drop"
 
 @router.get("/places/search", response_model=list[Landmark])
 def get_places_search(q: str = "") -> list[Landmark]:
-    """'I'm near…' search (DECISIONS #118): the city's landmarks whose name or alias contains the words typed, then one
+    """'I'm near…' search: the city's landmarks whose name or alias contains the words typed, then one
     place found by the geocoder (cache → Photon → Nominatim, inside the city's box; mock mode: landmarks only).
     An area is fine as a starting point here. Never calls the AI."""
     from .board import make_geocoder

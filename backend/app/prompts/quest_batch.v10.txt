@@ -1,9 +1,9 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: quest_batch | version: v10 | owner: ? | last reviewed: never
-# DECISIONS #110: as v8 (12 quests, 5 probes), plus the tailoring rules from the live learner run (23 Nov 2026): cards were
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: quest_batch | version: v10
+# as v8 (12 quests, 5 probes), plus the tailoring rules from the live learner run (23 Nov 2026): cards were
 # "Explore/Visit X" at the same top sights with stock phrases, tags were stretched to fill roles, and hooks sometimes
 # described another place than place_query.
-# DECISIONS #125: as v9, plus `talk` ("Speak local" quests, #123) with a count set by the social battery:
+# as v9, plus `talk` ("Speak local" quests) with a count set by the social battery:
 # 0 at battery 1, 1 at battery 2, 2 at battery 3. Merges bereal's quest_batch.v8 (never on master). Supersedes v9.
 # The full mission is written by quest_details when the traveller opens or accepts a quest.
 <role>

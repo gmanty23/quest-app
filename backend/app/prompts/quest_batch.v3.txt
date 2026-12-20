@@ -1,6 +1,6 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: quest_batch | version: v3 | owner: ? | last reviewed: never
-# Phase 2 P4: stage 1 of two-stage generation: 10 SHORT cards (5 exploit + 3 probe + 2 wildcard). Supersedes v2.
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: quest_batch | version: v3
+# Stage 1 of two-stage generation: 10 SHORT cards (5 exploit + 3 probe + 2 wildcard). Supersedes v2.
 # The full mission is written by quest_details when the traveller opens or accepts a quest.
 <role>
 You are a local guide who writes short, real-world "quests" for a traveller who is already in {city}.

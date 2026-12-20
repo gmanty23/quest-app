@@ -1,4 +1,4 @@
-"""Money safety for the real trial runs (DECISIONS #138: $20 for ALL learner trials together).
+"""Money safety for the real trial runs ($20 for ALL learner trials together).
 
 - Every real trial process logs its LLM usage to ONE file, `eval/results/llm_usage_trials.jsonl` (set by
   `run.setup_env`), and runs with `LLM_BUDGET_USD` = the cap. So the app's own budget guard stops calls at the cap

@@ -1,7 +1,6 @@
-"""PLACEHOLDER learner for the skeleton: NO learning, NO estimates (SKELETON_SPEC §7).
+"""Control learner with NO learning and NO estimates: the board in the AI's own order.
 
 score -> {} (cards show p = None), select -> shared helper in the LLM's own order, update -> no-op.
-This is not a baseline to compare against; baselines are plug-ins built later (docs/LEARNING_METHODS.md).
 """
 from __future__ import annotations
 
@@ -12,10 +11,9 @@ from .base import Feedback, History
 
 
 class Passthrough:
-    """Placeholder learner: it does NOT learn and gives NO fit estimates; it keeps the LLM's own order of quests.
+    """No learning: it keeps the AI's own order of quests and gives no fit estimates.
 
-    Interests only change when the traveller Keeps, Restores, types or drops them. Real learning methods are plug-ins
-    (see docs/LEARNING_METHODS.md).
+    Interests only change when the traveller Keeps, Restores, types or drops them.
     """
 
     name = "passthrough"

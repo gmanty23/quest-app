@@ -1,4 +1,4 @@
-"""Stamp / chip design lookup (code, never the LLM; DECISIONS #31): bubble name -> (icon name, colour).
+"""Stamp / chip design lookup (code, never the LLM): bubble name -> (icon name, colour).
 
 The frontend maps `icon` to a lucide component (frontend/src/lib/icons.ts); the test suite checks both lists agree.
 """
@@ -29,7 +29,7 @@ RULES: list[tuple[str, str, str]] = [
 ]
 
 
-# ---- themes: a fixed list owned by code (colours are a lookup). The LLM may only pick from it (DECISIONS #61) ----
+# ---- themes: a fixed list owned by code (colours are a lookup). The LLM may only pick from it ----
 THEMES: list[dict] = [
     {"id": "food", "label": "Food & Drink", "color": "#b45309"},
     {"id": "culture", "label": "Culture & History", "color": "#7c2d12"},

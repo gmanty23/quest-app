@@ -14,7 +14,7 @@ export function makeCandidate(i: number, over: Partial<Candidate> = {}): Candida
   };
 }
 
-/** Cards 1-3 exploit, 4-5 probe, 6 the wildcard ("Something new"), like a real board (Phase 2 P3). */
+/** Cards 1-3 exploit, 4-5 probe, 6 the wildcard ("Something new"), like a real board. */
 export function makeCard(i: number, over: Partial<Card> = {}): Card {
   const role = i <= 3 ? "exploit" : i <= 5 ? "probe" : "wildcard";
   if (role === "wildcard") {
@@ -62,7 +62,7 @@ export function makeStamp(i: number, over: Partial<Stamp> = {}): Stamp {
   };
 }
 
-/** A trip's stamp style as backend/app/stamp_art.py picks it (DECISIONS #126). */
+/** A trip's stamp style as backend/app/stamp_art.py picks it. */
 export function makeTripStyle(over: Partial<TripStampStyle> = {}): TripStampStyle {
   return {
     trip_id: "trip_1", city: "taipei", city_label: "Taipei", shape: "round", border: "perforated", font: "grotesk",

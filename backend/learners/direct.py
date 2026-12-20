@@ -1,4 +1,4 @@
-"""Direct-prompting baseline (`llm_direct`, `llm_direct_flash`; Milestone 4 learner trials, DECISIONS #143).
+"""Direct-prompting baseline (`llm_direct`, `llm_direct_flash`; Milestone 4 learner trials).
 
 The "ChatGPT-style" baseline a skeptic would use (Lecture 10, strong baselines): no learning method at all, just a strong
 model given EVERYTHING the traveller said, as a chat assistant would see it. On every board it gets the interests typed at
@@ -83,7 +83,7 @@ class DirectLLM:
         if not cands:
             return {}
         log = get_logger()
-        # TODO(prompt-review): DRAFT template prompts/direct_rank.v1.txt
+      
         variables, context, alias = build_prompt(cands, hist)
         log.debug("%s prompt:\n%s", self.name, render(load_template("direct_rank"), variables))
         try:

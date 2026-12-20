@@ -29,14 +29,14 @@ def test_telemetry_shape_on_a_fresh_state(client):
     assert j["last_board"] == {} and j["audit"] == [] and j["events"] == [] and j["n_events"] == 0
     assert j["llm_spend"]["n_calls"] == 0 and j["llm_spend"]["total_cost_usd"] == 0
     assert {p["call"] for p in j["prompts"]} == {"quest_batch", "bubble_extract", "decline_reason", "field_note_answer", "archetype", "bubble_suggest", "bubble_relate", "quest_retry", "quest_details", "research_queries", "web_research", "events_today", "fewshot_rank", "cot_rank", "direct_rank", "method_actor", "direct_quests", "harness_judge", "harness_grounding"}
-    assert all(p["status"] == "draft" and p["version"] == CALLS[p["call"]].version for p in j["prompts"])
+    assert all(p["version"] == CALLS[p["call"]].version for p in j["prompts"])
 
 
 def test_bubble_table_math(client):
     rows = {b["id"]: b for b in tele(client)["bubbles"]}
     nm = rows["b_night_markets"]
     assert (nm["theta"], nm["v"], nm["d"], nm["status"], nm["origin"]) == (0.8, 1.0, 0, "active", "user_explicit")
-    assert nm["sigma_theta"] == pytest.approx(0.69, abs=1e-3)  # σ(0.8) from SKELETON_SPEC §6
+    assert nm["sigma_theta"] == pytest.approx(0.69, abs=1e-3)  # σ(0.8)
     assert nm["inv_sqrt_v"] == 1.0 and not nm["sent"]
     assert rows["b_avoid_tourist_traps"]["status"] == "avoided" and rows["b_avoid_tourist_traps"]["theta"] == -1.0
     for x, want in [(0.0, 0.5), (0.6, 0.6457), (1.0, 0.7311), (1.1, 0.7503)]:

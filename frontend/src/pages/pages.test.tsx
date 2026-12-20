@@ -63,7 +63,7 @@ describe("QuestsPage", () => {
     expect(A.feedback).toHaveBeenCalledWith("q2", "decline", "custom", "no queues please");
   });
 
-  it("accepting keeps Discovery open and marks the card Accepted (DECISIONS #98)", async () => {
+  it("accepting keeps Discovery open and marks the card Accepted", async () => {
     A.feedback.mockResolvedValue(makeState({
       board: [1, 2, 3, 4, 5].map((i) => makeCard(i)), board_accepted: ["q1"],
       active_missions: [makeCandidate(1)], trip: makeTrip({ active_missions: ["q1"] }),
@@ -175,7 +175,7 @@ describe("QuestsPage", () => {
     expect(screen.getByTestId("estimate")).toHaveTextContent("≈ 45–60 min");
     const step = await screen.findByRole("checkbox", { name: /Step A1: take a photo/ });
     expect(step).not.toBeChecked();
-    expect(within(step).getByTestId("step-icon")).toBeInTheDocument(); // #101
+    expect(within(step).getByTestId("step-icon")).toBeInTheDocument();
     await userEvent.click(step);
     const sheet = await screen.findByRole("dialog", { name: "Prove it!" });
     expect(within(sheet).getByTestId("photo-prompt")).toHaveTextContent("The smoke curling up");
@@ -279,7 +279,7 @@ describe("QuestsPage: Why this quest?", () => {
     expect(within(d).getByText(/Fits your social battery \(needs level 2 Explorer, you chose 2 Explorer\)/)).toBeInTheDocument();
     expect(within(d).getByText(/A real place on the map: OSM 1 \(found via the built-in landmark list\)/)).toBeInTheDocument();
     expect(within(d).getByText(/Distance not checked: tell the app where you are/)).toBeInTheDocument();
-    expect(within(d).getByTestId("why-estimate")).toHaveTextContent("No fit estimate yet: the “passthrough” learner is a placeholder");
+    expect(within(d).getByTestId("why-estimate")).toHaveTextContent("No fit estimate yet: the “no learning (control)” learner is a control");
   });
 
   it("probe cards say they are a test; a real estimate is shown as an estimate", async () => {
@@ -349,7 +349,7 @@ describe("TripDnaPage", () => {
     expect(A.bubble).toHaveBeenLastCalledWith("b_avoid_tourist_traps", "restore");
   });
 
-  it("the adaptability slider changes the trip's setting (DECISIONS #102)", async () => {
+  it("the adaptability slider changes the trip's setting", async () => {
     A.getState.mockResolvedValue(makeState());
     A.settings.mockResolvedValue(makeState());
     renderWithProviders(<TripDnaPage />);
@@ -501,7 +501,7 @@ describe("TripDnaPage", () => {
     expect(screen.getByText(/Your interests come with you/)).toBeInTheDocument();
   });
 
-  it("shows the pinned stamps of every trip and city in the Traveler showcase (#133)", async () => {
+  it("shows the pinned stamps of every trip and city in the Traveler showcase", async () => {
     const s = makeState();
     s.profile.stamps = [makeStamp(1, { pinned: true }), makeStamp(2), makeStamp(3, { pinned: true, city: "tokyo", title: "Ramen alley" })];
     A.getState.mockResolvedValue(s);
@@ -532,11 +532,11 @@ describe("PassportPage", () => {
     expect(within(dialog).getByText("Note 1")).toBeInTheDocument();
     expect(within(dialog).getByText("Taipei · A collected memory")).toBeInTheDocument();
     A.pin.mockResolvedValue(makeState());
-    await userEvent.click(within(dialog).getByRole("button", { name: "Pin to Showcase" })); // back next to trophies (#133)
+    await userEvent.click(within(dialog).getByRole("button", { name: "Pin to Showcase" })); // back next to trophies
     expect(A.pin).toHaveBeenCalledWith("q1", true);
   });
 
-  it("trip stamps: the Full AI picture, the seal while it is drawn, and a redraw from the journal (#126, #131)", async () => {
+  it("trip stamps: the Full AI picture, the seal while it is drawn, and a redraw from the journal", async () => {
     const s = makeState({ stamp_art_modes: ["full"] });
     const fresh = new Date(Date.now() - 5_000).toISOString();
     s.profile.stamps = [makeStamp(1, { art: { hybrid: "stamp-q1-hybrid-old.png", full: "stamp-q1-full-def.png" } }),
@@ -559,7 +559,7 @@ describe("PassportPage", () => {
     expect(A.stampArt).toHaveBeenCalledWith("q1", "full");
   });
 
-  it("trip stamps: with the AI pictures switched off the journal offers no Draw button (#128)", async () => {
+  it("trip stamps: with the AI pictures switched off the journal offers no Draw button", async () => {
     const s = makeState({ stamp_art_modes: [] });
     s.profile.stamps = [makeStamp(1)];
     s.stamp_styles = { q1: makeTripStyle() };

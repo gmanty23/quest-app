@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { makeStamp, makeState } from "@/test/fixtures";
 import { isBeingDrawn, stampsBeingDrawn } from "./queries";
 
-describe("stampsBeingDrawn (poll faster while the AI stamp picture is drawn, DECISIONS #126, #131)", () => {
+describe("stampsBeingDrawn (poll faster while the AI stamp picture is drawn)", () => {
   const now = Date.parse("2026-11-23T12:00:00Z");
   const done = (secAgo: number) => new Date(now - secAgo * 1000).toISOString();
   it("is true only for a fresh stamp still missing its Full AI picture", () => {

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AdaptabilitySlider } from "./AdaptabilitySlider";
 
-describe("How quickly should the app adapt to you? (DECISIONS #102)", () => {
+describe("How quickly should the app adapt to you?", () => {
   it("shows the current level and reports the chosen one as the setting value", async () => {
     const onChange = vi.fn();
     render(<AdaptabilitySlider value="balanced" onChange={onChange} />);

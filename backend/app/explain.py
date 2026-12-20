@@ -50,7 +50,7 @@ def plain_reason(reason: str | None, status: str = "dropped") -> str:
         return "The map service didn't answer in time, so the place couldn't be checked"
     m = re.match(r"([\d.]+) km > ([\d.]+) km(?: \((.*)\))?", reason)
     if m:
-        if m.group(3) and "range" in m.group(3):  # "How far will you go?" (DECISIONS #82)
+        if m.group(3) and "range" in m.group(3):  # "How far will you go?"
             return f"{m.group(1)} km away: outside {m.group(3)} (limit {m.group(2)} km)"
         return f"{m.group(1)} km away: too far for today (limit {m.group(2)} km)"
     if any(k in reason for k in ("bubble ids", "prompt pool", "probe must", "exploit must")):
@@ -166,7 +166,7 @@ def event_label(e, n: Names) -> str:  # noqa: C901 (one flat dispatch is the cle
         b = e.bubble
         if e.source == "trip_dna":
             return f"You added “{b.name}”" + (" to avoid" if b.status == "avoided" else "")
-        if e.source == "wildcard" and e.caused_by:  # Phase 2 P3: created by your answer on a "something new" card
+        if e.source == "wildcard" and e.caused_by:  # created by your answer on a "something new" card
             return f"New interest “{b.name}” from the “something new” card you accepted"
         if e.source == "wildcard_decline":
             return f"New interest “{b.name}” recorded from the “something new” card you declined (kept, not tested again for now)"

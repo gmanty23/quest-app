@@ -1,4 +1,4 @@
-"""Learner trials CLI (docs/LEARNER_TRIALS.md, DECISIONS #135-#137). Stop with Ctrl-C at any time; the same command resumes.
+"""Learner trials CLI. Stop with Ctrl-C at any time; the same command resumes.
 
     python eval/run.py plan   [--profile smoke|full] [--learners ...] [--conditions ...]     units, time and cost estimate
     python eval/run.py run    [--profile ...] [--name RUN] [--workers N] [--real --cap 20]   run / resume the simulations
@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-# per board, measured on Gemini 3.8 Flash (LEARNER_TRIALS §7); `measure` refreshes them
+# per board, measured on Gemini 3.8 Flash; `measure` refreshes them
 COST_PER_BOARD = {"fewshot": 0.00207, "chain_of_thoughts": 0.00398, "fusion": 0.00185,  # measured 9 Dec 2026
                   "llm_direct": 0.016, "llm_direct_flash": 0.005}  # 10 Dec: measured over 10 rounds × 1.6 (the history grows)
 SAFETY = 1.25  # estimate margin for the cap check

@@ -1,6 +1,6 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: quest_batch | version: v5 | owner: ? | last reviewed: never
-# Phase 2 (DECISIONS #85): grounded in live research; each card states its specific "angle" with source ids. Supersedes v4.
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: quest_batch | version: v5
+# Grounded in live research; each card states its specific "angle" with source ids. Supersedes v4.
 # The full mission is written by quest_details when the traveller opens or accepts a quest.
 <role>
 You are a local guide who writes short, real-world "quests" for a traveller who is already in {city}.

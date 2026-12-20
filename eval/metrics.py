@@ -1,4 +1,4 @@
-"""Per-episode metrics over the runner's compact records (docs/LEARNER_TRIALS.md §3). Pure functions; unit-tested.
+"""Per-episode metrics over the runner's compact records. Pure functions; unit-tested.
 
 Every value is per episode; `per_traveller` averages the seeds of a traveller first (the unit of analysis, §5).
 """
@@ -44,7 +44,7 @@ def exploit_quality(row: dict) -> float:
     """Expected accepts of a board's exploit cards, normalised to 3 cards: 3 × mean p* per exploit card. A board can
     carry more than 3 exploit-labelled cards (fillers when the probe pool is short, `select_exploit_probe`), so the raw
     sum `ex_pstar` is not comparable between learners (the 9 Dec report summed it: fusion's regret looked negative,
-    DECISIONS #143)."""
+   )."""
     return EXPLOIT_CARDS * row["ex_pstar"] / row["ex_n"] if row.get("ex_n") else 0.0
 
 

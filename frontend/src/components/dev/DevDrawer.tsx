@@ -71,7 +71,7 @@ export function DevDrawer() {
         {t && state && tab === "interests" && <InterestsTab t={t} state={state} technical={technical} />}
         {t && tab === "board" && <BoardTab t={t} technical={technical} />}
         {t && tab === "activity" && <ActivityTab events={t.events} technical={technical} />}
-        {t && state && tab === "system" && <SystemTab t={t} state={state} technical={technical} />}
+        {t && state && tab === "system" && <SystemTab t={t} state={state} />}
       </div>
     </Sheet>
   );

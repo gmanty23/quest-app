@@ -1,4 +1,4 @@
-"""docs/HOW_TO_ADD_A_LEARNER.md in test form: a new learner = one class + one registry line, nothing else changes."""
+"""docs/LEARNING_METHODS.md in test form: a new learner = one class + one registry line, nothing else changes."""
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -46,7 +46,7 @@ def test_the_new_learner_is_selectable_and_listed(client):
 def test_its_scores_reach_the_cards_and_the_event_log(client):
     client.post("/settings", json={"learner": "demo"})
     j = client.get("/board").json()
-    assert j["meta"]["learner"] == "demo" and len(j["board"]) == 6  # the learner's 5 + the skeleton's wildcard
+    assert j["meta"]["learner"] == "demo" and len(j["board"]) == 6  # the learner's 5 + the app's wildcard
     learner_cards = [c for c in j["board"] if c["role"] != "wildcard"]
     assert len(learner_cards) == 5 and all(0 < c["p"] < 1 for c in learner_cards)  # "Fit estimate NN%"
     assert j["board"][-1]["role"] == "wildcard" and j["board"][-1]["p"] is None  # the wildcard is never scored

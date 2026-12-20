@@ -63,7 +63,7 @@ def test_full_walkthrough():
     assert st["trip"]["archetype"] is None
     assert c.post("/archetype").json()["trip"]["archetype"]["title"]
 
-    # 9. a new trip carries the traveller's one interest set (DECISIONS #95); changes follow them back; archetypes stay
+    # 9. a new trip carries the traveller's one interest set; changes follow them back; archetypes stay
     st = c.post("/trips", json={"name": "Tokyo trip", "city": "tokyo"}).json()
     assert st["trip"]["city"] == "tokyo" and "b_night_markets" in st["trip"]["bubbles"] and st["board_hint"] is None
     assert "b_museum_days" not in st["trip"]["bubbles"]  # dropped earlier: still dropped

@@ -1,4 +1,4 @@
-"""Every exploit / probe quest carries interests: "better too many than too few" (Phase 2 fixes, DECISIONS #81).
+"""Every exploit / probe quest carries interests: "better too many than too few".
 
 The model is asked to list every interest a quest touches (up to 3), but it sometimes sends none. This deterministic
 step reads the quest's own text (title, hook, place, neighbourhood) and attaches the prompt-pool interests it matches,
@@ -16,7 +16,7 @@ from .models import Bubble, Candidate
 from .similarity import tokens
 
 MATCH_SHARE = 0.5  # share of an interest's content words that must appear in the quest's text
-# Words that describe a mood or a time, not what a place is (DECISIONS #108): a hook saying "quiet" or "tranquil" made
+# Words that describe a mood or a time, not what a place is: a hook saying "quiet" or "tranquil" made
 # temples and museums "Quiet Cafés", "a perfect day" matched "Museum Days". Ignored unless the interest has nothing else.
 TAG_IGNORE = frozenset(tokens("quiet tranquil peaceful serene calm scenic local hidden secret day days time trip experience "
                               "adventure adventures lover lovers"))

@@ -5,7 +5,7 @@ import type { DeclineReason, NoteType, Stamp, StateView } from "./types";
 export const stateKey = ["state"] as const;
 
 /** The whole app state. Refetched on focus and every 30 s so background bubbles show up on their own; every 3 s while
- * a stamp completed in the last 2 minutes still waits for its AI pictures (drawn after the reply, DECISIONS #126). */
+ * a stamp completed in the last 2 minutes still waits for its AI pictures (drawn after the reply). */
 export function useAppState() {
   return useQuery({
     queryKey: stateKey, queryFn: api.getState, refetchOnWindowFocus: true,
@@ -17,7 +17,7 @@ export function stampsBeingDrawn(s: StateView | undefined, now = Date.now()): bo
   return Boolean(s) && s!.profile.stamps.some((st) => isBeingDrawn(st, s!.stamp_art_modes ?? [], now));
 }
 
-/** A stamp completed in the last 2 minutes whose AI picture (`full`, DECISIONS #131) is still being drawn. */
+/** A stamp completed in the last 2 minutes whose AI picture (`full`) is still being drawn. */
 export function isBeingDrawn(st: Stamp, modes: string[], now = Date.now()): boolean {
   const age = now - Date.parse(st.completed_at);
   return modes.includes("full") && !(st.art ?? {}).full && age >= 0 && age < 120_000;
@@ -41,7 +41,7 @@ export const useUndo = () => useStateMutation(() => api.undo());
 export const useComplete = () =>
   useStateMutation((v: { id: string; stars?: number | null; note?: string; save_pref?: boolean; pin?: boolean }) =>
     api.complete(v.id, { stars: v.stars, note: v.note, save_pref: v.save_pref, pin: v.pin }));
-/** Pin a stamp to the Traveler showcase on the profile, or unpin it (DECISIONS #133). */
+/** Pin a stamp to the Traveler showcase on the profile, or unpin it. */
 export const usePin = () => useStateMutation((v: { id: string; pinned: boolean }) => api.pin(v.id, v.pinned));
 export const useAbandon = () =>
   useStateMutation((v: { id: string; reason?: DeclineReason; custom_text?: string }) =>
@@ -55,7 +55,7 @@ export const useProof = () =>
     api.proof(v.quest_id, v.step, v.back, v.front));
 export const useUnproof = () => useStateMutation((v: { quest_id: string; step: number }) => api.unproof(v.quest_id, v.step));
 export const useArchetype = () => useStateMutation(() => api.archetype());
-/** Two-stage missions (Phase 2 P4): write the full mission of one quest (once; later calls read the stored one). */
+/** Two-stage missions: write the full mission of one quest (once; later calls read the stored one). */
 export const useDetails = () => useStateMutation((quest_id: string) => api.details(quest_id));
 
 /** Trip DNA text: the result carries a summary (added / merged / avoided) next to the new state. */

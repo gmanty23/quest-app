@@ -7,7 +7,7 @@ import { FieldNotesDrawer } from "./FieldNotesDrawer";
 
 vi.mock("@/lib/api", () => ({ api: { ask: vi.fn(), helpful: vi.fn() }, ApiError: class extends Error {}, API_URL: "" }));
 
-describe("FieldNotesDrawer (Phase 2 P4)", () => {
+describe("FieldNotesDrawer", () => {
   it("shows a phrase in Traditional Chinese with pinyin and meaning, and marks the notes as AI-written", async () => {
     const c = makeCandidate(1, {
       field_notes: [
@@ -22,13 +22,13 @@ describe("FieldNotesDrawer (Phase 2 P4)", () => {
     expect(phrase).toHaveTextContent("謝謝");
     expect(phrase).toHaveTextContent("xièxie");
     expect(phrase).toHaveTextContent("Thank you");
-    expect(phrase).toHaveTextContent("中文");  // a note without a language tag (written before #100) is Mandarin
+    expect(phrase).toHaveTextContent("中文");  // a note without a language tag (written in earlier versions) is Mandarin
     expect(phrase).toHaveTextContent("pinyin");
     await userEvent.click(screen.getByRole("button", { name: /Old stones/ }));
     expect(screen.queryByTestId("phrase")).not.toBeInTheDocument(); // only the open note shows; LORE has no phrase
   });
 
-  it("labels a Tokyo phrase as Japanese with romaji (DECISIONS #100)", async () => {
+  it("labels a Tokyo phrase as Japanese with romaji", async () => {
     const c = makeCandidate(1, {
       field_notes: [
         { type: "SURVIVAL", title: "Before the bath", text: "Useful at the counter.", phrase_zh: "タオルをください", phrase_pinyin: "taoru o kudasai",

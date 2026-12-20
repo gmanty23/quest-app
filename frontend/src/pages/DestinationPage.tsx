@@ -4,7 +4,7 @@ import { groupByRegion } from "@/lib/format";
 import { useSettings } from "@/lib/queries";
 import type { StateView } from "@/lib/types";
 import { ErrorBox } from "./QuestsPage";
-/** First run (decision #97): "Where are you travelling?" from the curated list (decision #96). Also used to change city. */
+/** First run: "Where are you travelling?" from the curated list. Also used to change city. */
 export function DestinationPage({ state, onChosen }: { state: StateView; onChosen?: () => void }) {
   const settings = useSettings();
   const [error, setError] = useState<string | null>(null);

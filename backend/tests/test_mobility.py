@@ -1,4 +1,4 @@
-"""Phase 2 fixes, DECISIONS #82 and #103: "How far will you go?" (neighbourhood / nearby / city / region), enforced in code."""
+""""How far will you go?" (neighbourhood / nearby / city / region), enforced in code."""
 from __future__ import annotations
 
 import pytest
@@ -111,7 +111,7 @@ def test_the_board_respects_the_range(client):
 
 
 def test_the_removed_street_level_still_loads_and_replays_as_neighbourhood(client):
-    """DECISIONS #103: "Around the corner" (street, 0.5 km) is gone; old caches and old events become "My neighbourhood"."""
+    """"Around the corner" (street, 0.5 km) is gone; old caches and old events become "My neighbourhood"."""
     assert Trip(trip_id="t", city="taipei", mobility="street").mobility == "neighbourhood"
     assert mobility.legacy_level("street") == "neighbourhood" and mobility.legacy_level("city") == "city"
     assert client.post("/settings", json={"mobility": "street"}).status_code == 422

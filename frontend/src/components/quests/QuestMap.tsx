@@ -39,7 +39,7 @@ export function QuestMap({ discovery, active, anchor, center, selectedId, onSele
   const start = anchor ?? center ?? { lat: 25.0478, lng: 121.517, label: "" };
   const activeIds = useMemo(() => new Set(active.map((a) => a.quest_id)), [active]);
   return (
-    <div className="quest-map mx-6" data-testid="quest-map">
+    <div className="quest-map isolate mx-6" data-testid="quest-map">
       <MapContainer center={[start.lat, start.lng]} zoom={13} style={{ height: "100%", width: "100%" }} scrollWheelZoom>
         <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <ClickToSetAnchor onPick={onPickAnchor} />

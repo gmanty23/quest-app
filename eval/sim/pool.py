@@ -1,4 +1,4 @@
-"""Candidate generator (DECISIONS #137, replaces the single frozen pool of LEARNER_TRIALS §2.2).
+"""Candidate generator (instead of one frozen pool).
 
 The app writes candidates from the PROMPT bubbles (`app.selection.select_prompt_bubbles`: 3 favourites + 2 probes), which
 depend on what the learner has learned, so no single pool fits every learner. This generator follows the mock writer's
@@ -7,7 +7,7 @@ rules (`app/mock_llm.py: MockLLM._quest_batch`) over the experimental catalogue:
     5 probe:   probe i % 2 (combined with a favourite at positions 3 and 4, when the catalogue has such a pair)
 Seeded by (traveller, seed, round): two learners in the same state get the same cards (paired design).
 The catalogue is finite, so a quest can come back after COOLDOWN rounds once answered (the app never repeats an answered
-place; a stated limitation of the simulation). Wildcards are not generated: learners never see them (DECISIONS #74).
+place; a stated limitation of the simulation). Wildcards are not generated: learners never see them.
 """
 from __future__ import annotations
 

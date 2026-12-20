@@ -7,7 +7,7 @@ import { ConstraintBar } from "../quests/ConstraintBar";
 import { ReplanSheet } from "../quests/ReplanSheet";
 import { MobilitySlider } from "./MobilitySlider";
 
-describe("How far will you go? (DECISIONS #82, #103)", () => {
+describe("How far will you go?", () => {
   it("offers four plain levels and reports the chosen one", async () => {
     const onChange = vi.fn();
     render(<MobilitySlider value="city" hasAnchor onChange={onChange} />);

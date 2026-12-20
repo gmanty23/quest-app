@@ -42,7 +42,7 @@ export interface SettingsPatch {
   learner?: string;
   city?: string;
   display_name?: string;
-  ai_stamps?: boolean; // Developer Mode: draw the AI stamp pictures on Complete (DECISIONS #128)
+  ai_stamps?: boolean; // Developer Mode: draw the AI stamp pictures on Complete
   add_constraint?: string;
   remove_constraint?: string;
 }
@@ -64,7 +64,7 @@ export const api = {
   abandon: (id: string, reason?: DeclineReason, custom_text?: string) =>
     request<StateView>(`/missions/${id}/abandon`, "POST", { reason, custom_text }),
   pin: (id: string, pinned: boolean) => request<StateView>(`/stamps/${id}/${pinned ? "pin" : "unpin"}`, "POST"),
-  /** Draw (again) one AI picture of a stamp (DECISIONS #126): one real image call in real mode. */
+  /** Draw (again) one AI picture of a stamp: one real image call in real mode. */
   stampArt: (quest_id: string, mode: "full") =>
     request<StateView>(`/stamps/${encodeURIComponent(quest_id)}/art/${mode}`, "POST"),
   ask: (quest_id: string, question: string) => request<StateView>("/field-notes/ask", "POST", { quest_id, question }),
@@ -77,7 +77,7 @@ export const api = {
     request<StateView>(`/missions/${encodeURIComponent(quest_id)}/subquests/${step}/proof`, "POST", { back, front: front ?? null }),
   unproof: (quest_id: string, step: number) =>
     request<StateView>(`/missions/${encodeURIComponent(quest_id)}/subquests/${step}/proof`, "DELETE"),
-  /** "I'm near…" search: landmarks first, then one place from the map search (DECISIONS #118). */
+  /** "I'm near…" search: landmarks first, then one place from the map search. */
   searchPlaces: (q: string) => request<Landmark[]>(`/places/search?q=${encodeURIComponent(q)}`),
   telemetry: () => request<Telemetry>("/dev/telemetry"),
   reset: () => request<StateView>("/dev/reset", "POST"),

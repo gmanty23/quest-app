@@ -1,4 +1,4 @@
-"""The M4 harness tests (scripts/harness_eval.py, DECISIONS #144) offline, in mock mode: build -> run -> report."""
+"""The M4 harness tests (scripts/harness_eval.py) offline, in mock mode: build -> run -> report."""
 from __future__ import annotations
 
 import importlib.util

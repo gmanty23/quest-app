@@ -1,4 +1,4 @@
-"""A real photo of the place, with its credit (DECISIONS #101): helpers, the city files, the mission, real-mode fallback."""
+"""A real photo of the place, with its credit: helpers, the city files, the mission, real-mode fallback."""
 import importlib.util
 import json
 
@@ -144,5 +144,7 @@ def test_real_mode_falls_back_to_the_places_own_article(monkeypatch, tmp_path):
     calls = r.http_calls
     assert details.research_photo(srcs, "Hoshinoya Tokyo", city) == p and r.http_calls == calls  # cached
     assert details.research_photo(srcs, "Somewhere else", city) is None  # only the place's own article
+    other = [research.Source("S1", "Hoshinoya Tokyo", "u", "t", "wikipedia", "Qingshan Temple")]
+    assert details.research_photo(other, "Qingshan Temple", city) is None  # the search found an article about another place
     monkeypatch.setattr(research, "make_research", lambda: None)  # mock mode / research off: no live lookup
     assert details.research_photo(srcs, "Hoshinoya Tokyo", city) is None

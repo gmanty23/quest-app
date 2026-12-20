@@ -170,7 +170,7 @@ def test_learner_summary_from_docstring():
         pass
 
     assert learner_summary(Toy) == "A toy learner that picks at random."
-    assert learner_summary(Passthrough).startswith("Placeholder learner: it does NOT learn")
+    assert learner_summary(Passthrough).startswith("No learning: it keeps")
     assert "docstring" in learner_summary(NoDoc)
 
 
@@ -183,7 +183,7 @@ def client():
 def test_telemetry_has_readable_events_pipeline_and_summary(client):
     j = client.get("/dev/telemetry").json()
     assert j["pipeline"] is None and j["trip_name"] == "Taipei" and j["feedback_count"] == 0
-    assert j["learner_summary"].startswith("Placeholder learner") and j["learner"] == "passthrough"
+    assert j["learner_summary"].startswith("No learning") and j["learner"] == "passthrough"
     board = client.get("/board").json()
     qid = board["board"][0]["candidate"]["quest_id"]
     client.post("/feedback", json={"quest_id": qid, "kind": "decline", "reason": "too_far"})

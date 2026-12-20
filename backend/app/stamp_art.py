@@ -1,8 +1,8 @@
-"""Trip stamps (DECISIONS #126, #131): one art style per trip, chosen in code; a unique AI picture per stamp.
+"""Trip stamps: one art style per trip, chosen in code; a unique AI picture per stamp.
 
 On Complete the image model draws the whole stamp ("full"), frame included, in the trip's style. The code-drawn wax
-seal is shown while it is being drawn and stays the fallback. (The "Seal + AI" / hybrid variant of the #126/#127 A/B
-was removed in #131; its old STAMP_ART_ADDED events still replay and are ignored.)
+seal is shown while it is being drawn and stays the fallback. (Older logs may hold STAMP_ART_ADDED
+events of a removed "hybrid" variant: they still replay and are ignored.)
 
 Everything that decides how a trip's stamps belong together (shape, palette, border, font, art style) is picked here,
 deterministically from the trip id with a seeded numpy Generator, so the same trip always gets the same style and the
@@ -101,7 +101,7 @@ def city_label(city: str) -> str:
 
 
 def stamp_trip_id(state, stamp: Stamp) -> str:
-    """The trip a stamp belongs to. Stamps written before #126 have no trip id: the first trip in the same city (the
+    """The trip a stamp belongs to. Stamps written in earlier versions have no trip id: the first trip in the same city (the
     current trip first), else the current trip."""
     if stamp.trip_id:
         return stamp.trip_id
@@ -139,7 +139,7 @@ def enabled_modes(setting: str | None = None) -> list[str]:
 
 
 def active_modes(state) -> list[str]:
-    """What Complete draws: STAMP_ART's variants while the Developer Mode switch is on, nothing while it is off (#128)."""
+    """What Complete draws: STAMP_ART's variants while the Developer Mode switch is on, nothing while it is off."""
     return enabled_modes() if state.profile.ai_stamps else []
 
 
@@ -147,7 +147,7 @@ def prompt_variables(state, stamp: Stamp, style: TripStampStyle) -> dict[str, st
     """The image prompt's facts: the place, the mission, its main interest and the trip style. Never the note."""
     trip = state.trips.get(style.trip_id)
     bubble = trip.bubbles.get(stamp.primary_bubble_id) if trip and stamp.primary_bubble_id else None
-    if bubble is None and stamp.primary_bubble_id:  # one interest set per traveller (#95): look in the current trip too
+    if bubble is None and stamp.primary_bubble_id:  # one interest set per traveller: look in the current trip too
         bubble = state.trip.bubbles.get(stamp.primary_bubble_id)
     place = stamp.osm_name or stamp.title
     return {

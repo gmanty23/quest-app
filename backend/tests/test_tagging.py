@@ -1,4 +1,4 @@
-"""Phase 2 fixes, DECISIONS #81: every exploit / probe quest carries interests (1-3), "better too many than too few"."""
+"""every exploit / probe quest carries interests (1-3), "better too many than too few"."""
 from __future__ import annotations
 
 import numpy as np
@@ -123,13 +123,13 @@ def test_the_helper_accepts_probes_with_favourites_and_says_so():
 def test_the_prompt_states_the_rule_next_to_each_role():
     body = load_template("quest_batch")
     assert "MUST list 1 to 3 favourite ids" in body and "MUST contain exactly 1 probe id" in body
-    # v9 (DECISIONS #110, amends #81 for the prompt): honest tags; code still adds the interests the text is about
+    # v9: honest tags; code still adds the interests the text is about
     assert "ONLY these use used_bubble_ids = []" in body and "never tag a place with an interest just to fill a role" in body
     assert "{mobility}" in body and "Not a district" in body
 
 
 def test_mood_words_do_not_tag_a_place_with_an_interest():
-    """DECISIONS #108: "quiet" / "tranquil" in a hook made temples and museums "Quiet Cafés" in the live run."""
+    """"quiet" / "tranquil" in a hook made temples and museums "Quiet Cafés" in the live run."""
     bubbles = {**BUBBLES, "b_quiet_cafes": bub("b_quiet_cafes", "Quiet Cafés"), "b_scenic": bub("b_scenic", "Scenic Walks")}
     fav = FAV | {"b_quiet_cafes", "b_scenic"}
     c = cand("Quiet Reflection at the Confucius Temple", hook="A tranquil, scenic courtyard.", ids=["b_temples"])

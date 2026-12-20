@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from . import config
 from .explain import Names, build_pipeline, event_kind, event_label, learner_summary, plain_reason
-from .llm import CALLS, budget_status, prompt_path, usage_summary
+from .llm import CALLS, budget_status, usage_summary
 from .routes_core import StateView, build_state_view
 from .state import get_store, skipped_ids
 
@@ -63,7 +63,6 @@ class Pipeline(BaseModel):
 class PromptRow(BaseModel):
     call: str
     version: str
-    status: str  # draft | reviewed
 
 
 class Telemetry(BaseModel):
@@ -169,8 +168,7 @@ def get_telemetry(limit: int = 60) -> Telemetry:
             for e in store.events[-limit:][::-1]
         ]
         prompts = [
-            PromptRow(call=c, version=spec.version,
-                      status="draft" if "STATUS: DRAFT" in prompt_path(c, spec.version).read_text(encoding="utf-8").splitlines()[0] else "reviewed")
+            PromptRow(call=c, version=spec.version)
             for c, spec in CALLS.items()
         ]
         return Telemetry(

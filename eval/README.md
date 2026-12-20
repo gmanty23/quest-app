@@ -1,8 +1,7 @@
-# eval/: the learner trials (Milestone 4, TE-L, task T8)
+# eval/: the learner trials
 
-Every learning method plays the same simulated trips. The scores give a weighted verdict. Design: `docs/LEARNER_TRIALS.md`.
-Decisions: `docs/DECISIONS.md` #135 (design), #136 (M4 plan) and #137 (as built: what changed and why). Everything here is
-a **simulation** and is labelled as such.
+Every learning method plays the same simulated trips. The scores give a weighted verdict. Everything here is
+a **simulation** and is labelled as such. Results are written to `eval/results/`, which is not in the repository.
 
 ## Run it (from the repo root, quest env active)
 
@@ -20,14 +19,14 @@ python eval/run.py stability --real --cap 20                         # L9: 20 bo
 python eval/run.py actor --learners <top 3> --real --cap 20          # L6 Method Actor (≈ $2–3)
 python eval/run.py report full-real                                  # picks up actor-real / stability-real
 
-# additions of 10 Dec (DECISIONS #143)
+# further runs
 python eval/run.py run --profile full --name ablation --conditions storm_nosplit --learners bandit al_none al_random al_entropy al_thompson bandit_pairs random static passthrough oracle   # free
 python eval/run.py run --profile full --real --cap 25 --name power-real --learners fusion --conditions clean drift --ai-seeds 0 --ai-mc 25   # ≈ $2.9
 python eval/run.py run --profile full --real --cap 25 --name direct-real --learners llm_direct_flash llm_direct --conditions clean          # ≈ $7.7
 python eval/run.py report full-real --actor actor-real --stability stability-real --merge ablation power-real direct-real            # all together
 ```
 
-**Money safety (real runs, DECISIONS #141).** `--cap` (default $20) is for ALL real trial runs together: every real run
+**Money safety (real runs).** `--cap` (default $20) is for ALL real trial runs together: every real run
 logs to `eval/results/llm_usage_trials.jsonl` (not `data/llm_usage.jsonl`) and runs with `LLM_BUDGET_USD` = the cap.
 An episode starts only if spend + in-flight estimates + its estimate stay under the cap; a run stops itself when more
 than 10 % of its fresh calls fail. AI-learner episodes run in parallel threads (`--ai-workers 6`); `--ai-seeds 0 1`
@@ -80,4 +79,4 @@ results/, cache/         gitignored
 
 Tests: `cd backend && pytest -q tests/test_eval_harness.py`.
 
-Not built yet: the `--writer real` variant of L6 (the real card writer in the loop, ≈ $7) and the replay of real logs (§3.9).
+Not built yet: the `--writer real` variant of L6 (the real card writer in the loop, ≈ $7) and the replay of real logs.

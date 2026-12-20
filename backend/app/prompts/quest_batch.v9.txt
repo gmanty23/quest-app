@@ -1,6 +1,6 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: quest_batch | version: v9 | owner: ? | last reviewed: never
-# DECISIONS #110: as v8 (12 quests, 5 probes), plus the tailoring rules from the live learner run (23 Nov 2026): cards were
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: quest_batch | version: v9
+# as v8 (12 quests, 5 probes), plus the tailoring rules from the live learner run (23 Nov 2026): cards were
 # "Explore/Visit X" at the same top sights with stock phrases, tags were stretched to fill roles, and hooks sometimes
 # described another place than place_query. Supersedes v8.
 # The full mission is written by quest_details when the traveller opens or accepts a quest.

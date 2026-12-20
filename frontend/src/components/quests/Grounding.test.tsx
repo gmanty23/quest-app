@@ -13,7 +13,7 @@ const SOURCES = [
   { id: "S2", title: "Bopiliao Historic Block", url: "https://en.wikipedia.org/wiki/Bopiliao_Historic_Block", kind: "wikipedia", text: "" },
 ];
 
-describe("Grounded missions (DECISIONS #85)", () => {
+describe("Grounded missions", () => {
   it("shows the card's specific angle and, in the mission, the sources it was written from", async () => {
     const card = makeCard(1);
     card.candidate = { ...card.candidate, angle: "Bopiliao was a filming location of Monga (2010).", sources: SOURCES };

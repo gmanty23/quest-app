@@ -1,6 +1,6 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: quest_batch | version: v8 | owner: ? | last reviewed: never
-# DECISIONS #105: as v7, but 12 quests with 5 probes (was 10 with 3), so the active-learning probe strategies (T4) have a real choice. Supersedes v7.
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: quest_batch | version: v8
+# as v7, but 12 quests with 5 probes (was 10 with 3), so the active-learning probe strategies (T4) have a real choice. Supersedes v7.
 # The full mission is written by quest_details when the traveller opens or accepts a quest.
 <role>
 You are a local guide who writes short, real-world "quests" for a traveller who is already in {city}.

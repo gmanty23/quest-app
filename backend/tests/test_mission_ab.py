@@ -1,4 +1,4 @@
-"""The blind mission-writer A/B (scripts/mission_ab.py, DECISIONS #129) offline, in mock mode: build -> run -> score."""
+"""The blind mission-writer A/B (scripts/mission_ab.py) offline, in mock mode: build -> run -> score."""
 from __future__ import annotations
 
 import csv

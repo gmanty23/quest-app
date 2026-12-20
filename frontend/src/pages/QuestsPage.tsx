@@ -80,7 +80,7 @@ function QuestsView({ state }: { state: StateView }) {
   }
   function accept(id: string) {
     setSelected(null);
-    // stay on Discovery: the card stays in place and reads "Accepted" (DECISIONS #98)
+    // stay on Discovery: the card stays in place and reads "Accepted"
     feedback.mutate({ id, kind: "accept" }, { onSuccess: () => undoToast("Mission accepted · see Active Missions"), onError: fail });
   }
   function doRefresh() {

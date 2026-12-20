@@ -1,4 +1,4 @@
-"""T4: active-learning probe strategies (learners/active_learning.py; LEARNING_METHODS §B worked example, DECISIONS #106)."""
+"""T4: active-learning probe strategies (learners/active_learning.py; docs/LEARNING_METHODS.md worked example)."""
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -16,7 +16,7 @@ AL = ["al_none", "al_random", "al_entropy", "al_thompson"]
 
 
 def worked_example():
-    """LEARNING_METHODS §B: Markets θ 0 v 1, Artisans θ −0.1 v 1.25, Café θ 0.6 v 2 (ν 0.45 = balanced)."""
+    """docs/LEARNING_METHODS.md: Markets θ 0 v 1, Artisans θ −0.1 v 1.25, Café θ 0.6 v 2 (ν 0.45 = balanced)."""
     h = history([bub("b_market", theta=0.0, v=1.0), bub("b_artisan", theta=-0.1, v=1.25), bub("b_cafe", theta=0.6, v=2.0),
                  bub("b_fav", theta=0.8, status="active")], favourites=["b_fav"], probes=["b_market", "b_artisan", "b_cafe"])
     cands = [cand("e1", ["b_fav"]), cand("e2", ["b_fav"]), cand("e3", ["b_fav"]),

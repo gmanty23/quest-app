@@ -1,12 +1,12 @@
-"""Control baselines T2 / T3 (LEARNING_METHODS §0a / §0b, DECISIONS #114). Neither learns about interests.
+"""Control baselines T2 / T3 (docs/LEARNING_METHODS.md). Neither learns about interests.
 
 Both build the same board as every learner (3 exploit + 2 probe through the shared helper); only the choosing rule differs:
     random  (0a)  exploit and probe pools shuffled (seeded `hist.rng`), then the shared helper picks as for every learner,
-                  including its coverage rule (one exploit card per favourite first, DECISIONS #108); fit estimate p = ā, the mean answer y of the
+                  including its coverage rule (one exploit card per favourite first); fit estimate p = ā, the mean answer y of the
                   trip's past answers (50% before any), the same for every card. A calibration baseline, not a ranking.
     static  (0b)  p(m) = σ((1/k) Σ θ⁰_i) with θ⁰ = 0.8 for an interest the traveller typed, else 0, forever. It reads the
                   bubble's origin, never its current θ, so it does not profit from another learner's updates on the shared
-                  interest set (DECISIONS #95). Exploit = highest p, probes = highest p (greedy, no exploration bonus).
+                  interest set. Exploit = highest p, probes = highest p (greedy, no exploration bonus).
 `update` is a no-op for both; ā is recomputed from `hist.past` (a new learner object is made per call).
 """
 from __future__ import annotations

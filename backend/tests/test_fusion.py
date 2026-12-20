@@ -1,4 +1,4 @@
-"""Fusion learner (learners/fusion.py, LEARNING_METHODS §E, DECISIONS #140)."""
+"""Fusion learner (learners/fusion.py)."""
 from __future__ import annotations
 
 import pytest

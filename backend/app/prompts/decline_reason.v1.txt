@@ -1,5 +1,5 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: decline_reason | version: v1 | owner: ? | last reviewed: never
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: decline_reason | version: v1
 <task>
 A traveller declined (or abandoned) a quest and typed a reason. Split the reason into parts and classify each:
 - SITUATIONAL: about today's situation (weather, energy, distance, budget, time, health). Give a constraint if it is

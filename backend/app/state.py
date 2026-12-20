@@ -1,6 +1,6 @@
 """App state, the pure event reducer, replay, Undo and the persistent Store.
 
-Source of truth = seed state + data/events.jsonl. `user_state.json` is only a snapshot cache (DECISIONS #45).
+Source of truth = seed state + data/events.jsonl. `user_state.json` is only a snapshot cache.
 Undo is append-only: an UNDO event makes replay skip its target and every event caused by it.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from .timing import estimate_minutes
 from .util import normalise_place
 
 _EVENT_ADAPTER = TypeAdapter(Event)
-# Used when DATA_DIR has no seed_state.json. The committed seed is a blank trip (DECISIONS #89); tests point this at
+# Used when DATA_DIR has no seed_state.json. The committed seed is a blank trip; tests point this at
 # backend/tests/fixtures/seed_state.json (a trip with 9 interests).
 SEED_FALLBACK = config.REPO_DIR / "data" / "seed_state.json"
 
@@ -56,14 +56,14 @@ class AppState(BaseModel):
 
     def accepted_on_board(self) -> list[str]:
         """Cards of this board the traveller accepted, while the mission is active or done (an abandoned one leaves).
-        Derived from the state, so replay needs nothing new (DECISIONS #98)."""
+        Derived from the state, so replay needs nothing new."""
         done = {s.quest_id for s in self.profile.stamps}
         keep = set(self.trip.active_missions) | done
         return [c.candidate.quest_id for c in self.board if c.candidate.quest_id in self.board_answered
                 and c.candidate.quest_id in keep]
 
     def shown_board(self) -> list[Card]:
-        """What the Discovery list shows: the unanswered cards plus the accepted ones, in their places (#98)."""
+        """What the Discovery list shows: the unanswered cards plus the accepted ones, in their places."""
         accepted = set(self.accepted_on_board())
         return [c for c in self.board if c.candidate.quest_id not in self.board_answered or c.candidate.quest_id in accepted]
 
@@ -89,7 +89,7 @@ def initial_state(seed_data: dict, seed: int, city: str, now: str = "") -> AppSt
 
 # ---- reducer ---------------------------------------------------------------------------------
 def _carry_interests(src: Trip, dst: Trip) -> None:
-    """One interest set per PERSON (DECISIONS #95, replaces the per-trip sets of #56/#57). The current trip always holds
+    """One interest set per PERSON (for every trip). The current trip always holds
     it; creating or switching to a trip hands it over whole (status, θ, v, d, aliases, dropped list), so typing,
     Keep / Restore / drop and every learner update follow the traveller to every trip. A trip that is not current
     keeps a snapshot of the set as it was when it was last used ("What this trip's DNA was")."""
@@ -112,16 +112,16 @@ def _answer(state: AppState, quest_id: str) -> None:
 def _see(state: AppState, quest_id: str) -> None:
     c = state.candidates.get(quest_id)
     if c:
-        for p in [normalise_place(c.place_query), *c.venue_keys]:  # venue_keys: every name of the venue (#109)
+        for p in [normalise_place(c.place_query), *c.venue_keys]:  # venue_keys: every name of the venue
             if p and p not in state.trip.seen_places:
                 state.trip.seen_places.append(p)
-        if (c.lat is not None and c.lng is not None and not c.place_approx  # a neighbourhood centre is no venue (#132)
+        if (c.lat is not None and c.lng is not None and not c.place_approx  # a neighbourhood centre is no venue
                 and [c.lat, c.lng] not in state.trip.seen_points):
-            state.trip.seen_points.append([c.lat, c.lng])  # the same venue under another name is < 20 m away (#115)
+            state.trip.seen_points.append([c.lat, c.lng])  # the same venue under another name is < 20 m away
 
 
 def _estimated(c: Candidate) -> Candidate:
-    """The candidate with its time estimate (code, DECISIONS #119): derived on replay, so old logs get it too."""
+    """The candidate with its time estimate (code): derived on replay, so old logs get it too."""
     lo, hi = estimate_minutes(len(c.subquests) if c.subquests else 0, c.distance_km)
     return c.model_copy(update={"est_min": lo, "est_max": hi})
 
@@ -149,7 +149,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             b.d = 0 if d.reset_d else max(0, b.d + d.dd)
             if d.status:
                 b.status = d.status
-            b.probe_hold = False  # a learner has taken it into account (DECISIONS #76)
+            b.probe_hold = False  # a learner has taken it into account
     elif t == "CONSTRAINT_ADDED":
         c = ev.constraint
         if c.text.lower() not in {x.text.lower() for x in trip.session_constraints}:
@@ -164,7 +164,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
     elif t == "CONSTRAINT_REMOVED":
         trip.session_constraints = [c for c in trip.session_constraints if c.text.lower() != ev.text.lower()]
     elif t == "BUBBLE_EXTRACTED":
-        if ev.source == "trip_dna":  # the traveller has told the guide what they like (asked once, DECISIONS #97)
+        if ev.source == "trip_dna":  # the traveller has told the guide what they like (asked once)
             state.profile.interests_asked = True
         if ev.alias_of and ev.alias_of in trip.bubbles:
             controls.add_alias(trip, ev.alias_of, ev.alias)  # a synonym from the AI: remember the name, change nothing else
@@ -185,7 +185,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
                 if b.id in trip.dropped:
                     trip.dropped.remove(b.id)
                 trip.bubbles[b.id] = b
-                if ev.source == "wildcard_decline":  # a declined wildcard: a suggestion, but not probed (DECISIONS #76)
+                if ev.source == "wildcard_decline":  # a declined wildcard: a suggestion, but not probed
                     b.probe_hold = True
             if ev.source == "bubble_suggest":
                 state.last_suggest_t = ev.t
@@ -201,7 +201,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             elif ev.action == "drop":
                 controls.drop(trip, bid)  # this trip only; never a learning signal
             elif ev.action == "avoid":
-                controls.avoid(trip, bid)  # a typed dislike of an existing interest (#147); not a learning signal
+                controls.avoid(trip, bid)  # a typed dislike of an existing interest; not a learning signal
     elif t == "SETTING_CHANGE":
         v = ev.value
         if ev.setting == "battery":
@@ -209,7 +209,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         elif ev.setting == "adaptability":
             trip.adaptability = v
         elif ev.setting == "mobility":
-            trip.mobility = legacy_level(v)  # an old "street" event replays as "neighbourhood" (DECISIONS #103)
+            trip.mobility = legacy_level(v)  # an old "street" event replays as "neighbourhood"
         elif ev.setting == "anchor":
             trip.anchor = Anchor(**v) if v else None
         elif ev.setting == "learner":
@@ -221,14 +221,14 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             state.profile.destination_chosen = True
         elif ev.setting == "display_name":
             prof.display_name = v
-        elif ev.setting == "ai_stamps":  # Developer Mode switch (#128)
+        elif ev.setting == "ai_stamps":  # Developer Mode switch
             prof.ai_stamps = bool(v)
     elif t == "HELPFUL_CLICK":
         prof.helpful_counts[ev.category] = prof.helpful_counts.get(ev.category, 0) + 1
     elif t == "MISSION_ACCEPTED":
         if ev.quest_id not in trip.active_missions:
             trip.active_missions.append(ev.quest_id)
-        trip.mission_started.setdefault(ev.quest_id, ev.t)  # the active-mission timer starts here (#119)
+        trip.mission_started.setdefault(ev.quest_id, ev.t)  # the active-mission timer starts here
         _answer(state, ev.quest_id)
     elif t == "MISSION_ABANDONED":
         if ev.quest_id in trip.active_missions:
@@ -246,7 +246,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         if owner is not None:
             pr = ev.proof
             owner.proofs = [x for x in owner.proofs if (x.quest_id, x.step) != (pr.quest_id, pr.step)] + [pr.model_copy()]
-    elif t == "STAMP_ART_ADDED":  # a drawn stamp picture (#126); a redraw replaces the variant
+    elif t == "STAMP_ART_ADDED":  # a drawn stamp picture; a redraw replaces the variant
         for s in prof.stamps:
             if s.quest_id == ev.quest_id:
                 s.art = {**s.art, ev.mode: ev.file}
@@ -275,15 +275,15 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
             "sent_bubble_ids": list(ev.sent_bubble_ids), "audit": [dict(a) for a in ev.audit],
             "cost_usd": ev.cost_usd, "latency_s": ev.latency_s, "prompt_version": ev.prompt_version,
             "note": ev.note, "retry": dict(ev.retry) if ev.retry else None,
-            "research": [dict(r) for r in ev.research],  # the live sources sent to the quest writer (DECISIONS #85)
-            "learner_notes": dict(ev.learner_notes),  # optional learner reasoning, e.g. CoT (DECISIONS #92)
+            "research": [dict(r) for r in ev.research],  # the live sources sent to the quest writer
+            "learner_notes": dict(ev.learner_notes),  # optional learner reasoning, e.g. CoT
         }
-    elif t == "QUEST_DETAILS_WRITTEN":  # stage 2 of the mission (Phase 2 P4): fill the candidate everywhere it is shown
+    elif t == "QUEST_DETAILS_WRITTEN":  # stage 2 of the mission: fill the candidate everywhere it is shown
         d = ev.details
         fill = {"lore": d.lore, "main_mission": d.main_mission, "subquests": list(d.subquests),
                 "field_notes": [n.model_copy() for n in d.field_notes], "has_details": True,
-                "photo_prompts": prompts_for(list(d.subquests), list(d.photo_prompts)),  # AI's, else code rules (#120)
-                "step_phrases": [x.model_copy() for x in d.step_phrases if 0 <= x.step < len(d.subquests)]}  # #123
+                "photo_prompts": prompts_for(list(d.subquests), list(d.photo_prompts)),  # AI's, else code rules
+                "step_phrases": [x.model_copy() for x in d.step_phrases if 0 <= x.step < len(d.subquests)]}
         if d.photo:  # else keep the landmark photo the board already gave the card
             fill["photo"] = d.photo.model_copy()
         if d.sources:  # the mission's [S#] numbering (the card's cited sources come first in it)
@@ -301,7 +301,7 @@ def apply_event(state: AppState, ev) -> AppState:  # noqa: C901 (a flat dispatch
         trip.top3_ids = controls.top3_ids(trip)
     elif t == "TRIP_CREATED":
         new = ev.trip.model_copy(deep=True)
-        _carry_interests(trip, new)  # one interest set per person (DECISIONS #95): the payload's own bubbles are ignored
+        _carry_interests(trip, new)  # one interest set per person: the payload's own bubbles are ignored
         new.top3_ids = controls.top3_ids(new)
         state.trips[new.trip_id] = new
         state.current_trip_id = new.trip_id
@@ -426,7 +426,7 @@ class Store:
         return self.undoable_target() is not None
 
     def undo(self) -> str:
-        """Undo the most recent FEEDBACK or bubble drop (and the events it caused). Append-only (#45, #58)."""
+        """Undo the most recent FEEDBACK or bubble drop (and the events it caused). Append-only."""
         with self.lock:
             target = self.undoable_target()
             if target is None:

@@ -1,6 +1,6 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: harness_judge | version: v2 | owner: eval (Milestone 4, harness tests H1/H2) | last reviewed: never
-# v2 (DECISIONS #144): the social scale now matches the app's Social Battery (1 = Observer, alone and quiet; 3 = Connector).
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: harness_judge | version: v2
+# v2: the social scale now matches the app's Social Battery (1 = Observer, alone and quiet; 3 = Connector).
 # v1 put "ordering food, a ticket desk" at level 2, so any museum visit failed battery 1: a rubric mismatch, not a writer error.
 <task>
 You are a careful, neutral judge. Below are short activity cards for a traveller in {city}. For each card, label the

@@ -1,5 +1,5 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: method_actor | version: v1 | owner: eval (Milestone 4, L6) | last reviewed: never
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: method_actor | version: v1
 <task>
 You are role-playing ONE real traveller in {city}, described below. Stay in character.
 A travel app shows you a few quest cards (short real-world activities at one place). React to each card exactly as this

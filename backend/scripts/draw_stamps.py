@@ -1,4 +1,4 @@
-"""Draw the AI pictures of the latest stamps with the REAL image model (DECISIONS #126, #127). Costs money.
+"""Draw the AI pictures of the latest stamps with the REAL image model. Costs money.
 
     cd backend && LLM_MOCK=0 python scripts/draw_stamps.py --stamps 3 [--image-model <id>] [--dry-run]
 
@@ -10,7 +10,7 @@ wrong reply format costs one call, not all of them. No key or .env value other t
 
 `--image-model` A/Bs another image model for this run only (STAMP_IMAGE_MODEL). A redraw replaces the stamp's variant in
 the app, but the earlier picture file stays in data/photos/<trip_id>/ (content-addressed), and every file name drawn is
-printed so both models' pictures can be compared side by side. The Developer Mode switch (#128) is ignored: running
+printed so both models' pictures can be compared side by side. The Developer Mode switch is ignored: running
 this script is the explicit choice to draw.
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ def last_usage_row(path: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stamps", type=int, default=3, help="how many of the latest stamps (default 3)")
-    ap.add_argument("--modes", nargs="+", default=["full"], choices=["full"], help="only full since #131")
+    ap.add_argument("--modes", nargs="+", default=["full"], choices=["full"], help="only full now")
     ap.add_argument("--image-model", help="the image model for this run only (STAMP_IMAGE_MODEL); A/B tests")
     ap.add_argument("--price", type=float, default=PRICE_PER_PICTURE, help="$ per picture, for the estimate only")
     ap.add_argument("--dry-run", action="store_true", help="list what would be drawn and the estimate; no call")

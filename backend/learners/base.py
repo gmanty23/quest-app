@@ -1,11 +1,10 @@
-"""THE LEARNER INTERFACE: a team contract (SKELETON_SPEC §11). Do not change these signatures without asking
-and recording it in docs/DECISIONS.md.
+"""THE LEARNER INTERFACE: the contract every learning method implements.
 
 A learner reads the bubble state and past feedback through `History`, scores candidates, picks the 5 cards
 (3 exploit + 2 probe) and updates itself on feedback. The board shows a 6th card, the "Something new" wildcard: the
-skeleton adds it AFTER `select`, the same for every learner, and learners never see wildcard candidates (DECISIONS
-#74). A learner DOES receive the feedback on a wildcard: `fb.bubble_ids` is then the bubble created from the
-wildcard's new interest (a suggested bubble, origin `wildcard_probe`; DECISIONS #75). Learners that change bubble state do it ONLY through
+app adds it AFTER `select`, the same for every learner, and learners never see wildcard candidates.
+A learner DOES receive the feedback on a wildcard: `fb.bubble_ids` is then the bubble created from the
+wildcard's new interest (a suggested bubble, origin `wildcard_probe`). Learners that change bubble state do it ONLY through
 `hist.apply_bubble_deltas(...)`, which writes a LEARNER_UPDATE event (so Undo and replay work for every learner).
 """
 from __future__ import annotations
@@ -40,7 +39,7 @@ class BoardContext:
 
 @dataclass
 class History:
-    """the CURRENT TRIP's bubbles (each trip owns its set, DECISIONS #56) + trip + past (candidate, feedback) pairs from the
+    """the CURRENT TRIP's bubbles (each trip owns its set) + trip + past (candidate, feedback) pairs from the
     event log (+ rng and board context)."""
 
     bubbles: dict[str, Bubble]
@@ -75,6 +74,6 @@ class Learner(Protocol):
 
     def score(self, cands: list[Candidate], hist: History) -> dict[str, float]: ...  # quest_id -> p ({} allowed)
 
-    def select(self, cands: list[Candidate], scores: dict[str, float], hist: History) -> list[Card]: ...  # 5 cards (+ the skeleton's wildcard)
+    def select(self, cands: list[Candidate], scores: dict[str, float], hist: History) -> list[Card]: ...  # 5 cards (+ the app's wildcard)
 
     def update(self, fb: Feedback, hist: History) -> None: ...

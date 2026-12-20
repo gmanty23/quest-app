@@ -3,7 +3,7 @@ import { InterestInput } from "@/components/dna/InterestInput";
 import { cityLabel, summarize } from "@/lib/format";
 import type { StateView } from "@/lib/types";
 
-/** First run, after the destination (decision #97): "What are you into?", asked once. Later edits happen in Trip DNA. */
+/** First run, after the destination: "What are you into?", asked once. Later edits happen in Trip DNA. */
 export function InterestsStep({ state, onChangeCity }: { state: StateView; onChangeCity: () => void }) {
   const [note, setNote] = useState<string | null>(null);
   const city = state.destinations.find((d) => d.key === state.trip.city)?.label ?? cityLabel(state.trip.city);

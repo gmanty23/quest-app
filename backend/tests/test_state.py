@@ -52,7 +52,7 @@ def test_replay_equals_live_state(tmp_path):
 
 
 def test_an_answer_marks_every_name_of_the_venue_seen(tmp_path):
-    """DECISIONS #109: 'Confucius Temple' answered -> 'Taipei Confucius Temple' is seen too; replay gives the same."""
+    """'Confucius Temple' answered -> 'Taipei Confucius Temple' is seen too; replay gives the same."""
     s = store(tmp_path)
     c = cand("q1", "Confucius Temple").model_copy(update={"venue_keys": ["confucius temple", "taipei confucius temple"]})
     s.emit(board(c))
@@ -62,7 +62,7 @@ def test_an_answer_marks_every_name_of_the_venue_seen(tmp_path):
 
 
 def test_an_answer_remembers_where_the_venue_is(tmp_path):
-    """#115: a map name in Han characters gives no key, so the venue's point is remembered too (replay gives the same)."""
+    """a map name in Han characters gives no key, so the venue's point is remembered too (replay gives the same)."""
     s = store(tmp_path)
     c = cand("q1", "Chun Shui Tang").model_copy(update={"osm_name": "春水堂人文茶館", "lat": 25.0331, "lng": 121.5301})
     s.emit(board(c))
@@ -113,7 +113,7 @@ def test_undo_accept_keeps_mission(tmp_path):
     s.emit(FeedbackEvent(quest_id="q1", kind="accept", y=1.0))
     s.emit(MissionAcceptedEvent(quest_id="q1"))
     s.undo()
-    assert s.state.trip.active_missions == ["q1"]  # DECISIONS #8: accepted mission stays
+    assert s.state.trip.active_missions == ["q1"]  # accepted mission stays
     assert s.state.feedback_count == 0
 
 
@@ -164,7 +164,7 @@ def test_bubble_events_and_drift(tmp_path):
 
 
 def test_one_interest_set_follows_the_traveller_across_trips(tmp_path):
-    """DECISIONS #95: creating or switching to a trip hands it the current set (status, θ, v, d, dropped)."""
+    """creating or switching to a trip hands it the current set (status, θ, v, d, dropped)."""
     s = store(tmp_path)
     s.emit(LearnerUpdateEvent(learner="x", deltas=[BubbleDelta(bubble_id="b_street_food", dtheta=0.3, dv=2.0, dd=1)]))
     learned = s.state.trip.bubbles["b_street_food"].model_dump()

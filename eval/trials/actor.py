@@ -1,4 +1,4 @@
-"""L6 Method Actor (LEARNER_TRIALS §3.6): an LLM role-plays a written traveller and answers from the cards' TEXT.
+"""L6 Method Actor: an LLM role-plays a written traveller and answers from the cards' TEXT.
 
 Units: (learner, actor, seed), `boards` boards each, on the experimental catalogue. One `method_actor` call per board
 answers all 5 learner cards (shuffled, relabelled c1..c5, the learner's name never sent). Decisions map to the app's
@@ -18,7 +18,7 @@ from ..sim.catalogue import Catalogue
 from ..sim.traveller import Traveller
 
 ACTOR_DIR = ASSETS / "actors"
-COST_PER_BOARD_ACTOR = 0.002  # LEARNER_TRIALS §7 estimate; the learner's own ranking cost comes on top
+COST_PER_BOARD_ACTOR = 0.002  # eval/README.md estimate; the learner's own ranking cost comes on top
 TODAY = ("A normal day: dry weather, you have the afternoon free.", "It is drizzling a little today.",
          "You walked a lot yesterday and feel a bit tired.", "A sunny, warm day.")
 
@@ -84,7 +84,7 @@ def make_answerer(a: dict, cat: Catalogue, seed: int, log: list):
                      "output_schema": schema}
         ctx = {"cards": [{"id": al, "bubble_ids": list(cards[i].candidate.bubble_ids)} for al, i in alias.items()],
                "mock_taste": a["mock_taste"]}
-        # TODO(prompt-review): DRAFT template prompts/method_actor.v1.txt
+      
         res = LLMService().call("method_actor", variables, ctx)
         out: list = [None] * len(cards)
         for ans in getattr(res.output, "answers", []):

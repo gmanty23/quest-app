@@ -1,4 +1,4 @@
-"""Blind A/B of the model that writes the full missions (`quest_details`), rated by people (DECISIONS #129).
+"""Blind A/B of the model that writes the full missions (`quest_details`), rated by people.
 
 Fixed inputs, only the writer changes: the same cards (picked from earlier live harvests, no new card calls) and the same
 research sources (gathered once, frozen) go to every model. The missions are shown to the raters under shuffled labels
@@ -99,7 +99,7 @@ def build_items(cards: list[dict], city: str = "taipei") -> list[dict]:
     items = []
     for i, t in enumerate(cards, 1):
         card = card_fields(t)
-        interests = [i.rstrip("*") for i in (t.get("_meta") or {}).get("interests", [])]  # * = inferred (#81)
+        interests = [i.rstrip("*") for i in (t.get("_meta") or {}).get("interests", [])]  # * = inferred
         variables, lang = mission_variables(card, city, city_cfg, interests)
         srcs = gather_sources([], card["osm_name"] or card["place_query"], variables["city"], interests)
         variables["sources"] = research.render(srcs)
@@ -226,7 +226,7 @@ def ratings_template(key: dict, rows: list[dict]) -> str:
     return "\n".join(out) + "\n"
 
 
-# ---- the rating page (DECISIONS #129) -------------------------------------------------------------------
+# ---- the rating page -------------------------------------------------------------------
 def page_data(items: list[dict], rows: list[dict], key: dict) -> dict:
     """What the rating page shows: cards, sources and missions under the blind labels ONLY (no model, price or key)."""
     by = {(r["card_id"], r["model"]): r for r in rows}
@@ -418,7 +418,7 @@ def render_report(s: dict, rows: list[dict]) -> str:
               "the best point share); among them, prefer the fewest invented-claim flags, then the lowest price. Pay for a "
               "pricier model only when it wins clearly.", "",
               f"**Pick: `{s['recommendation']}`.** {s['why']}" if s["recommendation"] else "No ratings yet.", "",
-              "The owner decides; the decision (keep `LLM_MISSION_MODEL` or change it) goes to `docs/DECISIONS.md`.", ""]
+              "The ratings inform the choice of `LLM_MISSION_MODEL`.", ""]
     return "\n".join(lines)
 
 

@@ -1,4 +1,4 @@
-"""Few-shot LLM ranker (`fewshot`, task T5; docs/LEARNING_METHODS.md §C, DECISIONS #90, #91).
+"""Few-shot LLM ranker (`fewshot`).
 
 The LLM is the preference learner (in-context learning). On every board it gets the trip's interests (status,
 strength θ, confidence), up to K = 5 past missions retrieved by RELEVANCE to the new candidates first and recency
@@ -184,7 +184,7 @@ class FewShot:
         if not cands:
             return {}
         log = get_logger()
-        # TODO(prompt-review): DRAFT template prompts/fewshot_rank.v1.txt
+      
         variables, context, alias = build_prompt(cands, hist, self.k, self.mode)
         ex = context["examples"]
         log.info("fewshot: asking the AI to score %d candidates, with %d past missions (%s; %d liked, %d disliked) and %d interests",

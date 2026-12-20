@@ -2,7 +2,7 @@
 
 This is what mock mode uses and what runs when the LLM `bubble_relate` call fails. Precision comes first: it must never
 call different things SAME (that would silently swallow a new interest). It is also the seam for a later embedding
-pre-filter (DECISIONS #62): anything that returns `Verdict`s from `(tags, existing)` can replace `relate`.
+pre-filter: anything that returns `Verdict`s from `(tags, existing)` can replace `relate`.
 """
 from __future__ import annotations
 

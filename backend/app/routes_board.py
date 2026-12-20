@@ -21,7 +21,7 @@ router = APIRouter()
 
 
 class BoardView(BaseModel):
-    board: list[Card]  # as StateView.board: unanswered + accepted cards (DECISIONS #98)
+    board: list[Card]  # as StateView.board: unanswered + accepted cards
     board_accepted: list[str] = []
     meta: dict
     generated: bool
@@ -40,7 +40,7 @@ def get_board(refresh: bool = False, learner: str | None = None) -> BoardView:
     `learner` overrides the trip's learner for this board only.
 
     Generation runs under `store.board_lock` (one board at a time) but NOT under `store.lock`, so the app stays
-    responsive while the LLM writes (Phase 2 P2)."""
+    responsive while the LLM writes."""
     store = get_store()
     with store.lock:
         if not refresh and store.state.board_counter > 0:
@@ -103,7 +103,7 @@ def post_feedback(req: FeedbackRequest, bg: BackgroundTasks) -> StateView:
                         wildcard=wild)
         if req.kind == "accept":
             store.emit(MissionAcceptedEvent(quest_id=req.quest_id))  # not undoable: the mission stays (spec §10)
-    if req.kind == "accept":  # write the full mission now, so it is ready when the traveller opens it (Phase 2 P4)
+    if req.kind == "accept":  # write the full mission now, so it is ready when the traveller opens it
         bg.add_task(details_in_background, store, req.quest_id)
     bg.add_task(maybe_suggest, store)
     bg.add_task(pregenerate, store)  # after the suggester: a new suggested bubble changes the board's inputs

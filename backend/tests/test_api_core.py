@@ -71,7 +71,7 @@ def test_dropping_says_nothing_about_taste(client):
 
 
 def test_a_new_trip_carries_the_travellers_interests(client):
-    """One interest set per person (DECISIONS #95): a new trip starts with it, not blank; settings stay per trip."""
+    """One interest set per person: a new trip starts with it, not blank; settings stay per trip."""
     client.post("/bubbles/b_museum_days/drop")
     client.post("/settings", json={"battery": 1})
     before = client.get("/state").json()["trip"]["bubbles"]

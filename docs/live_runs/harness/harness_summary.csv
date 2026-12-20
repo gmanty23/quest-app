@@ -1,6 +1,0 @@
-arm,label,cards_per_board,found_rate,violation_rate_rules,rule_cases_pass3,off_interest_rate,headline_share,generic_rate,duplicates,usd_per_board,latency_s
-harness,App harness (research + prompt + code checks),8.92,1.0,0.044,2/3,0.056,0.402,0.0,0,0.049,49.8
-harness_raw,Harness prompt alone (before code checks),10.0,0.967,0.089,2/3,0.054,0.417,0.0,1,0.049,49.8
-noresearch,Harness without research,8.12,1.0,0.038,1/3,0.026,0.359,0.0,0,0.048,51.9
-noresearch_raw,No-research prompt alone (before code checks),10.0,0.975,0.3,0/3,0.029,0.358,0.0,0,0.048,51.9
-direct,"Direct prompt (same model, no harness)",10.0,0.775,0.122,1/3,0.046,0.388,0.071,1,0.0158,20.7

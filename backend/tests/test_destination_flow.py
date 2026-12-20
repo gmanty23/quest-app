@@ -1,4 +1,4 @@
-"""First-run flow (DECISIONS #97): destination -> interests (asked once) -> board."""
+"""First-run flow: destination -> interests (asked once) -> board."""
 import json
 
 import pytest
@@ -16,7 +16,7 @@ def client():
 
 @pytest.fixture
 def fresh(mock_env):
-    """A fresh install: the committed blank seed (DECISIONS #89)."""
+    """A fresh install: the committed blank seed."""
     (mock_env / "seed_state.json").write_text(json.dumps({"display_name": "Traveller", "trip_name": "Taipei", "bubbles": []}))
     state_mod.reset_store()
     return TestClient(app)
@@ -26,7 +26,7 @@ def test_a_fresh_install_asks_for_a_destination_then_interests(fresh):
     j = fresh.get("/state").json()
     assert j["needs_destination"] and j["needs_interests"]
     d = {x["key"]: x for x in j["destinations"]}
-    assert set(d) == {"taipei", "tokyo"}  # DECISIONS #99
+    assert set(d) == {"taipei", "tokyo"}
     assert d["tokyo"] == {"key": "tokyo", "label": "Tokyo", "country": "Japan", "region": "Japan"}
     assert d["taipei"]["region"] == "Taiwan"
     j = fresh.post("/settings", json={"city": "tokyo"}).json()
@@ -83,7 +83,7 @@ def test_flags_replay(fresh):
 
 
 def test_a_trip_in_a_city_that_is_no_longer_curated_asks_for_a_destination_again(client):
-    """Old local data or CITY=florence in .env (DECISIONS #99): pick a curated city instead of crashing on load_city."""
+    """Old local data or CITY=florence in .env: pick a curated city instead of crashing on load_city."""
     from app.models import SettingChangeEvent
     s = get_store()
     with s.lock:

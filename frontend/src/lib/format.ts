@@ -6,8 +6,9 @@ export function initials(name: string): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
-/** The active-learning probe strategies (T4) and the control baselines (T2 / T3) read better with what they do. */
+/** The active-learning probe strategies and the controls read better with what they do. */
 const LEARNER_LABELS: Record<string, string> = {
+  passthrough: "no learning (control)",
   al_none: "active learning: no exploration",
   al_random: "active learning: random",
   al_entropy: "active learning: uncertainty",
@@ -30,7 +31,7 @@ export function cityLabel(city: string): string {
 }
 
 export function fitLabel(p: number | null | undefined): string {
-  return p == null ? "No estimate (no learning method selected)" : `Fit estimate ${Math.round(p * 100)}%`;
+  return p == null ? "No estimate for this quest" : `Fit estimate ${Math.round(p * 100)}%`;
 }
 
 export function kmLabel(km: number | null | undefined, anchorLabel: string | undefined, approx = false): string | null {
@@ -59,7 +60,7 @@ export function summarize(r: DnaTextResult): string {
   return parts.join(" · ") || "Nothing new found in that text.";
 }
 
-const REGION_ORDER = ["Taiwan", "Japan"]; // DECISIONS #99: Taipei and Tokyo
+const REGION_ORDER = ["Taiwan", "Japan"]; // Taipei and Tokyo
 
 type Destination = StateView["destinations"][number];
 
@@ -78,7 +79,7 @@ export function minutesLabel(min: number): string {
   return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 }
 
-/** The code-made time estimate (DECISIONS #119): "≈ 45–60 min", or null when there is none. */
+/** The code-made time estimate: "≈ 45–60 min", or null when there is none. */
 export function estimateLabel(lo: number | null | undefined, hi: number | null | undefined): string | null {
   if (lo == null) return null;
   if (hi == null || hi <= lo) return `≈ ${minutesLabel(lo)}`;

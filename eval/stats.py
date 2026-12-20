@@ -1,4 +1,4 @@
-"""Statistics for the verdict (docs/LEARNER_TRIALS.md §4-§5): bootstrap CIs over travellers, paired Wilcoxon + Holm,
+"""Statistics for the verdict: bootstrap CIs over travellers, paired Wilcoxon + Holm,
 Friedman + Nemenyi critical difference, Dirichlet weight resampling (P(win)). Seeded, so reports are reproducible."""
 from __future__ import annotations
 

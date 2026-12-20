@@ -1,4 +1,4 @@
-"""The experimental quest catalogue (eval/assets/catalogue_<city>.json, DECISIONS #137): load, check, turn into bubbles.
+"""The experimental quest catalogue (eval/assets/catalogue_<city>.json): load, check, turn into bubbles.
 
 Interest ids (`th_*`) are the bubble ids of every simulated trip, so results compare across runs and learners.
 """

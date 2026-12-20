@@ -14,14 +14,14 @@ def test_mock_defaults(mock_env):
 def test_spec_constants():
     assert (config.K_FAV, config.K_PROBE) == (3, 2)
     assert (config.BOARD_EXPLOIT, config.BOARD_PROBE, config.BOARD_SIZE) == (3, 2, 5)
-    assert config.N_CANDIDATES == config.N_CANDIDATES_EXPLOIT + config.N_CANDIDATES_PROBE + config.N_CANDIDATES_WILDCARD == 12  # DECISIONS #105
-    assert (config.BOARD_WILDCARD, config.BOARD_SIZE_TOTAL) == (1, 6)  # the skeleton adds 1 wildcard after select
+    assert config.N_CANDIDATES == config.N_CANDIDATES_EXPLOIT + config.N_CANDIDATES_PROBE + config.N_CANDIDATES_WILDCARD == 12
+    assert (config.BOARD_WILDCARD, config.BOARD_SIZE_TOTAL) == (1, 6)  # the app adds 1 wildcard after select
     assert (config.KEEP_FLOOR, config.RESTORE_THETA, config.RETYPED_FLOOR) == (0.40, 0.20, 0.80)
     assert config.TIRED_MAX_KM == 1.0
     assert config.ETA == {"rigid": 0.25, "balanced": 0.35, "flexible": 0.50}
 
 
-CURATED = ["taipei", "tokyo"]  # DECISIONS #99
+CURATED = ["taipei", "tokyo"]
 
 
 def test_curated_city_list():
@@ -30,7 +30,7 @@ def test_curated_city_list():
 
 @pytest.mark.parametrize("key", CURATED)
 def test_every_curated_city_file_is_complete_and_consistent(key):
-    """DECISIONS #96, #99: what the pipeline needs from a city, checked for every committed file."""
+    """what the pipeline needs from a city, checked for every committed file."""
     from zoneinfo import ZoneInfo
     c = config.load_city(key)
     assert {"city", "country", "timezone", "label", "region", "center", "viewbox", "landmarks"} <= set(c)

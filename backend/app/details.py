@@ -1,14 +1,14 @@
-"""Two-stage missions, stage 2 (Phase 2 P4, DECISIONS #78): the full mission of ONE quest, written by `quest_details` when
+"""Two-stage missions, stage 2: the full mission of ONE quest, written by `quest_details` when
 the traveller opens the card ("Story & mission") or accepts it.
 
 The result is stored as a QUEST_DETAILS_WRITTEN event, so it is written once per quest: replay applies the event and
 never calls the AI again, and a second open just reads it. A per-quest lock makes a double tap (or "open" racing the
 background call after "accept") cost one call, not two. The LLM call runs without the store lock.
 
-# TODO(prompt-review): the variables below fill a DRAFT template (prompts/quest_details.v6.txt)
 """
 from __future__ import annotations
 
+import re
 import threading
 
 from . import config
@@ -17,6 +17,7 @@ from . import research
 from .models import FieldNote, MissionDetails, PlacePhoto, QuestDetailsWrittenEvent, SourceRef, StepPhrase
 from .util import normalise_place
 from .state import Store
+from .verifier import name_matches
 
 _LOCKS: dict[str, threading.Lock] = {}
 _GUARD = threading.Lock()
@@ -33,7 +34,7 @@ def _lock_for(quest_id: str) -> threading.Lock:
 
 def landmark_photo(city_cfg: dict, names: list[str | None]) -> dict | None:
     """The photo of the city landmark this place IS (exact name or alias, so a museum next to a shrine never gets the
-    shrine's photo). Photos live in the city files (DECISIONS #101)."""
+    shrine's photo). Photos live in the city files."""
     wanted = {normalise_place(n) for n in names if n}
     for lm in city_cfg.get("landmarks", []):
         if lm.get("photo") and wanted & {normalise_place(x) for x in [lm["name"], *lm.get("aliases", [])]}:
@@ -43,12 +44,14 @@ def landmark_photo(city_cfg: dict, names: list[str | None]) -> dict | None:
 
 def research_photo(srcs: list, place: str, city_cfg: dict) -> dict | None:
     """Real mode, a place that is not a landmark: the lead photo of the place's own Wikipedia article (the one
-    `place_sources` found), if that article is in the city."""
+    `place_sources` found), if that article is in the city and is named after the place (a search for one temple may
+    return another)."""
     r = research.make_research()
     if r is None:
         return None
+    city_words = set(city_cfg.get("label", "").lower().split())
     for s in srcs:
-        if s.kind == "wikipedia" and s.about == place:
+        if s.kind == "wikipedia" and s.about == place and name_matches(place, s.title, city_words, by_sound=False):
             try:
                 return r.photo(s.title, city_cfg.get("viewbox"), city_cfg.get("label", ""))
             except Exception:  # a failed lookup just means no photo
@@ -88,14 +91,14 @@ def _variables(store: Store, quest_id: str) -> tuple[dict[str, str], dict, list,
         interests = names or ([f"{c.new_tag} (a new idea to test)"] if c.new_tag else ["their interests"])
         try:
             city_cfg = config.load_city(st.trip.city)
-        except FileNotFoundError:  # a city no longer curated (DECISIONS #99): the defaults
+        except FileNotFoundError:  # a city no longer curated: the defaults
             city_cfg = {}
         variables, lang_tag = mission_variables(c.model_dump(), st.trip.city, city_cfg, interests, st.trip.social_battery,
                                                 st.profile.helpful_counts)
         context = {"quest": c.model_dump(), "city": st.trip.city, "interests": interests, "language": lang_tag}
         card_refs = list(c.sources)
-        photo = landmark_photo(city_cfg, [c.osm_name, c.place_query])  # code picks the photo, never the AI (#101)
-    # live sources (no store lock): the card's cited articles + the place itself on Wikipedia (DECISIONS #85)
+        photo = landmark_photo(city_cfg, [c.osm_name, c.place_query])  # code picks the photo, never the AI
+    # live sources (no store lock): the card's cited articles + the place itself on Wikipedia
     place = c.osm_name or c.place_query
     srcs = gather_sources(card_refs, place, variables["city"], interests)
     variables["sources"] = research.render(srcs)
@@ -119,14 +122,14 @@ def ensure_details(store: Store, quest_id: str, llm: LLMService | None = None) -
             raise DetailsUnavailable("The guide couldn't write this mission right now. Please try again.")
         out = res.output
         details = MissionDetails(
-            lore=out.lore.strip(), main_mission=out.main_mission.strip(),  # type: ignore[attr-defined]
-            subquests=[s.strip() for s in out.subquests if s.strip()],  # type: ignore[attr-defined]
-            field_notes=[FieldNote(type=n.type, title=n.title, text=n.text,
+            lore=_plain(out.lore), main_mission=_plain(out.main_mission),  # type: ignore[attr-defined]
+            subquests=[_plain(s) for s in out.subquests if s.strip()],  # type: ignore[attr-defined]
+            field_notes=[FieldNote(type=n.type, title=n.title, text=_plain(n.text),
                                    source_ids=[i.strip("[] ") for i in n.source_ids if i.strip("[] ") in valid],
                                    **_phrase(n, context["language"])) for n in out.field_notes],  # type: ignore[attr-defined]
             sources=[SourceRef(**s.ref()) for s in srcs],
             photo=PlacePhoto(**photo) if photo else None,
-            photo_prompts=[p.strip() for p in getattr(out, "photo_prompts", []) or []],  # checked by the reducer (#120)
+            photo_prompts=[p.strip() for p in getattr(out, "photo_prompts", []) or []],  # checked by the reducer
             step_phrases=clean_step_phrases(getattr(out, "step_phrases", []) or [], len(out.subquests),  # type: ignore[attr-defined]
                                             context["language"]),
         )
@@ -161,9 +164,14 @@ def gather_sources(card_refs, place: str, city: str, interests: list[str]) -> li
     return research.number([cited, found])
 
 
+def _plain(text: str) -> str:
+    """The text without source marks such as "[S1]": the app links the sources under each note instead."""
+    return re.sub(r"\s*\[[SWE]\d+(?:\s*,\s*[SWE]\d+)*\]", "", text).strip()
+
+
 def _phrase(n, lang: str = "zh-Hant") -> dict:
     """Language help only on SURVIVAL notes, and only when all three parts are there (code decides, not the prompt).
-    The model's neutral fields are stored under the historical names, with the city's language tag (DECISIONS #100)."""
+    The model's neutral fields are stored under the historical names, with the city's language tag."""
     parts = [(getattr(n, k) or "").strip() for k in ("phrase_local", "phrase_romanised", "phrase_en")]
     if n.type != "SURVIVAL" or not all(parts):
         return {}
@@ -171,7 +179,7 @@ def _phrase(n, lang: str = "zh-Hant") -> dict:
 
 
 def clean_step_phrases(raw: list, n_steps: int, lang: str) -> list[StepPhrase]:
-    """Phrase cards for the steps where the traveller speaks (DECISIONS #123), checked in code: the step must exist and the
+    """Phrase cards for the steps where the traveller speaks, checked in code: the step must exist and the
     phrase, its romanisation and its meaning must all be there; at most 2 per step; the reply is kept only when whole."""
     out: list[StepPhrase] = []
     per_step: dict[int, int] = {}

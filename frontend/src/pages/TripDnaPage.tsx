@@ -59,7 +59,7 @@ export function TripDnaPage({ onTripCreated }: { onTripCreated?: () => void } = 
   if (!state) return <p className="px-6 pt-10 text-sm text-muted-foreground">Loading your profile…</p>;
 
   const { profile, trip: t } = state;
-  const pinned = profile.stamps.filter((s) => s.pinned); // every trip and city: the person's favourites (#133)
+  const pinned = profile.stamps.filter((s) => s.pinned); // every trip and city: the person's favourites
   const fail = (e: Error) => setMsg(e.message);
   const bubbles = Object.values(t.bubbles);
   const isNew = (b: Bubble) => !!b.created_at && !!lastSeen.current && b.created_at > lastSeen.current;

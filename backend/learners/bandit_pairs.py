@@ -1,4 +1,4 @@
-"""Pair-feature bandit (`bandit_pairs`, LEARNING_METHODS "F1 Pair features", DECISIONS #139).
+"""Pair-feature bandit (`bandit_pairs`, docs/LEARNING_METHODS.md).
 
 The bandit learns one liking θ_i per interest, so it cannot learn "loves hiking + hot springs together, neither alone".
 This learner adds one liking θ_ij per PAIR of interests, used only by quests about exactly two interests:
@@ -23,7 +23,7 @@ from app.models import Bubble, Candidate
 from .bandit_ucb import BanditUCB, known, sigmoid, update_deltas
 from .base import Feedback, History
 
-PAIR_ETA_SHARE = 0.5  # η_pair = η / 2 (LEARNING_METHODS F1)
+PAIR_ETA_SHARE = 0.5  # η_pair = η / 2 (docs/LEARNING_METHODS.md)
 
 
 def pair_key(bs: list[Bubble]) -> tuple[str, str] | None:

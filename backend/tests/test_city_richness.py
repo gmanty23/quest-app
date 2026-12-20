@@ -1,4 +1,4 @@
-"""Richer missions in Taipei and Tokyo (DECISIONS #100): city language + guide, hand-written mock banks."""
+"""Richer missions in Taipei and Tokyo: city language + guide, hand-written mock banks."""
 import json
 import re
 
@@ -36,7 +36,7 @@ def test_every_curated_city_has_a_language_and_a_guide(key):
 
 
 def test_defaults_for_a_city_without_language_or_guide():
-    assert config.city_language({})["tag"] == "zh-Hant"  # older notes and files: Mandarin, as before #100
+    assert config.city_language({})["tag"] == "zh-Hant"  # older notes and files: Mandarin, as in earlier versions
     assert config.city_guide({}) == "(no local notes for this city)"
 
 

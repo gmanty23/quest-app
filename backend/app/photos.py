@@ -1,4 +1,4 @@
-"""A free photo of a place, with its credit, from Wikipedia + Wikimedia Commons (DECISIONS #101).
+"""A free photo of a place, with its credit, from Wikipedia + Wikimedia Commons.
 
 Two requests per batch of titles, both to the Wikipedia API:
   1. `prop=pageimages`: the article's lead image (free images only, the API default) and a ~640 px thumbnail;

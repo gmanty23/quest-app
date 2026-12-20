@@ -1,4 +1,4 @@
-"""summary.json → one self-contained dashboard.html (LEARNER_TRIALS §6): a scoreboard with weight sliders (totals and the
+"""summary.json → one self-contained dashboard.html: a scoreboard with weight sliders (totals and the
 winner update live), the learning curves, and one table per trial. No library: inline SVG + plain JS, so it works as a
 private Artifact and offline. All numbers come from summary.json, embedded as JSON."""
 from __future__ import annotations

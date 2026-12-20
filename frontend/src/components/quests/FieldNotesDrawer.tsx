@@ -10,7 +10,7 @@ const COLOR: Record<NoteType, string> = {
   SURVIVAL: "border-l-note-survival text-note-survival",
 };
 
-/** Labels of the phrase box by the note's language (DECISIONS #100); notes written before it have no tag: Mandarin. */
+/** Labels of the phrase box by the note's language; notes written before it have no tag: Mandarin. */
 const PHRASE_LABELS: Record<string, { script: string; romanised: string }> = {
   "zh-Hant": { script: "中文", romanised: "pinyin" },
   ja: { script: "日本語", romanised: "romaji" },

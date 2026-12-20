@@ -1,4 +1,4 @@
-"""scripts/build_city.py (DECISIONS #96): the curated-city builder, tested offline with fake map / Wikipedia replies."""
+"""scripts/build_city.py: the curated-city builder, tested offline with fake map / Wikipedia replies."""
 import importlib.util
 
 import httpx
@@ -95,7 +95,7 @@ def test_build_end_to_end_with_fake_replies():
 def test_manifest_lists_the_curated_cities():
     import json
     cities = json.loads(bc.MANIFEST.read_text())["cities"]
-    assert [e["key"] for e in cities] == ["tokyo"]  # DECISIONS #99: Taipei (hand-written) + Tokyo
+    assert [e["key"] for e in cities] == ["tokyo"]  # Taipei (hand-written) + Tokyo
     assert {"taipei", "tokyo"} == set(config.list_cities())
     tokyo = cities[0]
     assert tokyo["auto_picks"] == 0 and len(bc.include_entries(tokyo)) >= 50

@@ -1,4 +1,4 @@
-"""Trip stamps (DECISIONS #126, #131): a code-chosen style per trip, a Full AI picture per stamp, events, replay."""
+"""Trip stamps: a code-chosen style per trip, a Full AI picture per stamp, events, replay."""
 from __future__ import annotations
 
 import base64
@@ -19,7 +19,7 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 @pytest.fixture
 def client():
     c = TestClient(app)
-    assert c.get("/state").json()["profile"]["ai_stamps"] is True  # the switch (#128) is on by default (#131)
+    assert c.get("/state").json()["profile"]["ai_stamps"] is True  # the switch is on by default
     return c
 
 
@@ -46,7 +46,7 @@ def test_trip_style_is_deterministic_and_trips_differ():
 
 
 def test_enabled_modes():
-    assert stamp_art.ART_MODES == ("full",)  # Seal + AI (hybrid) removed in #131
+    assert stamp_art.ART_MODES == ("full",)  # Seal + AI (hybrid) removed
     assert stamp_art.enabled_modes("full") == ["full"] == stamp_art.enabled_modes()  # the default
     assert stamp_art.enabled_modes("hybrid") == [] and stamp_art.enabled_modes("both") == []
     assert stamp_art.enabled_modes("off") == []
@@ -67,7 +67,7 @@ def test_prompts_render_with_the_stamp_variables(version):
     s = Stamp(quest_id="q", title="Steam buns at dawn", city="taipei", osm_name="Yongkang Street", badge_motto="Warm hands")
     out = render(load_template("stamp_art_full", version), stamp_art.prompt_variables(store.state, s, st))
     assert "Yongkang Street" in out and st.art_style in out and "{" not in out
-    if version == "v2":  # the current one (#131): the theme is never written
+    if version == "v2":  # the current one: the theme is never written
         assert "never write it" in out
 
 
@@ -124,7 +124,7 @@ def test_redraw_route_replaces_one_variant(client):
     assert sum(e.type == "STAMP_ART_ADDED" for e in store.events) == n + 1
     assert stamp_of(qid).art["full"] == old_full  # mock pictures are deterministic: same bytes, same file name
     assert client.post(f"/stamps/{qid}/art/watercolour").status_code == 422
-    assert client.post(f"/stamps/{qid}/art/hybrid").status_code == 422  # retired (#131)
+    assert client.post(f"/stamps/{qid}/art/hybrid").status_code == 422  # retired
     assert client.post("/stamps/nope/art/full").status_code == 404
 
 
@@ -234,7 +234,7 @@ def test_a_budget_stop_in_the_background_keeps_the_code_stamp(client, monkeypatc
     assert client.post(f"/stamps/{qid}/art/full").status_code == 402
 
 
-# ---- the Developer Mode switch (#128): on by default (#131); off = nothing drawn, no redraw; replay restores it
+# ---- the Developer Mode switch: on by default; off = nothing drawn, no redraw; replay restores it
 def test_ai_stamps_switch_off_draws_nothing_and_refuses_redraw():
     c = TestClient(app)
     assert c.post("/settings", json={"ai_stamps": False}).json()["profile"]["ai_stamps"] is False
@@ -264,7 +264,7 @@ def test_ai_stamps_switch_is_replayed_and_explained():
 
 
 def test_an_old_hybrid_picture_event_still_replays():
-    """Logs written before #131 hold Seal + AI pictures: they replay (append-only log) and the UI ignores them."""
+    """Logs written in earlier versions hold Seal + AI pictures: they replay (append-only log) and the UI ignores them."""
     from app.models import StampArtAddedEvent
     c = TestClient(app)
     qid = complete_one(c)
@@ -277,7 +277,7 @@ def test_an_old_hybrid_picture_event_still_replays():
 
 
 def test_the_cards_use_llm_card_model_and_fall_back_to_llm_model(monkeypatch):
-    """#131: quest_batch / quest_retry on LLM_CARD_MODEL, quest_details on LLM_MISSION_MODEL, the rest on LLM_MODEL."""
+    """quest_batch / quest_retry on LLM_CARD_MODEL, quest_details on LLM_MISSION_MODEL, the rest on LLM_MODEL."""
     from app.llm import CALLS
     assert CALLS["quest_batch"].model_setting == CALLS["quest_retry"].model_setting == "llm_card_model"
     assert CALLS["quest_details"].model_setting == "llm_mission_model"
@@ -290,4 +290,4 @@ def test_the_cards_use_llm_card_model_and_fall_back_to_llm_model(monkeypatch):
     s = config.Settings(_env_file=None)
     assert (s.llm_card_model, s.llm_mission_model, s.llm_model) == (
         "openai/gpt-5.6-terra", "openai/gpt-5.6-terra", "google/gemini-3.8-flash")
-    assert s.llm_mock is False and s.geo_mock is False and s.stamp_art == "full"  # real by default (#131)
+    assert s.llm_mock is False and s.geo_mock is False and s.stamp_art == "full"  # real by default

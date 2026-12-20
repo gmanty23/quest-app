@@ -16,7 +16,7 @@ function setup(card = makeCard(1), extra: Partial<React.ComponentProps<typeof Qu
 describe("QuestCard", () => {
   it("says there is no estimate when the learner gives none (p = null)", () => {
     setup(makeCard(1, { p: null }));
-    expect(screen.getByTestId("fit")).toHaveTextContent("No estimate (no learning method selected)");
+    expect(screen.getByTestId("fit")).toHaveTextContent("No estimate for this quest");
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
@@ -26,7 +26,7 @@ describe("QuestCard", () => {
     expect(screen.getByTestId("fit")).toHaveAttribute("title", expect.stringContaining("not a calibrated probability"));
   });
 
-  it("marks a quest placed at its neighbourhood as an approximate location (DECISIONS #132)", () => {
+  it("marks a quest placed at its neighbourhood as an approximate location", () => {
     const card = makeCard(1);
     card.candidate = { ...card.candidate, place_approx: true, distance_km: 1.234, osm_name: null };
     setup(card, { anchorLabel: "Main Station" });
@@ -71,7 +71,7 @@ describe("QuestCard", () => {
     expect(within(steps).getAllByRole("listitem")).toHaveLength(3);
     expect(within(steps).getAllByTestId("step-icon")).toHaveLength(3);
     expect(within(steps).getByText("Step A1")).toBeInTheDocument();
-    expect(screen.queryByText("Lore 1")).not.toBeInTheDocument(); // folded (decision #101)
+    expect(screen.queryByText("Lore 1")).not.toBeInTheDocument(); // folded
     await userEvent.click(screen.getByRole("button", { name: /Read the story/ }));
     expect(screen.getByTestId("lore")).toHaveTextContent("Lore 1");
     expect(screen.getByRole("button", { name: /Hide the story/ })).toHaveAttribute("aria-expanded", "true");

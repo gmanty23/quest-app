@@ -1,4 +1,4 @@
-"""Who the learners are tested on (docs/LEARNER_TRIALS.md §2.4): 5 hand-written archetypes + seeded Monte Carlo travellers.
+"""Who the learners are tested on: 5 hand-written archetypes + seeded Monte Carlo travellers.
 
 Populations are generated once by `eval/build_assets.py` into eval/assets/population_<name>.json and loaded by every run:
     test  (seed 1): archetypes A-E, 200 mc_typical, 100 mc_drift (taste switch at round 12), 50 mc_conj  → the verdict

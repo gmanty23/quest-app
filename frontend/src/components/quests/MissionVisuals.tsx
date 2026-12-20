@@ -6,7 +6,7 @@ import type { Candidate, StepPhrase } from "@/lib/types";
 
 type Photo = NonNullable<Candidate["photo"]>;
 
-/** The icon of a mission step, chosen by code from its wording (lib/steps.ts, DECISIONS #101). */
+/** The icon of a mission step, chosen by code from its wording (lib/steps.ts). */
 export function StepIcon({ text }: { text: string }) {
   return (
     <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary" aria-hidden data-testid="step-icon">
@@ -32,7 +32,7 @@ export function StepList({ steps, phrases = [] }: { steps: string[]; phrases?: S
   );
 }
 
-/** "Say it like a local" (DECISIONS #123): what to ask, in the city's language, with a read-aloud and the likely reply. */
+/** "Say it like a local": what to ask, in the city's language, with a read-aloud and the likely reply. */
 export function PhraseCards({ phrases }: { phrases: StepPhrase[] }) {
   if (phrases.length === 0) return null;
   return (

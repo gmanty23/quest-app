@@ -53,9 +53,9 @@ def post_dna_text(req: DnaTextRequest) -> DnaTextResult:
     added: list[str] = []
     merged: list[str] = []
     avoided: list[str] = []
-    with store.lock:  # snapshot only: the LLM call below runs without the lock (Phase 2 P2)
+    with store.lock:  # snapshot only: the LLM call below runs without the lock
         existing = [{"id": b.id, "name": b.name} for b in store.state.trip.bubbles.values()]
-    # TODO(prompt-review): DRAFT template prompts/bubble_extract.v1.txt
+  
     res = _llm_guard(lambda: LLMService().call("bubble_extract", {
         "source": "trip_dna", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
         "message": req.text,
@@ -67,7 +67,7 @@ def post_dna_text(req: DnaTextRequest) -> DnaTextResult:
             if it.merge_id and it.merge_id in trip.bubbles and not it.avoid:  # the LLM already matched an existing bubble
                 store.emit(BubbleExtractedEvent(source="trip_dna", merge_id=it.merge_id))
                 merged.append(trip.bubbles[it.merge_id].name)
-            elif it.merge_id and it.merge_id in trip.bubbles and it.avoid:  # "I don't like hiking": that interest (#147)
+            elif it.merge_id and it.merge_id in trip.bubbles and it.avoid:  # "I don't like hiking": that interest
                 if trip.bubbles[it.merge_id].status != "avoided":
                     store.emit(BubbleStatusChangeEvent(bubble_id=it.merge_id, action="avoid"))
                     avoided.append(trip.bubbles[it.merge_id].name)
@@ -104,12 +104,12 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
     store = get_store()
     llm = LLMService()
     note = req.note.strip()
-    with store.lock:  # validate + snapshot; the LLM calls run without the lock (Phase 2 P2)
+    with store.lock:  # validate + snapshot; the LLM calls run without the lock
         _active(store, quest_id)
         existing = [{"id": b.id, "name": b.name} for b in store.state.trip.bubbles.values()]
     wild = _llm_guard(lambda: resolve_wildcard(store, quest_id, "rate", None, None, UNSET, req.stars, req.save_pref, llm))
     proposals: list[Proposal] = []
-    if note:  # the note is always mined for suggested bubbles (DECISIONS #33)
+    if note:  # the note is always mined for suggested bubbles
         res = _llm_guard(lambda: llm.call("bubble_extract", {
             "source": "passport_note", "existing": "\n".join(f"    {b['id']}: {b['name']}" for b in existing),
             "message": note,
@@ -124,16 +124,16 @@ def post_complete(quest_id: str, req: CompleteRequest, bg: BackgroundTasks) -> S
             quest_id=quest_id, title=cand.title, city=store.state.trip.city, stars=req.stars, note=note, pinned=req.pin,
             badge_motto=cand.badge_motto, primary_bubble_id=cand.bubble_ids[0] if cand.bubble_ids else None,
             neighborhood=cand.neighborhood, osm_name=cand.osm_name, completed_at=now_iso(),
-            started_at=store.state.trip.mission_started.get(quest_id, ""),  # time taken (DECISIONS #119)
-            talk=cand.talk,  # the Local Tongue trophy (#124)
-            trip_id=store.state.trip.trip_id,  # its trip's stamp style (#126)
+            started_at=store.state.trip.mission_started.get(quest_id, ""),  # time taken
+            talk=cand.talk,  # the Local Tongue trophy
+            trip_id=store.state.trip.trip_id,  # its trip's stamp style
         )
         store.emit(MissionCompletedEvent(quest_id=quest_id, stamp=stamp))  # not undoable: the stamp stays
     if proposals:
         _llm_guard(lambda: register_bubbles(store, proposals, "passport_note", llm))
     with store.lock:
         modes = active_modes(store.state)
-    for mode in modes:  # the stamp's AI pictures, drawn after the reply (#126); the code stamp shows meanwhile
+    for mode in modes:  # the stamp's AI pictures, drawn after the reply; the code stamp shows meanwhile
         bg.add_task(generate_stamp_art, store, quest_id, mode)
     bg.add_task(maybe_suggest, store)
     bg.add_task(pregenerate, store)
@@ -177,8 +177,8 @@ def post_stamp_pin(quest_id: str, action: str) -> StateView:
 
 @router.post("/stamps/{quest_id}/art/{mode}", response_model=StateView)
 def post_stamp_art(quest_id: str, mode: str) -> StateView:
-    """Draw (or draw again) a stamp's AI picture; mode is `full` (DECISIONS #126, #131). Waits for the image model;
-    one real call (~$0.034). Works on stamps earned before #126 too."""
+    """Draw (or draw again) a stamp's AI picture; mode is `full`. Waits for the image model;
+    one real call (~$0.034). Works on stamps earned in earlier versions too."""
     if mode not in ART_MODES:
         raise HTTPException(422, "mode must be full")
     store = get_store()
@@ -252,7 +252,7 @@ def get_photo(trip_id: str, name: str) -> FileResponse:
     return FileResponse(p, headers={"Cache-Control": "private, max-age=31536000, immutable"})  # names are content hashes
 
 
-# ---- the full mission (two-stage generation, Phase 2 P4) ----------------------------------------------
+# ---- the full mission (two-stage generation) ----------------------------------------------
 @router.post("/quests/{quest_id}/details", response_model=StateView)
 def post_quest_details(quest_id: str) -> StateView:
     """Write the full mission (lore, main mission, sub-quests, field notes) of one quest, once. A second call (or a call
@@ -278,7 +278,7 @@ def post_ask(req: AskRequest) -> StateView:
     if not req.question.strip():
         raise HTTPException(422, "question is empty")
     store = get_store()
-    with store.lock:  # snapshot only: the LLM call runs without the lock (Phase 2 P2)
+    with store.lock:  # snapshot only: the LLM call runs without the lock
         st = store.state
         cand = st.candidates.get(req.quest_id)
         if cand is None:
@@ -288,7 +288,7 @@ def post_ask(req: AskRequest) -> StateView:
         city = st.trip.city
         helpful = dict(st.profile.helpful_counts)
         names = [b.name for b in st.trip.bubbles.values()]
-    # TODO(prompt-review): DRAFT template prompts/field_note_answer.v2.txt
+  
     res = _llm_guard(lambda: LLMService().call("field_note_answer", {
         "quest_title": cand.title, "quest_place": cand.place_query, "quest_city": city.title(),
         "quest_mission": cand.main_mission or cand.hook or "–", "quest_lore": cand.lore or "(not written yet)",
@@ -320,18 +320,18 @@ def post_helpful(req: HelpfulRequest) -> StateView:
     return build_state_view()
 
 
-# ---- archetype (only from its own button, DECISIONS #44) ------------------------------------------------
+# ---- archetype (only from its own button) ------------------------------------------------
 @router.post("/archetype", response_model=StateView)
 def post_archetype() -> StateView:
     store = get_store()
-    with store.lock:  # snapshot only: the LLM call runs without the lock (Phase 2 P2)
+    with store.lock:  # snapshot only: the LLM call runs without the lock
         trip = store.state.trip
         prof = store.state.profile
         act = sorted((b for b in trip.bubbles.values() if b.status == "active"), key=lambda b: (-b.theta, -b.v, b.name))[:5]
         names = [b.name for b in act]
         stamps = [s.title for s in prof.stamps if s.city == trip.city]  # this trip's memories
         current = trip.archetype.model_dump() if trip.archetype else None
-    # TODO(prompt-review): DRAFT template prompts/archetype.v1.txt
+  
     res = _llm_guard(lambda: LLMService().call("archetype", {
         "top_bubbles": "\n".join(f"    {n}" for n in names) or "    (none yet)",
         "stamps": "\n".join(f"    {t}" for t in stamps) or "    (none yet)",

@@ -6,8 +6,8 @@ export const ADAPTABILITY_LEVELS: { value: Adaptability; label: string }[] = [
   { value: "flexible", label: "Quick" },
 ];
 
-/** How strongly the learning method reacts to each answer (rigid / balanced / flexible; DECISIONS #102).
- * A learner reads it from the trip (e.g. the bandit's learning rate η and exploration ν); the placeholder ignores it. */
+/** How strongly the learning method reacts to each answer (rigid / balanced / flexible).
+ * A learner reads it from the trip (e.g. the bandit's learning rate η and exploration ν); `passthrough` ignores it. */
 export function AdaptabilitySlider({ value, onChange }: { value: Adaptability; onChange: (v: Adaptability) => void }) {
   const i = Math.max(0, ADAPTABILITY_LEVELS.findIndex((l) => l.value === value));
   return (
@@ -26,7 +26,7 @@ export function AdaptabilitySlider({ value, onChange }: { value: Adaptability; o
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
         How much each answer changes what the app suggests next: Steady changes slowly, Quick follows your latest answers.
-        The placeholder learning method ignores this.
+        The “no learning” control ignores this.
       </p>
     </div>
   );

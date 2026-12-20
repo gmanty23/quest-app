@@ -1,4 +1,4 @@
-"""Phase 2 fixes, DECISIONS #83: Photon first (parallel), Nominatim fallback, areas are not places. No network: MockTransport.
+"""Photon first (parallel), Nominatim fallback, areas are not places. No network: MockTransport.
 
 The fake responses copy the shape of real Photon replies captured on 19 Nov 2026 (GeoJSON features with osm_key / osm_value).
 """
@@ -127,7 +127,7 @@ def test_results_are_cached_and_never_feed_the_ai(city, tmp_path):
 
 
 def test_a_legacy_cache_entry_is_looked_up_again_once(city, tmp_path):
-    """DECISIONS #109: entries written before the stricter place match may hold a wrong place (Jingmei -> Shilin)."""
+    """entries written before the stricter place match may hold a wrong place (Jingmei -> Shilin)."""
     import json
 
     (tmp_path / "geo_cache.json").write_text('{"taipei|ximending": {"lat": 1.0, "lng": 1.0, "osm_name": "Somewhere Else"}}')
@@ -192,7 +192,7 @@ def test_a_name_that_says_area_is_an_area_and_fuzzy_mismatches_are_refused():
     city_words = {"taipei", "taiwan", "city"}
     assert not name_matches("Taipei City Urban Garden", "Urban Redevelopment office, New Taipei City Government", city_words)
     assert name_matches("Raohe Street Night Market", "Raohe Night Market", city_words)
-    assert not name_matches("National Palace Museum", "國立故宮博物院", city_words)  # translated: the landmark list places it (#111)
+    assert not name_matches("National Palace Museum", "國立故宮博物院", city_words)  # translated: the landmark list places it
     assert best_of([(1, 1, "Taipei Main Station", "railway", "station", "")], "Taipei City", frozenset(city_words))[3] is True
 
 
@@ -212,7 +212,7 @@ def test_the_nominatim_fallback_has_a_time_budget(city, tmp_path):
     unchecked: set[str] = set()
     out = g.geocode_many(["Nowhere A", "Nowhere B", "Nowhere C", "Nowhere D"], unchecked=unchecked)
     assert len(calls) == 2 and all(v is None for v in out.values())  # 2 fallbacks fit in 6 s, the rest wait for next time
-    assert unchecked == {"Nowhere C", "Nowhere D"}  # not checked, which is not the same as not found (#115)
+    assert unchecked == {"Nowhere C", "Nowhere D"}  # not checked, which is not the same as not found
     import json as _j
     cached = _j.loads((tmp_path / "geo_cache.json").read_text())
     assert len(cached) == 2  # only the names really asked are cached as misses; the others are retried next board
@@ -237,7 +237,7 @@ def test_photon_down_is_skipped_for_a_while(city, tmp_path, monkeypatch):
     g2 = geo(city, tmp_path / "x", refused)
     g2.geocode_many(["Nowhere C"])
     assert sum("photon" in c for c in calls) == 2  # the breaker is open: straight to the fallbacks
-    assert verifier.PHOTON_STATS == {"lookups": 2, "failed": 2, "skipped": 1}  # the live reports show the outage (#116)
+    assert verifier.PHOTON_STATS == {"lookups": 2, "failed": 2, "skipped": 1}  # the live reports show the outage
 
 
 def test_the_city_name_or_an_area_name_is_never_a_fuzzy_landmark(city, tmp_path, monkeypatch):
@@ -250,7 +250,7 @@ def test_the_city_name_or_an_area_name_is_never_a_fuzzy_landmark(city, tmp_path,
     assert out["Taipei 101"].source == "landmark" and not out["Taipei 101"].broad
 
 
-# ---- Chinese-only names are compared by sound (DECISIONS #111; cases from the live run of 23 Nov 2026) -----------------
+# ---- Chinese-only names are compared by sound (cases from the live run of 23 Nov 2026) -----------------
 @pytest.mark.parametrize("query,name", [
     ("The Red House", "小紅厝月經博物館"),            # a translated name: cannot be checked by sound
     ("Chen San Ding", "國父百年誕辰紀念館"),          # one syllable in common is not the place
@@ -289,7 +289,7 @@ def test_a_wrong_chinese_only_result_falls_back_to_the_landmark_or_nothing(city,
 
 
 def test_names_in_han_characters_get_their_own_cache_entry(city, tmp_path):
-    """DECISIONS #145 (found by the H3 place check): CJK names normalise to "", so they all shared one cache key and the
+    """CJK names normalise to "", so they all shared one cache key and the
     first one looked up answered for every other ('士林夜市' came back as a mailbox at Longshan Temple)."""
     g = geo(city, tmp_path, photon_handler([]))
     assert g._key("龍山寺") != g._key("士林夜市")

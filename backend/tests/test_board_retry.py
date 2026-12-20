@@ -1,4 +1,4 @@
-"""Phase 2 P2: the board's targeted retry WITH FEEDBACK (quest_retry.v2)."""
+"""the board's targeted retry WITH FEEDBACK (quest_retry.v2)."""
 from __future__ import annotations
 
 from app.board import build_board, retry_variables, shortfall

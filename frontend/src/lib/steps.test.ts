@@ -3,7 +3,7 @@ import taipeiRaw from "../../../backend/tests/fixtures/mock_quests_taipei.json?r
 import tokyoRaw from "../../../backend/tests/fixtures/mock_quests_tokyo.json?raw";
 import { DEFAULT_STEP_ICON, stepIcon } from "./steps";
 
-describe("stepIcon (decision #101)", () => {
+describe("stepIcon", () => {
   it.each([
     ["Take the classic photo of the main hall with Tokyo Tower", Camera],
     ["Try the milky white bath", Bath],

@@ -1,4 +1,4 @@
-"""Bubble selection for the prompt (Plan A) and the shared board helper (SKELETON_SPEC §7)."""
+"""Bubble selection for the prompt (Plan A) and the shared board helper."""
 from __future__ import annotations
 
 import hashlib
@@ -20,7 +20,7 @@ class PromptBubbles:
 
 
 def _rotate(bubble_id: str, counter: int) -> int:
-    """Stable pseudo-random order for exact ties, changing with the board counter (PROVISIONAL, DECISIONS #49)."""
+    """Stable pseudo-random order for exact ties, changing with the board counter (PROVISIONAL)."""
     return int(hashlib.sha1(f"{bubble_id}:{counter}".encode()).hexdigest()[:8], 16)
 
 
@@ -29,7 +29,7 @@ def select_prompt_bubbles(trip: Trip, board_counter: int = 0) -> PromptBubbles:
 
     Ties: theta/v first, then a rotation by board counter (so repeated boards do not always use the same
     bubbles while nothing learns), then name. Avoided bubbles go to avoid_themes. Bubbles on `probe_hold` (a declined
-    wildcard, DECISIONS #76) are never probes. New interests are tested only by the wildcard card (Phase 2 P3).
+    wildcard) are never probes. New interests are tested only by the wildcard card.
     """
     enabled = list(trip.bubbles.values())
     active = [b for b in enabled if b.status == "active"]
@@ -42,7 +42,7 @@ def select_prompt_bubbles(trip: Trip, board_counter: int = 0) -> PromptBubbles:
 
 
 def spread_exploit(ranked: list[Candidate], n: int) -> list[Candidate]:
-    """One exploit card per favourite (DECISIONS #108): walk the ranked pool and take a quest only if it brings a favourite
+    """One exploit card per favourite: walk the ranked pool and take a quest only if it brings a favourite
     no chosen quest covers yet (a pair quest covers both); then fill what is left in rank order. Without it the top
     interest's single-interest quests always win and the whole board is about one interest."""
     chosen: list[Candidate] = []
@@ -65,7 +65,7 @@ def select_exploit_probe(
     """Shared board helper: 3 exploit + 2 probe cards (roles stay honest when a pool is short).
 
     exploit pool = candidates whose bubbles are all favourites; probe pool = candidates with exactly 1 probe bubble
-    (the others, if any, favourites; DECISIONS #81). scores=None (passthrough) keeps the LLM order.
+    (the others, if any, favourites). scores=None (passthrough) keeps the LLM order.
     probe_fn(remaining, rng, n) may reorder the probe pool.
     """
     fav, probe = ctx.favourite_ids, ctx.probe_ids

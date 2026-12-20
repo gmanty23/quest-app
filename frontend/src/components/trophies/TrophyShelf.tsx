@@ -5,7 +5,7 @@ import { shelves, TIER_COLORS, TIER_NAMES, unitLabel } from "@/lib/trophies";
 import type { Trophy } from "@/lib/types";
 import { TrophyBadge } from "./TrophyBadge";
 
-/** Passport's Trophies (YouVersion-style badges, DECISIONS #124): what you are working on, and what you have earned. */
+/** Passport's Trophies (YouVersion-style badges): what you are working on, and what you have earned. */
 export function TrophyShelf({ trophies }: { trophies: Trophy[] }) {
   const [open, setOpen] = useState<Trophy | null>(null);
   const { inProgress, earned } = shelves(trophies);

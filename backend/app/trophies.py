@@ -1,4 +1,4 @@
-"""Trophies: YouVersion-style badges with bronze / silver / gold tiers (DECISIONS #124).
+"""Trophies: YouVersion-style badges with bronze / silver / gold tiers.
 
 Pure code, derived from the state (stamps and step photos), so replay rebuilds them and no event is needed. Trophies
 belong to the traveller: every trip and city counts. `earned_at[k]` is the time of the item that crossed tier k.
@@ -132,7 +132,7 @@ def compute(stamps: list, proofs: list, theme_of: Callable[[str | None], str]) -
 
 
 def for_state(state) -> list[Trophy]:
-    bubbles = state.trip.bubbles  # one interest set per traveller (DECISIONS #95)
+    bubbles = state.trip.bubbles  # one interest set per traveller
 
     def theme_of(bid: str | None) -> str:
         b = bubbles.get(bid) if bid else None

@@ -1,9 +1,8 @@
 """LLM service: OpenRouter via the openai SDK, strict json_schema, Pydantic validation, retry, fallback, usage log.
 
-SKELETON_SPEC §9. With LLM_MOCK=1 (default) no network is used: `MockLLM` answers instead.
-Real calls are refused once the logged spend reaches LLM_BUDGET_USD (LLMBudgetError, Phase 2 P1).
+With LLM_MOCK=1 no network is used: `MockLLM` answers instead.
+Real calls are refused once the logged spend reaches LLM_BUDGET_USD (LLMBudgetError).
 
-# TODO(prompt-review): every prompt below is a DRAFT template in app/prompts/<call>.v1.txt
 """
 from __future__ import annotations
 
@@ -25,7 +24,8 @@ from .llm_schemas import (
 )
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
-MISSING_KEY_MESSAGE = "OpenRouter key not set — use LLM_MOCK=1"
+MISSING_KEY_MESSAGE = ("No OpenRouter key found. Add OPENROUTER_API_KEY to backend/.env and restart the backend, "
+                       "or set LLM_MOCK=1 and GEO_MOCK=1 there to try the app with simulated AI (free, offline).")
 
 
 class LLMConfigError(RuntimeError):
@@ -52,18 +52,18 @@ class CallSpec:
     long: bool = False  # long outputs (quest writing): LLM_TIMEOUT_LONG_S and a bigger max_tokens
     max_tokens: int = 1500
     model_setting: str | None = None  # a Settings field naming this call's primary model (default: LLM_MODEL)
-    web_results: int = 0  # > 0: OpenRouter's web search plugin (Exa engine) with this many results (DECISIONS #87)
+    web_results: int = 0  # > 0: OpenRouter's web search plugin (Exa engine) with this many results
 
 
 CALLS: dict[str, CallSpec] = {
-    # 8000: GPT-5.6-terra used up to 4 354 (2 623 thinking) for 12 cards (#131); only the tokens used are billed
+    # 8000: GPT-5.6-terra used up to 4 354 (2 623 thinking) for 12 cards; only the tokens used are billed
     "quest_batch": CallSpec(QuestBatch, version="v10", temperature=0.7, long=True, max_tokens=8000,
-                             model_setting="llm_card_model"),  # 12 cards, 5 probes (#105), tailored (#110), talk (#123)
-    # 5000: GPT-5.6-terra thinks ~1 900 tokens before a batch (#131); only the tokens used are billed
+                             model_setting="llm_card_model"),  # 12 cards, 5 probes, tailored, talk
+    # 5000: GPT-5.6-terra thinks ~1 900 tokens before a batch; only the tokens used are billed
     "quest_retry": CallSpec(QuestBatch, version="v10", temperature=0.7, long=True, max_tokens=5000,
                             model_setting="llm_card_model"),
     "quest_details": CallSpec(QuestDetails, version="v6", temperature=0.5, long=True, max_tokens=3500,
-                              model_setting="llm_mission_model"),  # on open / accept, grounded in sources (#85, #86)
+                              model_setting="llm_mission_model"),  # on open / accept, grounded in sources
     "research_queries": CallSpec(ResearchQueries, temperature=0.0, max_tokens=600),  # interest -> Wikipedia searches
     "web_research": CallSpec(WebFacts, temperature=0.0, max_tokens=900, web_results=3),  # G2: live web facts per interest
     "events_today": CallSpec(EventsToday, temperature=0.0, max_tokens=1800, web_results=5),  # G2: today's events
@@ -73,23 +73,23 @@ CALLS: dict[str, CallSpec] = {
     "archetype": CallSpec(ArchetypeOut, temperature=0.7),
     "bubble_suggest": CallSpec(BubbleSuggest, temperature=0.7),
     "bubble_relate": CallSpec(BubbleRelate),  # classification: temperature 0
-    "fewshot_rank": CallSpec(RankerScores, version="v2", temperature=0.0, max_tokens=400),  # learner `fewshot` (#90, #91)
-    "cot_rank": CallSpec(CoTRank, temperature=0.0, max_tokens=1200),  # learner `chain_of_thoughts` (#92-#94)
+    "fewshot_rank": CallSpec(RankerScores, version="v2", temperature=0.0, max_tokens=400),  # learner `fewshot`
+    "cot_rank": CallSpec(CoTRank, temperature=0.0, max_tokens=1200),  # learner `chain_of_thoughts`
     # learners `llm_direct` / `llm_direct_flash`: the direct-prompting ("ChatGPT-style") baseline, the whole answer history
-    # in the prompt (#143); 4000: room for a reasoning model's thinking, only the tokens used are billed
+    # in the prompt; 4000: room for a reasoning model's thinking, only the tokens used are billed
     "direct_rank": CallSpec(RankerScores, temperature=0.0, max_tokens=4000, model_setting="llm_direct_model"),
-    "method_actor": CallSpec(ActorAnswers, temperature=0.7, max_tokens=1200),  # eval only: L6 LLM traveller (#137)
-    # eval only, M4 harness tests (#144): the plain direct-prompting baseline of the card writer (same model as
+    "method_actor": CallSpec(ActorAnswers, temperature=0.7, max_tokens=1200),  # eval only: L6 LLM traveller
+    # eval only, M4 harness tests: the plain direct-prompting baseline of the card writer (same model as
     # quest_batch) and an independent judge (LLM_MODEL, another model family) that labels every card the same way
     "direct_quests": CallSpec(DirectQuests, temperature=0.7, long=True, max_tokens=8000, model_setting="llm_card_model"),
     "harness_judge": CallSpec(HarnessJudge, version="v2", temperature=0.0, max_tokens=3000),  # v2: app's battery scale
-    "harness_grounding": CallSpec(GroundingJudge, temperature=0.0, max_tokens=4000),  # eval only (M4, #145)
+    "harness_grounding": CallSpec(GroundingJudge, temperature=0.0, max_tokens=4000),  # eval only (M4)
 }
 
 
 @dataclass(frozen=True)
 class ImageSpec:
-    """An image call (DECISIONS #126): text prompt in, one picture out. No json_schema (a picture has none); the image's
+    """An image call: text prompt in, one picture out. No json_schema (a picture has none); the image's
     magic bytes are checked instead."""
 
     version: str = "v1"
@@ -97,7 +97,7 @@ class ImageSpec:
 
 
 IMAGE_CALLS: dict[str, ImageSpec] = {
-    "stamp_art_full": ImageSpec(version="v2"),  # the whole stamp in the trip style (#126, #131)
+    "stamp_art_full": ImageSpec(version="v2"),  # the whole stamp in the trip style
 }
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
@@ -463,7 +463,7 @@ class LLMService:
     # -- public
     def call(self, call_type: str, variables: dict[str, str], context: dict | None = None) -> LLMResult:
         spec = CALLS[call_type]
-        # TODO(prompt-review): the rendered text comes from a DRAFT template
+      
         prompt = render(load_template(call_type, spec.version), variables)
         if self.s.llm_mock:
             return self._mock_call(call_type, spec, prompt, context or {})
@@ -473,11 +473,11 @@ class LLMService:
         return self._real_call(call_type, spec, prompt, context or {})
 
     def image(self, call_type: str, variables: dict[str, str], mock: Any = None) -> ImageResult | None:
-        """One picture from an image model (DECISIONS #126). Mock mode: `mock()` gives the bytes (no network). Real mode:
+        """One picture from an image model. Mock mode: `mock()` gives the bytes (no network). Real mode:
         budget check before each attempt, one retry, then None (the caller keeps its code-drawn fallback). Every
         attempt is one usage row."""
         spec = IMAGE_CALLS[call_type]
-        # TODO(prompt-review): the rendered text comes from a DRAFT template
+      
         prompt = render(load_template(call_type, spec.version), variables)
         if self.s.llm_mock:
             from .proofs import image_ext

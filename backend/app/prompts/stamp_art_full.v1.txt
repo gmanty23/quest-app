@@ -1,6 +1,6 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: stamp_art_full | version: v1 | owner: ? | last reviewed: never
-# DECISIONS #126: the whole trip stamp drawn by the image model (the A/B partner of stamp_art_hybrid).
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: stamp_art_full | version: v1
+# the whole trip stamp drawn by the image model (the A/B partner of stamp_art_hybrid).
 <task>
 Draw one complete travel passport stamp that remembers a mission a traveller just completed in {city}.
 </task>

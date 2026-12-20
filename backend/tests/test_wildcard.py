@@ -1,4 +1,4 @@
-"""Phase 2 P3: the wildcard card (6 cards = 3 exploit + 2 probe + 1 wildcard) and its feedback rules (DECISIONS #74-#76)."""
+"""the wildcard card (6 cards = 3 exploit + 2 probe + 1 wildcard) and its feedback rules."""
 from __future__ import annotations
 
 import numpy as np

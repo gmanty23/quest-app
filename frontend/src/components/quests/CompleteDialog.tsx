@@ -7,7 +7,7 @@ export interface Reflection {
   stars: number | null;
   note: string;
   save_pref: boolean;
-  pin: boolean; // show it in the Traveler showcase on the profile (DECISIONS #133)
+  pin: boolean; // show it in the Traveler showcase on the profile
 }
 
 interface Props {

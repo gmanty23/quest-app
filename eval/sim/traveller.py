@@ -1,4 +1,4 @@
-"""The simulated traveller (docs/LEARNER_TRIALS.md §2.3): a hidden taste θ* the learner never sees, and an answer model
+"""The simulated traveller: a hidden taste θ* the learner never sees, and an answer model
 that produces the same answer kinds as the app's buttons, turned into y by the app's own `feedback_signal`.
 
     p*(quest) = σ(β · mean θ*[its themes] + b)            (+ conj_bonus inside the mean when a liked-together pair is present)

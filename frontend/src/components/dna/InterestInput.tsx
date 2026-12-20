@@ -12,7 +12,7 @@ interface Props {
 }
 
 /**
- * "Tell your AI guide what you want to focus on": type or speak (browser speech fills the box, decision #88), then
+ * "Tell your AI guide what you want to focus on": type or speak (browser speech fills the box), then
  * the AI model extracts interests (`/dna/text`). Used by Trip DNA and by the first-run "What are you into?" step.
  */
 export function InterestInput({ submitLabel = "Update DNA", onResult, onError }: Props) {

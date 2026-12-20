@@ -1,4 +1,4 @@
-"""Phase 2 P1: the LLM budget guard (LLM_BUDGET_USD against the cumulative cost in llm_usage.jsonl)."""
+"""the LLM budget guard (LLM_BUDGET_USD against the cumulative cost in llm_usage.jsonl)."""
 from __future__ import annotations
 
 import json

@@ -14,7 +14,7 @@ import pytest
 from app import config, state
 
 REAL_DATA = config.REPO_DIR / "data"
-# Tests start from a trip with 9 interests; the committed data/seed_state.json is a blank trip (DECISIONS #89).
+# Tests start from a trip with 9 interests; the committed data/seed_state.json is a blank trip.
 TEST_SEED = Path(__file__).resolve().parent / "fixtures" / "seed_state.json"
 
 

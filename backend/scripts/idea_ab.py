@@ -1,6 +1,6 @@
-"""Blind A/B of the model that finds the quest IDEAS (`quest_batch`, the card writer), rated by people (DECISIONS #130).
+"""Blind A/B of the model that finds the quest IDEAS (`quest_batch`, the card writer), rated by people.
 
-The mission A/B (`mission_ab.py`, #129) keeps the card fixed and changes only the full-mission writer. This one changes
+The mission A/B (`mission_ab.py`) keeps the card fixed and changes only the full-mission writer. This one changes
 the step before: given a traveller's interests (bubbles), which place and idea does each model come up with: a niche
 find, a generic headline sight, a boring or a wrong one? Every model gets the same 5 travellers (3 favourites + 2 probes
 each, broad to niche) with the same frozen prompt: the same Wikipedia research, city guide and wildcard themes. Each model
@@ -17,7 +17,7 @@ The page reveals which model wrote each list once the rater has picked a favouri
 
 Outputs in docs/live_runs/idea_ab/: prompts.json (inputs), ideas.json (every model's cards + verifier verdicts, cost,
 latency), key.json (label -> model). The models are called with no fallback model (a failure counts as failed, not as
-someone else's cards) and with quest_batch's max_tokens raised for this run only (Claude used the app's 6 000 up, #112).
+someone else's cards) and with quest_batch's max_tokens raised for this run only (Claude used the app's 6 000 up).
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ OUT = REPO / "docs" / "live_runs" / "idea_ab"
 REPORT = REPO / "docs" / "LIVE_IDEAS_REPORT.md"
 CITY = "taipei"
 MAX_TOKENS = 12000  # quest_batch's output cap for this run only (app: 6 000); thinking + 12 cards must fit for every model
-EST_TOKENS = (10000, 8000)  # prompt, completion per call: for the estimate only (Claude used ~9-11k / 6-8k in #112)
+EST_TOKENS = (10000, 8000)  # prompt, completion per call: for the estimate only (Claude used ~9-11k / 6-8k)
 # 5 travellers from broad to niche. Favourites = the 3 interests the model must serve; probes = 2 it should test.
 TRAVELLERS = [
     {"id": "q1", "label": "Classic first-timer", "favourites": ["Temples & shrines", "Museum days", "Quiet cafés"],
@@ -184,7 +184,7 @@ def _write_ideas(prompts, models, cap, llm_for, geocoder, log) -> list[dict]:
     from app.llm import LLMService
 
     def default_llm(model: str):
-        os.environ["LLM_MODEL"] = os.environ["LLM_CARD_MODEL"] = model  # quest_batch reads LLM_CARD_MODEL (#131)
+        os.environ["LLM_MODEL"] = os.environ["LLM_CARD_MODEL"] = model  # quest_batch reads LLM_CARD_MODEL
         os.environ["LLM_FALLBACK_MODEL"] = ""  # a failure is this model's failure, never someone else's cards
         config.get_settings.cache_clear()
         return LLMService()
@@ -361,10 +361,10 @@ def render_report(s: dict, rows: list[dict]) -> str:
     comments = [(m, c) for m in s["ranking"] for c in s["models"][m]["comments"]]
     if comments:
         lines += ["", "## Rater comments", ""] + [f"- `{m}`, {c}" for m, c in comments]
-    lines += ["", "*Headline sight* = the place is one of the city file's landmarks (a proxy for generic, DECISIONS #110). "
+    lines += ["", "*Headline sight* = the place is one of the city file's landmarks (a proxy for generic). "
               "*Places no other model proposed* = share of a model's places that no other model named for the same traveller "
               "(a proxy for niche). Few travellers and raters: the numbers show direction, not proof. The owner decides "
-              "`LLM_MODEL`; the decision goes to `docs/DECISIONS.md`.", ""]
+              "`LLM_MODEL`.", ""]
     return "\n".join(lines)
 
 

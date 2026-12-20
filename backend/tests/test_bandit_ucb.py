@@ -1,4 +1,4 @@
-"""T1, the bandit learner (learners/bandit_ucb.py): the SKELETON_SPEC §6 maths and test vectors, the UCB probe rule,
+"""T1, the bandit learner (learners/bandit_ucb.py): the test vectors, the UCB probe rule,
 and the live path (LEARNER_UPDATE events, Undo, replay, the next prompt follows θ)."""
 import numpy as np
 import pytest
@@ -45,7 +45,7 @@ def test_fit_and_uncertainty_formulas():
     assert uncertainty([1]) == 1.0 and fit([]) == 0.5 and uncertainty([]) == 1.0
 
 
-# ---- SKELETON_SPEC §6 test vectors (k = 1, λ = 0.02), for each adaptability ----------------------------------------------
+# ---- the test vectors (k = 1, λ = 0.02), for each adaptability ----------------------------------------------
 VECTORS = {  # adaptability: (accept, accept again, rated 5★), user bubble declined twice, neutral probe declined twice
     "rigid": ((0.1250, 0.2397, 0.3450), (0.6115, 0.4372), (-0.1250, -0.2397)),
     "balanced": ((0.1750, 0.3312, 0.4709), (0.5425, 0.3103), (-0.1750, -0.3312)),
@@ -136,7 +136,7 @@ def test_theta_is_clipped_and_strong_dislike_is_avoided_even_from_active():
 
 # ---- scoring and the UCB probe rule ---------------------------------------------------------------------------------------
 def test_ucb_orders_probes_like_the_worked_example():
-    """LEARNING_METHODS.md §B, ν 0.45: Markets .950, Artisans .877, Café .964 -> café and market win the 2 slots."""
+    """, ν 0.45: Markets .950, Artisans .877, Café .964 -> café and market win the 2 slots."""
     h = history([bub("b_market", theta=0.0, v=1.0), bub("b_artisan", theta=-0.1, v=1.25), bub("b_cafe", theta=0.6, v=2.0),
                  bub("b_fav", theta=0.8, status="active")], favourites=["b_fav"], probes=["b_market", "b_artisan", "b_cafe"])
     cands = [cand("e1", ["b_fav"]), cand("e2", ["b_fav"]), cand("e3", ["b_fav"]),

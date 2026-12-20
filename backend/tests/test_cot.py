@@ -1,4 +1,4 @@
-"""Learner `chain_of_thoughts` (T6): chain-of-thought ranker, one call per board (DECISIONS #92-#94). Mock mode."""
+"""Learner `chain_of_thoughts`: chain-of-thought ranker, one call per board. Mock mode."""
 import json
 from types import SimpleNamespace
 
@@ -83,7 +83,7 @@ def test_prompt_renders_with_the_cot_schema():
     v, _, _ = build_prompt([cand("a")], hist(), 5, "relevant")
     v["output_schema"] = output_schema_text(CoTRank)
     assert placeholders(t) == set(v)
-    assert (PROMPTS_DIR / "cot_rank.v1.txt").read_text().startswith("# STATUS: DRAFT")
+    assert (PROMPTS_DIR / "cot_rank.v1.txt").read_text().startswith("# PROMPT TEMPLATE")
     text = render(t, v)
     assert '"traveller_model"' in text and "Think before you score" in text
 

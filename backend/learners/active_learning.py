@@ -1,6 +1,6 @@
-"""Plug-in B (task T4): active-learning probe strategies on top of the bandit (LEARNING_METHODS §B, DECISIONS #106).
+"""Plug-in B: active-learning probe strategies on top of the bandit.
 
-Active learning = the learner chooses which examples to ask about. Here: which 2 of the (up to 5, DECISIONS #105) probe
+Active learning = the learner chooses which examples to ask about. Here: which 2 of the (up to 5) probe
 candidates become probe cards. Everything else is the bandit's: θ/v per interest, fit p = σ(mean θ), uncertainty u,
 the 3 exploit cards (highest p) and the update rule. Each strategy overrides only `probe_score` (or `probe_fn`).
 

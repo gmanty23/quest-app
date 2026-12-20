@@ -30,7 +30,7 @@ def mission(client):
     return qid
 
 
-# ---- accept keeps the card on the board (DECISIONS #98)
+# ---- accept keeps the card on the board
 def test_an_accepted_card_stays_in_place_and_is_marked_accepted(client):
     before = [c["candidate"]["quest_id"] for c in board(client)]
     accepted, declined = before[1], before[2]
@@ -64,7 +64,7 @@ def test_dna_text_adds_merges_and_avoids(client):
     assert r.status_code == 200
     j = r.json()
     assert j["added"] == ["Hiking Trails"] or "Hiking Trails" in j["added"] or "Hiking Trails" in j["merged"]
-    assert "Street Food" in j["merged"] and j["avoided"] == ["Crowded Malls"]  # the "Avoid" prefix is stripped (Phase 2 P2)
+    assert "Street Food" in j["merged"] and j["avoided"] == ["Crowded Malls"]  # the "Avoid" prefix is stripped
     bubbles = j["state"]["trip"]["bubbles"]
     assert bubbles["b_crowded_malls"]["status"] == "avoided" and bubbles["b_crowded_malls"]["origin"] == "user_explicit"
     assert [e.source for e in events("BUBBLE_EXTRACTED")]
@@ -290,7 +290,7 @@ def test_suggestions_skip_what_was_dropped_on_any_trip(client):
     client.post("/bubbles/b_hot_springs/drop")
     assert add_suggested(store, "Hot Springs", "test") is None  # dropped: not suggested again
     client.post("/trips", json={"name": "Other", "city": "taipei"})
-    assert add_suggested(store, "Hot Springs", "test") is None  # one interest set per person (#95): still dropped
+    assert add_suggested(store, "Hot Springs", "test") is None  # one interest set per person: still dropped
 
 
 # ---- badge styles
@@ -318,7 +318,7 @@ def test_state_carries_bubble_styles(client):
 
 
 def test_typed_dislike_of_an_existing_interest_avoids_it_and_undo_restores_it(client):
-    """DECISIONS #147 (scenario test S1, F15): the AI answers merge_id + avoid; the interest becomes avoided."""
+    """the AI answers merge_id + avoid; the interest becomes avoided."""
     assert client.get("/state").json()["trip"]["bubbles"]["b_street_food"]["status"] == "active"
     j = client.post("/dna/text", json={"text": "I don't like street food"}).json()
     b = j["state"]["trip"]["bubbles"]["b_street_food"]

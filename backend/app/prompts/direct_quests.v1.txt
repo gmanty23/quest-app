@@ -1,5 +1,5 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: direct_quests | version: v1 | owner: eval (Milestone 4, harness test H1/H2) | last reviewed: never
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: direct_quests | version: v1
 <task>
 You are a knowledgeable local guide in {city}. A traveller asks you for 10 short real-world activities ("quests") they
 could do today, each at one real place in the city. Make them personal to the traveller's interests, specific and

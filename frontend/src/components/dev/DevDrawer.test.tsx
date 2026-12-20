@@ -18,7 +18,7 @@ const A = vi.mocked(api);
 function telemetry(over: Partial<Telemetry> = {}): Telemetry {
   return {
     learner: "passthrough", learners: ["passthrough"], adaptability: "balanced", llm_mock: true, geo_mock: true, model: "mock",
-    learner_summary: "Placeholder learner: it does NOT learn and gives NO fit estimates.", trip_name: "Taipei", feedback_count: 2,
+    learner_summary: "No learning: it keeps the AI's own order of quests.", trip_name: "Taipei", feedback_count: 2,
     bubbles: [
       { id: "b_night_markets", name: "Night Markets", status: "active", origin: "user_explicit", theta: 0.8, sigma_theta: 0.69, v: 1, inv_sqrt_v: 1, d: 0, sent: true, theme: "nightlife", related_to: [], aliases: ["Evening Markets"] },
       { id: "b_night_clubs", name: "Night Clubs", status: "suggested", origin: "ai_inferred", theta: 0, sigma_theta: 0.5, v: 1, inv_sqrt_v: 1, d: 2, sent: false, theme: "nightlife", related_to: ["b_night_markets"], aliases: [] },
@@ -38,7 +38,7 @@ function telemetry(over: Partial<Telemetry> = {}): Telemetry {
     ],
     n_events: 5, llm_spend: { total_cost_usd: 0.0123, n_calls: 4, by_call: { quest_batch: { calls: 3, cost_usd: 0.01 }, bubble_relate: { calls: 1, cost_usd: 0.0023 } }, prompt_versions: ["quest_batch.v1"] },
     budget_usd: 5, spent_usd: 1.25, remaining_usd: 3.75,
-    prompts: [{ call: "quest_batch", version: "v1", status: "draft" }], pregen_ready: false, ...over,
+    prompts: [{ call: "quest_batch", version: "v1" }], pregen_ready: false, ...over,
   };
 }
 
@@ -105,10 +105,10 @@ describe("Developer Mode drawer: shell", () => {
 });
 
 describe("Overview", () => {
-  it("answers 'is the AI learning?' honestly for the placeholder learner", async () => {
+  it("answers 'is the AI learning?' honestly for the no-learning control", async () => {
     const d = await openDrawer();
-    expect(await within(d).findByTestId("learning-answer")).toHaveTextContent("No: this is the placeholder learner.");
-    expect(within(d).getByText(/Placeholder learner: it does NOT learn/)).toBeInTheDocument();
+    expect(await within(d).findByTestId("learning-answer")).toHaveTextContent("No: learning is switched off (control).");
+    expect(within(d).getByText(/No learning: it keeps the AI's own order/)).toBeInTheDocument();
     expect(within(d).getByText(/Your interests only change when you Keep, Restore, type or drop them/)).toBeInTheDocument();
   });
 
@@ -194,7 +194,7 @@ describe("Interests", () => {
 
   it("explains why the confidence meters are empty while nothing is learning", async () => {
     const d = await openDrawer("Interests");
-    expect(within(d).getByTestId("nothing-learns")).toHaveTextContent("nothing is learning yet");
+    expect(within(d).getByTestId("nothing-learns")).toHaveTextContent("learning is switched off");
   });
 
   it("fills the confidence meter once an interest has evidence, and drops the explanation", async () => {
@@ -259,7 +259,7 @@ describe("Last board", () => {
     A.telemetry.mockResolvedValue(telemetry());
   });
 
-  it("shows the bandit's fit, uncertainty and probe score per card (DECISIONS #104)", async () => {
+  it("shows the bandit's fit, uncertainty and probe score per card", async () => {
     const base = telemetry();
     A.telemetry.mockResolvedValue(telemetry({ last_board: { ...(base.last_board as object), learner: "bandit",
       learner_notes: { eta: 0.35, nu: 0.45, cards: [
@@ -276,7 +276,7 @@ describe("Last board", () => {
     A.telemetry.mockResolvedValue(telemetry());
   });
 
-  it("shows an active-learning strategy's rule and every quest it could test (T4, DECISIONS #106)", async () => {
+  it("shows an active-learning strategy's rule and every quest it could test (T4)", async () => {
     const base = telemetry();
     A.telemetry.mockResolvedValue(telemetry({ last_board: { ...(base.last_board as object), learner: "al_entropy",
       learner_notes: { eta: 0.35, nu: 0.45, strategy: "entropy", strategy_text: "Quests to test are the ones the app can predict least.",
@@ -373,7 +373,7 @@ describe("Activity", () => {
   });
 });
 
-describe("Learner switch (first tab, DECISIONS #102)", () => {
+describe("Learner switch (first tab)", () => {
   it("switches the learner from Overview, the tab Developer Mode opens on", async () => {
     A.telemetry.mockResolvedValue(telemetry({ learners: ["passthrough", "bandit", "chain_of_thoughts"] }));
     A.settings.mockResolvedValue(makeState());
@@ -420,7 +420,7 @@ describe("System", () => {
     confirm.mockRestore();
   });
 
-  it("explains the AI behind the app: mock flags, spend by call as bars, prompts and what a draft is", async () => {
+  it("explains the AI behind the app: mock flags, spend by call as bars, prompts and their versions", async () => {
     const d = await openDrawer("System");
     expect(await within(d).findByText("Simulated AI (mock mode): no API calls")).toBeInTheDocument();
     expect(within(d).getByText("Simulated map data (landmark list)")).toBeInTheDocument();
@@ -428,8 +428,8 @@ describe("System", () => {
     const calls = within(d).getByRole("list", { name: "Calls by kind" });
     expect(within(calls).getByText("quest_batch")).toBeInTheDocument();
     expect(within(calls).getByText("bubble_relate")).toBeInTheDocument();
-    expect(within(d).getByText(/“Draft” means it was written by the AI assistant/)).toBeInTheDocument();
-    expect(within(d).getByText("draft")).toBeInTheDocument();
+    expect(within(d).getByText(/Each one is a versioned file/)).toBeInTheDocument();
+    expect(within(d).getByText("v1")).toBeInTheDocument();
   });
 
   it("shows the AI budget: spent of total and what is left", async () => {
@@ -440,7 +440,7 @@ describe("System", () => {
     expect(within(b).getByRole("meter", { name: "AI budget used" })).toHaveAttribute("aria-valuenow", "1.25");
   });
 
-  it("the AI stamp pictures switch: on by default, turning it off sends ai_stamps (#128, #131)", async () => {
+  it("the AI stamp pictures switch: on by default, turning it off sends ai_stamps", async () => {
     A.settings.mockResolvedValue(makeState());
     const d = await openDrawer("System");
     const sw = await within(d).findByRole("switch", { name: "AI stamp pictures" });

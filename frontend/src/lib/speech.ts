@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /**
  * Voice input through the browser's own speech recognition (Web Speech API). No backend call and no key:
  * Chrome/Edge send the audio to the browser vendor's speech service, Safari may run it on the device. Firefox has
- * no support, so `supported` is false there and the mic button is hidden. Decision #88.
+ * no support, so `supported` is false there and the mic button is hidden.
  */
 
 interface RecognitionResult {

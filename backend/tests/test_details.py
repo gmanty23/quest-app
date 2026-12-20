@@ -1,5 +1,5 @@
-"""Phase 2 P4: two-stage missions. Short cards on the board; the full mission (quest_details) is written once, on open or
-accept, stored as a QUEST_DETAILS_WRITTEN event, cached by quest id and replayed without the AI (DECISIONS #78)."""
+"""two-stage missions. Short cards on the board; the full mission (quest_details) is written once, on open or
+accept, stored as a QUEST_DETAILS_WRITTEN event, cached by quest id and replayed without the AI."""
 from __future__ import annotations
 
 import json
@@ -136,7 +136,7 @@ def test_the_prompt_forbids_invented_specifics_and_names_the_interests(client, m
     text = render(body, seen)
     card = get_store().state.candidates[qid]
     assert get_store().state.trip.bubbles[card.bubble_ids[0]].name in seen["interests"] and card.hook in text
-    assert "Traditional Chinese" in text and "pinyin with tone marks" in text  # Taipei's language (DECISIONS #100)
+    assert "Traditional Chinese" in text and "pinyin with tone marks" in text  # Taipei's language
 
 
 def test_phrases_are_kept_only_on_complete_survival_notes():
@@ -175,6 +175,13 @@ def test_developer_mode_lists_the_written_mission(client):
     assert any(l.startswith("The guide wrote the full mission for") for l in labels)
 
 
-def test_the_phrase_lives_only_in_its_own_fields():  # Phase 2 fixes: v1 sometimes repeated it in the note text
+def test_the_phrase_lives_only_in_its_own_fields():  # v1 sometimes repeated it in the note text
     body = load_template("quest_details")
     assert "must NOT repeat the phrase" in body and "only says when and why to use it" in body
+
+
+def test_source_marks_are_removed_from_the_text_the_traveller_reads():
+    from app.details import _plain
+
+    assert _plain("Founded in 1742 [S1]. Rebuilt in 1804 [S1, S2].") == "Founded in 1742. Rebuilt in 1804."
+    assert _plain("Line [1] stays") == "Line [1] stays"

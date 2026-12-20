@@ -1,5 +1,5 @@
-"""Six-fixes batch: time estimates and the mission timer (#119), BeReal photo prompts (#120), the landmark photo on the
-board (#121), and the "I'm near…" place search (#118)."""
+"""Six-fixes batch: time estimates and the mission timer, BeReal photo prompts, the landmark photo on the
+board, and the "I'm near…" place search."""
 from datetime import datetime
 
 import pytest

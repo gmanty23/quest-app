@@ -1,5 +1,5 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: bubble_extract | version: v1 | owner: ? | last reviewed: never
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: bubble_extract | version: v1
 <task>
 Extract interest "bubbles" (short tags of 2-4 words, e.g. "Night Markets") from the traveller's message.
 Source of the message: {source}.

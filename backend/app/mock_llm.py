@@ -2,7 +2,7 @@
 
 quest_batch maps the bubbles in the prompt to the templates in backend/tests/fixtures/mock_quests_<city>.json
 (hand-written for Taipei and Tokyo: each template has a hook, an angle and a lore paragraph, and the bank has phrases
-in the city's language, DECISIONS #100; any other city gets one generic quest per landmark).
+in the city's language; any other city gets one generic quest per landmark).
 The other calls are small rule-based generators. Output is validated against the same Pydantic schemas as the
 real model, so the rest of the app cannot tell the difference (the UI shows a MOCK badge).
 """
@@ -40,7 +40,7 @@ def _bank(city: str) -> dict:
 
 
 def _landmark_bank(city: str) -> dict:
-    """A city with no hand-written mock bank (the curated cities of DECISIONS #96): Taipei's interest themes and
+    """A city with no hand-written mock bank (the curated cities of): Taipei's interest themes and
     wildcards, and one generic quest per landmark of data/cities/<city>.json, themed by keyword when its name says
     so (a temple, a museum...). The places are the city's landmarks, so the mock geocoder finds them."""
     base = json.loads((FIXTURES / "mock_quests_taipei.json").read_text(encoding="utf-8"))
@@ -135,7 +135,7 @@ class MockLLM:
             return lm is not None and haversine(anchor["lat"], anchor["lng"], lm["lat"], lm["lng"]) > radius
 
         # a well-behaved "LLM" writes "Speak local" quests as quest_batch.v10 asks: one exploit at battery 2, one exploit + one
-        # probe at battery 3 (#123, #125); want_talk[0] = how many the current role still wants
+        # probe at battery 3; want_talk[0] = how many the current role still wants
         want_talk = [1 if battery >= 2 else 0]
 
         def pref(t: dict) -> float:  # a well-behaved "LLM" respects hints; the verifier enforces them anyway
@@ -254,7 +254,7 @@ class MockLLM:
                 continue
             seen.add(slug)
             merge = by_slug.get(slug)
-            if merge is None:  # a dislike of an existing interest matches it too (as the real model does, #147)
+            if merge is None:  # a dislike of an existing interest matches it too (as the real model does)
                 toks = set(slug.split("_"))
                 for b in existing:
                     bt = set(slugify(b["name"]).split("_"))
@@ -319,7 +319,7 @@ class MockLLM:
             out.append({"id": c["id"], "thought": "Mock traveller reaction.", "decision": decision, "fit": fit})
         return {"answers": out}
 
-    # ---- eval only: M4 harness tests (DECISIONS #144) ------------------------------------------------------------
+    # ---- eval only: M4 harness tests ------------------------------------------------------------
     def _direct_quests(self, ctx: dict) -> dict:
         """The plain-prompt baseline: bank places for the interests, no tags (a real model may break today's rules)."""
         bank = _bank(ctx.get("city") or self.s.city)
@@ -395,7 +395,7 @@ class MockLLM:
         title = (base["title"] if base else "A local tip")[:48]
         return {"category": cat, "title": title, "answer": answer[:400], "extracted_bubble": extracted}
 
-    # ---- research_queries (Phase 2, DECISIONS #85) ------------------------------------------------------------
+    # ---- research_queries ------------------------------------------------------------
     def _research_queries(self, ctx: dict) -> dict:
         city = str(ctx.get("city", self.s.city)).title()
         return {"items": [{"interest": n, "queries": [f"{n} {city}"]} for n in ctx.get("interests", [])]}
@@ -407,11 +407,11 @@ class MockLLM:
     def _events_today(self, ctx: dict) -> dict:
         return {"events": []}
 
-    # ---- quest_details (Phase 2 P4) --------------------------------------------------------------------------
+    # ---- quest_details --------------------------------------------------------------------------
     def _quest_details(self, ctx: dict) -> dict:
         """The full mission from the bank template of the same place (or a generic one), deterministic per quest id.
         A hand-written template brings its own story (lore), steps and notes; the bank's phrases are in the city's
-        language (DECISIONS #100). A variable number of notes (the real model writes 2-12): the template's + 0-6 extras."""
+        language. A variable number of notes (the real model writes 2-12): the template's + 0-6 extras."""
         quest = ctx.get("quest", {})
         bank = _bank(ctx.get("city") or self.s.city)
         place = quest.get("place_query", "this place")
@@ -442,7 +442,7 @@ class MockLLM:
         notes += [extras[i] for i in order[: int(rng.integers(0, len(extras) + 1))]][: 12 - len(notes)]
         return {"lore": lore, "main_mission": mission, "subquests": subs, "field_notes": notes,
                 "photo_prompts": [fallback_prompt(x) for x in subs],
-                "step_phrases": list(t.get("step_phrases", [])) if t else []}  # hand-written phrase cards (#123)  # the code rules stand in for the AI's ideas (#120)
+                "step_phrases": list(t.get("step_phrases", [])) if t else []}  # hand-written phrase cards  # the code rules stand in for the AI's ideas
 
     # ---- archetype ---------------------------------------------------------------------------------------------
     def _archetype(self, ctx: dict) -> dict:

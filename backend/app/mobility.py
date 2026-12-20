@@ -1,4 +1,4 @@
-""""How far will you go?" (Phase 2 fixes, DECISIONS #82): a per-trip range in plain levels, not kilometres.
+""""How far will you go?": a per-trip range in plain levels, not kilometres.
 
 The level does three things, all in code:
 1. it tells the quest writer where to look (`sentence`, the `{mobility}` prompt variable);
@@ -13,7 +13,7 @@ import math
 from . import config
 from .models import Trip
 
-LEVELS = ("neighbourhood", "nearby", "city", "region")  # DECISIONS #103: "street" (0.5 km) removed, "nearby" (5 km) added
+LEVELS = ("neighbourhood", "nearby", "city", "region")  # "street" (0.5 km) removed, "nearby" (5 km) added
 LABELS = {  # shown in the UI and in drop reasons
     "neighbourhood": "My neighbourhood",
     "nearby": "Nearby areas",
@@ -24,7 +24,7 @@ LEGACY = {"street": "neighbourhood"}  # old saved levels (events, state caches) 
 
 
 def legacy_level(v):
-    """Map a level saved before DECISIONS #103 to today's levels; anything else is returned unchanged."""
+    """Map a level saved in earlier versions to today's levels; anything else is returned unchanged."""
     return LEGACY.get(v, v) if isinstance(v, str) else v
 
 

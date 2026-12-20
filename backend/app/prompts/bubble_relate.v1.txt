@@ -1,5 +1,5 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: bubble_relate | version: v1 | owner: ? | last reviewed: never
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: bubble_relate | version: v1
 <task>
 A travel app keeps a set of interest "bubbles" (short tags) for one trip to {city}. New tags were proposed.
 For EACH new tag decide how it relates to the existing bubbles and give it a theme:

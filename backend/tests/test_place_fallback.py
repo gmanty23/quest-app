@@ -1,4 +1,4 @@
-"""The softer place check (DECISIONS #132): a place the map cannot find gets simpler spellings, then its neighbourhood
+"""The softer place check: a place the map cannot find gets simpler spellings, then its neighbourhood
 (an approximate location), and is dropped only when even that fails. No network: a fake geocoder."""
 from __future__ import annotations
 

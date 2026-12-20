@@ -53,7 +53,7 @@ SPECIFIC_TASTES: dict[str, float] = {
 TRAVELLERS = {"generic": (live_smoke.TEST_SEED, dict(TASTES)),
               "specific": (SCRIPTS / "seeds" / "specific_interests.json", SPECIFIC_TASTES)}
 ACCEPT_ABOVE, DECLINE_BELOW, NOISE = 0.35, -0.25, 0.15
-# Card-writing checks (DECISIONS #110): "Explore / Visit X" titles and stock phrases are what the live run read as generic.
+# Card-writing checks: "Explore / Visit X" titles and stock phrases are what the live run read as generic.
 GENERIC_TITLE = r"^(explore|visit|discover|experience|wander|stroll|savor|savour|relax|unwind|enjoy|chill|hike|dive)\b"
 STOCK_PHRASES = ("immerse yourself", "perfect escape", "hidden gem", "vibrant atmosphere", "feast for the senses",
                  "something for everyone", "must-see", "must visit", "step back in time", "bustling", "!")
@@ -248,7 +248,7 @@ def run_learner(name: str, n_boards: int, seed: int, anchor: str, prev_tmp: Path
         from app.verifier import landmark_key
 
         city_cfg = config.load_city(s.city)
-        for row in b["cards_full"]:  # at one of the city's listed landmarks = a headline sight (a proxy, DECISIONS #110)
+        for row in b["cards_full"]:  # at one of the city's listed landmarks = a headline sight (a proxy)
             row["headline"] = bool(landmark_key(city_cfg, row["place_query"]) or landmark_key(city_cfg, row["place"]))
         b["scored"] = len(ev.scores)
         b["rank_cost"] = round(sum(r.get("cost_usd", 0.0) for r in rows if r["call_type"] in ("fewshot_rank", "cot_rank")), 6)
@@ -326,7 +326,7 @@ def quality(res: dict, city: str) -> dict:
 
 
 def photon_status() -> str:
-    """Photon's health during the run: a run made while it refused us must say so (DECISIONS #116)."""
+    """Photon's health during the run: a run made while it refused us must say so."""
     from app.verifier import PHOTON_STATS
 
     n, bad, skip = PHOTON_STATS["lookups"], PHOTON_STATS["failed"], PHOTON_STATS["skipped"]
@@ -391,12 +391,12 @@ def render(s, results: list[dict], before: dict, after: dict, n_boards: int, har
         L.append(f"| {r['learner']} | {f['liked']} / {f['disliked']} | {l['liked']} / {l['disliked']} | {p} | {th(likes)} / {th(dislikes)} |")
 
     L += ["", "## Mission checks (code)", "",
-          "| learner | repeated after an answer (bug) | repeated, unanswered (allowed, #39) | near-duplicate titles | too-broad places | bad interest ids | cards with inferred ids | interests covered |",
+          "| learner | repeated after an answer (bug) | repeated, unanswered (allowed) | near-duplicate titles | too-broad places | bad interest ids | cards with inferred ids | interests covered |",
           "|---|---|---|---|---|---|---|---|"]
     for name, x in q.items():
         L.append(f"| {name} | {len(x['after_answer'])} | {len(x['repeated_places']) - len(set(map(norm, x['after_answer'])))} | {len(x['near_dups'])} | {len(x['broad'])} | {x['bad_ids']} | {x['inferred']} | "
                  f"{len(x['coverage'])} / {len(results[0]['names'])} |")
-    L += ["", "Card writing (DECISIONS #110): generic title = \"Explore / Visit / Discover … <place>\"; stock phrases in hooks "
+    L += ["", "Card writing: generic title = \"Explore / Visit / Discover … <place>\"; stock phrases in hooks "
           "(\"immerse yourself\", \"hidden gem\", \"!\"…); headline sight = the place is on the city's landmark list; cited = the "
           "card's angle cites a research source.", "",
           "| learner | cards | generic titles | stock phrases | at headline sights | cited a source |", "|---|---|---|---|---|---|"]

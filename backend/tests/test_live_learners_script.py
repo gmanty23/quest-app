@@ -163,7 +163,7 @@ def test_the_specific_traveller_and_the_report_path(capsys, mock_env, tmp_path):
 
 
 def test_a_live_run_keeps_its_geocode_lookups(tmp_path):
-    """#116: the temp cache's new entries go back into the real cache; failed lookups were never cached, and an entry the
+    """the temp cache's new entries go back into the real cache; failed lookups were never cached, and an entry the
     real cache already holds under the current rules is kept as it is."""
     import importlib.util as _u
 

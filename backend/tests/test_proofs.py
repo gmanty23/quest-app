@@ -62,7 +62,7 @@ def test_a_photo_ticks_a_step_and_lands_in_the_trip_gallery(client, mission):
     [p] = j["trip"]["proofs"]
     assert (p["quest_id"], p["step"]) == (mission, 0) and p["step_text"] and p["quest_title"]
     assert p["back"].endswith(".jpg") and p["front"].endswith(".png") and p["taken_at"]
-    assert p["prompt"]  # the step's BeReal prompt is kept with the photo (#120)
+    assert p["prompt"]  # the step's BeReal prompt is kept with the photo
     trip_id = j["trip"]["trip_id"]
     assert [t["proofs"] for t in j["trips"] if t["trip_id"] == trip_id] == [[p]]
     r = client.get(f"/photos/{trip_id}/{p['back']}")

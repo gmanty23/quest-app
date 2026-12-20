@@ -58,13 +58,13 @@ export function OverviewTab({ t, state, technical }: { t: Telemetry; state: Stat
         </label>
         {settings.isError && <p role="alert" className="mb-2 text-xs text-destructive">{settings.error.message}</p>}
         <p className="text-sm font-medium" data-testid="learning-answer">
-          {placeholder ? "No: this is the placeholder learner." : `Yes, through the “${learnerLabel(t.learner)}” learner.`}
+          {placeholder ? "No: learning is switched off (control)." : `Yes, through the “${learnerLabel(t.learner)}” learner.`}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">{t.learner_summary}</p>
         {placeholder && (
           <p className="mt-2 rounded-xl bg-muted/60 px-3 py-2 text-xs">
-            Your interests only change when you Keep, Restore, type or drop them. Accepting and declining quests is recorded, but nothing is adjusted yet.
-            Learning methods plug in here later.
+            Your interests only change when you Keep, Restore, type or drop them. Accepting and declining quests is recorded, but nothing is adjusted.
+            Pick another learning method above to switch learning on.
           </p>
         )}
         {technical && <p className="mt-2 text-[11px] text-muted-foreground">learner = {t.learner} · adaptability = {t.adaptability} · available: {t.learners.join(", ")}</p>}
@@ -75,7 +75,7 @@ export function OverviewTab({ t, state, technical }: { t: Telemetry; state: Stat
           <Chip tone="primary">Trip: {t.trip_name}</Chip>
           <Chip>{t.n_events} things recorded</Chip>
           <Chip>{t.feedback_count} answers from you</Chip>
-          <Chip>{spend.n_calls} AI call{spend.n_calls === 1 ? "" : "s"} · ${spend.total_cost_usd}</Chip>
+          <Chip>{spend.n_calls} AI call{spend.n_calls === 1 ? "" : "s"} · ${Number(spend.total_cost_usd.toFixed(4))}</Chip>
           <Chip tone={t.budget_usd > 0 && t.remaining_usd <= 0 ? "warn" : "muted"}>
             Budget: ${t.spent_usd.toFixed(2)} of ${t.budget_usd.toFixed(2)} spent
           </Chip>

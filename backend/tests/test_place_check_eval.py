@@ -1,4 +1,4 @@
-"""The M4 H3 place check (scripts/place_check_eval.py, DECISIONS #145) offline: labels, outcomes, report."""
+"""The M4 H3 place check (scripts/place_check_eval.py) offline: labels, outcomes, report."""
 from __future__ import annotations
 
 import importlib.util

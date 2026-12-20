@@ -7,11 +7,11 @@
             conj                                                E + mc_conj
             storm (s .5, invariance check, not scored)          archetypes + mc_typical
     ablation storm_nosplit (as storm, but situational declines reach the learner as "not interested": the
-            situational/taste split switched off; DECISIONS #143, not scored)  archetypes + mc_typical
+            situational/taste split switched off, not scored)  archetypes + mc_typical
     L8      adapt_<rigid|balanced|flexible>_<clean|drift>       the TUNE population (held out from the verdict)
-The AI learners (fewshot, chain_of_thoughts, fusion) cost money per board, so they play a subset (LEARNER_TRIALS §7): the
+The AI learners (fewshot, chain_of_thoughts, fusion) cost money per board, so they play a subset: the
 archetypes × seeds 0-2 in clean, drift, noise_0.2 and storm (`--ai-mc N` adds the first N Monte Carlo travellers of
-the condition's strata, for statistical power, DECISIONS #143). Their mock runs are pipeline checks, never ranked.
+the condition's strata, for statistical power). Their mock runs are pipeline checks, never ranked.
 L6 (Method Actor) and L9 (stability) have their own units (eval/trials/actor.py, eval/trials/stability.py).
 """
 from __future__ import annotations
@@ -35,7 +35,7 @@ def _registry_extras() -> list[str]:
 
 EXTRAS = _registry_extras()
 ALL_LEARNERS = BANDIT_FAMILY + EXTRAS + AI_LEARNERS + CONTROLS + [ORACLE]
-AI_BASELINES = ["llm_direct", "llm_direct_flash"]  # the direct-prompting baseline (#143): reported, never ranked
+AI_BASELINES = ["llm_direct", "llm_direct_flash"]  # the direct-prompting baseline: reported, never ranked
 RANKED = BANDIT_FAMILY + EXTRAS + AI_CORE + ["random", "static"]  # passthrough is reported, not ranked; oracle = ceiling
 
 STRESS = ["noise_0.1", "noise_0.2", "noise_0.4", "sparse", "fussy", "conj"]
@@ -49,7 +49,7 @@ CONDITIONS: dict[str, Condition] = {
     "fussy": Condition("fussy", b=-2.0),
     "conj": Condition("conj"),
     "storm": Condition("storm", s=0.5),
-    "storm_nosplit": Condition("storm_nosplit", s=0.5, split=False),  # ablation (DECISIONS #143)
+    "storm_nosplit": Condition("storm_nosplit", s=0.5, split=False),  # ablation
 }
 for _a in ("rigid", "balanced", "flexible"):
     CONDITIONS[f"adapt_{_a}_clean"] = Condition(f"adapt_{_a}_clean", rounds=25, adaptability=_a)

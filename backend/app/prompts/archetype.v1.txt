@@ -1,5 +1,5 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: archetype | version: v1 | owner: ? | last reviewed: never
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: archetype | version: v1
 <task>
 Write a playful "Traveler Archetype" for this traveller. title: at most 4 words. bio: exactly 2 sentences, second person.
 </task>

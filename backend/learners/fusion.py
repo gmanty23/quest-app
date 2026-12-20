@@ -1,4 +1,4 @@
-"""Fusion learner (`fusion`, task T7; LEARNING_METHODS §E, DECISIONS #140): the bandit (A) and the few-shot AI ranker (C).
+"""Fusion learner (`fusion`): the bandit (A) and the few-shot AI ranker (C).
 
 On every board both score each candidate: p_B, u_B from the bandit (θ / v on the bubbles) and p_L from the few-shot
 AI ranker (the same `fewshot_rank` prompt and call as `fewshot`; no new prompt). They are combined by `FUSION_RULE`:

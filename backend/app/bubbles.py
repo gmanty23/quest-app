@@ -1,4 +1,4 @@
-"""The ONE way bubbles get created (DECISIONS #61, #62): Trip DNA text, Passport notes, Field Notes, the background
+"""The ONE way bubbles get created: Trip DNA text, Passport notes, Field Notes, the background
 suggester and wildcards all go through `register_bubbles`.
 
 For every new tag it decides SAME (a synonym of an existing bubble: keep the original, remember the alias) /
@@ -32,7 +32,7 @@ class RegisterResult:
     created: list[Bubble] = field(default_factory=list)
     merged: list[tuple[str, str]] = field(default_factory=list)  # (proposed name, original bubble name)
     skipped: list[str] = field(default_factory=list)  # already there, dropped from this trip, or an AI synonym
-    avoided: list[str] = field(default_factory=list)  # existing interests the user now said to avoid (#147)
+    avoided: list[str] = field(default_factory=list)  # existing interests the user now said to avoid
 
 
 AVOID_PREFIXES = ("avoid ", "avoiding ", "no more ", "no ", "not ", "skip ", "without ")
@@ -40,7 +40,7 @@ AVOID_PREFIXES = ("avoid ", "avoiding ", "no more ", "no ", "not ", "skip ", "wi
 
 def strip_avoid(name: str) -> str:
     """'Avoid Crowded Malls' -> 'Crowded Malls'. The avoided status already says 'avoid'; the real model sometimes
-    puts the word in the tag too (found in the first live run, Phase 2 P2)."""
+    puts the word in the tag too (found in the first live run)."""
     n = name.strip()
     low = n.lower()
     for p in AVOID_PREFIXES:
@@ -73,7 +73,7 @@ def judge(trip: Trip, tags: list[str], llm: LLMService | None = None, only_avoid
             "themes": "\n".join(f"    {t['id']}: {t['label']}" for t in badges.THEMES),
             "existing": "\n".join(f"    {e['id']}: {e['name']} [{e['theme']}]" for e in existing) or "    (none yet)",
             "new_tags": "\n".join(f"    {t}" for t in tags),
-        }, {"tags": tags, "existing": existing})  # TODO(prompt-review): DRAFT template prompts/bubble_relate.v1.txt
+        }, {"tags": tags, "existing": existing})
     except LLMConfigError:
         return by_tag
     if not res.ok:
@@ -103,7 +103,7 @@ def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: 
                      caused_by: str | None = None, verdicts: dict[str, Verdict] | None = None) -> RegisterResult:
     """Create / merge bubbles in the CURRENT trip. Returns what happened (for the UI toast and for tests).
 
-    Three phases so the LLM judge never runs under the store lock (Phase 2 P2): (1) under the lock, exact / alias
+    Three phases so the LLM judge never runs under the store lock: (1) under the lock, exact / alias
     matches and dropped tags are settled; (2) without the lock, one batched `bubble_relate` call judges the rest
     against a snapshot of the trip; (3) under the lock again, the verdicts are applied, re-checking anything that
     changed in between. `caused_by` links every event to the event that caused it (so Undo removes them too).
@@ -117,7 +117,7 @@ def register_bubbles(store: Store, proposals: list[Proposal], source: str, llm: 
         seen: set[str] = set()
         for p in proposals:
             name = clean_name(p.name, p.avoid)
-            if p.avoid:  # "Avoid Night Markets" while Night Markets is active: that interest becomes avoided (#147)
+            if p.avoid:  # "Avoid Night Markets" while Night Markets is active: that interest becomes avoided
                 hit = trip.bubbles.get(bubble_id(name)) or trip.bubbles.get(alias_to_id.get(bubble_id(name), ""))
                 if hit is not None and hit.status != "avoided" and p.typed:
                     store.emit(BubbleStatusChangeEvent(bubble_id=hit.id, action="avoid"), caused_by=caused_by)

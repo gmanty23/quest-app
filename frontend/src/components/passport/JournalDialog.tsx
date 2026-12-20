@@ -10,13 +10,13 @@ interface Props {
   styles: Record<string, Record<string, string>>;
   tripStyle?: TripStampStyle;
   artModes?: string[];
-  /** pin to / unpin from the Traveler showcase (DECISIONS #133) */
+  /** pin to / unpin from the Traveler showcase */
   onPin?: (quest_id: string, pinned: boolean) => void;
   pinBusy?: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-/** Journal entry: the big stamp, rating, time taken, note and place. (Pinning was replaced by trophies, DECISIONS #124.) */
+/** Journal entry: the big stamp, rating, time taken, note and place. (Pinning was replaced by trophies.) */
 export function JournalDialog({ stamp, styles, tripStyle, artModes = [], onPin, pinBusy, onOpenChange }: Props) {
   const draw = useStampArt();
   const drawing = draw.isPending || (stamp != null && isBeingDrawn(stamp, artModes));

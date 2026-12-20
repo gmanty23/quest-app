@@ -1,4 +1,4 @@
-"""Shared by every LLM-based learner (fewshot now; cot / fusion later; DECISIONS #91).
+"""Shared by every LLM-based learner (fewshot now; cot / fusion later).
 
 - `output_schema_text(model)`: the JSON schema the reply must follow, printed into the prompt as `{output_schema}`.
   It is generated from the SAME Pydantic model that the API call enforces as `response_format` (`app.llm_schemas`),

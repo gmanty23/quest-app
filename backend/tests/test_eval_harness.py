@@ -1,4 +1,4 @@
-"""The learner-trials harness (eval/, task T8, DECISIONS #137): assets, simulation, metrics, stats, verdict, resume, cache.
+"""The learner-trials harness (eval/: assets, simulation, metrics, stats, verdict, resume, cache.
 Always offline (mock)."""
 from __future__ import annotations
 
@@ -403,7 +403,7 @@ def test_same_trips_check_compares_on_the_ai_subset():
     assert V.subset_check([ep("fusion", "A0", 0, 3, mock=True)], "fusion") == {}
 
 
-# ---- additions of DECISIONS #143 ------------------------------------------------------------------------------------
+# ---- additions ------------------------------------------------------------------------------------
 def test_regret_is_per_three_exploit_cards():
     """A board with a 4th (filler) exploit card must not look better than the oracle's 3 (the 9 Dec negative regret)."""
     rec = {"rounds": [_row(r, 3, 4, ex_pstar=4 * 0.8, ex_n=4) for r in range(1, 6)]}

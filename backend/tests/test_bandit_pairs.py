@@ -1,4 +1,4 @@
-"""Pair-feature bandit (learners/bandit_pairs.py, LEARNING_METHODS F1, DECISIONS #139)."""
+"""Pair-feature bandit (learners/bandit_pairs.py, docs/LEARNING_METHODS.md)."""
 from __future__ import annotations
 
 import pytest

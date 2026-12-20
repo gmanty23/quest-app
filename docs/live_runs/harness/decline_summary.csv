@@ -1,4 +1,0 @@
-method,label,accuracy,situational_taught_as_taste,taste_missed
-llm,LLM classifier (app),1.0,0.0,0.0
-keyword,Keyword rule,0.475,0.75,0.25
-fallback,Always situational (app fallback),0.5,0.0,1.0

@@ -230,7 +230,7 @@ def markdown(s: dict) -> str:
     if dc:
         lines += ["", f"## The direct-prompting (\"ChatGPT-style\") baseline on its {dc['n']} trips", "",
                   "GPT-5.6 Terra reads the typed interests and the WHOLE answer history and scores the cards; no learning "
-                  "method (DECISIONS #143). Each learner on the same trips; difference = learner − baseline (hit rate, "
+                  "method. Each learner on the same trips; difference = learner − baseline (hit rate, "
                   "rounds 6+, 95 % bootstrap CI); paired Wilcoxon, Holm-corrected.", "",
                   f"Direct prompting (GPT-5.6 Terra): {_f(dc['mean'])}", "",
                   "| Learner | hit rate | learner − baseline [95 % CI] | p (Holm) |", "|---|---:|---|---:|"]
@@ -323,7 +323,7 @@ def markdown(s: dict) -> str:
         for lr, x in sorted(s["pairwise_l1"].items(), key=lambda kv: kv[1]["p_holm"]):
             lines.append(f"| {PLAIN.get(lr, lr)} | {x['n']} | {x['p_holm']:.2g} | {x['r_rb']:.2f} |")
     lines += ["", "AI learners play the 5 archetypes × 3 seeds (cost; + the Monte Carlo travellers of `--ai-mc` where run); "
-              "their 0–100 anchors use the same trips. Regret is per board of 3 exploit cards (DECISIONS #143). "
-              "Every number here is a **simulation** (DECISIONS #135–#137, #143)."
+              "their 0–100 anchors use the same trips. Regret is per board of 3 exploit cards. "
+              "Every number here is a **simulation**."
               + (f" Merged runs: {', '.join(cfg['merged'])}." if cfg.get("merged") else "")]
     return "\n".join(lines) + "\n"

@@ -1,4 +1,4 @@
-"""How long a mission should take: a deterministic estimate in code (DECISIONS #119), never asked of the AI.
+"""How long a mission should take: a deterministic estimate in code, never asked of the AI.
 
 minutes = time at the place (15) + 12 per step (4 steps assumed before the full mission is written) + travel from the
 traveller's "I'm near..." point (walking at 4.5 km/h up to 2 km, then transit at 20 km/h + 10 min of waiting and walking;

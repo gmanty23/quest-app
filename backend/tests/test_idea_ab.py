@@ -1,4 +1,4 @@
-"""The idea-finder A/B (scripts/idea_ab.py, DECISIONS #130) offline, in mock mode: build -> run -> page -> score."""
+"""The idea-finder A/B (scripts/idea_ab.py) offline, in mock mode: build -> run -> page -> score."""
 from __future__ import annotations
 
 import csv

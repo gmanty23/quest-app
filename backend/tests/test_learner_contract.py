@@ -1,4 +1,4 @@
-"""SKELETON_SPEC §11: the Learner interface is a team contract. This test pins it."""
+"""the Learner interface is a team contract. This test pins it."""
 import inspect
 
 from learners import Passthrough

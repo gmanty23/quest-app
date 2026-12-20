@@ -1,4 +1,4 @@
-"""Background pre-generation of the next board (SKELETON_SPEC §2): after every accept / decline / abandon / complete
+"""Background pre-generation of the next board: after every accept / decline / abandon / complete
 the next board is prepared in a background task and served instantly on Refresh.
 
 A prepared board is only served if nothing it depends on changed (state fingerprint); otherwise it is dropped and

@@ -1,4 +1,4 @@
-"""Learner trials harness (task T8, docs/LEARNER_TRIALS.md, DECISIONS #135-#137). Puts backend/ on sys.path so the
+"""Learner trials harness, eval/README.md). Puts backend/ on sys.path so the
 harness calls the learners exactly as the app does (learners.make_learner, app.selection)."""
 from __future__ import annotations
 

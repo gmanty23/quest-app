@@ -1,4 +1,4 @@
-"""Phase 2 G2, DECISIONS #87: web facts and today's events (OpenRouter web search). No network."""
+"""web facts and today's events (OpenRouter web search). No network."""
 from __future__ import annotations
 
 import json

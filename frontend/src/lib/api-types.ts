@@ -102,7 +102,7 @@ export interface paths {
         };
         /**
          * Get Places Search
-         * @description 'I'm near…' search (DECISIONS #118): the city's landmarks whose name or alias contains the words typed, then one
+         * @description 'I'm near…' search: the city's landmarks whose name or alias contains the words typed, then one
          *     place found by the geocoder (cache → Photon → Nominatim, inside the city's box; mock mode: landmarks only).
          *     An area is fine as a starting point here. Never calls the AI.
          */
@@ -145,7 +145,7 @@ export interface paths {
          *     `learner` overrides the trip's learner for this board only.
          *
          *     Generation runs under `store.board_lock` (one board at a time) but NOT under `store.lock`, so the app stays
-         *     responsive while the LLM writes (Phase 2 P2).
+         *     responsive while the LLM writes.
          */
         get: operations["get_board_board_get"];
         put?: never;
@@ -252,8 +252,8 @@ export interface paths {
         put?: never;
         /**
          * Post Stamp Art
-         * @description Draw (or draw again) a stamp's AI picture; mode is `full` (DECISIONS #126, #131). Waits for the image model;
-         *     one real call (~$0.034). Works on stamps earned before #126 too.
+         * @description Draw (or draw again) a stamp's AI picture; mode is `full`. Waits for the image model;
+         *     one real call (~$0.034). Works on stamps earned in earlier versions too.
          */
         post: operations["post_stamp_art_stamps__quest_id__art__mode__post"];
         delete?: never;
@@ -738,7 +738,7 @@ export interface components {
         };
         /**
          * Constraint
-         * @description A session constraint. Known kinds are hard filters in code; 'soft' is a prompt hint only (#32).
+         * @description A session constraint. Known kinds are hard filters in code; 'soft' is a prompt hint only.
          */
         Constraint: {
             /** Text */
@@ -776,7 +776,7 @@ export interface components {
         };
         /**
          * Destination
-         * @description A curated destination for the city picker (DECISIONS #96, #97).
+         * @description A curated destination for the city picker.
          */
         Destination: {
             /** Key */
@@ -941,7 +941,7 @@ export interface components {
         };
         /**
          * PlacePhoto
-         * @description A free photo of the quest's place from Wikimedia Commons, shown with its credit (DECISIONS #101). Chosen by code
+         * @description A free photo of the quest's place from Wikimedia Commons, shown with its credit. Chosen by code
          *     (the city's landmark photo, or the lead image of the place's Wikipedia article), never by the AI.
          */
         PlacePhoto: {
@@ -1020,8 +1020,6 @@ export interface components {
             call: string;
             /** Version */
             version: string;
-            /** Status */
-            status: string;
         };
         /** ProofRequest */
         ProofRequest: {
@@ -1054,7 +1052,7 @@ export interface components {
         };
         /**
          * SourceRef
-         * @description A live source a quest or mission cites (Wikipedia / web), shown to the traveller (DECISIONS #85).
+         * @description A live source a quest or mission cites (Wikipedia / web), shown to the traveller.
          */
         SourceRef: {
             /** Id */
@@ -1221,7 +1219,7 @@ export interface components {
         };
         /**
          * StepPhrase
-         * @description A phrase card for a step where the traveller speaks (DECISIONS #123): what to say in the city's language, its
+         * @description A phrase card for a step where the traveller speaks: what to say in the city's language, its
          *     romanisation and meaning, and a typical reply to listen for. Checked in code (details.clean_step_phrases).
          */
         StepPhrase: {

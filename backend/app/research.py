@@ -1,4 +1,4 @@
-"""Live research for grounded missions (Phase 2, DECISIONS #85): real sources instead of the model's memory.
+"""Live research for grounded missions: real sources instead of the model's memory.
 
 Nothing here is a list of places: every lookup starts from the traveller's own interests (or the quest's place) at the
 moment it is needed, and only the RESULT is cached (data/research_cache.json, with a TTL). The AI writes every place.
@@ -151,7 +151,7 @@ class Research:
         return a
 
     def photo(self, title: str, box: dict | None, city_label: str) -> dict | None:
-        """The free lead photo of a Wikipedia article about a place in the city, with its credit (DECISIONS #101)."""
+        """The free lead photo of a Wikipedia article about a place in the city, with its credit."""
         key = f"photo|{title}"
         hit = self._get(key, WIKI_TTL_S)
         if hit is not None:
@@ -236,7 +236,7 @@ def make_research() -> Research | None:
 # ---- research for a board / a mission ------------------------------------------------------------------------------
 def interest_queries(r: Research, llm, city: str, interests: list[tuple[str, str]]) -> dict[str, list[str]]:
     """2 good Wikipedia searches per interest, written once by the small `research_queries` call and cached forever per
-    (city, interest). If the call fails: '<interest> <city>'.   # TODO(prompt-review): prompts/research_queries.v1.txt"""
+    (city, interest). If the call fails: '<interest> <city>'."""
     out: dict[str, list[str]] = {}
     todo: list[tuple[str, str]] = []
     for bid, name in interests:
@@ -276,7 +276,7 @@ def place_sources(r: Research, place: str, city: str, keywords: set[str], alread
     return [s for s in found if s.title not in already][:2]
 
 
-# ---- G2: web facts and today's events (RESEARCH=web, DECISIONS #87) ------------------------------------------------
+# ---- G2: web facts and today's events (RESEARCH=web) ------------------------------------------------
 def local_today(city_cfg: dict, now=None):
     """Today's date in the city (events are 'today' for the traveller, not for the server)."""
     from datetime import datetime
@@ -304,7 +304,7 @@ def web_sources(r: Research, llm, city: str, interests: list[tuple[str, str]], t
         key = f"web|{city.lower()}|{name.lower()}|{today.isoformat()}"
         hit = r._get(key, None)
         if hit is None:
-            res = llm.call("web_research", {"city": city.title(), "interest": name},  # TODO(prompt-review): web_research.v1
+            res = llm.call("web_research", {"city": city.title(), "interest": name},
                            {"city": city, "interest": name})
             titles = {c["url"].rstrip("/"): c["title"] for c in res.citations}
             facts = _verified(list(res.output.facts), lambda f: f.url, res.citations) if res.ok else []  # type: ignore[attr-defined]
@@ -338,7 +338,7 @@ def todays_events(r: Research, llm, city_cfg: dict, interests: list[str], today)
     key = f"events|{city.lower()}|{today.isoformat()}"
     hit = r._get(key, None)
     if hit is None:
-        res = llm.call("events_today", {  # TODO(prompt-review): DRAFT template prompts/events_today.v1.txt
+        res = llm.call("events_today", {
             "city": city, "today": today.isoformat(), "weekday": today.strftime("%A"), "interests": ", ".join(interests) or "any",
         }, {"city": city, "today": today.isoformat(), "interests": interests})
         evs = _verified(list(res.output.events), lambda e: e.url, res.citations) if res.ok else []  # type: ignore[attr-defined]

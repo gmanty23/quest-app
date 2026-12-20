@@ -41,7 +41,7 @@ def test_typed_synonym_of_an_avoided_bubble_restores_it(tmp_path):
     s = make(tmp_path)
     register_bubbles(s, [Proposal("Tourist Trap", typed=True)], "trip_dna")  # "Avoid Tourist Traps" is avoided in the seed
     b = s.state.trip.bubbles["b_avoid_tourist_traps"]
-    assert (b.status, b.theta, b.d) == ("active", config.RETYPED_FLOOR, 0)  # DECISIONS #9, now also for synonyms
+    assert (b.status, b.theta, b.d) == ("active", config.RETYPED_FLOOR, 0)  # now also for synonyms
 
 
 def test_ai_synonym_is_skipped_and_changes_nothing_but_the_alias(tmp_path):
@@ -87,7 +87,7 @@ def test_typed_related_bubble_stays_a_typed_active_bubble(tmp_path):
 
 
 def test_a_typed_avoid_of_an_active_interest_avoids_that_interest(tmp_path):
-    """DECISIONS #147 (amends the old rule "an avoid is only compared with avoided bubbles"): no second bubble."""
+    """no second bubble."""
     s = make(tmp_path)
     r = register_bubbles(s, [Proposal("Avoid Night Markets", typed=True, avoid=True)], "trip_dna")
     assert r.merged == [] and r.created == [] and r.avoided == ["Night Markets"]
@@ -243,7 +243,7 @@ def test_non_latin_tags_get_their_own_ids_and_two_character_tags_are_allowed(tmp
     assert "b_咖啡廳" not in j["trip"]["bubbles"] and j["trip"]["dropped"] == ["b_咖啡廳"]
 
 
-def test_an_avoided_tag_loses_its_avoid_prefix(tmp_path):  # found in the first live run (Phase 2 P2)
+def test_an_avoided_tag_loses_its_avoid_prefix(tmp_path):  # found in the first live run
     from app.bubbles import strip_avoid
 
     s = make(tmp_path)

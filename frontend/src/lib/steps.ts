@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 
 /**
- * An icon for a mission step, chosen by code from the step's wording (DECISIONS #101): the traveller sees at a glance
+ * An icon for a mission step, chosen by code from the step's wording: the traveller sees at a glance
  * what each step asks (eat, climb, bathe, take a photo...) without reading the whole line. Never chosen by the AI.
  * Ordered rules, first match wins; whole words, case- and accent-insensitive, plurals allowed.
  */

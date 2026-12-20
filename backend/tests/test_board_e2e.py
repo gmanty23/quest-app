@@ -103,7 +103,7 @@ def test_a_traveller_without_interests_gets_no_board_and_no_llm_call(client, moc
     import json
     from app import state as state_mod
     (mock_env / "seed_state.json").write_text(json.dumps({"display_name": "T", "trip_name": "Taipei", "bubbles": []}))
-    state_mod.reset_store()  # a fresh traveller (the committed seed is blank, DECISIONS #89)
+    state_mod.reset_store()  # a fresh traveller (the committed seed is blank)
     before = (mock_env / "llm_usage.jsonl").exists()
     j = client.get("/board", params={"refresh": "true"}).json()
     assert j["board"] == [] and "Trip DNA" in j["meta"]["note"] and j["generated"] is False
@@ -131,7 +131,7 @@ def test_unknown_learner_is_422_and_real_mode_without_key_is_503(client, monkeyp
     monkeypatch.setenv("LLM_MOCK", "0")
     config.get_settings.cache_clear()
     r = client.get("/board")
-    assert r.status_code == 503 and "OpenRouter key not set" in r.json()["detail"]
+    assert r.status_code == 503 and "No OpenRouter key found" in r.json()["detail"]
 
 
 # ---- feedback
@@ -139,7 +139,7 @@ def test_accept_adds_active_mission_and_keeps_the_card_marked_accepted(client):
     cards = board_of(client)["board"]
     qid = cards[0]["candidate"]["quest_id"]
     j = client.post("/feedback", json={"quest_id": qid, "kind": "accept"}).json()
-    assert [c["candidate"]["quest_id"] for c in j["board"]] == [c["candidate"]["quest_id"] for c in cards]  # #98
+    assert [c["candidate"]["quest_id"] for c in j["board"]] == [c["candidate"]["quest_id"] for c in cards]
     assert j["board_accepted"] == [qid]
     assert qid not in [c.candidate.quest_id for c in get_store().state.visible_board()]  # no longer open to feedback
     assert [m["quest_id"] for m in j["active_missions"]] == [qid]
@@ -147,7 +147,7 @@ def test_accept_adds_active_mission_and_keeps_the_card_marked_accepted(client):
     st = get_store().state
     fb = [e for e in get_store().events if e.type == "FEEDBACK"][-1]
     assert fb.kind == "accept" and fb.y == 1.0 and fb.learner == "passthrough" and len(fb.shown_with) == 6
-    assert st.trip.bubbles["b_night_markets"].theta == 0.8  # no learning in the skeleton
+    assert st.trip.bubbles["b_night_markets"].theta == 0.8  # no learning in the app
     assert not [e for e in get_store().events if e.type == "LEARNER_UPDATE"]
 
 

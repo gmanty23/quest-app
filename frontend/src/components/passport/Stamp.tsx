@@ -16,7 +16,7 @@ interface Props {
   drawing?: boolean;
 }
 
-/** A passport stamp (DECISIONS #126, #131): the whole stamp drawn by the AI in the trip's style (`art.full`), or the
+/** A passport stamp: the whole stamp drawn by the AI in the trip's style (`art.full`), or the
  * code-drawn wax seal while it is being drawn, when AI pictures are off, or when drawing failed. */
 export function Stamp({ stamp, styles, size = "grid", tripStyle, drawing = false }: Props) {
   // a hand-stamped look: each stamp leans a little, always the same way for the same quest

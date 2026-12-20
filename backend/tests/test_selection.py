@@ -56,12 +56,12 @@ def test_probes_tie_break_theta_then_rotation_and_determinism():
     r1, r2 = select_prompt_bubbles(t, 3), select_prompt_bubbles(t, 3)
     assert ids(r1.favourites) == ids(r2.favourites) and ids(r1.probes) == ids(r2.probes)  # deterministic
     seen = {tuple(ids(select_prompt_bubbles(t, n).favourites)) for n in range(12)}
-    assert len(seen) > 1  # exact ties rotate with the board counter (DECISIONS #49)
+    assert len(seen) > 1  # exact ties rotate with the board counter
     t2 = setup(b("a", 1.9), *[b(c, 0.8) for c in "bcdefgh"])
     assert all(select_prompt_bubbles(t2, n).favourites[0].id == "b_a" for n in range(12))
 
 
-def test_a_bubble_on_probe_hold_is_never_a_probe():  # a declined wildcard (DECISIONS #76)
+def test_a_bubble_on_probe_hold_is_never_a_probe():  # a declined wildcard
     held = b("held", 0.0, status="suggested")
     held.probe_hold = True
     r = select_prompt_bubbles(setup(b("a"), held, b("other", 0.0, status="suggested")))

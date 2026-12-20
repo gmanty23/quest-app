@@ -1,4 +1,4 @@
-"""L9 LLM-learner stability (MILESTONE4_TESTS L9; Lecture 10: success is not reliability).
+"""L9 LLM-learner stability (Lecture 10: success is not reliability).
 
 20 frozen boards (eval/assets/boards_stability_<city>.jsonl, built by eval/build_assets.py): the bandit plays archetypes
 A, B, D and E (seed 0, clean) and the state is saved at rounds 3, 6, 10, 15 and 20 (interests, past answers, candidates).

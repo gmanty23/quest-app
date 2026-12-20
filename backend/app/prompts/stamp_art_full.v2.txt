@@ -1,6 +1,6 @@
-# STATUS: DRAFT — TEMPLATE TO REVIEW (TODO(prompt-review))
-# call: stamp_art_full | version: v2 | owner: ? | last reviewed: never
-# DECISIONS #131: the only stamp picture (Full AI). v1 + fixes seen in real stamps: the interest was written as a sign
+# PROMPT TEMPLATE: lines starting with # at the top are notes and are not sent to the model
+# call: stamp_art_full | version: v2
+# the only stamp picture (Full AI). v1 + fixes seen in real stamps: the interest was written as a sign
 # ("MOVIES SET IN TAIPEI") and the city was misspelled ("TAIAPEI").
 <task>
 Draw one complete travel passport stamp that remembers a mission a traveller just completed in {city}.

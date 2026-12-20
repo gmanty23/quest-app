@@ -1,7 +1,7 @@
 """Shared feedback flow: classify -> signal -> FEEDBACK event -> caused events -> learner.update.
 
 Used by /feedback (accept, decline) and, in S5, by abandon and complete (rating). An answer on the wildcard card first
-turns its new_tag into a bubble (DECISIONS #75). Everything that may call the LLM (`pre_classify`, `resolve_wildcard`)
+turns its new_tag into a bubble. Everything that may call the LLM (`pre_classify`, `resolve_wildcard`)
 runs BEFORE the store lock; routes pass the results in.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ from .util import bubble_id
 
 def classify_custom(llm: LLMService, cand, text: str) -> list[ReasonPart] | None:
     """LLM decline_reason for free text. None when the LLM failed (the signal then falls back to a soft hint)."""
-    # TODO(prompt-review): DRAFT template prompts/decline_reason.v1.txt
+  
     res = llm.call("decline_reason", {
         "quest_title": cand.title, "quest_place": cand.place_query,
         "quest_bubbles": ", ".join(cand.bubble_ids), "text": text,
@@ -45,7 +45,7 @@ def needs_classification(kind: str, reason: str | None, custom_text: str | None)
 
 def pre_classify(store: Store, quest_id: str, kind: str, reason: str | None, custom_text: str | None,
                  llm: LLMService | None = None):
-    """Run the decline_reason LLM call BEFORE taking the store lock (Phase 2 P2: no LLM call under the lock).
+    """Run the decline_reason LLM call BEFORE taking the store lock (no LLM call under the lock).
     Returns the classification to pass to record_feedback, or UNSET when none is needed."""
     if not needs_classification(kind, reason, custom_text):
         return UNSET
@@ -67,7 +67,7 @@ class WildcardBubble:
 def resolve_wildcard(store: Store, quest_id: str, kind: str, reason: str | None, custom_text: str | None,
                      classification, stars: int | None = None, save_pref: bool = False,
                      llm: LLMService | None = None) -> WildcardBubble | None:
-    """Phase 2 P3, DECISIONS #75. For an answer on a WILDCARD card that carries a signal (accept, "not interested", a
+    """For an answer on a WILDCARD card that carries a signal (accept, "not interested", a
     taste dislike, a rating), the wildcard's new_tag becomes a real bubble so the learner can record the evidence.
     Situational answers (y = None) create nothing. Returns None when there is no bubble to resolve."""
     with store.lock:
@@ -123,12 +123,12 @@ def record_feedback(store: Store, quest_id: str, kind: str, *, reason: str | Non
             shown_with=[c.candidate.quest_id for c in st.visible_board()],
         ))
         if wildcard and wildcard.create:  # the new interest exists from now on; Undo of this answer removes it again
-            source = "wildcard" if (sig.y or 0) > 0 else "wildcard_decline"  # decline: kept but not probed (#76)
+            source = "wildcard" if (sig.y or 0) > 0 else "wildcard_decline"  # decline: kept but not probed
             register_bubbles(store, [Proposal(wildcard.name, origin="wildcard_probe")], source, llm,
                              caused_by=fb.id, verdicts={wildcard.name: wildcard.verdict} if wildcard.verdict else None)
         for c in sig.constraints:
             store.emit(ConstraintAddedEvent(constraint=c), caused_by=fb.id)
-        for theme in sig.avoid_themes:  # taste dislike: kept as a soft hint, undoable (OPEN_QUESTIONS)
+        for theme in sig.avoid_themes:  # taste dislike: kept as a soft hint, undoable
             store.emit(ConstraintAddedEvent(constraint=Constraint(text=f"Avoid {theme}", kind="soft")), caused_by=fb.id)
         if sig.battery_delta:
             new = max(1, min(3, trip.social_battery + sig.battery_delta))

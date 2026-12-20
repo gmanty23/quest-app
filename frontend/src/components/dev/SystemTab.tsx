@@ -30,7 +30,7 @@ export function BudgetBar({ t }: { t: Telemetry }) {
   );
 }
 
-export function SystemTab({ t, state, technical }: { t: Telemetry; state: StateView; technical: boolean }) {
+export function SystemTab({ t, state }: { t: Telemetry; state: StateView }) {
   const undo = useUndo();
   const reset = useReset();
   const settings = useSettings();
@@ -69,23 +69,23 @@ export function SystemTab({ t, state, technical }: { t: Telemetry; state: StateV
         <h4 className="mb-1 mt-3 text-xs font-semibold">AI budget</h4>
         <BudgetBar t={t} />
         <h4 className="mb-1 mt-3 text-xs font-semibold">AI calls and cost</h4>
-        <p className="text-xs text-muted-foreground">{spend.n_calls} call{spend.n_calls === 1 ? "" : "s"} · ${spend.total_cost_usd}{t.llm_mock ? " (the mock is free)" : ""}</p>
+        <p className="text-xs text-muted-foreground">{spend.n_calls} call{spend.n_calls === 1 ? "" : "s"} · {usd(spend.total_cost_usd)}{t.llm_mock ? " (the mock is free)" : ""}</p>
         <ul className="mt-2 space-y-1.5" aria-label="Calls by kind">
           {Object.entries(spend.by_call).map(([k, v]) => (
             <li key={k} className="text-xs">
-              <div className="flex justify-between"><span>{k}</span><span className="text-muted-foreground">{v.calls} · ${v.cost_usd}</span></div>
+              <div className="flex justify-between"><span>{k}</span><span className="text-muted-foreground">{v.calls} · {usd(v.cost_usd)}</span></div>
               <div className="h-1.5 rounded-full bg-muted"><div className="h-1.5 rounded-full bg-primary" style={{ width: `${(v.calls / max) * 100}%` }} /></div>
             </li>
           ))}
         </ul>
       </Card>
       <Card title="Prompts">
-        <p className="mb-2 text-[11px] text-muted-foreground">A prompt is the written instruction the AI receives. “Draft” means it was written by the AI assistant and the team has not reviewed it yet.</p>
+        <p className="mb-2 text-[11px] text-muted-foreground">A prompt is the written instruction the AI receives. Each one is a versioned file in backend/app/prompts.</p>
         <ul className="space-y-1">
           {t.prompts.map((p) => (
             <li key={p.call} className="flex items-center justify-between text-xs">
-              <span>{p.call}{technical && <span className="font-mono text-[10px] text-muted-foreground"> {p.version}</span>}</span>
-              <Chip tone={p.status === "draft" ? "warn" : "good"}>{p.status === "draft" ? "draft" : "reviewed"}</Chip>
+              <span>{p.call}</span>
+              <span className="font-mono text-[10px] text-muted-foreground">{p.version}</span>
             </li>
           ))}
         </ul>

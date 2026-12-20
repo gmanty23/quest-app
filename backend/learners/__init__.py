@@ -1,4 +1,4 @@
-"""Learner plug-ins. Adding a learner = one file + one line in LEARNERS (docs/HOW_TO_ADD_A_LEARNER.md)."""
+"""Learner plug-ins. Adding a learner = one file + one line in LEARNERS."""
 from .active_learning import ALEntropy, ALNone, ALRandom, ALThompson
 from .bandit_pairs import BanditPairs
 from .bandit_ucb import BanditUCB
@@ -11,15 +11,15 @@ from .fusion import Fusion
 from .passthrough import Passthrough
 
 LEARNERS: dict[str, type] = {"passthrough": Passthrough, "bandit": BanditUCB, "fewshot": FewShot, "chain_of_thoughts": CoT,
-                             # T4 active-learning probe strategies: the bandit with another probe rule (DECISIONS #106)
+                             # T4 active-learning probe strategies: the bandit with another probe rule
                              "al_none": ALNone, "al_random": ALRandom, "al_entropy": ALEntropy, "al_thompson": ALThompson,
-                             # T2 / T3 control baselines: same board shape, no learning (DECISIONS #114)
+                             # T2 / T3 control baselines: same board shape, no learning
                              "random": RandomBoard, "static": StaticPrior,
-                             # F1 pair features: the bandit + a liking per pair of interests (DECISIONS #139)
+                             # F1 pair features: the bandit + a liking per pair of interests
                              "bandit_pairs": BanditPairs,
-                             # T7 fusion: the bandit's fit blended with the few-shot AI ranker (DECISIONS #140)
+                             # T7 fusion: the bandit's fit blended with the few-shot AI ranker
                              "fusion": Fusion,
-                             # M4 trials: the direct-prompting ("ChatGPT-style") baseline, whole history (DECISIONS #143)
+                             # M4 trials: the direct-prompting ("ChatGPT-style") baseline, whole history
                              "llm_direct": DirectLLM, "llm_direct_flash": DirectLLMFlash}
 
 

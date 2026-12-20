@@ -22,7 +22,7 @@ export default function App({ client }: { client?: QueryClient }) {
   );
 }
 
-/** First run (decision #97): destination -> interests (asked once) -> the tabs, starting on Quests (first board). */
+/** First run: destination -> interests (asked once) -> the tabs, starting on Quests (first board). */
 function Root() {
   const { data } = useAppState();
   const [tab, setTab] = useState<TabId>("quests");

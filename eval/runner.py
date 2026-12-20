@@ -39,7 +39,7 @@ class Condition:
     s: float | None = None
     b: float | None = None
     adaptability: str = "balanced"
-    split: bool = True  # False (ablation, DECISIONS #143): situational declines reach the learner as "not interested"
+    split: bool = True  # False (ablation): situational declines reach the learner as "not interested"
 
     def apply(self, t: Traveller) -> Traveller:
         kw = {k: getattr(self, k) for k in ("eps", "m", "s", "b") if getattr(self, k) is not None}

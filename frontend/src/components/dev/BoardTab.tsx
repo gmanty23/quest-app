@@ -37,7 +37,7 @@ function Entry({ r, technical }: { r: Row; technical: boolean }) {
 
 interface BanditCard {
   quest_id: string; title: string; role?: string; p: number; u: number; ucb: number;
-  probe_score?: number | null; chosen?: boolean; // active-learning strategies (T4, DECISIONS #106); null = random order
+  probe_score?: number | null; chosen?: boolean; // active-learning strategies (T4); null = random order
 }
 interface Notes {
   traveller_model?: string; evidence?: string[]; eta?: number; nu?: number; cards?: BanditCard[];
@@ -48,7 +48,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 /** The probe score a strategy used (older boards only have the UCB score); null means the strategy picked at random. */
 const probeScore = (c: BanditCard) => (c.probe_score === undefined ? c.ucb.toFixed(3) : c.probe_score === null ? "random" : c.probe_score.toFixed(3));
 
-/** What the bandit computed for each card: fit p, uncertainty u and the probe score (DECISIONS #104); for the
+/** What the bandit computed for each card: fit p, uncertainty u and the probe score; for the
  *  active-learning strategies (T4) also which rule chose the quests to test and every quest it could choose from. */
 function BanditNumbers({ notes, technical }: { notes: Notes; technical: boolean }) {
   if (!notes.cards?.length || notes.nu == null) return null;
@@ -61,15 +61,15 @@ function BanditNumbers({ notes, technical }: { notes: Notes; technical: boolean 
         {" "}(Exploration weight {notes.nu}, learning speed {notes.eta}; both set by "How quickly should the app adapt to you?".)
       </p>
       <table className="w-full text-xs">
-        <thead><tr className="text-left text-muted-foreground"><th className="py-1 font-medium">Quest</th><th className="font-medium">Role</th><th className="text-right font-medium">Fit</th><th className="text-right font-medium">Unsure</th><th className="text-right font-medium">Probe score</th></tr></thead>
+        <thead><tr className="text-left text-muted-foreground"><th className="py-1 font-medium">Quest</th><th className="font-medium">Role</th><th className="pl-2 text-right font-medium">Fit</th><th className="pl-2 text-right font-medium">Unsure</th><th className="pl-2 text-right font-medium">Probe score</th></tr></thead>
         <tbody>
           {notes.cards.map((c) => (
             <tr key={c.quest_id} className="border-t border-border/60">
               <td className="py-1 pr-2">{c.title}{technical && <span className="block font-mono text-[10px] text-muted-foreground">{c.quest_id}</span>}</td>
               <td>{c.role === "probe" ? "test" : "safe"}</td>
-              <td className="text-right">{pct(c.p)}</td>
-              <td className="text-right">{technical ? c.u.toFixed(3) : pct(c.u)}</td>
-              <td className="text-right">{c.role === "probe" ? probeScore(c) : "–"}</td>
+              <td className="pl-2 text-right">{pct(c.p)}</td>
+              <td className="pl-2 text-right">{technical ? c.u.toFixed(3) : pct(c.u)}</td>
+              <td className="pl-2 text-right">{c.role === "probe" ? probeScore(c) : "–"}</td>
             </tr>
           ))}
         </tbody>
@@ -84,9 +84,9 @@ function BanditNumbers({ notes, technical }: { notes: Notes; technical: boolean 
               {pool.map((c) => (
                 <tr key={c.quest_id} className="border-t border-border/60">
                   <td className="py-1 pr-2">{c.chosen ? "✓ " : ""}{c.title}{technical && <span className="block font-mono text-[10px] text-muted-foreground">{c.quest_id}</span>}</td>
-                  <td className="text-right">{pct(c.p)}</td>
-                  <td className="text-right">{technical ? c.u.toFixed(3) : pct(c.u)}</td>
-                  <td className="text-right">{probeScore(c)}</td>
+                  <td className="pl-2 text-right">{pct(c.p)}</td>
+                  <td className="pl-2 text-right">{technical ? c.u.toFixed(3) : pct(c.u)}</td>
+                  <td className="pl-2 text-right">{probeScore(c)}</td>
                 </tr>
               ))}
             </tbody>
@@ -116,7 +116,7 @@ function Reasoning({ notes }: { notes: Notes }) {
 export function BoardTab({ t, technical }: { t: Telemetry; technical: boolean }) {
   if (t.audit.length === 0) return <p className="text-sm text-muted-foreground">No board yet. Open the Quests tab and the first one is written.</p>;
   const kept = t.audit.filter((a) => a.status === "kept");
-  const approx = kept.filter((a) => a.source === "approximate").length; // placed at its neighbourhood (DECISIONS #132)
+  const approx = kept.filter((a) => a.source === "approximate").length; // placed at its neighbourhood
   const dropped = t.audit.filter((a) => a.status !== "kept");
   const lb = t.last_board as Record<string, unknown>;
   return (

@@ -1,7 +1,7 @@
 {
 "version": 1,
 "city": "taipei",
-"note": "Experimental quest catalogue for the learner trials (DECISIONS #137). Hand data: realistic card text with KNOWN interest tags, so every learner chooses from the same quests and only its learning differs. Places are for realism only (never geocoded). Checked by eval/sim/catalogue.py: check_catalogue().",
+"note": "Experimental quest catalogue for the learner trials. Hand data: realistic card text with KNOWN interest tags, so every learner chooses from the same quests and only its learning differs. Places are for realism only (never geocoded). Checked by eval/sim/catalogue.py: check_catalogue().",
 "interests": {
   "th_night_markets":  {"name": "Night Markets",              "similar": ["th_street_food"]},
   "th_street_food":    {"name": "Street Food",                "similar": ["th_night_markets"]},

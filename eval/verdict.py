@@ -1,10 +1,10 @@
-"""From episode records to trial scores (0-100) and the verdict (docs/LEARNER_TRIALS.md §4, DECISIONS #137).
+"""From episode records to trial scores (0-100) and the verdict.
 
     score = clip(100 · (m(learner) − m(random)) / (m(oracle) − m(random)), 0, 100)
 on the travellers × seeds the learner actually played (the AI learners play a subset, so their anchors use the same
 subset). The formula works for lower-is-better metrics too, as long as the oracle beats random. L6 and Practicality have
 no oracle: min-max across the learners that played them (best = 100).
-Trials and primary metrics (deviations from the design are DECISIONS #137):
+Trials and primary metrics (deviations from the design are):
     L1 exploit hit rate, rounds 6-25 (clean)          L2 rounds to discover a secret love (clean; rate by round 15 saturates)
     L3 recovery time after the switch (drift)         L4 stress hit rate per condition, scaled, averaged (6 conditions)
     L5 Kendall τ, learned vs true interest ranking    L6 actor exploit accept rate, boards 4-10
@@ -138,7 +138,7 @@ def trial_tables(recs: list[dict], actor_recs: list[dict] | None = None, stab_re
         anchors = ("random", ORACLE)
         if all(a in A for a in anchors):
             # same 0-100 scale as L1-L5: random (floor) and the oracle on the actor's written hidden taste (ceiling),
-            # on the actors × seeds they share (DECISIONS #142); the anchors themselves are not finalists
+            # on the actors × seeds they share; the anchors themselves are not finalists
             per = {lr: {f"{r['traveller']}|{r['seed']}": M.actor_accept(r) for r in rs} for lr, rs in A.items()}
             per = {lr: {k: v for k, v in d.items() if v is not None} for lr, d in per.items()}
             mr = float(np.mean(list(per["random"].values()))) if per["random"] else 0.0
@@ -200,7 +200,7 @@ def practicality(clean: dict[str, list[dict]], stab_recs: list[dict] | None) -> 
                    "pass_k": (stab.get(lr, {}).get("pass_k") if lr in AI_LEARNERS else 1.0),
                    "mock": any(r.get("mock") for r in rs)}
     # min-max over the contestants only: a baseline that is not ranked (passthrough, llm_direct*) must not move the
-    # contestants' scores (DECISIONS #143); the others get no Practicality score
+    # contestants' scores; the others get no Practicality score
     ranked = {k: v for k, v in raw.items() if k in RANKED}
     cost = minmax({k: v["cost"] for k, v in ranked.items()}, higher_better=False)
     lat = minmax({k: v["lat_p95"] for k, v in ranked.items()}, higher_better=False)
@@ -219,7 +219,7 @@ def practicality(clean: dict[str, list[dict]], stab_recs: list[dict] | None) -> 
     return out
 
 
-FINALS_ONLY = ("L6",)  # trials only the finalists play (LEARNER_TRIALS §0)
+FINALS_ONLY = ("L6",)  # trials only the finalists play
 
 
 def _decide(ranking: list[str], totals: dict, pw: dict, P: dict) -> dict:
@@ -237,7 +237,7 @@ def _decide(ranking: list[str], totals: dict, pw: dict, P: dict) -> dict:
 
 
 def verdict(T: dict, weights_doc: dict, include_mock: bool = False, n_finalists: int = 3) -> dict:
-    """Two stages (LEARNER_TRIALS §0): the Qualifiers rank every learner on the trials all of them play; the Finals add
+    """Two stages: the Qualifiers rank every learner on the trials all of them play; the Finals add
     the finals-only trials (L6) for the learners that played them. A mock trial result is dropped (the learner stays);
     an AI learner whose main run was mock is a pipeline check and is not ranked at all."""
     weights = {t: float(w) for t, w in weights_doc["weights"].items() if t in T and float(w) > 0}
@@ -329,7 +329,7 @@ def subset_check(recs: list[dict], winner: str | None) -> dict:
 def power_check(recs: list[dict], learner: str = "fusion", cond: str = "clean") -> dict:
     """`learner` against every ranked learner on ALL the trips it played in `cond` (archetypes × seeds + the Monte Carlo
     travellers of `--ai-mc`), paired per (traveller, seed), Holm-corrected: the same-trips check with more trips
-    (DECISIONS #143)."""
+   ."""
     C = by(recs).get(cond, {})
     mine = {f"{r['traveller']}|{r['seed']}": M.hit_rate(r) for r in C.get(learner, []) if not r.get("mock")}
     mine = {k: v for k, v in mine.items() if v is not None}
@@ -352,7 +352,7 @@ def power_check(recs: list[dict], learner: str = "fusion", cond: str = "clean") 
 
 
 def split_ablation(recs: list[dict]) -> dict:
-    """Ablation of the situational / taste split (DECISIONS #143): `storm` (situational declines teach nothing, the app)
+    """Ablation of the situational / taste split: `storm` (situational declines teach nothing, the app)
     vs `storm_nosplit` (they reach the learner as "not interested"), paired per (traveller, seed): exploit hit rate,
     mean |Δθ| per situational decline, Mirror τ and how many TRUE loves end up avoided."""
     C = by(recs)

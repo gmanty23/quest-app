@@ -1,9 +1,9 @@
-"""The wildcard card (Phase 2 P3): one card per board that tests a BRAND-NEW interest, the same for every learner.
+"""The wildcard card: one card per board that tests a BRAND-NEW interest, the same for every learner.
 
 Everything here is deterministic code. The LLM only writes the two wildcard quests (`quest_batch` asks for them);
 code picks the target themes, rejects tags the traveller already has / avoids / dropped, and picks the card.
 
-EXTENSION POINT for teammates: `wildcard_ideas()` returns starting ideas that are injected into the prompt. Today it
+EXTENSION POINT: `wildcard_ideas()` returns starting ideas that are injected into the prompt. Today it
 returns [] (the model uses its own knowledge). A discovery list or a web search plugs in there, nowhere else.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ RECENT_WILDCARDS = 6  # themes of the last N wildcard cards shown are avoided wh
 def wildcard_ideas(trip: Trip, city: str, rng: np.random.Generator) -> list[str]:
     """EXTENSION POINT: short idea strings (e.g. "Puppet theatre at Lin Liu-Hsin Museum") to inspire the 2 wildcards.
 
-    Return [] to let the model use its own knowledge (the default). A teammate can plug a curated discovery list or a
+    Return [] to let the model use its own knowledge (the default). You can plug a curated discovery list or a
     web search in here; keep it deterministic given `rng` so boards stay reproducible."""
     return []
 

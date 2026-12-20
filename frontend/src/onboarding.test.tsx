@@ -17,7 +17,7 @@ const A = vi.mocked(api);
 const fresh = () => makeState({ needs_destination: true, needs_interests: true, trip: makeTrip({ bubbles: {} }) });
 const chosen = (city: string) => makeState({ needs_destination: false, needs_interests: true, trip: makeTrip({ city, bubbles: {} }) });
 
-describe("first run: destination -> interests -> quests (decision #97)", () => {
+describe("first run: destination -> interests -> quests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     A.getBoard.mockResolvedValue({ board: [], board_accepted: [], meta: {}, generated: true, pregenerated: false });

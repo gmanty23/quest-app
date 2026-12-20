@@ -1,4 +1,4 @@
-"""Every registered learner still builds a full board from the 12-candidate batch (DECISIONS #105: 5 exploit + 5 probe +
+"""Every registered learner still builds a full board from the 12-candidate batch (5 exploit + 5 probe +
 2 wildcard). A regression guard for changes to the candidate counts or the shared board helper."""
 import pytest
 from fastapi.testclient import TestClient

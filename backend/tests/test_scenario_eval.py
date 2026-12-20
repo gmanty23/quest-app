@@ -1,4 +1,4 @@
-"""The M4 scenario tests (scripts/scenario_eval.py, DECISIONS #145) offline, in mock mode: run -> score -> report."""
+"""The M4 scenario tests (scripts/scenario_eval.py) offline, in mock mode: run -> score -> report."""
 from __future__ import annotations
 
 import importlib.util

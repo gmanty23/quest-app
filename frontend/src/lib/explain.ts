@@ -42,7 +42,7 @@ export const SOURCE_WORDS: Record<string, string> = {
   "name variant": "a simpler spelling of the name",
 };
 
-/** "photon, name variant" -> "an OpenStreetMap search (Photon), a simpler spelling of the name" (DECISIONS #132). */
+/** "photon, name variant" -> "an OpenStreetMap search (Photon), a simpler spelling of the name". */
 export function sourceLabel(source: unknown): string {
   return String(source).split(", ").map((p) => SOURCE_WORDS[p] ?? p).join(", ");
 }
@@ -80,7 +80,7 @@ export interface WhyQuest {
 const LEVELS: Record<number, string> = { 1: "Observer", 2: "Explorer", 3: "Connector" };
 const TIRED_LIMIT_KM = 1.0;
 
-/** "How far will you go?" (DECISIONS #82, #103). Distances mirror backend config.MOBILITY_KM. */
+/** "How far will you go?". Distances mirror backend config.MOBILITY_KM. */
 export type Mobility = "neighbourhood" | "nearby" | "city" | "region";
 export const MOBILITY_LEVELS: { id: Mobility; label: string; km: number | null; hint: string }[] = [
   { id: "neighbourhood", label: "My neighbourhood", km: 2, hint: "Quests within about 2 km, walkable." },
@@ -122,7 +122,7 @@ export function whyThisQuest(card: Card, trip: Trip, names: Record<string, strin
       ? `Something new: a test of an idea you have never mentioned (“${c.new_tag ?? "a new interest"}”). If you accept it, or say you're not interested, it is saved as a suggested interest so the guide remembers your answer. It is the same for every learning method.`
       : "A test: it explores something the guide is not sure you like yet, so your answer teaches it something.";
   const estimate = card.p == null
-    ? `No fit estimate yet: the “${learnerLabel(learner)}” learner ${learner === "passthrough" ? "is a placeholder that does not predict anything. A learning method will fill this in" : "gave no estimate for this quest"}.`
+    ? `No fit estimate yet: the “${learnerLabel(learner)}” learner ${learner === "passthrough" ? "is a control that does not predict anything" : "gave no estimate for this quest"}.`
     : `The “${learnerLabel(learner)}” learner estimates a ${Math.round(card.p * 100)}% fit. It is an estimate, not a calibrated probability.`;
   const interests = card.role === "wildcard" && c.new_tag
     ? [`${c.new_tag} (new)`]

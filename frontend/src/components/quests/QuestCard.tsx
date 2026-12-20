@@ -15,7 +15,7 @@ interface CommonProps {
   onSetAnchor?: () => void;
   headerAction?: ReactNode;
   children?: ReactNode;
-  /** Two-stage missions (Phase 2 P4): asks the backend to write the full mission; resolves when it is in the state. */
+  /** Two-stage missions: asks the backend to write the full mission; resolves when it is in the state. */
   loadDetails?: () => Promise<unknown>;
   /** Under the meta line (the active mission's timer). */
   metaExtra?: ReactNode;
@@ -47,7 +47,7 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
 
   return (
     <article className={`ticket relative rounded-3xl border-2 border-foreground/85 bg-card p-5 shadow-sticker ${className ?? ""}`}>
-      {/* the place's photo is shown right away (DECISIONS #121), with its credit */}
+      {/* the place's photo is shown right away, with its credit */}
       {c.photo && <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-[1.35rem] border-b-2 border-foreground/85"><PlacePhoto photo={c.photo} place={c.osm_name || c.place_query} variant="header" /></div>}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -138,7 +138,7 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
           {!loading && !ready && !error && !loadDetails && <p className="text-xs text-muted-foreground">The full mission is written when you open or accept the quest.</p>}
           {ready && (
             <>
-              {/* scannable first (DECISIONS #101): the place's photo, the steps with icons; the story is one tap away */}
+              {/* scannable first: the place's photo, the steps with icons; the story is one tap away */}
               {c.subquests && c.subquests.length > 0 && <StepList steps={c.subquests} phrases={c.step_phrases ?? []} />}
               {(c.lore || c.summary) && <Story text={c.lore || c.summary} />}
               {c.sources && c.sources.length > 0 && (
@@ -170,7 +170,7 @@ export function CardShell({ candidate: c, bubbleNames, bubbleStyles, anchorLabel
 interface QuestCardProps extends Omit<CommonProps, "candidate" | "headerAction" | "children"> {
   card: Card;
   busy?: boolean;
-  /** Accepted from this board: the card stays in place and the button reads "Accepted" (DECISIONS #98). */
+  /** Accepted from this board: the card stays in place and the button reads "Accepted". */
   accepted?: boolean;
   onAccept: () => void;
   onDecline: () => void;

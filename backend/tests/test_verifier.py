@@ -122,7 +122,7 @@ def test_geocoder_nominatim_request_and_cache(city, tmp_path):
     req = calls[0]
     assert req.headers["user-agent"] == "test-agent/1.0"
     q = dict(req.url.params)
-    assert q["bounded"] == "1" and q["viewbox"] == "121.45,25.21,121.67,24.95" and q["limit"] == "5"  # the best of 5 (DECISIONS #83)
+    assert q["bounded"] == "1" and q["viewbox"] == "121.45,25.21,121.67,24.95" and q["limit"] == "5"  # the best of 5
     assert "Longshan Temple" in q["q"] and q["accept-language"] == "en"  # an English name where the map has one
     # same string again (and a normalised variant): cache hit, no HTTP, and it survives a new Geocoder
     assert g.geocode("longshan temple!").source == "cache" and len(calls) == 1
@@ -220,14 +220,14 @@ def test_verify_without_anchor_flags_it(city, tmp_path):
     assert res.needs_anchor and len(res.survivors) == 1 and res.survivors[0].distance_km is None
 
 
-def test_a_probe_may_also_carry_favourites_and_exploit_up_to_three():  # DECISIONS #81
+def test_a_probe_may_also_carry_favourites_and_exploit_up_to_three():
     pool = Pool(favourite_ids={"b_a", "b_b", "b_c"}, probe_ids={"b_p", "b_q"})
     ok, audit = business_checks([cand("q1", ids=("b_p", "b_a"), role="probe"),
                                  cand("q2", place="Shilin Night Market", ids=("b_a", "b_b", "b_c"))], pool, set())
     assert [c.quest_id for c in ok] == ["q1", "q2"] and audit == []
 
 
-# ---- the same venue under two names (DECISIONS #109) --------------------------------------------------------------------
+# ---- the same venue under two names --------------------------------------------------------------------
 def test_venue_keys_know_the_landmark_behind_a_name(city):
     from app.verifier import landmark_key, venue_keys
 
@@ -261,7 +261,7 @@ def test_the_same_venue_twice_in_one_batch_keeps_the_first(city):
 
 def test_names_in_kanji_are_not_read_as_pinyin_outside_pinyin_cities(tmp_path):
     """Tokyo: 浅草寺 read as pinyin (qian cao si) can never match 'Sensoji', so the sound check is for pinyin cities only
-    (DECISIONS #115); Taipei keeps it."""
+   ; Taipei keeps it."""
     from app.verifier import name_matches
 
     tokyo = config.load_city("tokyo")
@@ -326,7 +326,7 @@ def test_a_retry_quest_at_a_first_pass_venue_is_dropped(city):
 
 def test_a_venue_answered_under_another_name_is_found_by_its_point(city):
     """Live run 4: 'Chun Shui Tang' answered (map name 春水堂人文茶館, no Latin key), then 'Chun Shui Tang Original Store'
-    geocoded to the same point came back. < 20 m from an answered venue = already seen (#115)."""
+    geocoded to the same point came back. < 20 m from an answered venue = already seen."""
     from app.verifier import same_venue_checks
 
     again = cand("q2", "Chun Shui Tang Original Store", osm_name="春水堂人文茶館", lat=25.03312, lng=121.53011)
@@ -337,7 +337,7 @@ def test_a_venue_answered_under_another_name_is_found_by_its_point(city):
 
 
 def test_a_place_the_map_could_not_check_is_not_called_not_found(city, tmp_path):
-    """#115: Photon down + Nominatim out of time = "map lookup failed or timed out", so the retry does not tell the model
+    """Photon down + Nominatim out of time = "map lookup failed or timed out", so the retry does not tell the model
     to rename a real place."""
     from app.board import retry_variables
     from app.verifier import MAP_UNCHECKED

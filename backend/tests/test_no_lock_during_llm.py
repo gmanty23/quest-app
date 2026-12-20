@@ -1,4 +1,4 @@
-"""Phase 2 P2: no LLM call may run while the store lock is held (a slow real call must not freeze the app).
+"""no LLM call may run while the store lock is held (a slow real call must not freeze the app).
 
 Every LLMService.call is wrapped: from ANOTHER thread it tries to take the store lock with a short timeout. If the
 calling thread holds the (re-entrant) lock, the other thread cannot get it and the test records a violation.
