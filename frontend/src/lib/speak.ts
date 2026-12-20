@@ -20,3 +20,18 @@ export function voiceLang(lang: string | null | undefined): string {
   if (l === "ko" || l.startsWith("ko-")) return "ko-KR";
   return lang || "zh-TW";
 }
+
+/** In an English-speaking city a phrase needs no pronunciation and no translation. */
+export function isEnglish(lang: string | null | undefined): boolean {
+  return (lang ?? "").toLowerCase().split("-")[0] === "en";
+}
+
+/** A language in its own words ("es" -> "Español"), for the label of a phrase box. */
+export function languageName(lang: string): string {
+  try {
+    const n = new Intl.DisplayNames([lang], { type: "language" }).of(lang);
+    return n && n !== lang ? n[0].toLocaleUpperCase(lang) + n.slice(1) : "Local";
+  } catch {
+    return "Local";
+  }
+}

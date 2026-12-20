@@ -67,7 +67,7 @@ def maybe_suggest(store: Store, llm: LLMService | None = None, now: datetime | N
             seed = int(st.seed) + st.feedback_count
         llm = llm or LLMService()
         res = llm.call("bubble_suggest", {
-            "city": city.title(),
+            "city": config.city_prompt_name(city),
             "existing": "\n".join(f"    {n}" for n in names),
             "activity": "\n".join(f"    {a}" for a in activity) or "    (nothing yet)",
         }, {"existing_names": names, "recent_titles": [a.split(": ", 1)[-1] for a in activity], "seed": seed})

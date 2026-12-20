@@ -1,7 +1,7 @@
 import { BookOpenText, ChevronDown, MessagesSquare, Volume2 } from "lucide-react";
 import { createElement, useState } from "react";
 import { stepIcon } from "@/lib/steps";
-import { canSpeak, speak } from "@/lib/speak";
+import { canSpeak, isEnglish, speak } from "@/lib/speak";
 import type { Candidate, StepPhrase } from "@/lib/types";
 
 type Photo = NonNullable<Candidate["photo"]>;
@@ -44,9 +44,9 @@ export function PhraseCards({ phrases }: { phrases: StepPhrase[] }) {
           </p>
           <div className="mt-1 flex items-start gap-2">
             <div className="min-w-0 flex-1">
-              <p className="font-display text-xl font-bold leading-snug" lang={p.lang ?? undefined}>{p.local}</p>
-              <p className="text-sm italic text-muted-foreground">{p.romanised}</p>
-              <p className="text-sm">“{p.en}”</p>
+              <p className="font-display text-xl font-bold leading-snug" lang={p.lang ?? undefined} dir="auto">{p.local}</p>
+              {!isEnglish(p.lang) && <p className="text-sm italic text-muted-foreground">{p.romanised}</p>}
+              {!isEnglish(p.lang) && <p className="text-sm">“{p.en}”</p>}
             </div>
             {canSpeak() && (
               <button type="button" onClick={() => speak(p.local, p.lang)} aria-label={`Hear “${p.en}” spoken`}
@@ -58,7 +58,7 @@ export function PhraseCards({ phrases }: { phrases: StepPhrase[] }) {
           {p.hear_local && (
             <p className="mt-1.5 border-t border-secondary/30 pt-1.5 text-xs text-muted-foreground" data-testid="phrase-reply">
               <span className="font-semibold text-foreground">You might hear: </span>
-              <span lang={p.lang ?? undefined}>{p.hear_local}</span> · <span className="italic">{p.hear_romanised}</span> · “{p.hear_en}”
+              <span lang={p.lang ?? undefined} dir="auto">{p.hear_local}</span>{!isEnglish(p.lang) && <> · <span className="italic">{p.hear_romanised}</span> · “{p.hear_en}”</>}
             </p>
           )}
         </div>

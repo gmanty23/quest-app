@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config
+from . import any_city, config
 from . import mobility
 from . import wildcard as wc
 from .llm import CALLS, LLMService
@@ -42,7 +42,7 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
                      events_text: str = "", city_guide: str = "") -> dict[str, str]:
     known = wc.known_names(trip)
     return {
-        "city": city.title(),
+        "city": config.city_prompt_name(city),
         "favourites": _lines(pb.favourites),
         "probes": _lines(pb.probes),
         "avoid_themes": ", ".join(pb.avoid_themes) or "none",
@@ -50,7 +50,7 @@ def prompt_variables(city: str, pb: PromptBubbles, trip, helpful: dict[str, int]
         "social_battery": str(trip.social_battery),
         "constraints": ", ".join(c.text for c in trip.session_constraints) or "none",
         "do_not_reuse": ", ".join(exclude) or "none",
-        "mobility": mobility.sentence(trip, city.title()),  # "How far will you go?"
+        "mobility": mobility.sentence(trip, config.city_prompt_name(city)),  # "How far will you go?"
         "research": research_text or research.render([]),  # live sources for the interests
         "events_today": events_text or research.render_events([]),  # today's events, dates checked in code
         "known_interests": "\n".join(f"    {n}" for n in known) or "    (none)",
@@ -201,6 +201,9 @@ def prepare_board(store: Store, learner_name: str | None = None, llm: LLMService
     from learners import make_learner
 
     llm = llm or LLMService()
+    with store.lock:
+        city_key = store.state.trip.city
+    any_city.wait_ready(city_key)  # a city just added: its places and guide are nearly there
     with store.lock:  # ---- 1. snapshot
         st = store.state
         learner = make_learner(learner_name or st.trip.learner)  # KeyError for an unknown learner

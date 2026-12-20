@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from . import badges
+from . import badges, config
 from .controls import new_suggested, new_typed, new_user_avoided
 from .llm import LLMConfigError, LLMService
 from .models import Bubble, BubbleExtractedEvent, BubbleStatusChangeEvent, Trip
@@ -69,7 +69,7 @@ def judge(trip: Trip, tags: list[str], llm: LLMService | None = None, only_avoid
     ids = {e["id"] for e in existing}
     try:
         res = (llm or LLMService()).call("bubble_relate", {
-            "city": trip.city.title(),
+            "city": config.city_prompt_name(trip.city),
             "themes": "\n".join(f"    {t['id']}: {t['label']}" for t in badges.THEMES),
             "existing": "\n".join(f"    {e['id']}: {e['name']} [{e['theme']}]" for e in existing) or "    (none yet)",
             "new_tags": "\n".join(f"    {t}" for t in tags),

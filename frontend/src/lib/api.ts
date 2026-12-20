@@ -1,4 +1,5 @@
-import type { Anchor, BoardView, DnaTextResult, DeclineReason, Landmark, NoteType, StateView, Telemetry } from "./types";
+import { rememberCities } from "./format";
+import type { Anchor, BoardView, CityMatch, Destination, DnaTextResult, DeclineReason, Landmark, NoteType, StateView, Telemetry } from "./types";
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
@@ -31,7 +32,9 @@ async function request<T>(path: string, method = "GET", body?: unknown): Promise
     }
     throw new ApiError(res.status, detail);
   }
-  return (await res.json()) as T;
+  const data = (await res.json()) as T;
+  rememberCities((data as Partial<StateView>)?.destinations);
+  return data;
 }
 
 export interface SettingsPatch {
@@ -57,6 +60,8 @@ export const api = {
     request<StateView>(`/bubbles/${encodeURIComponent(id)}/${action}`, "POST"),
   trip: (body: { trip_id?: string; name?: string; city?: string; copy_from_trip_id?: string }) =>
     request<StateView>("/trips", "POST", body),
+  searchCities: (q: string) => request<CityMatch[]>(`/cities/search?q=${encodeURIComponent(q)}`),
+  addCity: (c: CityMatch) => request<Destination>("/cities", "POST", c),
   undo: () => request<StateView>("/undo", "POST"),
   dnaText: (text: string) => request<DnaTextResult>("/dna/text", "POST", { text }),
   complete: (id: string, body: { stars?: number | null; note?: string; save_pref?: boolean; pin?: boolean }) =>

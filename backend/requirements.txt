@@ -6,6 +6,7 @@ numpy>=1.26
 openai>=1.40
 httpx>=0.27
 pypinyin>=0.51  # sound check of place names written only in Chinese
+tzdata>=2024.1  # time zones of any city (and of Windows, which has none)
 python-multipart>=0.0.9
 scipy>=1.11  # eval/ only: statistics of the learner trials
 matplotlib>=3.8  # eval/ only: report figures

@@ -49,9 +49,9 @@ def research_photo(srcs: list, place: str, city_cfg: dict) -> dict | None:
     r = research.make_research()
     if r is None:
         return None
-    city_words = set(city_cfg.get("label", "").lower().split())
+    city_words = set(f"{city_cfg.get('label', '')} {city_cfg.get('local_name') or ''}".lower().split())
     for s in srcs:
-        if s.kind == "wikipedia" and s.about == place and name_matches(place, s.title, city_words, by_sound=False):
+        if s.kind == "wikipedia" and s.about == place and name_matches(place, s.title, city_words, by_sound=False, fold=bool(city_cfg.get("custom"))):
             try:
                 return r.photo(s.title, city_cfg.get("viewbox"), city_cfg.get("label", ""))
             except Exception:  # a failed lookup just means no photo
@@ -66,7 +66,7 @@ def mission_variables(card: dict, city: str, city_cfg: dict, interests: list[str
     counts = helpful_counts if helpful_counts is not None else {"LORE": 0, "HINT": 0, "SURVIVAL": 0}
     lang = config.city_language(city_cfg)
     variables = {
-        "city": city.title(), "title": card["title"], "place": card.get("osm_name") or card["place_query"],
+        "city": config.city_prompt_name(city), "title": card["title"], "place": card.get("osm_name") or card["place_query"],
         "neighborhood": card.get("neighborhood") or "–", "hook": card.get("hook") or card.get("summary") or "–",
         "indoor": "yes" if card.get("indoor") else "no", "social_level": str(card.get("social_level", 2)),
         "cost_tier": card.get("cost_tier", "budget"), "interests": ", ".join(interests),

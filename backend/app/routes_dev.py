@@ -181,7 +181,7 @@ def get_telemetry(limit: int = 60) -> Telemetry:
             prompts=prompts, pregen_ready=store.pregen is not None,
             learner_summary=learner_summary(LEARNERS[trip.learner]) if trip.learner in LEARNERS else "",
             pipeline=_pipeline(audit, meta, len(st.board)) if meta else None,
-            trip_name=trip.name or trip.city.title(), feedback_count=st.feedback_count,
+            trip_name=trip.name or config.city_label(trip.city), feedback_count=st.feedback_count,
         )
 
 

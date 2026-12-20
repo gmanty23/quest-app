@@ -26,6 +26,8 @@ export interface ReasonChoice {
   custom_text?: string;
 }
 
+export type CityMatch = S["CityMatch"];
+export type Destination = S["Destination"];
 export type ThemeInfo = S["ThemeInfo"];
 export type TripSummary = S["TripSummary"];
 export type Telemetry = S["Telemetry"];

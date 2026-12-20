@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from . import config, controls
+from . import any_city
 from .models import (
     Anchor, Bubble, BubbleStatusChangeEvent, Candidate, Card, ConstraintAddedEvent, ConstraintRemovedEvent,
     FieldNote, Profile, SettingChangeEvent, SubquestProof, Trip, TripCreatedEvent, TripSwitchedEvent,
@@ -56,6 +57,9 @@ class Landmark(BaseModel):
     neighborhood: str = ""
 
 
+OFFLINE_CITIES = "Other cities need the real map: set GEO_MOCK=0 in backend/.env and restart the backend."
+
+
 class Destination(BaseModel):
     """A curated destination for the city picker."""
 
@@ -63,6 +67,7 @@ class Destination(BaseModel):
     label: str
     country: str = ""
     region: str = ""
+    custom: bool = False  # added by the traveller with the city search, not checked by hand
 
 
 class StateView(BaseModel):
@@ -154,17 +159,18 @@ def build_state_view() -> StateView:
 
 
 def destinations() -> list[Destination]:
-    return list(_destinations(str(config.get_settings().data_path)))
+    s = config.get_settings()
+    return list(_destinations(str(s.data_path), tuple(config.list_cities())))
 
 
 @lru_cache(maxsize=8)
-def _destinations(data_path: str) -> tuple[Destination, ...]:
-    """The city files are committed data: read them once per data folder, not on every /state."""
+def _destinations(data_path: str, keys: tuple[str, ...]) -> tuple[Destination, ...]:
+    """Read the city files once per data folder and list of cities, not on every /state."""
     out = []
-    for key in config.list_cities():
+    for key in keys:
         c = config.load_city(key)
         out.append(Destination(key=key, label=c.get("label") or key.replace("_", " ").title(), country=c.get("country", ""),
-                               region=c.get("region", "")))
+                               region=c.get("region", ""), custom=bool(c.get("custom"))))
     return tuple(out)
 
 
@@ -194,7 +200,7 @@ def post_trips(req: TripRequest) -> StateView:
             n = len(store.state.trips) + 1
             cur = store.state.trip
             trip = Trip(  # the reducer hands it the traveller's interest set (one per person)
-                trip_id=f"trip_{n}", name=(req.name or city.title()).strip(), city=city, created_at=now_iso(),
+                trip_id=f"trip_{n}", name=(req.name or config.city_label(city)).strip(), city=city, created_at=now_iso(),
                 learner=cur.learner, adaptability=cur.adaptability,
             )
             store.emit(TripCreatedEvent(trip=trip))
@@ -246,6 +252,27 @@ def post_settings(req: SettingsRequest) -> StateView:
         if req.remove_constraint is not None:
             store.emit(ConstraintRemovedEvent(text=req.remove_constraint))
     return build_state_view()
+
+
+@router.get("/cities/search", response_model=list[any_city.CityMatch])
+def get_cities_search(q: str = "") -> list[any_city.CityMatch]:
+    """"Another city": cities and towns with this name from the map, with region and country. Never calls the AI."""
+    if config.get_settings().geo_mock:
+        raise HTTPException(409, OFFLINE_CITIES)
+    try:
+        return any_city.search(q)
+    except any_city.CitySearchError as e:
+        raise HTTPException(503, str(e)) from None
+
+
+@router.post("/cities", response_model=Destination)
+def post_cities(req: any_city.CityMatch) -> Destination:
+    """Add a city from the search: its file is written at once, its places and guide follow in the background. The app
+    then chooses it like any other destination."""
+    if config.get_settings().geo_mock:
+        raise HTTPException(409, OFFLINE_CITIES)
+    key = any_city.create(req)
+    return next(d for d in destinations() if d.key == key)
 
 
 @router.post("/bubbles/{bubble_id}/{action}", response_model=StateView)

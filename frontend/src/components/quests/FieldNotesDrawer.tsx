@@ -2,6 +2,7 @@ import { BookOpen, ChevronDown, Send, ThumbsUp } from "lucide-react";
 import { useState } from "react";
 import { Sheet } from "@/components/ui/sheet";
 import { useAsk, useHelpful } from "@/lib/queries";
+import { isEnglish, languageName } from "@/lib/speak";
 import type { Candidate, FieldNote, NoteType } from "@/lib/types";
 
 const COLOR: Record<NoteType, string> = {
@@ -13,11 +14,13 @@ const COLOR: Record<NoteType, string> = {
 /** Labels of the phrase box by the note's language; notes written before it have no tag: Mandarin. */
 const PHRASE_LABELS: Record<string, { script: string; romanised: string }> = {
   "zh-Hant": { script: "中文", romanised: "pinyin" },
+  "zh-Hans": { script: "中文", romanised: "pinyin" },
+  "zh-HK": { script: "中文", romanised: "jyutping" },
   ja: { script: "日本語", romanised: "romaji" },
 };
 
 function phraseLabels(lang: string | null | undefined) {
-  return PHRASE_LABELS[lang ?? "zh-Hant"] ?? { script: "Local", romanised: "say it" };
+  return PHRASE_LABELS[lang ?? "zh-Hant"] ?? { script: languageName(lang!), romanised: "say it" };
 }
 
 interface Props {
@@ -68,10 +71,10 @@ export function FieldNotesDrawer({ candidate, extraNotes, onOpenChange }: Props)
                       ))}
                     </p>
                   )}
-                  {n.phrase_zh && (
+                  {n.phrase_zh && !isEnglish(n.phrase_lang) && (
                     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-xl bg-muted/60 px-3 py-2 text-xs" data-testid="phrase">
                       <dt className="text-muted-foreground">{phraseLabels(n.phrase_lang).script}</dt>
-                      <dd lang={n.phrase_lang ?? "zh-Hant"} className="text-base text-foreground">{n.phrase_zh}</dd>
+                      <dd lang={n.phrase_lang ?? "zh-Hant"} dir="auto" className="text-base text-foreground">{n.phrase_zh}</dd>
                       <dt className="text-muted-foreground">{phraseLabels(n.phrase_lang).romanised}</dt><dd>{n.phrase_pinyin}</dd>
                       <dt className="text-muted-foreground">means</dt><dd>{n.phrase_en}</dd>
                     </dl>

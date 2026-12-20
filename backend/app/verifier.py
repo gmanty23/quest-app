@@ -12,6 +12,7 @@ import os
 import re
 import threading
 import time
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -243,15 +244,58 @@ def sound_matches(query: str, name: str, city_words: set[str]) -> bool:
     return sum(loose(w) in runs for w in proper) / len(proper) >= 0.5
 
 
-def name_matches(query: str, name: str, city_words: set[str], by_sound: bool = True) -> bool:
+# The same kinds of place in other languages, folded onto the English word: the map often knows only "Mercat Central" when
+# the AI writes "Central Market". Used only in cities the traveller added; Taipei and Tokyo are matched as before.
+_KINDS = {
+    "market": "mercado mercat mercato marche markt marknad rynek trh piata pazar carsi", "museum": "museo museu musee muzeum muzej muze",
+    "church": "iglesia esglesia eglise chiesa igreja kirche kerk kirke kyrka kosciol kostel crkva biserica",
+    "cathedral": "catedral cathedrale cattedrale duomo domkirke katedra katedrala katedral",
+    "square": "plaza placa place piazza praca platz plein plads torg plac namesti trg piata meydani", "park": "parque parc parco",
+    "garden": "jardin jardins jardi jardines giardino giardini jardim garten tuin zahrada", "palace": "palacio palau palais palazzo palast paleis palac saray sarayi",
+    "castle": "castillo castell chateau castello castelo schloss burg kasteel zamek hrad kale", "tower": "torre torres tour turm toren wieza kule",
+    "bridge": "puente pont ponte brucke brug kopru koprusu", "street": "calle carrer rue via rua strasse straat gade gata ulica ulice utca cadde caddesi",
+    "library": "biblioteca bibliotheque bibliothek bibliotheek biblioteka knihovna", "theatre": "theater teatro teatre teater teatr divadlo",
+    "beach": "playa platja plage spiaggia praia strand", "fountain": "fuente font fontaine fontana fonte brunnen",
+    "gallery": "galeria galerie galleria", "mosque": "mezquita mosquee moschea masjid cami camii",
+    "monastery": "monasterio monestir monastere monastero mosteiro kloster", "station": "estacion estacio gare stazione estacao bahnhof",
+    "house": "casa maison haus huis", "hill": "colina turo colline collina", "central": "centrale", "national": "nacional nazionale",
+    "modern": "moderno moderna moderne", "art": "arte arts kunst", "tavern": "taverna taberna", "cafe": "caffe kafeneio kafenio kafe kahve kawiarnia kavarna", "old": "vieja viejo vieux vecchio velho alt",
+}
+_FOLD = {v: k for k, vs in _KINDS.items() for v in vs.split()}
+_FOREIGN_FILLERS = frozenset("de el los las le les du des di del della delle dei da do dos das der die den het van von und et y i e il lo gli l d s".split())
+_LETTERS = str.maketrans({"ß": "ss", "ø": "o", "ł": "l", "đ": "d", "æ": "ae", "œ": "oe", "ı": "i", "Ø": "O", "Ł": "L", "İ": "I"})
+# Greek and Cyrillic letters as place names are usually written in English; other scripts are not converted
+_ALPHABETS = {**dict(zip("αβγδεζηθικλμνξοπρσςτυφχψω", "a v g d e z i th i k l m n x o p r s s t y f ch ps o".split())),
+              **dict(zip("абвгдежзийклмнопрстуфхцчшщъыьэюяіїєґ", "a b v g d e zh z i y k l m n o p r s t u f h ts ch sh sht a y _ e yu ya i yi ye g".split()))}
+
+
+def to_latin(text: str) -> str:
+    """'Ταβέρνα Κληματαριά' -> 'taverna klimataria', 'Женски пазар' -> 'zhenski pazar'. Other text is unchanged."""
+    if not re.search(r"[\u0370-\u03ff\u0400-\u04ff]", text):
+        return text
+    plain = "".join(c for c in unicodedata.normalize("NFD", text.lower().replace("й", "y")) if not unicodedata.combining(c))
+    return "".join(_ALPHABETS.get(c, c) for c in plain).replace("_", "").replace("oy", "ou").replace("mp", "b")
+
+
+def fold_kinds(text: str) -> str:
+    """'Mercat Central de València' -> 'market central valencia': filler words out, kinds of place in English."""
+    words = re.findall(r"[a-z0-9]+", _ascii(to_latin(text).translate(_LETTERS)).lower())
+    return " ".join(_FOLD.get(w, w) for w in words if w not in _FOREIGN_FILLERS)
+
+
+def name_matches(query: str, name: str, city_words: set[str], by_sound: bool = True, fold: bool = False) -> bool:
     """A result in Latin script must contain more than half of the query's distinctive words (city name and filler words
     removed): 'Taipei City Urban Garden' must not become 'Urban Redevelopment office'. And when the query has words that
     are not about the kind of place (its proper name: Jingmei, Jiufen, Jade), at least half of THOSE must be in the result:
     'Jingmei Night Market' must not become 'Shilin Tourist Night Market'. Results named in another script
     (國父百年誕辰紀念館) are compared by sound (`sound_matches`) in a city whose place names romanise to
     pinyin; elsewhere (Tokyo: kanji read as pinyin never match romaji) such a name cannot be checked and is accepted."""
+    if fold:
+        name = to_latin(name)
     if not re.search(r"[A-Za-z]", name):
         return sound_matches(query, name, city_words) if by_sound else True
+    if fold:
+        query, name = fold_kinds(query), fold_kinds(name)
     q = _words(query) - city_words
     if not q:
         return True
@@ -263,7 +307,7 @@ def name_matches(query: str, name: str, city_words: set[str], by_sound: bool = T
 
 
 def best_of(rows: list[tuple[float, float, str, str, str, str]], query: str = "",
-            city_words: frozenset[str] = frozenset(), by_sound: bool = True) -> tuple[float, float, str, bool] | None:
+            city_words: frozenset[str] = frozenset(), by_sound: bool = True, fold: bool = False) -> tuple[float, float, str, bool] | None:
     """rows = (lat, lng, name, osm_key, osm_value, addresstype), in the provider's order. The best non-area result
     (venues before streets before transport) whose name matches the query, or a broad flag when the query names an area
     (its top answer is an area, or it ends in 'District' / 'City'…), or None."""
@@ -273,7 +317,7 @@ def best_of(rows: list[tuple[float, float, str, str, str, str]], query: str = ""
         lat, lng, name, *_ = rows[0]
         return lat, lng, name, True
     places = [r for r in rows if not is_broad(r[3], r[4], r[5]) and is_venue(r[3], r[4])
-              and (not query or name_matches(query, r[2], set(city_words), by_sound))]
+              and (not query or name_matches(query, r[2], set(city_words), by_sound, fold))]
     if not places:
         return None
     lat, lng, name, *_ = sorted(places, key=lambda r: rank(r[3], r[4]))[0]  # stable: provider order within a rank
@@ -340,7 +384,8 @@ class Geocoder:
         self._transport, self._clock, self._sleep, self.min_interval = transport, clock, sleep, min_interval
         self.provider, self.photon_url, self.parallel = provider, photon_url.rstrip("/"), max(1, parallel)
         self.fallback_budget_s = fallback_budget_s  # max seconds of sequential Nominatim fallback per batch
-        self.city_words = frozenset(_words(f"{city.get('label', '')} {city.get('city', '')} {city.get('country', '')} city"))
+        self.city_words = frozenset(_words(f"{city.get('label', '')} {city.get('city', '')} {city.get('country', '')} {city.get('local_name', '')} city"))
+        self.fold = bool(city.get("custom"))  # match kinds of place across languages
         # names in Han characters are checked by their pinyin only where pinyin is the city's romanisation
         self.by_sound = (city.get("language") or {}).get("romanisation", "pinyin") == "pinyin"
         self._last_request: float | None = None
@@ -365,7 +410,8 @@ class Geocoder:
     def _key(self, query: str, box: tuple[str, dict] | None = None) -> str:
         # a name in Han / kana normalises to "": key it by its own text, or every such name shares one entry
         name = normalise_place(query) or re.sub(r"\s+", " ", query.strip().lower())
-        base = f"{self.city.get('label', self.city.get('city', ''))}|{name}".lower()
+        city = self.city.get("key") or self.city.get("label", self.city.get("city", ""))  # key: two cities can share a name
+        base = f"{city}|{name}".lower()
         return base + (f"|{box[0]}" if box and box[0] != "city" else "")
 
     def _remember(self, key: str, value: dict | None) -> None:
@@ -486,7 +532,7 @@ class Geocoder:
             p = f.get("properties", {})
             lng, lat = f["geometry"]["coordinates"][:2]
             rows.append((float(lat), float(lng), p.get("name") or query, p.get("osm_key", ""), p.get("osm_value", ""), ""))
-        return best_of(rows, query, self.city_words, self.by_sound)
+        return best_of(rows, query, self.city_words, self.by_sound, self.fold)
 
     def _nominatim(self, query: str, vb: dict | None = None) -> tuple[float, float, str, bool] | None:
         with self._nominatim_lock:  # ≤ 1 request per second, whichever thread asks
@@ -510,7 +556,7 @@ class Geocoder:
             name = top.get("name") or str(top.get("display_name", "")).split(",")[0] or query
             rows.append((float(top["lat"]), float(top["lon"]), name, top.get("category", ""), top.get("type", ""),
                          top.get("addresstype", "")))
-        return best_of(rows, query, self.city_words, self.by_sound)
+        return best_of(rows, query, self.city_words, self.by_sound, self.fold)
 
 
 MAP_UNCHECKED = "map lookup failed or timed out"  # not the place's fault: Photon down and Nominatim out of time

@@ -5,6 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from . import config
 from . import controls
 from .bubbles import Proposal, register_bubbles
 from .details import DetailsUnavailable, ensure_details
@@ -290,7 +291,7 @@ def post_ask(req: AskRequest) -> StateView:
         names = [b.name for b in st.trip.bubbles.values()]
   
     res = _llm_guard(lambda: LLMService().call("field_note_answer", {
-        "quest_title": cand.title, "quest_place": cand.place_query, "quest_city": city.title(),
+        "quest_title": cand.title, "quest_place": cand.place_query, "quest_city": config.city_prompt_name(city),
         "quest_mission": cand.main_mission or cand.hook or "–", "quest_lore": cand.lore or "(not written yet)",
         "quest_notes": "; ".join(notes) or "none",
         "helpful_counts": ", ".join(f"{k} {v}" for k, v in helpful.items()),

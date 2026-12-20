@@ -26,8 +26,15 @@ export function learnerLabel(id: string): string {
   return LEARNER_LABELS[id] ?? id.replace(/_/g, " ");
 }
 
+const CITY_LABELS = new Map<string, string>();
+
+/** The names behind the city keys ("valencia_es_344953" -> "Valencia"), kept from every state the server sends. */
+export function rememberCities(list: { key: string; label: string }[] | undefined): void {
+  for (const d of Array.isArray(list) ? list : []) CITY_LABELS.set(d.key, d.label);
+}
+
 export function cityLabel(city: string): string {
-  return city ? city[0].toUpperCase() + city.slice(1) : "";
+  return CITY_LABELS.get(city) ?? (city ? city[0].toUpperCase() + city.slice(1) : "");
 }
 
 export function fitLabel(p: number | null | undefined): string {
@@ -60,7 +67,7 @@ export function summarize(r: DnaTextResult): string {
   return parts.join(" · ") || "Nothing new found in that text.";
 }
 
-const REGION_ORDER = ["Taiwan", "Japan"]; // Taipei and Tokyo
+const REGION_ORDER = ["Taiwan", "Japan"]; // Taipei and Tokyo first; "Your cities" = added with the search
 
 type Destination = StateView["destinations"][number];
 

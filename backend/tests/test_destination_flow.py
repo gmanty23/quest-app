@@ -27,7 +27,7 @@ def test_a_fresh_install_asks_for_a_destination_then_interests(fresh):
     assert j["needs_destination"] and j["needs_interests"]
     d = {x["key"]: x for x in j["destinations"]}
     assert set(d) == {"taipei", "tokyo"}
-    assert d["tokyo"] == {"key": "tokyo", "label": "Tokyo", "country": "Japan", "region": "Japan"}
+    assert d["tokyo"] == {"key": "tokyo", "label": "Tokyo", "country": "Japan", "region": "Japan", "custom": False}
     assert d["taipei"]["region"] == "Taiwan"
     j = fresh.post("/settings", json={"city": "tokyo"}).json()
     assert not j["needs_destination"] and j["needs_interests"] and j["trip"]["city"] == "tokyo"

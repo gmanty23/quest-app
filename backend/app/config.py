@@ -82,11 +82,36 @@ def get_settings() -> Settings:
     return Settings()
 
 
+def custom_cities_dir(data_path: Path | None = None) -> Path:
+    """Cities the traveller searched for (app/any_city.py): runtime data, not committed."""
+    return (data_path or get_settings().data_path) / "custom_cities"
+
+
 def load_city(city: str, data_path: Path | None = None) -> dict:
-    """Load data/cities/<city>.json (viewbox, centre, landmarks)."""
+    """The city file (viewbox, centre, landmarks): a curated one (data/cities) or one the traveller added."""
     base = data_path or get_settings().data_path
-    with open(base / "cities" / f"{city}.json", encoding="utf-8") as f:
+    path = base / "cities" / f"{city}.json"
+    if not path.exists():
+        path = custom_cities_dir(base) / f"{city}.json"
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def city_label(city: str) -> str:
+    """How the app writes the city: "Taipei", "San Sebastián"."""
+    try:
+        return load_city(city).get("label") or city.replace("_", " ").title()
+    except (OSError, ValueError):
+        return city.replace("_", " ").title()
+
+
+def city_prompt_name(city: str) -> str:
+    """How the prompts name the city. Curated: "Taipei". Added by the traveller: "Valencia, Spain", so the AI and the
+    Wikipedia searches do not mix it up with another place of the same name."""
+    try:
+        return load_city(city).get("prompt_name") or city.title()
+    except (OSError, ValueError):
+        return city.title()
 
 
 # The language help of a city whose file has no `language` (and of notes written before): Taipei's.
@@ -106,8 +131,10 @@ def city_guide(city: dict) -> str:
 
 
 def list_cities(data_path: Path | None = None) -> list[str]:
+    """Curated cities first, then the ones the traveller added."""
     base = data_path or get_settings().data_path
-    return sorted(p.stem for p in (base / "cities").glob("*.json"))
+    curated = sorted(p.stem for p in (base / "cities").glob("*.json"))
+    return curated + sorted(p.stem for p in custom_cities_dir(base).glob("*.json") if p.stem not in curated)
 
 
 # ---- App constants -------------------------------------------------

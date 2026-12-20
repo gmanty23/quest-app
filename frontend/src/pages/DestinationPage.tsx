@@ -1,13 +1,15 @@
 import { MapPin } from "lucide-react";
 import { useState } from "react";
+import { CitySearch } from "@/components/CitySearch";
 import { groupByRegion } from "@/lib/format";
 import { useSettings } from "@/lib/queries";
 import type { StateView } from "@/lib/types";
 import { ErrorBox } from "./QuestsPage";
-/** First run: "Where are you travelling?" from the curated list. Also used to change city. */
+/** First run: "Where are you travelling?" a city prepared by hand, or any other one with the search. Also used to change city. */
 export function DestinationPage({ state, onChosen }: { state: StateView; onChosen?: () => void }) {
   const settings = useSettings();
   const [error, setError] = useState<string | null>(null);
+  const choose = (city: string) => settings.mutate({ city }, { onSuccess: () => onChosen?.(), onError: (e) => setError(e.message) });
   return (
     <div className="mx-auto flex h-dvh max-w-md flex-col bg-background">
       <main className="scrollbar-hide flex-1 space-y-6 overflow-y-auto px-6 pb-10 pt-10">
@@ -23,7 +25,7 @@ export function DestinationPage({ state, onChosen }: { state: StateView; onChose
             <div className="grid grid-cols-2 gap-3">
               {cities.map((c) => (
                 <button key={c.key} type="button" disabled={settings.isPending}
-                  onClick={() => settings.mutate({ city: c.key }, { onSuccess: () => onChosen?.(), onError: (e) => setError(e.message) })}
+                  onClick={() => choose(c.key)}
                   className="flex flex-col items-start gap-1 rounded-2xl border border-border bg-card p-4 text-left transition hover:border-primary/50 hover:bg-primary/5 disabled:opacity-60">
                   <span className="flex items-center gap-1.5 text-base font-semibold"><MapPin className="size-4 text-primary" aria-hidden />{c.label}</span>
                   <span className="text-xs text-muted-foreground">{c.country}</span>
@@ -32,6 +34,10 @@ export function DestinationPage({ state, onChosen }: { state: StateView; onChose
             </div>
           </section>
         ))}
+        <section aria-label="Any other city">
+          <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Any other city</h2>
+          <CitySearch onPick={choose} disabled={settings.isPending} />
+        </section>
       </main>
     </div>
   );

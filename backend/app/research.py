@@ -334,7 +334,7 @@ def is_today(start: str | None, end: str | None, today) -> bool:
 
 def todays_events(r: Research, llm, city_cfg: dict, interests: list[str], today) -> list[dict]:
     """Today's events in the city from one live web search (cached for the day), filtered in code."""
-    city = city_cfg.get("label") or city_cfg.get("city", "")
+    city = city_cfg.get("prompt_name") or city_cfg.get("label") or city_cfg.get("city", "")
     key = f"events|{city.lower()}|{today.isoformat()}"
     hit = r._get(key, None)
     if hit is None:
@@ -361,7 +361,7 @@ def gather_board(r: Research, llm, city_cfg: dict, interests: list[tuple[str, st
                  per_interest: int = 3) -> tuple[list[Source], list[Source]]:
     """Everything a board's quest writer gets, in ONE parallel, time-budgeted batch: Wikipedia for each interest, and
     with RESEARCH=web also a web search per interest and today's events. → ([S#] sources, [E#] events)."""
-    city = city_cfg.get("label") or city_cfg.get("city", "")
+    city = city_cfg.get("prompt_name") or city_cfg.get("label") or city_cfg.get("city", "")
     queries = interest_queries(r, llm, city, interests)
     jobs, owners = [], []
     for bid, name in interests:

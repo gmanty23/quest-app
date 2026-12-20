@@ -10,6 +10,8 @@ import re
 import sys
 from dataclasses import dataclass, field
 
+from . import config
+
 BATTERY_NAMES = {1: "Observer", 2: "Explorer", 3: "Connector"}
 HARD_KINDS = {"raining", "tired", "too_far", "budget_only"}
 DECLINE_WORDS = {"not_interested": "not interested", "too_far": "too far", "too_expensive": "too expensive",
@@ -111,7 +113,7 @@ class Names:
                 self.bubbles.setdefault(e.bubble.id, e.bubble.name)
             elif e.type == "BUBBLE_STATUS_CHANGE" and e.snapshot:
                 self.bubbles.setdefault(e.snapshot.id, e.snapshot.name)
-        self.trips = {tid: t.name or t.city.title() for tid, t in state.trips.items()}
+        self.trips = {tid: t.name or config.city_label(t.city) for tid, t in state.trips.items()}
         self.by_id = {e.id: e for e in events}
         self.board_no: dict[str, int] = {}
         n = 0
@@ -214,7 +216,7 @@ def event_label(e, n: Names) -> str:  # noqa: C901 (one flat dispatch is the cle
     if t == "ARCHETYPE_UPDATED":
         return f"Archetype updated: “{e.archetype.title}”"
     if t == "TRIP_CREATED":
-        return f"New trip: {e.trip.name or e.trip.city.title()} ({e.trip.city.title()})" + (f", loaded {len(e.trip.bubbles)} interests" if e.trip.bubbles else ", blank")
+        return f"New trip: {e.trip.name or config.city_label(e.trip.city)} ({config.city_label(e.trip.city)})" + (f", loaded {len(e.trip.bubbles)} interests" if e.trip.bubbles else ", blank")
     if t == "TRIP_SWITCHED":
         return f"Switched to trip {n.trips.get(e.trip_id, e.trip_id)}"
     if t == "UNDO":

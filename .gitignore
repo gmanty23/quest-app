@@ -15,6 +15,8 @@ data/user_state.json
 data/events*.jsonl
 data/llm_usage.jsonl
 data/geo_cache.json
+# cities the traveller added with the city search
+data/custom_cities/
 data/research_cache.json
 data/llm_cache/
 data/photos/

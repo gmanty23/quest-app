@@ -86,8 +86,8 @@ export function makeState(over: Partial<StateView> = {}): StateView {
     last_feedback_id: null, event_count: 1, learners: ["passthrough"],
     board_hint: null,
     destinations: [
-      { key: "taipei", label: "Taipei", country: "Taiwan", region: "Taiwan" },
-      { key: "tokyo", label: "Tokyo", country: "Japan", region: "Japan" },
+      { key: "taipei", label: "Taipei", country: "Taiwan", region: "Taiwan", custom: false },
+      { key: "tokyo", label: "Tokyo", country: "Japan", region: "Japan", custom: false },
     ],
     needs_destination: false, needs_interests: false, trophies: [], stamp_styles: {}, stamp_art_modes: ["full"],
     themes: THEMES,

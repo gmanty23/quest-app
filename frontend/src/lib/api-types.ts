@@ -72,6 +72,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cities/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cities Search
+         * @description "Another city": cities and towns with this name from the map, with region and country. Never calls the AI.
+         */
+        get: operations["get_cities_search_cities_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Cities
+         * @description Add a city from the search: its file is written at once, its places and guide follow in the background. The app
+         *     then chooses it like any other destination.
+         */
+        post: operations["post_cities_cities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bubbles/{bubble_id}/{action}": {
         parameters: {
             query?: never;
@@ -716,6 +757,40 @@ export interface components {
             /** Why */
             why: string;
         };
+        /**
+         * CityMatch
+         * @description One answer of the city search, sent back by the app to add it.
+         */
+        CityMatch: {
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @default
+             */
+            state: string;
+            /**
+             * Country
+             * @default
+             */
+            country: string;
+            /**
+             * Countrycode
+             * @default
+             */
+            countrycode: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** Extent */
+            extent?: number[] | null;
+            /**
+             * Osm Id
+             * @default 0
+             */
+            osm_id: number;
+        };
         /** CompleteRequest */
         CompleteRequest: {
             /** Stars */
@@ -793,6 +868,11 @@ export interface components {
              * @default
              */
             region: string;
+            /**
+             * Custom
+             * @default false
+             */
+            custom: boolean;
         };
         /** DnaTextRequest */
         DnaTextRequest: {
@@ -1660,6 +1740,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StateView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_cities_search_cities_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CityMatch"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_cities_cities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CityMatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Destination"];
                 };
             };
             /** @description Validation Error */

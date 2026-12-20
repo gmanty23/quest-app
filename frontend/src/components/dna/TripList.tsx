@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
+import { CitySearch } from "@/components/CitySearch";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { cityLabel } from "@/lib/format";
@@ -16,11 +17,13 @@ export function TripList({ state, onSwitch, onCreate }: Props) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [city, setCity] = useState(state.trip.city);
+  const [added, setAdded] = useState<{ key: string; label: string } | null>(null);  // a city just found with the search
+  const [searching, setSearching] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);  // the trip whose saved interests are shown
   const others = state.trips.filter((t) => t.trip_id !== state.trip.trip_id);
   return (
     <>
-      <Button className="h-12 w-full rounded-2xl text-base" onClick={() => { setCity(state.trip.city); setName(""); setOpen(true); }}><Plus aria-hidden /> Create New Trip</Button>
+      <Button className="h-12 w-full rounded-2xl text-base" onClick={() => { setCity(state.trip.city); setName(""); setSearching(false); setOpen(true); }}><Plus aria-hidden /> Create New Trip</Button>
       {others.length > 0 && (
         <section className="mt-6" aria-label="Past trip loadouts">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Past trip loadouts</p>
@@ -60,8 +63,12 @@ export function TripList({ state, onSwitch, onCreate }: Props) {
           <label className="block text-sm font-medium">City
             <select value={city} onChange={(e) => setCity(e.target.value)} className="mt-1 h-11 w-full rounded-2xl border border-border bg-background px-3 text-sm">
               {state.cities.map((c) => <option key={c} value={c}>{cityLabel(c)}</option>)}
+              {added && !state.cities.includes(added.key) && <option value={added.key}>{added.label}</option>}
             </select>
           </label>
+          {searching
+            ? <CitySearch onPick={(key, label) => { setAdded({ key, label }); setCity(key); setSearching(false); }} />
+            : <button type="button" onClick={() => setSearching(true)} className="text-sm font-semibold text-primary underline underline-offset-4">Another city…</button>}
           <Button type="submit" className="h-12 w-full rounded-2xl text-base">Create trip</Button>
         </form>
       </Sheet>
