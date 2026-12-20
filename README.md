@@ -168,15 +168,22 @@ The formulas, and how to add a method, are in [docs/LEARNING_METHODS.md](docs/LE
 
 **The AI writes, code decides.** The AI handles language. Memory, rules, distances, place checks and the default learning method are ordinary code.
 
-```mermaid
-flowchart LR
-    A[Your interests] --> B["AI writes<br/>12 quests"]
-    B --> C["Code checks<br/>place, distance, rules"]
-    C --> D["Learning method<br/>picks 5, plus 1 new idea"]
-    D --> E[You answer]
-    E -->|"what you like"| A
-    E -->|"your situation"| B
-```
+<img src="docs/images/architecture.png" width="900" alt="Architecture: outside services feed the backend loop of context, write, verify, learner, critic and update, connected to the frontend screens">
+
+**Colours:** red = the AI model, green = the learning method, yellow = what you see and what the app remembers, white = ordinary code or an outside service.
+
+**How the AI is kept under control.** Code fixes the order of the steps; the AI never decides what happens next.
+
+1. **Context.** Code picks your 3 favourite interests, 2 uncertain ones and today's limits, and finds sources on Wikipedia. The AI gets only what it needs.
+2. **Write.** The AI writes 12 short quests from those sources, in a fixed format.
+3. **Verify.** Code checks the rules, looks each place up on the map and measures the distance. If too few quests pass, the AI gets one retry and is told what was dropped and why.
+4. **Learner.** The learning method picks 3 safe quests and 2 tests. Code adds 1 new idea.
+5. **Critic.** Your answer is sorted: is it about your **taste**, or only about **today**?
+6. **Update.** Only taste changes the interest scores: the liking θ and the evidence v. "Too tired" becomes a limit for the next board.
+
+Everything is saved as events, so any answer can be undone, and the next board starts from the new state. The other screens feed
+the same memory: interests typed in **Trip DNA**, and missions opened, questions asked and ratings given in **Mission** and **Passport**.
+**Developer Mode** shows every step.
 
 | Part | Built with |
 |---|---|

@@ -3,6 +3,8 @@
 **The AI writes; code decides.** The AI is used for language: quests, stories, answers and understanding free text.
 Rules, distances, places, memory and learning are ordinary code that can be tested and repeated.
 
+![Architecture](images/architecture.png)
+
 ## From interests to a board
 
 ```mermaid
