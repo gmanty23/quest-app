@@ -94,7 +94,7 @@ npm run dev
 3. Open **Story & mission** on a card, then press **ⓘ** to see why it was chosen and what was checked.
 4. **Accept** one quest. **Decline** another with *Too far*, and a third with *Not interested*.
 5. Press the **wrench** 🔧 and open **Activity**. *Too far* only added a limit; *Not interested* changed an interest.
-6. In **Active Missions**, open the **Field Notes** (book button) and ask the guide a question.
+6. In **Active Missions**, open the **Field Notes** (book button) and ask the guide a question. If it reveals a new interest, a suggestion appears in **Trip DNA**.
 7. Press **Complete Mission**, give it some stars, and see your new stamp in **Passport**.
 8. Press **Refresh** for a board that uses everything you just told it.
 
@@ -141,7 +141,7 @@ changed no bubble at all.
 
 ### Where bubbles come from
 
-You do not have to know it all on day one. The list grows in five ways:
+You do not have to know it all on day one. The list grows in seven ways:
 
 | Source | What happens |
 |---|---|
@@ -149,7 +149,9 @@ You do not have to know it all on day one. The list grows in five ways:
 | **You answer quests** | accepting, declining and rating change the liking of the interests behind each quest |
 | **It tests** | 2 of the 6 quests try interests it is least sure about, so it does not repeat your favourites forever |
 | **It surprises you** | 1 of the 6 comes from outside your interests. Like it, and a new interest is added |
-| **It suggests** | every few answers, the AI reads what you did and proposes up to 2 new interests. Your notes and guide questions can add some too |
+| **It suggests** | every few answers, the AI reads what you did and proposes up to 2 new interests |
+| **You ask the guide** | during a quest, you can ask your own question in its **Field Notes**. If the question reveals a new interest, it becomes a suggested bubble. Asking *"Who carved these puppets?"* could suggest *Puppet carving* |
+| **You write a note** | what you write when you finish a quest is read the same way. The stars you give also change the bubbles behind that quest |
 
 **You have the last word on suggestions.** They appear in Trip DNA with a reason, such as *"Because you like old temples"*. Press ✓ to
 keep one or × to drop it. If you do neither, the app may test it with a quest. Dropping is not a dislike; it only removes the interest.
@@ -189,7 +191,7 @@ Pick a city, then type or say what you like and what you want to avoid. You do t
 
 - **Steps** are ticked with a photo, BeReal-style: first the view, then your face. Each step suggests a fun shot.
 - **Field Notes** (book button) has background, hints and local manners, with useful phrases, which the app can read aloud, when the quest involves talking.
-  You can ask the guide your own question.
+  You can ask the guide your own question, and what you ask can suggest [new interest bubbles](#where-bubbles-come-from).
 - **Complete Mission** asks for a rating and a note. Both teach the app.
 
 <img src="docs/images/missions.jpg" width="900" alt="An active mission, its steps, its Field Notes and the rating dialog">
