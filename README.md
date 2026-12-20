@@ -8,7 +8,7 @@
 
 Human–AI Interaction & Collaboration (CSIE 5648), National Taiwan University · Team 6 · 2026
 
-[Quick start](#quick-start) · [5-minute demo](#five-minute-demo) · [Your interests](#as-niche-as-you-are) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
+[Why it is special](#what-makes-it-special) · [Quick start](#quick-start) · [5-minute demo](#five-minute-demo) · [Your interests](#as-niche-as-you-are) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
 
 <img src="docs/images/hero.jpg" width="900" alt="Four screens of the app: the quest board, an open mission, an active mission and the passport">
 
@@ -23,19 +23,30 @@ one video game set in Taiwan*, and it deals you six small quests in real places,
 story, steps to follow and local tips. Take the ones you like, turn down the rest, and say why. It listens: every answer makes the
 next six a little more *you*.
 
-## Why it is different
+## What makes it special
 
-| A list or a chatbot | Quest Companion |
+- 🎯 **It gets your niche.** Not "Culture", but *Edward Yang films*, *hand-drip coffee* or *that one video game*. Type anything; there
+  is no list to choose from. [See real examples](#as-niche-as-you-are).
+- 🔄 **One loop, one memory.** Planner, local guide, missions and passport are not separate tools. They share the same picture of you:
+  a quest you decline, a question you ask the guide and a rating you give can all shape the next board.
+- 🫧 **Preferences you can see.** What it learns is a set of [interest bubbles](#interest-bubbles), not a hidden profile. Keep, drop or add
+  them, and undo your answers.
+- 🧭 **It knows you, and still surprises you.** Each board mixes three safe bets, two tests and one idea from outside your interests.
+- 🌧️ **"Not today" is not "never".** *Too tired* or *raining* only changes today's quests. *Not interested* changes what it thinks you like.
+- 🗺️ **Checked by code, not by trust.** Places are looked up on a real map, and rain, budget and distance are rules the AI cannot skip.
+- 🏅 **Something to show for it.** Each finished quest earns a stamp drawn for you, next to your photos and Bronze, Silver and Gold trophies.
+- 👆 **Easy to use.** Say what you like once, then simply accept or decline. No long forms and no prompts to write.
+- 📈 **Built to grow.** However many bubbles you collect, the AI is sent only five per board, so requests stay small. A new
+  interest needs no new code, a new city is one data file, and a new learning method is one Python file.
+
+**Compared with what you may use today:**
+
+| A travel list or a chatbot | Quest Companion |
 |---|---|
 | tells you what to **see** | gives you something to **do** there: look closer, taste, ask, take the photo |
-| starts from broad categories: food, museums, nature | starts from **your** words, however niche: a film director, a video game, small-press comics, old shop signs |
-| waits for the right question | brings ideas to you, including one you would not have asked for |
-| may treat "not today" as "never" | asks why. *Too tired* changes today's quests; *not interested* changes what it thinks you like |
-| can suggest a place that does not exist | looks every place up on a real map, and says when the location is only approximate |
+| waits for the right question | brings the ideas to you |
+| can suggest a place that does not exist | checks the map, and says when a location is only approximate |
 | keeps its reasons to itself | explains every quest, and opens its whole "brain" in [Developer Mode](#developer-mode) |
-| leaves you with a chat log | leaves you with AI-drawn stamps, trophies and a photo gallery |
-
-You stay in charge: you can keep, drop or add interests, and undo your answers.
 
 ## Quick start
 
