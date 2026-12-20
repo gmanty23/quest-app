@@ -34,7 +34,7 @@ next six a little more *you*.
 - 🧭 **It knows you, and still surprises you.** Each board mixes three safe bets, two tests and one idea from outside your interests.
 - 🌧️ **"Not today" is not "never".** *Too tired* or *raining* only changes today's quests. *Not interested* changes what it thinks you like.
 - 🗺️ **Checked by code, not by trust.** Places are looked up on a real map, and rain, budget and distance are rules the AI cannot skip.
-- 🏅 **Something to show for it.** Each finished quest earns a stamp drawn for you, next to your photos and Bronze, Silver and Gold trophies, improving the sense of achievement and making the user want to keep doing quests.
+- 🏅 **Something to show for it.** Each finished quest earns a stamp drawn for you, next to your photos and Bronze, Silver and Gold trophies, all designed to give you a sense of achievement.
 - 👆 **Easy to use.** Say what you like once, then simply accept or decline or naturally interact with the guide. No long forms and no prompts to write.
 - 📈 **Built to grow.** However many bubbles you collect, the AI is sent only five per board, so requests stay small. A new
   interest needs no new code, a new city is one data file, and a new learning method is one Python file.
