@@ -4,7 +4,7 @@
 
 ### Don't just visit a city. Play it.
 
-**An AI companion that turns Taipei and Tokyo into real-world quests, and gets to know you with every answer.**
+**An AI companion that turns Taipei, Tokyo, or any city you search for, into real-world quests, and gets to know you with every answer.**
 
 Human–AI Interaction & Collaboration (CSIE 5648), National Taiwan University · Team 6 · 2026
 
@@ -39,7 +39,7 @@ next six a little more *you*.
 - 🏅 **Something to show for it.** Each finished quest earns a stamp drawn for you, next to your photos and Bronze, Silver and Gold trophies, all designed to give you a sense of achievement.
 - 👆 **Easy to use.** Say what you like once, then simply accept or decline or naturally interact with the guide. No long forms and no prompts to write.
 - 📈 **Built to grow.** However many bubbles you collect, the AI is sent only five per board, so requests stay small. A new
-  interest needs no new code, a new city is one data file, and a new learning method is one Python file.
+  interest needs no new code, any city can be searched for, and a new learning method is one Python file.
 
 **Compared with what you may use today:**
 
@@ -389,6 +389,7 @@ backend/tests/      server tests
 backend/scripts/    city builder and evaluation scripts
 frontend/src/       the app
 data/cities/        Taipei and Tokyo
+data/custom_cities/ cities you added with the search (created by the app)
 eval/               simulated travellers that compare the learning methods
 docs/               architecture, learning methods, prompts
 ```
@@ -396,12 +397,26 @@ docs/               architecture, learning methods, prompts
 </details>
 
 <details>
-<summary><b>The cities, and how to add one</b></summary>
+<summary><b>The cities: two prepared by hand, and any other one</b></summary>
 
-Taipei has 55 hand-picked landmarks and Tokyo 72. Each city file also holds its language and a short local guide with etiquette, which
+**Any other city (experimental).** Type its name under *Any other city*, or in *Create New Trip → Another city…*, and pick the right
+place among its namesakes. The app then builds the city's file by itself, with no AI and no key:
+
+| What | From |
+|---|---|
+| centre, map area, country | OpenStreetMap (Photon) |
+| up to 40 well-known places, with photos | Wikipedia |
+| a short local guide: food, etiquette, districts, safety | [Wikivoyage](https://en.wikivoyage.org), written by travellers (CC BY-SA 4.0), shortened and quoted |
+| language for phrases, time zone | tables in the code and the time zone database |
+
+It takes about 10 seconds and happens while you type your interests. The files are kept in `data/custom_cities/`. We tried ten cities with
+the real AI, among them Valencia, Seoul, Cairo, Sofia and the village of El Chaltén. Nobody checked these cities by hand, so expect more
+*approximate location* pins than in Taipei or Tokyo. This needs the real map (`GEO_MOCK=0`).
+
+**Prepared by hand.** Taipei has 55 hand-picked landmarks and Tokyo 72. Each city file also holds its language and a short local guide with etiquette, which
 the AI uses for tips and phrases. Quests are not limited to these landmarks.
 
-To add a city, add an entry to `backend/scripts/cities.json`, then run (needs internet, no AI key):
+To prepare another city by hand, add an entry to `backend/scripts/cities.json`, then run (needs internet, no AI key):
 
 ```bash
 python backend/scripts/build_city.py <city> --dry-run    # preview the landmarks
@@ -464,8 +479,8 @@ There are no accounts and no tracking. Your profile, answers and photos are stor
 | To | What |
 |---|---|
 | OpenRouter (the AI) | your interests, situation and past answers, the text you type, and the name of the place you are near |
-| Map search (Photon, Nominatim) | the places to look up, and the point you chose in "I'm near…" |
-| Wikipedia | searches made from your interests, and place names |
+| Map search (Photon, Nominatim) | the city you search for, the places to look up, and the point you chose in "I'm near…" |
+| Wikipedia, Wikivoyage | searches made from your interests, place names, and the city you add |
 | OpenStreetMap, Wikimedia, Google Fonts | nothing about you: your browser loads map images, place photos and fonts from them, as on any website |
 
 Speech input uses your browser's own service, which may process the audio online.
@@ -480,8 +495,8 @@ Speech input uses your browser's own service, which may process the audio online
 They need no key and no network.
 
 ```bash
-cd backend && pytest -q                      # 916 tests
-cd frontend && npm test && npm run build     # 213 tests, then a full build
+cd backend && pytest -q                      # 954 tests
+cd frontend && npm test && npm run build     # 217 tests, then a full build
 ```
 
 </details>
@@ -490,10 +505,12 @@ cd frontend && npm test && npm run build     # 213 tests, then a full build
 
 - A map search confirms that a place exists, **not** its opening hours or prices. Check before you go.
 - When a place is not found by name, its pin is put at the neighbourhood and marked *approximate location*.
+- Cities other than Taipei and Tokyo are built automatically and not checked: sources are thinner in small towns, and a phrase can be in
+  the country's main language where locals use another one.
 - The AI itself labels a quest as indoor, quiet or cheap. The rules use those labels, so a wrong label can slip through.
 - Fit estimates are estimates, not exact probabilities.
 - The app is a prototype for one traveller on one computer: no accounts and no login. Do not put it on a public server.
 
 The evaluation report, its results and the presentation are supplied separately.
 
-Photos in the app and in the screenshots come from Wikimedia Commons, with the credit shown on each photo. Map data © OpenStreetMap contributors.
+Photos in the app and in the screenshots come from Wikimedia Commons, with the credit shown on each photo. Map data © OpenStreetMap contributors. Local guides of added cities: Wikivoyage, CC BY-SA 4.0.

@@ -69,4 +69,5 @@ Random choices are seeded.
 | `backend/tests/` | tests; they never use the network or a key |
 | `frontend/src/` | React app: `pages/`, `components/`, `lib/` |
 | `data/cities/` | Taipei and Tokyo: landmarks, local guide, language |
+| `data/custom_cities/` | cities added with the search, built by `backend/app/any_city.py` (not committed) |
 | `eval/` | simulated travellers that compare the learning methods |
