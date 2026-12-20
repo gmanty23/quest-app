@@ -2,7 +2,7 @@
 
 - Every real trial process logs its LLM usage to ONE file, `eval/results/llm_usage_trials.jsonl` (set by
   `run.setup_env`), and runs with `LLM_BUDGET_USD` = the cap. So the app's own budget guard stops calls at the cap
-  as a last line, and the app's all-time budget for `data/llm_usage.jsonl` (default $5) is not consumed by the trials.
+  as a last line, and the app's all-time budget for `data/llm_usage.jsonl` (default $10) is not consumed by the trials.
 - `spent()` = everything the trials have spent so far (measure + main run + stability + actor), read from that file.
 - `Gate` reserves an episode's estimated cost before it starts, so parallel episodes cannot overshoot the cap together.
 - `failing(meter)`: more than 10 % of the first fresh calls failed → stop, so a broken key or model cannot burn money.

@@ -207,7 +207,7 @@ All settings are in `backend/.env`, with comments. Restart the backend after a c
 | Setting | Default | Meaning |
 |---|---|---|
 | `OPENROUTER_API_KEY` | empty | the only one you must fill in |
-| `LLM_BUDGET_USD` | `5.0` | the app stops calling the AI once it has spent this much in total |
+| `LLM_BUDGET_USD` | `10.0` | the app stops calling the AI once it has spent this much in total |
 | `LLM_MOCK`, `GEO_MOCK` | `0`, `0` | `1` = simulated AI, offline places |
 | `DEFAULT_LEARNER` | `al_entropy` | learning method of a new trip |
 | `STAMP_ART` | `full` | `off` = no AI-drawn stamps |

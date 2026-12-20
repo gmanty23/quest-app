@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     openrouter_api_key: str = ""
     llm_model: str = "google/gemini-3.8-flash"  # every call except cards and missions; reasoning low
     llm_fallback_model: str = "openai/gpt-4.1-mini"  # same strict json_schema behaviour as the primary
-    llm_budget_usd: float = 5.0  # cumulative spend logged in llm_usage.jsonl; real calls stop at this amount
+    llm_budget_usd: float = 10.0  # cumulative spend logged in llm_usage.jsonl; real calls stop at this amount
     llm_usage_path: str = ""  # default <data_dir>/llm_usage.jsonl (the live tests point it at the real data/ file)
     live_min_remaining_usd: float = 0.5  # `pytest -m live` and the smoke script refuse to start below this
     llm_timeout_s: float = 30.0  # per request (classification, answers)
