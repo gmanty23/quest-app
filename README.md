@@ -18,7 +18,7 @@ You have a free afternoon in Taipei. You could follow the same top-ten list as e
 roof hunting for its strangest carving, ask a night-market vendor which sauce they would choose, and go home with a passport full of
 stamps that nobody else has.
 
-**Quest Companion writes that afternoon for you.** Tell it what you love, from *night markets* to *that
+**Quest Companion writes that afternoon for you.** Tell it what you love, no matter how niche or specific, from *night markets* to *that
 one video game set in Taiwan*, and it deals you six small quests in real places, each with a
 story, steps to follow and local tips. Take the ones you like, turn down the rest, and say why. It listens: every answer makes the
 next six a little more *you*.
@@ -101,7 +101,7 @@ npm run dev
 ## As niche as you are
 
 Most travel apps ask you to tick *Food*, *Culture* or *Nature*. Here an interest can be anything you can say in a few words: a video
-game set in the city, one way of making coffee, a director's films, the gossip behind an old mansion. There is no fixed list.
+game set in the city, hand-drip coffee, a director's films, self-published comics. There is no fixed list.
 The app searches for sources about that interest **in this city**, and the AI turns what it finds into something to do.
 
 Real quests the app wrote in our tests:
@@ -114,14 +114,39 @@ Real quests the app wrote in our tests:
 | Zines & small press | **Read the mini-comics at Mangasick**: choose a self-published comic from the shelves |
 | Quiet cafés (Tokyo) | **Order the aged coffee at L'Ambre**: ask which aged beans they would serve black |
 
-### How it finds out what you like
+### Interest bubbles
 
-You do not have to know it all on day one. Your interests live in **Trip DNA**, and they grow in five ways:
+Each interest is a **bubble** in **Trip DNA**. Bubbles are what the app learns about, and what every board is drawn from.
+
+<img src="docs/images/interests.jpg" width="900" alt="Typing niche interests, the first quest made from one of them, the interest bubbles with four suggestions in Trip DNA, and the liking and evidence of each in Developer Mode">
+
+*Left to right: what you type · a quest made from it · your bubbles, where a dashed outline means a suggestion · what the app believes, in Developer Mode.*
+
+**Every board is a sample of your bubbles.** For each new board, code picks **5 of them**: the **3 you like most** and the **2 it knows
+least about**. The AI writes quests for those five, plus ideas from outside your list. So the board uses what it knows, and
+also asks about what it does not.
+
+**Every answer changes the bubbles**, and so the next sample. This is the session in the pictures:
+
+| What the traveller did | What changed |
+|---|---|
+| typed five interests | five bubbles, all with the same high liking (θ = 0.80) and no answers yet |
+| **accepted** the *Taipei Story* and zine quests | *Edward Yang Films* and *Indie Zines* went **up** to 0.89 |
+| **declined** the old mansion quest: "Not interested" | *Historic Mansions* went **down** to 0.54 |
+| nothing: the AI looked at these answers by itself | it **suggested** *Taiwanese New Cinema* ("Because you like Edward Yang Films") and *Alternative Art Spaces* ("Because you like Indie Zines") |
+| **accepted the surprise**, a craft beer quest | a new bubble, *Craft Beer*, at 0.17; more suggestions followed |
+
+A suggestion starts at 0: the app has no opinion until you keep it or answer a quest about it. "Too far" or "Raining" would have
+changed no bubble at all.
+
+### Where bubbles come from
+
+You do not have to know it all on day one. The list grows in five ways:
 
 | Source | What happens |
 |---|---|
 | **You say it** | type or speak freely; the AI splits your text into short interests. "No crowded malls" works too, as something to avoid |
-| **You answer quests** | accepting, declining and rating move the liking of the interests behind each quest |
+| **You answer quests** | accepting, declining and rating change the liking of the interests behind each quest |
 | **It tests** | 2 of the 6 quests try interests it is least sure about, so it does not repeat your favourites forever |
 | **It surprises you** | 1 of the 6 comes from outside your interests. Like it, and a new interest is added |
 | **It suggests** | every few answers, the AI reads what you did and proposes up to 2 new interests. Your notes and guide questions can add some too |
