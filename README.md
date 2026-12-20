@@ -2,27 +2,38 @@
 
 # Quest Companion
 
-**An AI travel companion that turns a city into short, real-world quests, and learns what you like from every answer.**
+### Don't just visit a city. Play it.
+
+**An AI companion that turns Taipei and Tokyo into real-world quests, and gets to know you with every answer.**
 
 Human–AI Interaction & Collaboration (CSIE 5648), National Taiwan University · Team 6 · 2026
 
-[Quick start](#quick-start) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Settings](#settings) · [Troubleshooting](#troubleshooting)
+[Quick start](#quick-start) · [5-minute demo](#five-minute-demo) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
 
 <img src="docs/images/hero.jpg" width="900" alt="Four screens of the app: the quest board, an open mission, an active mission and the passport">
 
 </div>
 
-## What it is
+You have a free afternoon in Taipei. You could follow the same top-ten list as everyone else. Or you could stand under a temple
+roof hunting for its strangest carving, ask a night-market vendor which sauce they would choose, and go home with a passport full of
+stamps that nobody else has.
 
-You are already in the city and have an hour free. Quest Companion suggests six small quests nearby, such as *"Read the Guanyin
-hall at Longshan"*. You accept or decline, and say why. The app uses your answer to choose better quests next time.
+**Quest Companion writes that afternoon for you.** Tell it what you love and it deals you six small quests in real places, each with a
+story, steps to follow and local tips. Take the ones you like, turn down the rest, and say why. It listens: every answer makes the
+next six a little more *you*.
 
-- **It asks for reasons.** "Not interested" changes what the app thinks you like. "Too far" or "Raining" only changes the next board.
-- **It tests its guesses.** Three quests are safe bets, two test something it is unsure about, and one is a new idea.
-- **It checks the AI.** Places are looked up on a real map, and rules such as rain, distance and budget are enforced by code.
-- **It explains itself.** Every quest says why it was chosen, and Developer Mode shows what happened behind it.
+## Why it is different
 
-Cities: **Taipei** and **Tokyo**.
+| A list or a chatbot | Quest Companion |
+|---|---|
+| tells you what to **see** | gives you something to **do** there: look closer, taste, ask, take the photo |
+| waits for the right question | brings ideas to you, including one you would not have asked for |
+| may treat "not today" as "never" | asks why. *Too tired* changes today's quests; *not interested* changes what it thinks you like |
+| can suggest a place that does not exist | looks every place up on a real map, and says when the location is only approximate |
+| keeps its reasons to itself | explains every quest, and opens its whole "brain" in [Developer Mode](#developer-mode) |
+| leaves you with a chat log | leaves you with AI-drawn stamps, trophies and a photo gallery |
+
+You stay in charge: you can keep, drop or add interests, and undo your answers.
 
 ## Quick start
 
@@ -74,6 +85,17 @@ npm run dev
 > **No key?** Set `LLM_MOCK=1` and `GEO_MOCK=1` in `backend/.env` and restart the backend. The whole app then runs offline and
 > free, with ready-made quests instead of AI. A badge on the board says so.
 
+## Five-minute demo
+
+1. Choose **Taipei** and type `street food, night markets, indie music and old temples`. Press **Start exploring**.
+2. When the board appears, press **I'm near…** and choose *Longshan Temple*, so the app can measure distances.
+3. Open **Story & mission** on a card, then press **ⓘ** to see why it was chosen and what was checked.
+4. **Accept** one quest. **Decline** another with *Too far*, and a third with *Not interested*.
+5. Press the **wrench** 🔧 and open **Activity**. *Too far* only added a limit; *Not interested* changed an interest.
+6. In **Active Missions**, open the **Field Notes** (book button) and ask the guide a question.
+7. Press **Complete Mission**, give it some stars, and see your new stamp in **Passport**.
+8. Press **Refresh** for a board that uses everything you just told it.
+
 ## A tour of the app
 
 ### 1. Start
@@ -102,13 +124,13 @@ Pick a city, then type or say what you like and what you want to avoid. You do t
 ### 3. Active Missions
 
 - **Steps** are ticked with a photo, BeReal-style: first the view, then your face. Each step suggests a fun shot.
-- **Field Notes** (book button) has background, hints and local manners, with useful phrases when the quest involves talking.
+- **Field Notes** (book button) has background, hints and local manners, with useful phrases, which the app can read aloud, when the quest involves talking.
   You can ask the guide your own question.
 - **Complete Mission** asks for a rating and a note. Both teach the app.
 
 <img src="docs/images/missions.jpg" width="900" alt="An active mission, its steps, its Field Notes and the rating dialog">
 
-Photos stay on your computer, in `data/photos/`. The camera works on `localhost`.
+Your step photos never leave your computer.
 
 ### 4. Passport
 
@@ -181,7 +203,7 @@ The formulas, and how to add a method, are in [docs/LEARNING_METHODS.md](docs/LE
 5. **Critic.** Your answer is sorted: is it about your **taste**, or only about **today**?
 6. **Update.** Only taste changes the interest scores: the liking θ and the evidence v. "Too tired" becomes a limit for the next board.
 
-Everything is saved as events, so any answer can be undone, and the next board starts from the new state. The other screens feed
+Everything is saved as events, so answers can be undone one by one, latest first, and the next board starts from the new state. The other screens feed
 the same memory: interests typed in **Trip DNA**, and missions opened, questions asked and ratings given in **Mission** and **Passport**.
 **Developer Mode** shows every step.
 
@@ -235,6 +257,20 @@ new board is written after each answer. Developer Mode → System shows the runn
 | Port 8000 or 5173 is busy | stop the other program. The app expects these two ports |
 | The map is grey | map images need an internet connection |
 | The microphone button is missing | speech input needs Chrome or Edge |
+
+## Privacy
+
+There are no accounts and no tracking. Your profile, answers and photos are stored in the `data/` folder on your computer.
+To work, the app contacts these services:
+
+| To | What |
+|---|---|
+| OpenRouter (the AI) | your interests, situation and past answers, the text you type, and the name of the place you are near |
+| Map search (Photon, Nominatim) | the places to look up, and the point you chose in "I'm near…" |
+| Wikipedia | searches made from your interests, and place names |
+| OpenStreetMap, Wikimedia, Google Fonts | nothing about you: your browser loads map images, place photos and fonts from them, as on any website |
+
+Speech input uses your browser's own service, which may process the audio online.
 
 ## Tests
 
