@@ -8,7 +8,7 @@
 
 Human–AI Interaction & Collaboration (CSIE 5648), National Taiwan University · Team 6 · 2026
 
-[Quick start](#quick-start) · [5-minute demo](#five-minute-demo) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
+[Quick start](#quick-start) · [5-minute demo](#five-minute-demo) · [Your interests](#as-niche-as-you-are) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
 
 <img src="docs/images/hero.jpg" width="900" alt="Four screens of the app: the quest board, an open mission, an active mission and the passport">
 
@@ -18,7 +18,8 @@ You have a free afternoon in Taipei. You could follow the same top-ten list as e
 roof hunting for its strangest carving, ask a night-market vendor which sauce they would choose, and go home with a passport full of
 stamps that nobody else has.
 
-**Quest Companion writes that afternoon for you.** Tell it what you love and it deals you six small quests in real places, each with a
+**Quest Companion writes that afternoon for you.** Tell it what you love, from *night markets* to *that
+one video game set in Taiwan*, and it deals you six small quests in real places, each with a
 story, steps to follow and local tips. Take the ones you like, turn down the rest, and say why. It listens: every answer makes the
 next six a little more *you*.
 
@@ -27,6 +28,7 @@ next six a little more *you*.
 | A list or a chatbot | Quest Companion |
 |---|---|
 | tells you what to **see** | gives you something to **do** there: look closer, taste, ask, take the photo |
+| starts from broad categories: food, museums, nature | starts from **your** words, however niche: a film director, a video game, small-press comics, old shop signs |
 | waits for the right question | brings ideas to you, including one you would not have asked for |
 | may treat "not today" as "never" | asks why. *Too tired* changes today's quests; *not interested* changes what it thinks you like |
 | can suggest a place that does not exist | looks every place up on a real map, and says when the location is only approximate |
@@ -96,6 +98,43 @@ npm run dev
 7. Press **Complete Mission**, give it some stars, and see your new stamp in **Passport**.
 8. Press **Refresh** for a board that uses everything you just told it.
 
+## As niche as you are
+
+Most travel apps ask you to tick *Food*, *Culture* or *Nature*. Here an interest can be anything you can say in a few words: a video
+game set in the city, one way of making coffee, a director's films, the gossip behind an old mansion. There is no fixed list.
+The app searches for sources about that interest **in this city**, and the AI turns what it finds into something to do.
+
+Real quests the app wrote in our tests:
+
+| Interest | Quest |
+|---|---|
+| *Detention* (video game) | **Read the White Terror cells**: walk the former military prison behind the game's martial-law dread |
+| Edward Yang films | **Trace Ah-lung's shop on Dihua**: find the cloth-merchant street of *Taipei Story* |
+| Jimmy Liao picture books | **Find Jimmy's murals at Nangang**: follow his characters through a metro station |
+| Zines & small press | **Read the mini-comics at Mangasick**: choose a self-published comic from the shelves |
+| Quiet cafés (Tokyo) | **Order the aged coffee at L'Ambre**: ask which aged beans they would serve black |
+
+### How it finds out what you like
+
+You do not have to know it all on day one. Your interests live in **Trip DNA**, and they grow in five ways:
+
+| Source | What happens |
+|---|---|
+| **You say it** | type or speak freely; the AI splits your text into short interests. "No crowded malls" works too, as something to avoid |
+| **You answer quests** | accepting, declining and rating move the liking of the interests behind each quest |
+| **It tests** | 2 of the 6 quests try interests it is least sure about, so it does not repeat your favourites forever |
+| **It surprises you** | 1 of the 6 comes from outside your interests. Like it, and a new interest is added |
+| **It suggests** | every few answers, the AI reads what you did and proposes up to 2 new interests. Your notes and guide questions can add some too |
+
+**You have the last word on suggestions.** They appear in Trip DNA with a reason, such as *"Because you like old temples"*. Press ✓ to
+keep one or × to drop it. If you do neither, the app may test it with a quest. Dropping is not a dislike; it only removes the interest.
+
+**It keeps the list tidy.** "Night markets" and "evening street markets" become one interest, related ones are linked, and all are
+grouped by theme. The theme only organises the list: the app learns about *Edward Yang films*, not about "Culture".
+
+**Each interest has two numbers:** how much the app thinks you like it, and how much evidence it has. So it knows the
+difference between "you dislike this" and "I have not asked yet". You can see both in [Developer Mode](#developer-mode).
+
 ## A tour of the app
 
 ### 1. Start
@@ -139,7 +178,7 @@ Bronze, Silver and Gold levels, a photo gallery, and **Finish trip**, which show
 
 ### 5. Trip DNA
 
-This is what the app knows about you, and you can change all of it.
+This is what the app knows about you, and you can change it. [How interests are found and suggested](#as-niche-as-you-are).
 
 - **Interests**: keep ✓ or drop × a suggestion, restore an avoided one, or type new ones.
 - **Social battery**: Observer, Explorer or Connector. Quests that need more social energy are removed.
