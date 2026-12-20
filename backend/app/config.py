@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     research: str = "wikipedia"  # wikipedia | web (G2: + web search, today's events) | off. Never used in mock mode
     research_parallel: int = Field(default=4, ge=1, le=8)
     research_budget_s: float = 8.0  # max seconds a board waits for its sources
-    nominatim_user_agent: str = "quest-app-ntu-haico/0.1 (contact: your-team-email)"  # also sent to Photon
+    nominatim_user_agent: str = "quest-companion-class-project/0.1 (+https://github.com/gmanty23/quest-app)"  # also sent to Photon
     geocoder: str = "photon"  # photon (parallel, Nominatim as fallback) | nominatim
     photon_url: str = "https://photon.komoot.io"
     geo_parallel: int = Field(default=1, ge=1, le=8)  # Photon requests at once; bursts of 4 got our IP refused

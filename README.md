@@ -34,6 +34,8 @@ next six a little more *you*.
 - 🧭 **It knows you, and still surprises you.** Each board mixes three safe bets, two tests and one idea from outside your interests.
 - 🌧️ **"Not today" is not "never".** *Too tired* or *raining* only changes today's quests. *Not interested* changes what it thinks you like.
 - 🗺️ **Checked by code, not by trust.** Places are looked up on a real map, and rain, budget and distance are rules the AI cannot skip.
+- 🗣️ **It gets you talking to people.** *Speak local* quests send you to order, ask or chat in Mandarin or Japanese, with phrase cards the app
+  can read aloud. You decide how social you feel today, and a quiet day has none.
 - 🏅 **Something to show for it.** Each finished quest earns a stamp drawn for you, next to your photos and Bronze, Silver and Gold trophies, all designed to give you a sense of achievement.
 - 👆 **Easy to use.** Say what you like once, then simply accept or decline or naturally interact with the guide. No long forms and no prompts to write.
 - 📈 **Built to grow.** However many bubbles you collect, the AI is sent only five per board, so requests stay small. A new
@@ -143,6 +145,9 @@ Pick a city, then type or say what you like and what you want to avoid. You do t
 | **Probe** | 2 | tests an interest the app is unsure about |
 | **Something new** | 1 | an idea outside your interests |
 
+- Each card shows **about how long it takes**, including the trip there once you have set where you are.
+- **🗣 Speak local** marks a quest where you talk to someone. Your social battery sets the limit: none for Observer, one for Explorer,
+  two for Connector.
 - **Story & mission** writes the full quest: the story, the steps, sources and a photo of the place.
 - **Accept** moves it to Active Missions. **Decline** asks for a reason.
 - **I'm near…** sets where you are, so distances are real. The map button shows the quests on a map.
@@ -157,6 +162,7 @@ Pick a city, then type or say what you like and what you want to avoid. You do t
 - **Steps** are ticked with a photo, BeReal-style: first the view, then your face. Each step suggests a fun shot.
 - **Field Notes** (book button) has background, hints and local manners, with useful phrases, which the app can read aloud, when the quest involves talking.
   You can ask the guide your own question, and what you ask can suggest [new interest bubbles](#where-bubbles-come-from).
+- A **timer** shows how long you have been on the quest.
 - **Complete Mission** asks for a rating and a note. Both teach the app.
 
 <img src="docs/images/missions.jpg" width="900" alt="An active mission, its steps, its Field Notes and the rating dialog">
@@ -165,8 +171,8 @@ Your step photos never leave your computer.
 
 ### 4. Passport
 
-Every completed mission earns a **stamp drawn by AI**, and the stamps of one trip share a style. Passport also has trophies with
-Bronze, Silver and Gold levels, a photo gallery, and **Finish trip**, which shows a recap.
+Every completed mission earns a **stamp drawn by AI**, and the stamps of one trip share a style. Passport also has a photo gallery, trophies with
+Bronze, Silver and Gold levels, such as *Quest Hunter*, *Speedrunner*, *Shutterbug* and *Local Tongue* (for Speak local quests), and **Finish trip**, which shows a recap.
 
 ### 5. Trip DNA
 
@@ -388,6 +394,25 @@ docs/               architecture, learning methods, prompts
 ```
 
 </details>
+
+<details>
+<summary><b>The cities, and how to add one</b></summary>
+
+Taipei has 55 hand-picked landmarks and Tokyo 72. Each city file also holds its language and a short local guide with etiquette, which
+the AI uses for tips and phrases. Quests are not limited to these landmarks.
+
+To add a city, add an entry to `backend/scripts/cities.json`, then run (needs internet, no AI key):
+
+```bash
+python backend/scripts/build_city.py <city> --dry-run    # preview the landmarks
+python backend/scripts/build_city.py <city>              # write data/cities/<city>.json
+```
+
+Landmarks, coordinates and photos come from Wikipedia and OpenStreetMap, never from the AI. Check the file by hand afterwards.
+
+</details>
+
+**API:** while the backend runs, every call is listed at http://localhost:8000/docs.
 
 More: [architecture](docs/ARCHITECTURE.md) · [learning methods](docs/LEARNING_METHODS.md) · [prompts](docs/PROMPTS.md)
 

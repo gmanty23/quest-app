@@ -20,7 +20,7 @@ from app.verifier import NOMINATIM_URL, haversine  # noqa: E402
 
 def main(city_name: str) -> int:
     city = load_city(city_name)
-    ua = os.environ.get("NOMINATIM_USER_AGENT", "quest-app-ntu-haico/0.1 (contact: your-team-email)")
+    ua = os.environ.get("NOMINATIM_USER_AGENT", "quest-companion-class-project/0.1 (+https://github.com/gmanty23/quest-app)")
     vb = city["viewbox"]
     bad = 0
     with httpx.Client(headers={"User-Agent": ua}, timeout=10.0) as c:
