@@ -34,8 +34,8 @@ next six a little more *you*.
 - 🧭 **It knows you, and still surprises you.** Each board mixes three safe bets, two tests and one idea from outside your interests.
 - 🌧️ **"Not today" is not "never".** *Too tired* or *raining* only changes today's quests. *Not interested* changes what it thinks you like.
 - 🗺️ **Checked by code, not by trust.** Places are looked up on a real map, and rain, budget and distance are rules the AI cannot skip.
-- 🏅 **Something to show for it.** Each finished quest earns a stamp drawn for you, next to your photos and Bronze, Silver and Gold trophies.
-- 👆 **Easy to use.** Say what you like once, then simply accept or decline. No long forms and no prompts to write.
+- 🏅 **Something to show for it.** Each finished quest earns a stamp drawn for you, next to your photos and Bronze, Silver and Gold trophies, improving the sense of achievement and making the user want to keep doing quests.
+- 👆 **Easy to use.** Say what you like once, then simply accept or decline or naturally interact with the guide. No long forms and no prompts to write.
 - 📈 **Built to grow.** However many bubbles you collect, the AI is sent only five per board, so requests stay small. A new
   interest needs no new code, a new city is one data file, and a new learning method is one Python file.
 
@@ -125,53 +125,7 @@ Real quests the app wrote in our tests:
 | Zines & small press | **Read the mini-comics at Mangasick**: choose a self-published comic from the shelves |
 | Quiet cafés (Tokyo) | **Order the aged coffee at L'Ambre**: ask which aged beans they would serve black |
 
-### Interest bubbles
-
-Each interest is a **bubble** in **Trip DNA**. Bubbles are what the app learns about, and what every board is drawn from.
-
-<img src="docs/images/interests.jpg" width="900" alt="Typing niche interests, the first quest made from one of them, the interest bubbles with four suggestions in Trip DNA, and the liking and evidence of each in Developer Mode">
-
-*Left to right: what you type · a quest made from it · your bubbles, where a dashed outline means a suggestion · what the app believes, in Developer Mode.*
-
-**Every board is a sample of your bubbles.** For each new board, code picks **5 of them**: the **3 you like most** and the **2 it knows
-least about**. The AI writes quests for those five, plus ideas from outside your list. So the board uses what it knows, and
-also asks about what it does not.
-
-**Every answer changes the bubbles**, and so the next sample. This is the session in the pictures:
-
-| What the traveller did | What changed |
-|---|---|
-| typed five interests | five bubbles, all with the same high liking (θ = 0.80) and no answers yet |
-| **accepted** the *Taipei Story* and zine quests | *Edward Yang Films* and *Indie Zines* went **up** to 0.89 |
-| **declined** the old mansion quest: "Not interested" | *Historic Mansions* went **down** to 0.54 |
-| nothing: the AI looked at these answers by itself | it **suggested** *Taiwanese New Cinema* ("Because you like Edward Yang Films") and *Alternative Art Spaces* ("Because you like Indie Zines") |
-| **accepted the surprise**, a craft beer quest | a new bubble, *Craft Beer*, at 0.17; more suggestions followed |
-
-A suggestion starts at 0: the app has no opinion until you keep it or answer a quest about it. "Too far" or "Raining" would have
-changed no bubble at all.
-
-### Where bubbles come from
-
-You do not have to know it all on day one. The list grows in seven ways:
-
-| Source | What happens |
-|---|---|
-| **You say it** | type or speak freely; the AI splits your text into short interests. "No crowded malls" works too, as something to avoid |
-| **You answer quests** | accepting, declining and rating change the liking of the interests behind each quest |
-| **It tests** | 2 of the 6 quests try interests it is least sure about, so it does not repeat your favourites forever |
-| **It surprises you** | 1 of the 6 comes from outside your interests. Like it, and a new interest is added |
-| **It suggests** | every few answers, the AI reads what you did and proposes up to 2 new interests |
-| **You ask the guide** | during a quest, you can ask your own question in its **Field Notes**. If the question reveals a new interest, it becomes a suggested bubble. Asking *"Who carved these puppets?"* could suggest *Puppet carving* |
-| **You write a note** | what you write when you finish a quest is read the same way. The stars you give also change the bubbles behind that quest |
-
-**You have the last word on suggestions.** They appear in Trip DNA with a reason, such as *"Because you like old temples"*. Press ✓ to
-keep one or × to drop it. If you do neither, the app may test it with a quest. Dropping is not a dislike; it only removes the interest.
-
-**It keeps the list tidy.** "Night markets" and "evening street markets" become one interest, related ones are linked, and all are
-grouped by theme. The theme only organises the list: the app learns about *Edward Yang films*, not about "Culture".
-
-**Each interest has two numbers:** how much the app thinks you like it, and how much evidence it has. So it knows the
-difference between "you dislike this" and "I have not asked yet". You can see both in [Developer Mode](#developer-mode).
+How these interests are stored, tested and suggested is explained in [Interest bubbles](#interest-bubbles).
 
 ## A tour of the app
 
@@ -216,7 +170,7 @@ Bronze, Silver and Gold levels, a photo gallery, and **Finish trip**, which show
 
 ### 5. Trip DNA
 
-This is what the app knows about you, and you can change it. [How interests are found and suggested](#as-niche-as-you-are).
+This is what the app knows about you, and you can change it. [How interests are found and suggested](#interest-bubbles).
 
 - **Interests**: keep ✓ or drop × a suggestion, restore an avoided one, or type new ones.
 - **Social battery**: Observer, Explorer or Connector. Quests that need more social energy are removed.
@@ -242,30 +196,16 @@ Use **Simple** for plain words or **Technical** for the numbers and ids.
 | **Activity** | everything that happened, with each effect under its cause |
 | **System** | undo, reset, AI stamps on or off, models in use, budget, cost per type of call, prompt versions |
 
+The learning methods you can choose are explained in [How the learners work](#how-the-learners-work).
+
 **A quick experiment.** Accept a quest, then open *Interests*: its interest has moved, and *Activity* shows by how much. Now
 decline another quest with "Too far": no interest moves.
-
-### Learning methods
-
-Choose one in *Overview*. It applies from the next board and keeps what was learned so far.
-
-| Method | In one line |
-|---|---|
-| **Active learning: uncertainty** (default) | learns a liking per interest; tests what it can predict least |
-| Bandit | the same learning; tests quests with good chances and little evidence |
-| Active learning: Thompson, random, no exploration | the same learning with other ways to choose the tests |
-| Bandit with pair likings | also learns that two interests work well together |
-| Few-shot | an AI model predicts your answer from similar past ones |
-| Chain of thoughts | as few-shot, but the AI reasons about you first; the reasoning is shown in *Last board* |
-| Fusion | starts with the AI's guess and moves to the bandit as evidence grows |
-| Direct prompting | a chatbot-style baseline: the AI reads your whole history |
-| Controls: static prior, random, no learning | for comparison; they do not learn |
-
-The formulas, and how to add a method, are in [docs/LEARNING_METHODS.md](docs/LEARNING_METHODS.md).
 
 ## How it works
 
 **The AI writes, code decides.** The AI handles language. Memory, rules, distances, place checks and the default learning method are ordinary code.
+
+### The loop
 
 <img src="docs/images/architecture.png" width="900" alt="Architecture: outside services feed the backend loop of context, write, verify, learner, critic and update, connected to the frontend screens">
 
@@ -284,6 +224,144 @@ Everything is saved as events, so answers can be undone one by one, latest first
 the same memory: interests typed in **Trip DNA**, and missions opened, questions asked and ratings given in **Mission** and **Passport**.
 **Developer Mode** shows every step.
 
+### Interest bubbles
+
+Each interest is a **bubble** in **Trip DNA**. Bubbles are what the app learns about, and what every board is drawn from.
+
+<img src="docs/images/interests.jpg" width="900" alt="Typing niche interests, the first quest made from one of them, the interest bubbles with four suggestions in Trip DNA, and the liking and evidence of each in Developer Mode">
+
+*Left to right: what you type · a quest made from it · your bubbles, where a dashed outline means a suggestion · what the app believes, in Developer Mode.*
+
+**Each interest has two numbers:** how much the app thinks you like it, and how much evidence it has. So it knows the
+difference between "you dislike this" and "I have not asked yet". You can see both in [Developer Mode](#developer-mode).
+
+**Every board is a sample of your bubbles.** For each new board, code picks **5 of them**: the **3 you like most** and the **2 it knows
+least about**. The AI writes quests for those five, plus ideas from outside your list. So the board uses what it knows, and
+also asks about what it does not.
+
+**Every answer changes the bubbles**, and so the next sample.
+
+<details>
+<summary><b>See it step by step in a real session</b></summary>
+
+This is the session in the pictures:
+
+| What the traveller did | What changed |
+|---|---|
+| typed five interests | five bubbles, all with the same high liking (θ = 0.80) and no answers yet |
+| **accepted** the *Taipei Story* and zine quests | *Edward Yang Films* and *Indie Zines* went **up** to 0.89 |
+| **declined** the old mansion quest: "Not interested" | *Historic Mansions* went **down** to 0.54 |
+| nothing: the AI looked at these answers by itself | it **suggested** *Taiwanese New Cinema* ("Because you like Edward Yang Films") and *Alternative Art Spaces* ("Because you like Indie Zines") |
+| **accepted the surprise**, a craft beer quest | a new bubble, *Craft Beer*, at 0.17; more suggestions followed |
+
+A suggestion starts at 0: the app has no opinion until you keep it or answer a quest about it. "Too far" or "Raining" would have
+changed no bubble at all.
+
+</details>
+
+### Where bubbles come from
+
+You do not have to know it all on day one. The list grows from what you type, your answers, your questions to the guide, your notes, and the app's own tests, surprises and suggestions.
+
+<details>
+<summary><b>The seven sources, one by one</b></summary>
+
+| Source | What happens |
+|---|---|
+| **You say it** | type or speak freely; the AI splits your text into short interests. "No crowded malls" works too, as something to avoid |
+| **You answer quests** | accepting, declining and rating change the liking of the interests behind each quest |
+| **It tests** | 2 of the 6 quests try interests it is least sure about, so it does not repeat your favourites forever |
+| **It surprises you** | 1 of the 6 comes from outside your interests. Like it, and a new interest is added |
+| **It suggests** | every few answers, the AI reads what you did and proposes up to 2 new interests |
+| **You ask the guide** | during a quest, you can ask your own question in its **Field Notes**. If the question reveals a new interest, it becomes a suggested bubble. Asking *"Who carved these puppets?"* could suggest *Puppet carving* |
+| **You write a note** | what you write when you finish a quest is read the same way. The stars you give also change the bubbles behind that quest |
+
+</details>
+
+<details>
+<summary><b>Keeping, dropping and merging suggestions</b></summary>
+
+**You have the last word on suggestions.** They appear in Trip DNA with a reason, such as *"Because you like old temples"*. Press ✓ to
+keep one or × to drop it. If you do neither, the app may test it with a quest. Dropping is not a dislike; it only removes the interest.
+
+**It keeps the list tidy.** "Night markets" and "evening street markets" become one interest, related ones are linked, and all are
+grouped by theme. The theme only organises the list: the app learns about *Edward Yang films*, not about "Culture".
+
+</details>
+
+### How the learners work
+
+A **learner** is the part that gets to know you. It does three things, again and again:
+
+1. **Score.** It gives every checked quest a *fit estimate*: how likely you are to want it.
+2. **Choose.** It picks 3 quests with a high score, and 2 that would teach it the most.
+3. **Update.** It learns from your answer, then starts again.
+
+**The default is a bandit.** The name comes from slot machines: you want to play the best one, but you only find it by trying others
+too. Here, each bubble keeps its **liking** and its **evidence**, and the learner balances using what it knows with finding out more.
+It is plain code: free, instant, and you can read every number in Developer Mode.
+
+**It learns only from taste:**
+
+| Your answer | What the learner hears |
+|---|---|
+| Accept, or save to your preferences | yes (1) |
+| 1 to 5 stars | from no (0) to yes (1) |
+| "Not interested" | no (0) |
+| "Too tired", "Too far", "Raining", "Too expensive" | nothing: it becomes a limit for today |
+
+<details>
+<summary><b>The maths, with an example</b></summary>
+
+For a quest about *k* bubbles, each with liking θ and evidence v:
+
+```
+fit estimate   p = σ( average of θ )              σ turns it into 0 to 1
+uncertainty    u = √( sum of (1/k)² / v )         high with little evidence
+test value     4·p·(1 − p)·u                      high for an unsure guess
+update         θ ← θ + η·(answer − p)/k − λ·θ/k   surprises move it more
+               v ← v + 1/k²                       one more piece of evidence
+```
+
+**Example, from the real session above.** You typed *Edward Yang films*, so θ = 0.80 and the fit is σ(0.80) = 69 %. You **accept**: the answer is
+1, a little better than expected, so θ rises to 0.89. Had you said **"not interested"**, the answer would be 0, much worse than expected,
+so θ would fall further, to 0.54.
+
+η is how fast it learns: 0.25, 0.35 or 0.50. You set it in Trip DNA with *How quickly should the app adapt to you?* λ = 0.02 slowly
+pulls old opinions back to neutral.
+
+</details>
+
+<details>
+<summary><b>All the learning methods, and how to switch</b></summary>
+
+Choose one in **Developer Mode → Overview**. It applies from the next board and keeps what was learned so far. All of them see the same
+quests and the same answers, so they can be compared fairly.
+
+| Method | In one line |
+|---|---|
+| **Active learning: uncertainty** (default) | learns a liking per interest; tests what it can predict least |
+| Bandit | the same learning; tests quests with good chances and little evidence |
+| Active learning: Thompson, random, no exploration | the same learning with other ways to choose the tests |
+| Bandit with pair likings | also learns that two interests work well together |
+| Few-shot | an AI model predicts your answer from similar past ones |
+| Chain of thoughts | as few-shot, but the AI reasons about you first; the reasoning is shown in *Last board* |
+| Fusion | starts with the AI's guess and moves to the bandit as evidence grows |
+| Direct prompting | a chatbot-style baseline: the AI reads your whole history |
+| Controls: static prior, random, no learning | for comparison; they do not learn |
+
+**Why so many?** There are three families. The **bandits** count: cheap, and easy to explain. The **AI learners** read your past answers
+and can notice links between interests, but need an extra AI call for every board. **Fusion** combines both.
+
+More formulas, and how to add a method in one file: [docs/LEARNING_METHODS.md](docs/LEARNING_METHODS.md).
+
+</details>
+
+### Under the hood
+
+<details>
+<summary><b>Built with</b></summary>
+
 | Part | Built with |
 |---|---|
 | App | React, TypeScript, Vite, Tailwind |
@@ -293,7 +371,10 @@ the same memory: interests typed in **Trip DNA**, and missions opened, questions
 | Stamps | Gemini 3.1 Flash Lite Image |
 | Places and sources | OpenStreetMap (Photon, Nominatim) and Wikipedia |
 
-More: [architecture](docs/ARCHITECTURE.md) · [learning methods](docs/LEARNING_METHODS.md) · [prompts](docs/PROMPTS.md)
+</details>
+
+<details>
+<summary><b>What is in each folder</b></summary>
 
 ```
 backend/app/        server: board pipeline, checks, AI client, events, prompts/
@@ -306,7 +387,14 @@ eval/               simulated travellers that compare the learning methods
 docs/               architecture, learning methods, prompts
 ```
 
+</details>
+
+More: [architecture](docs/ARCHITECTURE.md) · [learning methods](docs/LEARNING_METHODS.md) · [prompts](docs/PROMPTS.md)
+
 ## Settings
+
+<details>
+<summary><b>Show the settings and what each call costs</b></summary>
 
 All settings are in `backend/.env`, with comments. Restart the backend after a change. The most useful ones:
 
@@ -323,7 +411,12 @@ All settings are in `backend/.env`, with comments. Restart the backend after a c
 **Cost, measured in real use:** about $0.05 to $0.06 per board, $0.02 per mission opened and $0.03 per stamp. With `PREGEN=1` a
 new board is written after each answer. Developer Mode → System shows the running total.
 
+</details>
+
 ## Troubleshooting
+
+<details>
+<summary><b>Show common problems and fixes</b></summary>
 
 | Problem | What to do |
 |---|---|
@@ -335,10 +428,13 @@ new board is written after each answer. Developer Mode → System shows the runn
 | The map is grey | map images need an internet connection |
 | The microphone button is missing | speech input needs Chrome or Edge |
 
+</details>
+
 ## Privacy
 
 There are no accounts and no tracking. Your profile, answers and photos are stored in the `data/` folder on your computer.
-To work, the app contacts these services:
+<details>
+<summary><b>Which services the app contacts</b></summary>
 
 | To | What |
 |---|---|
@@ -349,7 +445,12 @@ To work, the app contacts these services:
 
 Speech input uses your browser's own service, which may process the audio online.
 
+</details>
+
 ## Tests
+
+<details>
+<summary><b>Show how to run them</b></summary>
 
 They need no key and no network.
 
@@ -357,6 +458,8 @@ They need no key and no network.
 cd backend && pytest -q                      # 916 tests
 cd frontend && npm test && npm run build     # 213 tests, then a full build
 ```
+
+</details>
 
 ## Known limits
 
