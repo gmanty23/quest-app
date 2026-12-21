@@ -36,6 +36,7 @@ eval/cache/
 !/docs/ARCHITECTURE.md
 !/docs/LEARNING_METHODS.md
 !/docs/PROMPTS.md
+!/docs/EVALUATION.md
 !/docs/images/
 /reference/
 /CLAUDE.md
