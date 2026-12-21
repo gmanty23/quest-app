@@ -139,6 +139,8 @@ How these interests are stored, tested and suggested is explained in [Interest b
 
 Pick a city, then type or say what you like and what you want to avoid. You do this only once.
 
+Taipei and Tokyo are the two cities we tested. For any other one (beta), type its name under *Any other city* and press *Search*.
+
 <img src="docs/images/start.jpg" width="440" alt="Choosing a city and typing interests">
 
 ### 2. Quests: the board
