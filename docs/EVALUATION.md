@@ -1,6 +1,6 @@
 # Technical evaluation (Milestone 4)
 
-This is §1 and §2 of the Milestone 4 report (evaluation objectives and technical evaluation) together with its appendices, which the report itself does not carry. The text and the numbers are the ones of the report and the 16 Dec 2026 presentation. The user study (report §3) is not part of this file.
+This is §1 and §2 of the Milestone 4 report (evaluation objectives and technical evaluation) together with its appendices, which the report itself does not carry.
 
 Where the numbers come from: the evaluation scripts in this repository, `eval/` for the learner trials (Results 2 and 3, how to run: [`eval/README.md`](../eval/README.md)) and `backend/scripts/harness_eval.py`, `scenario_eval.py` and `place_check_eval.py` for the cards, the whole-app stories and the place test. Their result files, raw logs and a copy that recomputes every number offline are in the supplementary materials, supplied separately.
 
@@ -245,13 +245,19 @@ The judge sees each card with its place, the traveller's situation and interests
 
 *The no-AI learner (bandit).* It is a logistic model with one weight per interest, updated online after each answer. Its fit, the chance that the traveller accepts quest *m*, and its uncertainty are
 
-$$ p(m)=\sigma\big(\tfrac1k\sum_{i\in S}\theta_i\big),\ \sigma(x)=\frac1{1+e^{-x}} \tag{E1} $$
+```math
+p(m) = \sigma\left( \frac{1}{k} \sum_{i \in S} \theta_i \right), \qquad \sigma(x) = \frac{1}{1 + e^{-x}} \qquad \text{(E1)}
+```
 
-$$ u(m)=\sqrt{\sum_{i\in S}\frac{1}{k^2 v_i}} \tag{E2} $$
+```math
+u(m) = \sqrt{ \sum_{i \in S} \frac{1}{k^2 v_i} } \qquad \text{(E2)}
+```
 
 After an answer with signal *y* (Table 1; nothing happens when *y* is empty), every interest *i* of the quest is updated with η = 0.35 and λ = 0.02:
 
-$$ \theta_i\leftarrow\mathrm{clip}_{\pm2}\big(\theta_i+\eta\frac{y-p(m)}k-\lambda\frac{\theta_i}k\big),\ v_i\leftarrow v_i+\frac1{k^2} \tag{E3} $$
+```math
+\theta_i \leftarrow \mathrm{clip}_{[-2,2]}\left( \theta_i + \eta \frac{y - p(m)}{k} - \lambda \frac{\theta_i}{k} \right), \qquad v_i \leftarrow v_i + \frac{1}{k^2} \qquad \text{(E3)}
+```
 
 A suggested interest becomes active when θ ≥ 0.15. An interest is avoided when θ < −0.5, or after 2 “not interested” in a row on quests about it alone while θ < 0.
 
@@ -280,13 +286,17 @@ The update is one step of gradient descent on the log-loss: *y* − *p* is the s
 
 *Both combined (fusion).* On every board the bandit gives its fit *p*ᴮ and uncertainty *u*ᴮ (E1, E2), and the few-shot ranker gives its fit *p*ᴬᴵ. They are combined as
 
-$$ p=w\,p^{B}+(1-w)\,p^{AI},\ w=1-\min(u^{B},1) \tag{E4} $$
+```math
+p = w \, p^{B} + (1 - w) \, p^{AI}, \qquad w = 1 - \min(u^{B}, 1) \qquad \text{(E4)}
+```
 
 With no evidence (*u*ᴮ = 1) the AI decides, and as evidence grows the bandit takes over. Test cards are the highest 4·*p*(1 − *p*)·*u*ᴮ, and the update is the bandit's (E3). If the AI call fails, the board is the bandit's.
 
 *Floor and ceiling.* No learning plans every board from the typed interests and never updates. Random boards pick cards at random. *Knows the truth* uses the simulator's true chance of acceptance, with the hidden preferences *hᵢ*, β = 2 and the traveller's pickiness *b* (−0.5 by default):
 
-$$ q(m)=\sigma\big(\beta\tfrac1k\sum_{i\in S}h_i+b\big) \tag{E5} $$
+```math
+q(m) = \sigma\left( \beta \, \frac{1}{k} \sum_{i \in S} h_i + b \right) \qquad \text{(E5)}
+```
 
 It plans the board around the truly top interests and picks the highest *q*. The simulated traveller answers with exactly this chance, so even the ceiling stays below 100 %.
 
