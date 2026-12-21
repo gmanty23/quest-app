@@ -23,6 +23,10 @@ one video game set in Taiwan*, and it deals you six small quests in real places,
 story, steps to follow and local tips. Take the ones you like, turn down the rest, and say why. It listens: every answer makes the
 next six a little more *you*.
 
+> [!NOTE]
+> **Which cities?** This version works in **Taipei and Tokyo**, the only two cities we used in our tests. We also have a newer
+> [beta version](#beta-any-other-city) where you can search for any other city.
+
 ## What makes it special
 
 - 🎯 **It gets your niche.** Not "Culture", but *Edward Yang films*, *hand-drip coffee* or *that one video game*. Type anything; there
@@ -134,6 +138,8 @@ How these interests are stored, tested and suggested is explained in [Interest b
 ### 1. Start
 
 Pick a city, then type or say what you like and what you want to avoid. You do this only once.
+
+You can choose Taipei or Tokyo, the two cities we tested. For any other city, try the [beta version](#beta-any-other-city).
 
 <img src="docs/images/start.jpg" width="440" alt="Choosing a city and typing interests">
 
@@ -401,7 +407,7 @@ docs/               architecture, learning methods, prompts
 Taipei has 55 hand-picked landmarks and Tokyo 72. Each city file also holds its language and a short local guide with etiquette, which
 the AI uses for tips and phrases. Quests are not limited to these landmarks.
 
-To add a city, add an entry to `backend/scripts/cities.json`, then run (needs internet, no AI key):
+To use another city without preparing it, try the [beta version](#beta-any-other-city). To add one to this version, add an entry to `backend/scripts/cities.json`, then run (needs internet, no AI key):
 
 ```bash
 python backend/scripts/build_city.py <city> --dry-run    # preview the landmarks
@@ -525,6 +531,7 @@ cd frontend && npm test && npm run build     # 213 tests, then a full build
 
 ## Known limits
 
+- Only Taipei and Tokyo are included and tested. Other cities are available in the [beta version](#beta-any-other-city), which we have not tested for stability.
 - A map search confirms that a place exists, **not** its opening hours or prices. Check before you go.
 - When a place is not found by name, its pin is put at the neighbourhood and marked *approximate location*.
 - The AI itself labels a quest as indoor, quiet or cheap. The rules use those labels, so a wrong label can slip through.
