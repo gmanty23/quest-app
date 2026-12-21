@@ -8,11 +8,15 @@
 
 Human–AI Interaction & Collaboration (CSIE 5648), National Taiwan University · Team 6 · 2026
 
-[Why it is special](#what-makes-it-special) · [Quick start](#quick-start) · [5-minute demo](#five-minute-demo) · [Your interests](#as-niche-as-you-are) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Beta: any city](#beta-any-other-city) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
+[Why it is special](#what-makes-it-special) · [Quick start](#quick-start) · [5-minute demo](#five-minute-demo) · [Your interests](#as-niche-as-you-are) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
 
 <img src="docs/images/hero.jpg" width="900" alt="Four screens of the app: the quest board, an open mission, an active mission and the passport">
 
 </div>
+
+> [!WARNING]
+> **Beta version: any city.** We developed it after the final presentation and did not have time to test whether it is stable. It is not part
+> of our evaluation. The finished app, with Taipei and Tokyo, is on the [`delivery`](https://github.com/gmanty23/quest-app/tree/delivery) branch.
 
 You have a free afternoon in Taipei. You could follow the same top-ten list as everyone else. Or you could stand under a temple
 roof hunting for its strangest carving, ask a night-market vendor which sauce they would choose, and go home with a passport full of
@@ -57,8 +61,8 @@ You need **git**, **Python 3.11**, **Node.js 22.12 or newer**, and an **OpenRout
 **1. Install**
 
 ```bash
-git clone -b delivery https://github.com/gmanty23/quest-app.git
-cd quest-app
+git clone -b any-city https://github.com/gmanty23/quest-app.git quest-app-any-city
+cd quest-app-any-city
 
 python3.11 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
@@ -447,26 +451,6 @@ The full write-up, with all 15 test cases, the detailed results and every learni
 Among them, *active learning: uncertainty* wins a close call and is the default.
 
 <img src="docs/images/evaluation/fig3_learning.png" width="800" alt="Share of safe bets accepted per method, and the true chance of acceptance over 25 boards">
-
-## Beta: any other city
-
-> [!WARNING]
-> **Experimental.** We developed this version after the final presentation and did not have time to test whether it is stable. It is not
-> part of our evaluation. For the finished app, use the version on this page.
-
-The beta adds a city search: type any city, and the app prepares it by itself from open data (OpenStreetMap, Wikipedia, Wikivoyage).
-It is on its own branch, `any-city`. Install it in a separate folder, so the main version stays as it is:
-
-```bash
-git clone -b any-city https://github.com/gmanty23/quest-app.git quest-app-any-city
-cd quest-app-any-city
-```
-
-Then follow the [Quick start](#quick-start) from the Python environment on, inside this folder. It needs its own `backend/.env` with the key.
-Stop the main version first, because both use the same ports.
-
-**To try it:** on the first page, type a name under *Any other city*, press *Search* and pick the right place. If you already have a trip, use
-*Create New Trip → Another city…*. This needs the real map (`GEO_MOCK=0`, already set).
 
 ## Settings
 
