@@ -8,7 +8,7 @@
 
 Human–AI Interaction & Collaboration (CSIE 5648), National Taiwan University · Team 6 · 2026
 
-[Why it is special](#what-makes-it-special) · [Quick start](#quick-start) · [5-minute demo](#five-minute-demo) · [Your interests](#as-niche-as-you-are) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
+[Why it is special](#what-makes-it-special) · [Quick start](#quick-start) · [5-minute demo](#five-minute-demo) · [Your interests](#as-niche-as-you-are) · [Tour](#a-tour-of-the-app) · [Developer Mode](#developer-mode) · [How it works](#how-it-works) · [Evaluation](#evaluation) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
 
 <img src="docs/images/hero.jpg" width="900" alt="Four screens of the app: the quest board, an open mission, an active mission and the passport">
 
@@ -346,7 +346,7 @@ quests and the same answers, so they can be compared fairly.
 
 | Method | In one line |
 |---|---|
-| **Active learning: uncertainty** (default) | learns a liking per interest; tests what it can predict least |
+| **Active learning: uncertainty** (default, [won the trials](docs/EVALUATION.md#appendix-e-how-the-learning-methods-work)) | learns a liking per interest; tests what it can predict least |
 | Bandit | the same learning; tests quests with good chances and little evidence |
 | Active learning: Thompson, random, no exploration | the same learning with other ways to choose the tests |
 | Bandit with pair likings | also learns that two interests work well together |
@@ -415,6 +415,23 @@ Landmarks, coordinates and photos come from Wikipedia and OpenStreetMap, never f
 **API:** while the backend runs, every call is listed at http://localhost:8000/docs.
 
 More: [architecture](docs/ARCHITECTURE.md) · [learning methods](docs/LEARNING_METHODS.md) · [prompts](docs/PROMPTS.md)
+
+## Evaluation
+
+We tested whether the AI and the learner *work*, with fixed test cases and simulated travellers whose true preferences we know.
+The full write-up, with all 15 test cases, the detailed results and every learning method explained, is in
+**[docs/EVALUATION.md](docs/EVALUATION.md)**.
+
+| | Question | Result |
+|---|---|---|
+| **1** | Do research and code checks write better quests than the same AI with a plain prompt? | Safer: 4 % of quests break a hard rule (rain, distance, social level), against 12 %; twice as many facts backed by a source. But 2.4 times slower and 3 times as expensive per board. |
+| **2** | Which method learns your preferences best? | A separate learner beats an AI that reads your whole history: 83 % of safe bets accepted with fusion and 77–80 % with the bandits, against 70–73 % with the AI alone and 68 % without learning (ceiling 85 %). |
+| **3** | Must "not today" be kept apart from "not interested"? | Yes. Without the split the learner ends up avoiding 97 % of the interests a traveller truly loves; with it, 1 %. |
+
+**No single winner.** Fusion recommends best, but needs an AI call on every board. The bandits are free, instant and close behind.
+Among them, *active learning: uncertainty* wins a close call and is the default.
+
+<img src="docs/images/evaluation/fig3_learning.png" width="800" alt="Share of safe bets accepted per method, and the true chance of acceptance over 25 boards">
 
 ## Settings
 
@@ -494,6 +511,6 @@ cd frontend && npm test && npm run build     # 213 tests, then a full build
 - Fit estimates are estimates, not exact probabilities.
 - The app is a prototype for one traveller on one computer: no accounts and no login. Do not put it on a public server.
 
-The evaluation report, its results and the presentation are supplied separately.
+The technical evaluation is in [docs/EVALUATION.md](docs/EVALUATION.md). The full report, the presentation and the supplementary materials are supplied separately.
 
 Photos in the app and in the screenshots come from Wikimedia Commons, with the credit shown on each photo. Map data © OpenStreetMap contributors.
